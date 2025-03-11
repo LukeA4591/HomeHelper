@@ -1,0 +1,127 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Entity class representing a renovation project.
+ */
+@Entity
+public class Renovation {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, length = 600 )
+    private String description;
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Room> rooms = new ArrayList<>();
+
+    /**
+     * JPA required no-args constructor
+     */
+    protected Renovation() {}
+
+    /**
+     * Creates a new Renovation object.
+     * @param name The name of the renovation.
+     * @param description The description of the renovation.
+     */
+    public Renovation(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    /**
+     * Gets the ID of the renovation.
+     * @return The renovation ID.
+     */
+    public long getId() {
+        return id;
+    }
+
+    /**
+     * Gets the name of the renovation.
+     * @return The renovation name.
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Gets the name of the renovation.
+     * @param name The renovation name.
+     */
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    /**
+     * Gets the description of the renovation.
+     * @return The renovation description.
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Sets the description of the renovation
+     * @param description The renovation description.
+     */
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    /**
+     * Gets the rooms included in this renovation.
+     * @return A list of rooms.
+     */
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    public void clearRooms() {
+        for(Room room : rooms) {
+            room.setRenovation(null);
+        }
+        rooms.clear();
+    }
+
+    /**
+     * Adds a new room to this renovation.
+     * @param room The room to add.
+     */
+    public void addRoom(Room room) {
+        if (!rooms.contains(room)) {
+            rooms.add(room);
+            room.setRenovation(this);
+        }
+    }
+
+    /**
+     * Removes a room from this renovation.
+     * @param room The room to remove.
+     */
+    public void removeRoom(Room room) {
+        if (rooms.contains(room)) {
+            rooms.remove(room);
+            room.setRenovation(null);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Renovation{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", rooms=" + rooms +
+                '}';
+    }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${renovation.name}"></title>
+        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+               </th:block> /*/-->
+    </head>
+    <body style="padding-top:70px">
+        <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
+
+        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+            <div class="d-flex justify-content-between">
+                <div th:replace="~{fragments/breadcrumbsFragment :: breadcrumbs(text='My Renovations', link='/myRenovations')}"></div>
+                <div class="d-flex gap-3 justify-content-end">
+                    <button class="button button-outline-primary" data-bs-toggle="modal" data-bs-target="#renovationForm">
+                        Edit
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" th:data-bs-target="'#deleteModal' + ${renovation.id}">
+                        Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-5 mt-3">
+                <!-- title card -->
+                <div class="renovation-card">
+                    <div class="renovation-content">
+                        <h1 th:text="${renovation.name}"></h1>
+                        <p class="renovation-description" th:text="${renovation.description}"></p>
+                        <div class="renovation-rooms">
+                            <span th:each="room : ${renovation.rooms}" class="room-badge"><span th:text="${room.name}">Room Name</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/editRenovationFormFragment :: editRenovationForm(invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames}, renovationId=${renovation.id})}"></div>
+        <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+        <script th:src="@{/javascript/addRoomScript.js}"></script>
+        <script th:src="@{/javascript/charCounter.js}"></script>
+    </body>
+</html>

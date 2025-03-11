@@ -1,0 +1,196 @@
+package nz.ac.canterbury.seng302.homehelper.controller;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Controller for renovation form
+ */
+@Controller
+
+public class RenovationController {
+    Logger logger = LoggerFactory.getLogger(RenovationController.class);
+    private final RenovationService renovationService;
+
+    @Autowired
+    public RenovationController(RenovationService renovationService) {this.renovationService = renovationService;}
+
+    /**
+     * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
+     * @param renovationName previous name entered into form to be displayed
+     * @param renovationDescription previous description entered into form to be displayed
+     * @param model (map-like) representation of name, description for use in thymeleaf
+     * @return thymeleaf myRenovations
+     */
+    @GetMapping("/myRenovations")
+    public String getTemplate( @RequestParam(name = "renovationName", defaultValue = "") String renovationName,
+                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
+                               Model model) {
+        logger.info("GET /myRenovations");
+        model.addAttribute("activeLink", "My Renovations");
+        model.addAttribute("renovationName", renovationName);
+        model.addAttribute("renovationDescription", renovationDescription);
+        model.addAttribute("errorMessage", "");
+        model.addAttribute("renovations", renovationService.getAllRenovations());
+        model.addAttribute("roomNames", new ArrayList<>());
+        model.addAttribute("renovationId", null);
+
+        return "myRenovations";
+    }
+
+
+    /**
+     * Posts a form response with name and description of renovation
+     * @param renovationName name of Renovation
+     * @param renovationDescription Renovation Description
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
+     *              with values being set to relevant parameters provided
+     * @return thymeleaf ...
+     */
+    @PostMapping("/myRenovations")
+    public String submitRenovation( @RequestParam(name="renovationName") String renovationName,
+                                    @RequestParam(name = "renovationDescription") String renovationDescription,
+                                    @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
+                                    Model model) {
+        logger.info("POST /myRenovations");
+        try {
+            Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
+            renovationService.addRenovation( renovation );
+            List<String> roomErrorMessages = new ArrayList<>();
+            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
+            roomErrorMessages.add("");
+            for (int i = 1; i < roomNames.size(); i++) {
+                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
+            }
+            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
+                renovationService.removeRenovation(renovation);
+                model.addAttribute("invalidRenovationRecordDetails", true);
+                model.addAttribute("roomNames", roomNames);
+                model.addAttribute("roomErrorMessages", roomErrorMessages);
+                model.addAttribute("renovationName", renovationName.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+            } else {
+                roomNames.forEach(roomName -> renovationService.addRoomToRenovation(renovation.getId(), roomName));
+
+            }
+        } catch (RenovationDetailsException e) {
+            reloadOnError(e, renovationName, renovationDescription, roomNames, model);
+            model.addAttribute("renovationName", renovationName.trim());
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+        }
+        model.addAttribute("renovations", renovationService.getAllRenovations());
+        model.addAttribute("activeLink", "My Renovations");
+        return "myRenovations";
+    }
+
+    @GetMapping("/myRenovations/{id}")
+    public String getRenovation(@PathVariable(name = "id") long id, Model model) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("renovationName", renovation.getName());
+        model.addAttribute("renovationDescription", renovation.getDescription());
+        List<String> roomNames = new ArrayList<>();
+        roomNames.add("");
+        roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+        model.addAttribute("roomNames", roomNames);
+        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+
+        return "individualRenovation";
+    }
+
+    @PostMapping("/myRenovations/{id}")
+    public String submitRenovationEdits(@PathVariable(name = "id") long id,
+                                        @RequestParam(name="renovationName") String renovationName,
+                                        @RequestParam(name = "renovationDescription") String renovationDescription,
+                                        @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
+                                        Model model) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        try {
+            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim());
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("renovationId", id);
+            model.addAttribute("renovationName", renovation.getName());
+            model.addAttribute("renovationDescription", renovation.getDescription());
+
+            renovationService.clearRoomsFromRenovation(renovation);
+            List<String> roomErrorMessages = new ArrayList<>();
+            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
+            roomErrorMessages.add("");
+            for (int i = 1; i < roomNames.size(); i++) {
+                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
+            }
+            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
+                renovation.clearRooms();
+                model.addAttribute("invalidRenovationRecordDetails", true);
+                model.addAttribute("roomNames", roomNames);
+                model.addAttribute("roomErrorMessages", roomErrorMessages);
+                model.addAttribute("renovationName", renovationName.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+            } else {
+                model.addAttribute("roomNames", roomNames);
+                model.addAttribute("roomErrorMessages", roomErrorMessages);
+
+            }
+
+        } catch (RenovationDetailsException e) {
+            reloadOnError(e, renovationName, renovationDescription, roomNames, model);
+            model.addAttribute("renovation", renovation);
+        }
+
+        return "individualRenovation";
+
+    }
+
+    private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, Model model) {
+        model.addAttribute("invalidRenovationRecordDetails", true);
+        model.addAttribute("roomNames", roomNames); //to reload room names
+        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+        if (!e.getNameErrorMessage().isEmpty()) {
+            logger.warn("Form submission error: {}", e.getNameErrorMessage());
+            model.addAttribute("nameErrorMessage", e.getNameErrorMessage());
+        }
+        if (!e.getDescriptionErrorMessage().isEmpty()) {
+            logger.warn("Form submission error: {}", e.getDescriptionErrorMessage());
+            model.addAttribute("descriptionErrorMessage", e.getDescriptionErrorMessage());
+        }
+        model.addAttribute("renovationName", renovationName.trim());
+        model.addAttribute("renovationDescription", renovationDescription.trim());
+    }
+
+
+    @PostMapping("/delete")
+    public String deleteRenovation(@RequestParam(name="renovationInstance") String id, Model model) {
+        Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
+        if (renovation.isPresent()) {
+            Renovation r = renovation.get();
+            renovationService.removeRenovation(r);
+            logger.info("POST /delete");
+        } else {
+            logger.info("Renovation not found");
+        }
+        model.addAttribute("activeLink", "My Renovations");
+        return "redirect:/myRenovations";
+    }
+}

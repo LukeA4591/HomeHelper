@@ -142,7 +142,6 @@ public class RenovationService {
 
     }
 
-
     /**
      * Removes a room from a specified renovation.
      * @param renovationId The ID of the renovation from which the room should be removed.

@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 pointer-events: none;">
             </div>
             <div class="col-md-4 mb-3 d-grid">
-                <button type="button" class="btn btn-danger removeRoomBtn">Delete</button>
+                <button type="button" class="button button-red removeRoomBtn">Delete</button>
             </div>
             <div class="alert alert-danger mt-3 w-100" role="alert" style="display: none;"></div>
         `;

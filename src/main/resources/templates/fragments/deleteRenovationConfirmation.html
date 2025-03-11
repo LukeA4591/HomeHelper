@@ -8,10 +8,10 @@
             <div class="modal-body">
                 <p>Are you sure you want to delete this renovation record?</p>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer px-0" >
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 <form action="/delete" method="POST">
-                    <button type="submit" name="renovationInstance" th:value="${renovation.id}" class="btn btn-primary" style="{background-color:#1789E1}" >
+                    <button type="submit" name="renovationInstance" th:value="${renovation.id}" class="button button-primary" style="{background-color:#1789E1}" >
                         Delete</button>
                 </form>
             </div>

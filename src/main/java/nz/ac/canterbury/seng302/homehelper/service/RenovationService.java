@@ -1,0 +1,159 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation.*;
+
+/**
+ * Service class for Renovation, defined by the @link{Service} annotation.
+ * This class links automatically with @link{RenovationRepository} and @link{RoomRepository}, see
+ * the @link{Autowired} annotation below
+ */
+@Service
+public class RenovationService {
+    private final RenovationRepository renovationRepository;
+    private final RoomRepository roomRepository;
+
+    /**
+     * Constructs a {@code RenovationService} with the given repositories.
+     *
+     * @param renovationRepository The repository for handling renovations.
+     * @param roomRepository The repository for handling rooms.
+     */
+    @Autowired
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository) {
+        this.renovationRepository = renovationRepository;
+        this.roomRepository = roomRepository;
+    }
+
+    /**
+     * Get all renovations from persistence
+     * @return all renovations currently saved in persistence
+     */
+    public List<Renovation> getAllRenovations() {
+        return renovationRepository.findAll();
+    }
+
+    /**
+     * Adds a new renovation to the database.
+     * Performs a data validation check on submitted renovation.
+     * @param renovation The renovation to be added.
+     */
+    public void addRenovation(Renovation renovation) throws RenovationDetailsException {
+
+        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId());
+        String descriptionErrors = validateRenovationDescription(renovation.getDescription());
+
+        if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
+            renovationRepository.save(renovation);
+        }
+        else {
+            throw new RenovationDetailsException(nameErrors, descriptionErrors);
+        }
+    }
+
+    /**
+     * Clears all rooms from renovation
+     * @param renovation renovation to clear rooms from
+     */
+    @Transactional
+    public void clearRoomsFromRenovation(Renovation renovation) {
+        renovation.clearRooms();
+        renovationRepository.save(renovation);
+    }
+
+    /**
+     * Updates renovation record name and description
+     * @param renovation the renovation to be updated
+     * @param newName updated renovation name
+     * @param newDescription updated renovation description
+     * @throws RenovationDetailsException throws exception if the updated details are invalid
+     */
+    @Transactional
+    public void updateRenovation(Renovation renovation, String newName, String newDescription) throws RenovationDetailsException {
+
+        if (!renovation.getName().equals(newName) || !renovation.getDescription().equals(newDescription)) {
+            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId());
+            String descriptionErrors = validateRenovationDescription(newDescription);
+
+            if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
+                renovation.setName(newName);
+                renovation.setDescription(newDescription);
+                renovationRepository.save(renovation);
+            } else {
+                throw new RenovationDetailsException(nameErrors, descriptionErrors);
+            }
+        }
+    }
+
+    /**
+     * Returns Renovation by id
+     *
+     * @param id ID of renovation to be found
+     * @return returns renovation else returns Optional.empty()
+     */
+    public Optional<Renovation> findRenovation(long id) {
+        return renovationRepository.findById(id);
+    }
+
+    /**
+     * Removes a renovation from the database.
+     * @param renovation The renovation to be removed.
+     */
+    public void removeRenovation(Renovation renovation) {
+        renovationRepository.delete(renovation);
+    }
+
+    /**
+     * Gets a renovation by its id.
+     * @param id The id of the renovation.
+     */
+    public Optional<Renovation> getRenovation(long id) {
+        return renovationRepository.findById(id);
+    }
+
+    /**
+     * Adds a room to a specified renovation. If the room does not exist, it is created and saved before being added
+     * to the renovation.
+     * @param renovationId The ID of the renovation to which the room should be added.
+     * @param roomName The name of the room to be added.
+     */
+    @Transactional
+    public String addRoomToRenovation(long renovationId, String roomName) {
+
+        Renovation renovation = renovationRepository.findById( renovationId ).orElseThrow();
+        String errors = validateRoomName(roomName, renovation);
+        if (errors.isEmpty()) {
+            Room room = new Room(renovation, roomName);
+            //This cascades to add the room to the room table as required so we do not need manual entry
+            renovation.addRoom(room);
+        }
+        return errors;
+
+    }
+
+
+    /**
+     * Removes a room from a specified renovation.
+     * @param renovationId The ID of the renovation from which the room should be removed.
+     * @param roomName The name of the room to be removed.
+     */
+    @Transactional
+    public void removeRoomFromRenovation(long renovationId, String roomName) {
+        Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
+        Room room = roomRepository.findByNameAndRenovation(roomName, renovationId).orElseThrow();
+
+        renovation.removeRoom(room);
+        roomRepository.delete(room);
+    }
+}

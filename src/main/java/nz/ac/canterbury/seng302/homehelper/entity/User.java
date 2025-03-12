@@ -1,0 +1,116 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import java.sql.Date;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Entity class for a user to be put into the database
+ * Note the @link{Entity} annotation required for declaring this as a persistence entity
+ */
+@Entity(name = "RENOVATION_USER")
+public class User {
+    @Id
+    @Column(name = "user_id")
+    private String email;
+
+    @Column(nullable = false)
+    private String fname;
+
+    @Column(nullable = false)
+    private String lname;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column
+    private LocalDateTime createdTimestamp;
+
+    private String retypePassword;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<Authority> userRoles = new ArrayList<>();
+
+
+    public User() {
+        // JPA empty constructor
+    }
+
+    public User(String fname, String lname, String email, String password, String retypePassword) {
+        this.fname = fname;
+        this.lname = lname;
+        this.email = email;
+        this.password = password;
+        this.retypePassword = retypePassword;
+        userRoles = new ArrayList<>();
+    }
+
+    /**
+     * Grants a user a given authority
+     * Copied from Spring Security Handout
+     * @param authority the authority we want to give to a user
+     */
+    public void grantAuthority(String authority) {
+        if (userRoles == null) {
+            userRoles = new ArrayList<>();
+        }
+        userRoles.add(new Authority(authority));
+    }
+
+    /**
+     * Gets a user's given authorities
+     * Copied from Spring Security Handout
+     * @return list of authorities to give
+     */
+    public List<GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        if (this.userRoles != null) {
+            this.userRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
+        }
+        return authorities;
+    }
+
+
+    public void setFname(String fname) {this.fname = fname;}
+
+    public void setLname(String lname) {this.lname = lname;}
+
+    public void setEmail(String email) {this.email = email;}
+
+    public void setPassword(String password) {this.password = password;}
+
+    public void setDate(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
+
+    public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
+
+    public String getFname() {
+        return fname;
+    }
+
+    public String getLname() {
+        return lname;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public LocalDateTime getDate() { return createdTimestamp; }
+
+    public String getRetypePassword() {
+        return retypePassword;
+    }
+
+}

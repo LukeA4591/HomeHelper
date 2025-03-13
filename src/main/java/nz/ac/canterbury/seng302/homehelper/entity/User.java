@@ -32,6 +32,7 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Transient
     private String retypePassword;
 
     @Column()

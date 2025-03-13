@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param roomNameInput - The input field containing the room name.
      */
     function addRoom( roomNameInput ){
-        const submitButton = document.getElementById("submit-button");
+        const submitButton = document.getElementById("submitButton");
         const newRoomInput = document.createElement("div");
         newRoomInput.classList.add("row", "input-row");
 
@@ -99,5 +99,17 @@ document.addEventListener('DOMContentLoaded', () => {
         submitButton.focus(); // puts focus on submit button
         showItem.appendChild(newRoomInput);
     }
+
+/**
+ * Ensures when roomName entry has focus when enter is pressed addRoomButton is clicked
+ */
+    const roomName = document.getElementById("roomName");
+    const addRoomButton = document.getElementById("addRoomButton")
+    roomName.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addRoomButton.click();
+        }
+    })
 });
 

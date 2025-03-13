@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.sql.Date;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +38,20 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles = new ArrayList<>();
 
-
+    /**
+     * Empty constructor for JPA
+     */
     public User() {
-        // JPA empty constructor
     }
 
+    /**
+     * Constructor for the user entity
+     * @param fname first name of user
+     * @param lname last name of user
+     * @param email emal of user
+     * @param password password of user (hashed if it comes from the DB)
+     * @param retypePassword retyped password from user
+     */
     public User(String fname, String lname, String email, String password, String retypePassword) {
         this.fname = fname;
         this.lname = lname;

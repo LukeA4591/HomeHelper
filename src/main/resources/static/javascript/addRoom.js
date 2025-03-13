@@ -2,12 +2,17 @@ let renovationForm, addRoomButton, roomNameInput, errorMessageLabel, addedRoomsC
 
 document.addEventListener("DOMContentLoaded", () => {
     renovationForm = document.getElementById("renovationForm");
-    addRoomButton = document.getElementById("roomAddButton");
-    roomNameInput = document.getElementById("roomNameInput");
-    errorMessageLabel = document.getElementById("roomErrorMessageLabel");
-    addedRoomsContainer = document.getElementById("addedRoomsContainer");
+    addRoomButton = document.getElementById("add-room-button");
+    roomNameInput = document.getElementById("room-name-input");
+    errorMessageLabel = document.getElementById("room-error-message-label");
+    addedRoomsContainer = document.getElementById("added-rooms-container");
     addRoomButton.addEventListener("click", () => addRoom())
-
+    roomNameInput.addEventListener("keydown", (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addRoomButton.click();
+        }
+    })
     init();
 })
 

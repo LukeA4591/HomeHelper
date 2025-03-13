@@ -1,3 +1,4 @@
+<script src="../../static/javascript/submitFocus.js"></script>
 <div th:fragment="createRenovationForm(invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames, renovationId)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -28,14 +29,14 @@
                                 <label class="form-label">Rooms</label>
                                 <div class="row input-row">
                                     <div class="col-md-8 mb-3">
-                                        <input id="roomNameInput" type="text" name="roomName[]" class="form-control" placeholder="Enter a room name">
+                                        <input id="room-name-input" type="text" name="roomName[]" class="form-control" placeholder="Enter a room name">
                                     </div>
                                     <div class="col-md-4 mb-3 d-grid">
-                                        <button id="roomAddButton" type="button" class="button button-green addRoomBtn">Add Room</button>
+                                        <button id="add-room-button" type="button" class="button button-green">Add Room</button>
                                     </div>
                                 </div>
-                                <span id="roomErrorMessageLabel" class="col-12 alert alert-danger w-100" role="alert" style="display: none;"></span>
-                                <div id="addedRoomsContainer">
+                                <span id="room-error-message-label" class="col-12 alert alert-danger w-100" role="alert" style="display: none;"></span>
+                                <div id="added-rooms-container">
 
                                 </div>
                             </div>

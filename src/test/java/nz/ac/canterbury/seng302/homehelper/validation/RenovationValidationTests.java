@@ -84,6 +84,18 @@ public class RenovationValidationTests {
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
     }
 
+    @Test
+    void testInvalid_renovationName_emojis() {
+        // make the renovation repository return null to simulate a renovation with the same name not existing
+        RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
+        when(renovationRepository.findByName(Mockito.anyString()))
+                .thenReturn(Optional.empty());
+
+        // Cool Reno 😎
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "Cool Reno \uD83D\uDE0E", -1);
+        assertEquals(RenovationValidation.RENOVATION_NAME_INVALID_MESSAGE, errors);
+    }
+
     /* valid renovation names */
     @Test
     void testValidRenovationName_allowedPunctuation() {
@@ -179,6 +191,17 @@ public class RenovationValidationTests {
 
         String errors = RenovationValidation.validateRoomName(roomName, renovation);
         assertEquals(RenovationValidation.ROOM_NAME_NOT_UNIQUE_MESSAGE, errors);
+    }
+
+    @Test
+    void testInvalid_roomName_emojis() {
+        // make a renovation return an empty list to simulate no rooms being added to the renovation
+        Renovation renovation = Mockito.mock(Renovation.class);
+        when(renovation.getRooms()).thenReturn(List.of());
+
+        // Cool Room 😎
+        String errors = RenovationValidation.validateRoomName("Cool Room \uD83D\uDE0E", renovation);
+        assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
     }
 
     /* valid room names */

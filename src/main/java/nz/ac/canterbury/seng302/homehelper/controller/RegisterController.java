@@ -36,12 +36,10 @@ public class RegisterController {
 
     private UserService userService;
 
-    private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegisterController(UserService userService, AuthenticationManager authenticationManager) {
+    public RegisterController(UserService userService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -68,7 +66,7 @@ public class RegisterController {
 
         try {
             userService.addUser(user);
-            return "redirect:/userPage";
+            return "redirect:/login"; //TODO Change to user page once imported
         } catch (IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";

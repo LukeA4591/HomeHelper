@@ -14,7 +14,24 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    --color-primary: oklch(0.424 0.199 265.638);
+    --color-primary: oklch(0.424 0.199 265.638); /* blue-900 */
+    --color-primary-dark: color-mix(in oklch, var(--color-primary) 75%, black);
+    --color-primary-light: color-mix(in oklch, var(--color-primary) 75%, white);
+
+    --color-gray: oklch(0.556 0 0); /* neutral-500 */
+    --color-gray-dark: color-mix(in oklch, var(--color-gray) 75%, black);
+    --color-gray-light: color-mix(in oklch, var(--color-gray) 75%, white);
+
+    --color-red: oklch(0.505 0.213 27.518); /* red-700 */
+    --color-red-dark: color-mix(in oklch, var(--color-red) 75%, black);
+    --color-red-light: color-mix(in oklch, var(--color-red) 75%, white);
+
+    --color-green: oklch(0.527 0.154 150.069); /* green-700 */
+    --color-green-dark: color-mix(in oklch, var(--color-green) 75%, white);
+    --color-green-light: color-mix(in oklch, var(--color-green) 75%, white);
+
+    --color-card-border: #E5E7EB;
+
     --color-primary-hover: #1447e6;
     --color-text-dark: #1e2939;
     --color-danger: oklch(0.637 0.237 25.331)
@@ -38,6 +55,7 @@ body {
     padding: 0.5rem 1.5rem;
     font-weight: 500;
     transition: background-color 0.3s ease-in-out;
+    text-align: center;
 }
 
 .button:hover {
@@ -50,11 +68,50 @@ body {
 }
 
 .button-primary:hover {
-    background-color: color-mix(in oklch, var(--color-primary) 75%, black); /* make --color-primary 25% darker */
+    background-color: var(--color-primary-dark)
 }
 
 .button-primary:active {
-    background-color: color-mix(in oklch, var(--color-primary) 75%, white); /* make --color-primary 25% lighter */
+    background-color: var(--color-primary-light)
+}
+
+.button-secondary {
+    background-color: var(--color-gray);
+    color: white;
+}
+
+.button-secondary:hover {
+    background-color: var(--color-gray-dark)
+}
+
+.button-secondary:active {
+    background-color: var(--color-gray-light)
+}
+
+.button-green {
+    background-color: var(--color-green);
+    color: white;
+}
+
+.button-green:hover {
+    background-color: var(--color-green-dark)
+}
+
+.button-green:active {
+    background-color: var(--color-green-light)
+}
+
+.button-red {
+    background-color: var(--color-red);
+    color: white;
+}
+
+.button-red:hover {
+    background-color: var(--color-red-dark)
+}
+
+.button-red:active {
+    background-color: var(--color-red-light)
 }
 
 .button-white {
@@ -75,23 +132,23 @@ body {
 }
 
 .button-transparent-primary:hover {
-    color: color-mix(in oklch, var(--color-primary) 75%, black); /* make --color-primary 25% darker */
+    color: var(--color-primary-dark)
 }
 
 .button-transparent-primary:active {
-    color: color-mix(in oklch, var(--color-primary) 75%, white); /* make --color-primary 25% lighter */
+    color: var(--color-primary-light)
 }
 
 .button-transparent-red {
-    color: var(--bs-danger);
+    color: var(--color-red);
 }
 
 .button-transparent-red:hover {
-    color: color-mix(in oklch, var(--bs-danger) 75%, black); /* make --color-primary 25% darker */
+    color: var(--color-red-dark);
 }
 
 .button-transparent-red:active {
-    color: color-mix(in oklch, var(--bs-danger) 75%, white); /* make --color-primary 25% lighter */
+    color: var(--color-red-light);
 }
 
 .button-outline-primary {
@@ -129,7 +186,7 @@ body {
     display: flex;
     flex-direction: row;
     border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--color-card-border);
     background-color: white;
     padding: 24px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -160,7 +217,7 @@ body {
 
 .room-badge {
     border-radius: 9999px;
-    background-color: #e5e7eb;
+    background-color: var(--color-card-border);
     padding: 4px 8px;
     margin: 6px;
     display: inline-block;
@@ -187,17 +244,8 @@ h1, h2, h3, h4, h5 {
     color: var(--color-text-dark);
 }
 
-.submit-button {
-    background-color: #193CB8FF;
-    border: #193CB8FF;
-}
-
-.submit-button:hover {
-    background-color: color-mix(in oklch, var(--color-primary) 75%, black);
-}
-
 .modal-header {
-    background-color: #193CB8FF;
+    background-color: var(--color-primary);
 }
 
 .modal-title {

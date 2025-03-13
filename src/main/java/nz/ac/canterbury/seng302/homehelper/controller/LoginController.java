@@ -48,6 +48,7 @@ public class LoginController {
     public String loginPage(Model model) {
         logger.info("GET /login");
         model.addAttribute("user", new User());
+        model.addAttribute("activeLink", "login");
         return "login";
     }
 
@@ -79,7 +80,7 @@ public class LoginController {
     public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException, InvalidKeySpecException, NoSuchAlgorithmException {
         logger.info("POST /do_login - Email: {}, Password: {}", user.getEmail(), user.getPassword());
         try {
-            userService.validateUserForLogin(user);
+            userService.validateUserForSignIn(user);
             Authentication authRequest = UsernamePasswordAuthenticationToken.unauthenticated(user.getEmail(), user.getPassword());
             Authentication authResponse = authManager.authenticate(authRequest);
 

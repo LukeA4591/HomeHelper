@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
-    private UserService userService;
+    private final UserService userService;
 
 
     /**
@@ -42,6 +42,7 @@ public class RegisterController {
     public String registerPage(Model model) {
         logger.info("GET /register");
         model.addAttribute("user", new User());
+        model.addAttribute("activeLink", "register");
         return "register";
     }
 

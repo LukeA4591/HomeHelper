@@ -1,18 +1,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Home Helper Sign In User</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+    <th:block th:include="fragments/generalHeadersFragment.html :: headers">
+    </th:block>
 </head>
-<body>
-<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
-        <span class="navbar-brand mb-0 h1">Home Helper</span>
-    </div>
-</nav>
-
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment.html :: headerTemplate(activeLink=${activeLink})}"> </nav>
 <div class="container mt-5">
     <div class="jumbotron text-center">
         <h4 class="display-4">Home Helper</h4>

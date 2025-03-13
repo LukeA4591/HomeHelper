@@ -103,7 +103,7 @@ public class UserService {
      * @throws InvalidKeySpecException thrown due to a hashing issue
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public void validateUserForLogin(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
         String emailCheck = userUtil.validateEmail(user.getEmail());
         if (!emailCheck.equals("Success")) {
             throw new IllegalArgumentException(emailCheck);

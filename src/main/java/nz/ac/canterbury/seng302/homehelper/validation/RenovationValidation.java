@@ -29,24 +29,22 @@ public class RenovationValidation {
     public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
 
     /**
-     * Adds error messages to a list of errors to validate if a room name is too long, empty, or contains
-     * characters that are not a space or alphanumeric
+     * Returns an error message if the room name is not valid.
      *
      * @param roomName name of the room
      * @param renovation renovation that the room is being added to.
      */
     public static String validateRoomName(String roomName, Renovation renovation) {
-        List<String> errors = new ArrayList<>();
         if (roomName.isEmpty()) {
-            errors.add(ROOM_NAME_EMPTY_MESSAGE);
+            return ROOM_NAME_EMPTY_MESSAGE;
         }
         if (!isNameValid(roomName)) {
-            errors.add(ROOM_NAME_INVALID_MESSAGE);
+            return ROOM_NAME_INVALID_MESSAGE;
         }
         if (renovation.getRooms().stream().anyMatch(room -> room.getName().equalsIgnoreCase(roomName))) {
-            errors.add(ROOM_NAME_NOT_UNIQUE_MESSAGE);
+            return ROOM_NAME_NOT_UNIQUE_MESSAGE;
         }
-        return String.join("\n", errors);
+        return "";
     }
 
     /**
@@ -56,13 +54,11 @@ public class RenovationValidation {
      * @return a string containing the error message
      */
     public static String validateRenovationDescription(String renovationDescription) {
-        List<String> errors = new ArrayList<>();
         if (renovationDescription.length() > RENOVATION_DESCRIPTION_CHAR_LIMIT ) {
-            errors.add(RENOVATION_DESCRIPTION_TOO_LONG);
+            return RENOVATION_DESCRIPTION_TOO_LONG;
         }
-        return String.join("\n", errors );
+        return "";
     }
-
 
     /**
      * Returns an error message if the renovation record name is not valid (too long)
@@ -73,16 +69,14 @@ public class RenovationValidation {
      * @return a string containing the error message
      */
     public static String validateRenovationName(RenovationRepository renovationRepository, String renovationName, long renovationId) {
-        List<String> errors = new ArrayList<>();
-
         if (renovationName == null || renovationName.trim().isEmpty())  {
-            errors.add(RENOVATION_NAME_EMPTY_MESSAGE);
+            return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
-            errors.add(RENOVATION_NAME_INVALID_MESSAGE);
+            return RENOVATION_NAME_INVALID_MESSAGE;
         } else if (renovationRepository.findByName(renovationName.trim().replaceAll("\s\s+", " "))
                 .filter(r -> r.getId() != renovationId).isPresent()) {
-            errors.add(RENOVATION_NAME_NOT_UNIQUE_MESSAGE);
+            return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         }
-        return String.join("\n", errors);
+        return "";
     }
 }

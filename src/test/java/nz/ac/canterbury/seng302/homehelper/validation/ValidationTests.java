@@ -23,7 +23,7 @@ public class ValidationTests {
 
     @Test
     void testValidNameWithAllAllowedPunctuation() {
-        assertTrue(Validation.isNameValid(" .,-'"));
+        assertTrue(Validation.isNameValid(". ,-'"));
     }
 
     @Test
@@ -32,7 +32,7 @@ public class ValidationTests {
     }
 
     @Test
-    void testNameWithExcessiveSpaces() {
+    void testValidNameWithExcessiveSpaces() {
         assertTrue(Validation.isNameValid("John   Doe"));
     }
 

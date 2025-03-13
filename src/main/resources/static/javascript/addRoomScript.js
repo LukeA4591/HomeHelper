@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function getRoomNameErrors() {
         let errors = [];
-        const regex = /^[A-Za-z0-9 .'-]+$/
+        const regex = /^[\p{L}\p{N} .,'-]+$/u;
         const existingRooms = Array.from(document.querySelectorAll('input[name="roomName\\[\\]"]'));
 
         for (let i = 1; i < existingRooms.length; i++) {

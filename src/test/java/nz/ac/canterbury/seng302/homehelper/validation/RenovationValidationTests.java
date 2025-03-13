@@ -245,4 +245,44 @@ public class RenovationValidationTests {
         String errors = RenovationValidation.validateRoomName("Room 3", renovation);
         assertEquals("", errors);
     }
+
+    /* invalid renovation description */
+    @Test
+    void testInvalid_renovationDescription_oneCharTooLong() {
+        // description with 1 more character than the limit
+        String description = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT + 1);
+        String error = RenovationValidation.validateRenovationDescription(description);
+        assertEquals(RenovationValidation.RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE, error);
+    }
+
+    @Test
+    void testInvalid_renovationDescription_twiceCharTooLong() {
+        // description with 1 more character than the limit
+        String description = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT * 2);
+        String error = RenovationValidation.validateRenovationDescription(description);
+        assertEquals(RenovationValidation.RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE, error);
+    }
+
+    /* valid renovation description */
+    @Test
+    void testValid_renovationDescription_empty() {
+        String error = RenovationValidation.validateRenovationDescription("");
+        assertEquals("", error);
+    }
+
+    @Test
+    void testValid_renovationDescription_exactLimit() {
+        // description with number characters that match the limit
+        String description = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT);
+        String error = RenovationValidation.validateRenovationDescription(description);
+        assertEquals("", error);
+    }
+
+    @Test
+    void testValid_renovationDescription_halfLimit() {
+        // description with number characters that match the limit
+        String description = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT / 2);
+        String error = RenovationValidation.validateRenovationDescription(description);
+        assertEquals("", error);
+    }
 }

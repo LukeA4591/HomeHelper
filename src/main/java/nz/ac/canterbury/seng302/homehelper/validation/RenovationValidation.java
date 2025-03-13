@@ -21,7 +21,7 @@ public class RenovationValidation {
     public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
     public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record room name is not unique";
     public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
-    public static final String RENOVATION_DESCRIPTION_TOO_LONG = "Renovation record description must be " + RENOVATION_DESCRIPTION_CHAR_LIMIT + " characters or less";
+    public static final String RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE = "Renovation record description must be " + RENOVATION_DESCRIPTION_CHAR_LIMIT + " characters or less";
 
     /* Room validation messages as per acceptance criteria */
     public static final String ROOM_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
@@ -55,7 +55,7 @@ public class RenovationValidation {
      */
     public static String validateRenovationDescription(String renovationDescription) {
         if (renovationDescription.length() > RENOVATION_DESCRIPTION_CHAR_LIMIT ) {
-            return RENOVATION_DESCRIPTION_TOO_LONG;
+            return RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE;
         }
         return "";
     }

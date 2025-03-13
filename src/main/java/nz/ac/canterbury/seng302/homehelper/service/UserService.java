@@ -15,8 +15,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
-import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -28,6 +29,7 @@ public class UserService {
     private final PasswordUtil passwordUtil;
 
     private UserUtil userUtil;
+
 
     @Autowired
     public UserService(UserRepository userRepository) {
@@ -73,7 +75,27 @@ public class UserService {
             logger.error("Error during auto-login: {}", e.getMessage(), e);
         }
         plaintextPassword = null;
+
+        user.setDate(LocalDateTime.now());
         return userRepository.save(user);
+    }
+
+    public void validateUserForLogin(User user) throws InvalidKeySpecException, NoSuchAlgorithmException {
+        String emailCheck = userUtil.validateEmail(user.getEmail());
+        if (!emailCheck.equals("Success")) {
+            throw new IllegalArgumentException(emailCheck);
+        }
+
+        if (!checkUserExists(user.getEmail())) {
+            throw new IllegalArgumentException("The email address is unknown, or the password is invalid.");
+        }
+        User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
+        String hash = userFromDB.getPassword();
+        byte[] salt = passwordUtil.getSalt(hash);
+        String newHash = passwordUtil.hashPasswordWithSalt(user.getPassword(), salt);
+        if (!Objects.equals(hash, newHash)) {
+            throw new IllegalArgumentException("The email address is unknown, or the password is invalid.");
+        }
     }
 
     public Boolean checkUserExists(String email) throws IllegalArgumentException {
@@ -85,4 +107,6 @@ public class UserService {
         List<User> users =  userRepository.findByEmail(email);
         return users.isEmpty() ? null : users.get(0);
     }
+
+
 }

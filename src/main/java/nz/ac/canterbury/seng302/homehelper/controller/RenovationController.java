@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
@@ -114,6 +115,7 @@ public class RenovationController {
         roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
         model.addAttribute("roomNames", roomNames);
         model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+        model.addAttribute("tasks", renovation.getTasks());
 
         return "individualRenovation";
     }

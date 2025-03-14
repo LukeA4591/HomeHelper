@@ -262,3 +262,8 @@ h1, h2, h3, h4, h5 {
     text-align: end;
     color: oklch(0.708 0 0);
 }
+
+.task-form-header {
+    text-align: center;
+    padding: 10px;
+}

@@ -1,5 +1,5 @@
 <script src="../../static/javascript/submitFocus.js"></script>
-<div th:fragment="createRenovationForm(invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames, renovationId)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
+<div th:fragment="createRenovationForm(existingRenovation, invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
@@ -7,7 +7,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form th:action="@{/myRenovations}" method="post">
+                <form th:action="${existingRenovation == null} ? '/myRenovations' : '/myRenovations/' + ${existingRenovation.id}" method="post">
                     <div class="mb-3">
                         <label for="nameInput" class="form-label">Name</label>
                         <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
@@ -45,7 +45,7 @@
 
                     <div class="modal-footer px-0">
                         <button type="button" class="button button-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button id="submit-button" type="submit" class="button button-primary submit-button" autofocus>Submit</button>
+                        <button id="submit-button" type="submit" class="button button-primary submit-button" autofocus th:text="${existingRenovation == null} ? 'Create' : 'Submit'"></button>
                     </div>
                 </form>
             </div>

@@ -27,11 +27,11 @@ document.addEventListener("DOMContentLoaded", () => {
 const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
-    if (invalidRenovationRecordDetails) {
-        for (let i = 1; i < roomNames.length; i++) {
-            addRoomElement(roomNames[i], roomErrorMessages[i])
-        }
+    for (let i = 1; i < roomNames.length; i++) {
+        addRoomElement(roomNames[i], roomErrorMessages[i])
+    }
 
+    if (invalidRenovationRecordDetails) {
         const modalElement = document.getElementById('renovationForm');
         modalElement.classList.remove('fade');
 
@@ -92,7 +92,9 @@ const addRoomElement = (roomName, errorMessage) => {
  * @param container - The room element to be removed.
  */
 const removeRoom = (container) => {
-    container.remove();
+    console.log("removed")
+    console.log(container);
+    addedRoomsContainer.removeChild(container);
 }
 
 /**

@@ -16,10 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Optional;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /**
  * Controller for renovation form
@@ -112,6 +109,7 @@ public class RenovationController {
         List<String> roomNames = new ArrayList<>();
         roomNames.add("");
         roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+        logger.info(Arrays.toString(roomNames.toArray()));
         model.addAttribute("roomNames", roomNames);
         model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
 

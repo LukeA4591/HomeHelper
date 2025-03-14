@@ -78,7 +78,7 @@ public class UserService {
         user.setRetypePassword(password);
         user.grantAuthority("ROLE_USER");
         plaintextPassword = null;
-        user.setDate(LocalDateTime.now());
+        user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
 

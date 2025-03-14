@@ -95,7 +95,7 @@ public class User {
 
     public void setPassword(String password) {this.password = password;}
 
-    public void setDate(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
 
     public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
 
@@ -115,7 +115,7 @@ public class User {
         return password;
     }
 
-    public LocalDateTime getDate() { return createdTimestamp; }
+    public LocalDateTime getCreatedTimestamp() { return createdTimestamp; }
 
     public String getRetypePassword() {
         return retypePassword;

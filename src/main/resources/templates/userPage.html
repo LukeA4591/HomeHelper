@@ -24,13 +24,13 @@
 
     <div class="jumbotron text-left col-lg-6 mx-auto">
         <p class="lead">
-            <b>First Name:</b> <span th:text="${fname}">Not Found</span>
+            <b>First Name:</b> <span th:text="${user.fname}">Not Found</span>
             <br />
-            <b>Last Name:</b> <span th:text="${lname}">Not Found</span>
+            <b>Last Name:</b> <span th:text="${user.lname}">Not Found</span>
             <br />
-            <b>Email:</b> <span th:text="${email}">Not Found</span>
+            <b>Email:</b> <span th:text="${user.email}">Not Found</span>
             <br />
-            <b>Creation Date:</b> <span th:text="${date}">Not Found</span>
+            <b>Creation Date:</b> <span th:text="${user.createdTimestamp}">Not Found</span>
         </p>
         <span th:text="${error}"></span>
     </div>

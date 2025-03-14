@@ -50,18 +50,13 @@
                 <!-- Form footer -->
                 <div class="row justify-content-center mt-5">
                     <div class="col-10 d-flex justify-content-between">
-                        <button type="button" class="button button-secondary mx-2" onclick="returnToMyRenovation()">Cancel</button>
+                        <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" type="button" class="button button-secondary mx-2">Cancel</a>
                         <button id="submitButton" type="submit" class="button button-primary submit-button mx-2" autofocus>Create</button>
                     </div>
                 </div>
             </form>
 
     </body>
-    <script>
-        function returnToMyRenovation() {
-            window.location.replace("/myRenovations");
-        }
-    </script>
     <script th:src="@{/javascript/charCounter.js}"></script>
 
 

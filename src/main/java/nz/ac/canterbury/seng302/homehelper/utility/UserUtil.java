@@ -61,14 +61,14 @@ public class UserUtil {
         if (name.length() > 64) {
             return position + " name must be 64 characters long or less";
         }
-        if (name.length() < 1) {
+        if (name.isEmpty()) {
             return position + " name cannot be empty";
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
         int whiteCount = 0;
         for (int i=0; i < name.length(); i++) {
             if (!Character.isLetter(name.charAt(i)) && !Character.isWhitespace(name.charAt(i))
-                    && name.charAt(i) != "-".charAt(0) && name.charAt(i) != "'".charAt(0)) {
+                    && name.charAt(i) != '-' && name.charAt(i) != '\'') {
                 return position + " name must only include letters, spaces, hyphens, or apostrophes";
             }
             if (Character.isWhitespace(name.charAt(i))) {

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 /**
  * Entity class representing a room object.
@@ -17,6 +18,10 @@ public class Room {
     @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
+
+    @ManyToMany
+    @JoinColumn(name = "task_id")
+    private List<Task> tasks;
 
     /**
      * JPA required no-args constructor
@@ -65,6 +70,22 @@ public class Room {
         this.renovation = renovation;
         if (renovation != null && !renovation.getRooms().contains(this)) {
             renovation.addRoom(this);
+        }
+    }
+
+    /**
+     * Gets the tasks that this room is associated with
+     * @return the list of tasks
+     */
+    public List<Task> getTasks() {return tasks;}
+
+    /**
+     * Adds a new task to this room
+     * @param task the task to add
+     */
+    public void addTask(Task task) {
+        if (!tasks.contains(task)) {
+            tasks.add(task);
         }
     }
 

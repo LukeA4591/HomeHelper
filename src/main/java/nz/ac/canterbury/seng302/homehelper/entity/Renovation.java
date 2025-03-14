@@ -118,6 +118,23 @@ public class Renovation {
         }
     }
 
+    /**
+     * Gets the tasks included in this renovation.
+     * @return A list of tasks
+     */
+    public List<Task> getTasks() {return tasks;}
+
+    /**
+     * Adds a new task to this renovation
+     * @param task the task to add.
+     */
+    public void addTask(Task task) {
+        if (!tasks.contains(task)) {
+            tasks.add(task);
+            task.setRenovation(this);
+        }
+    }
+
     @Override
     public String toString() {
         return "Renovation{" +

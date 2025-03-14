@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class TaskController {
@@ -18,6 +19,11 @@ public class TaskController {
     public String getTemplate(Model model) {
         logger.info("GET /taskForm");
         model.addAttribute("activeLink", "My Renovations");
+        return "taskForm";
+    }
+    @PostMapping("/task")
+    public String getTask(Model model) {
+        logger.info("SUBMITTED");
         return "taskForm";
     }
 }

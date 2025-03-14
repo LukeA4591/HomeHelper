@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.ServletException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -52,8 +53,15 @@ public class LoginController {
         return "login";
     }
 
-    @Autowired
-    private AuthenticationManager authManager;
+    @GetMapping("/logout")
+    public String logoutPage(Model model, HttpServletRequest request) {
+        try {
+            request.logout();
+        } catch (ServletException e) {
+            throw new RuntimeException(e);
+        }
+        return "redirect:/login";
+    }
 
     /**
      * Log in and authenticate the user OR reject login if credentials are invalid
@@ -61,43 +69,21 @@ public class LoginController {
      * @param model          Model
      * @param request        HTTP request object
      * @return               Either remain on login page or redirect to main page
-     * @throws SQLException
      */
     @PostMapping("/do_login")
     public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException, InvalidKeySpecException, NoSuchAlgorithmException {
         logger.info("POST /do_login - Email: {}, Password: {}", user.getEmail(), user.getPassword());
+
         try {
             userService.validateUserForSignIn(user);
-            Authentication authRequest = UsernamePasswordAuthenticationToken.unauthenticated(user.getEmail(), user.getPassword());
-            Authentication authResponse = authManager.authenticate(authRequest);
-
-            if (authResponse.isAuthenticated()) {
-
-                // Reference: https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html
-                // https://www.baeldung.com/manually-set-user-authentication-spring-security
-                // I have no idea how this works honestly
-                SecurityContext securityContext = SecurityContextHolder.getContext();
-                securityContext.setAuthentication(authResponse);
-                SecurityContextHolderStrategy strategy = SecurityContextHolder.getContextHolderStrategy();
-                strategy.setContext(securityContext);
-                HttpSession session = request.getSession(true);
-                session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
-
-                logger.info(authResponse.getPrincipal().toString());
-                // User logged in
-                return "redirect:/home"; //TODO change to correct url
-            } else {
-                //Probably not the best thing to do because it doesn't tell user what is wrong
-                return "redirect:/login";
-            }
+            request.login(user.getEmail(), user.getPassword());
         } catch (IllegalArgumentException e) {
-            model.addAttribute("registerError", e.getMessage());
+            model.addAttribute("loginMessage", e.getMessage());
             return "login";
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (ServletException e) {
             throw new RuntimeException(e);
         }
+        return "redirect:/home"; //TODO change to correct url
     }
 
 }

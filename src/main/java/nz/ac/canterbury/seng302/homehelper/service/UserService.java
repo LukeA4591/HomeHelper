@@ -1,17 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
-import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -33,7 +29,7 @@ public class UserService {
 
     private final PasswordUtil passwordUtil;
 
-    private UserUtil userUtil;
+    private UserValidation userValidation;
 
     /**
      * Constructs a {@code UserService} with the user repository
@@ -42,7 +38,7 @@ public class UserService {
     @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.userUtil = new UserUtil();
+        this.userValidation = new UserValidation();
         this.passwordUtil = new PasswordUtil();
     }
 
@@ -55,9 +51,9 @@ public class UserService {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
-        String fNameCheck = userUtil.validateName(user.getFname(), "First");
-        String lNameCheck = userUtil.validateName(user.getLname(), "Last");
-        String emailCheck = userUtil.validateEmail(user.getEmail());
+        String fNameCheck = userValidation.validateName(user.getFname(), "First");
+        String lNameCheck = userValidation.validateName(user.getLname(), "Last");
+        String emailCheck = userValidation.validateEmail(user.getEmail());
         if (!fNameCheck.equals("Success")) {
             throw new IllegalArgumentException(fNameCheck);
         }
@@ -70,10 +66,10 @@ public class UserService {
         if (checkUserExists(user.getEmail())) {
             throw new IllegalArgumentException("This email address is already in use.");
         }
-        if (!userUtil.validatePasswordStrength(user.getPassword())) {
+        if (!userValidation.validatePasswordStrength(user.getPassword())) {
             throw new IllegalArgumentException("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         }
-        if (!userUtil.validatePasswordMatch(user.getPassword(), user.getRetypePassword())) {
+        if (!userValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword())) {
             throw new IllegalArgumentException("Passwords do not match.");
         }
         String plaintextPassword = user.getPassword();
@@ -81,17 +77,7 @@ public class UserService {
         user.setPassword(password);
         user.setRetypePassword(password);
         user.grantAuthority("ROLE_USER");
-        try {
-            userUtil.authenticateUser(user, plaintextPassword);
-            // The HttpServlet idea was GPT'd
-            // Ensures the authentication persists throughout the session
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
-            request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-        } catch (Exception e) {
-            logger.error("Error during auto-login: {}", e.getMessage(), e);
-        }
         plaintextPassword = null;
-
         user.setDate(LocalDateTime.now());
         return userRepository.save(user);
     }
@@ -104,7 +90,7 @@ public class UserService {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
-        String emailCheck = userUtil.validateEmail(user.getEmail());
+        String emailCheck = userValidation.validateEmail(user.getEmail());
         if (!emailCheck.equals("Success")) {
             throw new IllegalArgumentException(emailCheck);
         }

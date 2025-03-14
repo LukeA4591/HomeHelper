@@ -1,6 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +19,13 @@ public class VerificationController {
     Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
     private final UserService userService;
+    private final VerificationEmailService verificationEmailService;
 
     @Autowired
-    public VerificationController(UserService userService) {
+    public VerificationController(UserService userService, VerificationEmailService verificationEmailService) {
         this.userService = userService;
+        this.verificationEmailService = verificationEmailService;
+
     }
 
     /**
@@ -25,9 +33,15 @@ public class VerificationController {
      * @return verification page
      */
     @GetMapping("/verificationPage")
-    public String verificationPage() {
+    public String verificationPage(Model model) {
         logger.info("GET /verification");
+
+        // Get authenticated user's email
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getPrincipal().toString();
+        verificationEmailService.sendVerificationEmail(email);
+        model.addAttribute("email", email);
+
         return "verificationPage";
     }
-
 }

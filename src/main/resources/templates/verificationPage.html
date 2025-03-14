@@ -7,10 +7,12 @@
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
 <div class="container mt-5">
-    <label>A verification code has been sent to your email</label>
+    <h4>A verification code has been sent to your email at </h4><h4 th:text="${email}">Email Not Found</h4>
+    <br>
     <form th:action="@{/verification}" method="post">
         <label for="VerificationCode">Enter your code</label>
         <input type="text" class="form-control" id="VerificationCode" aria-describedby="emailHelp">
+    </form>
 </div>
 </body>
 </html>

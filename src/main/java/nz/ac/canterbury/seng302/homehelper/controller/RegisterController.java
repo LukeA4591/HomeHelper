@@ -5,6 +5,8 @@ import java.security.spec.InvalidKeySpecException;
 import java.sql.SQLException;
 
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.slf4j.Logger;
@@ -54,16 +56,21 @@ public class RegisterController {
      * @throws SQLException if database adding fails
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, Model model) throws SQLException {
+    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException {
         logger.info("POST /register");
 
         try {
+            String password = user.getPassword();
             userService.addUser(user);
-            return "redirect:/login"; //TODO Change to user page once imported
+
+            request.login(user.getEmail(), password);
+            logger.info(String.valueOf(request.getUserPrincipal()));
+            return "redirect:/userPage"; //TODO Change to user page once imported
         } catch (IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
+        } catch (InvalidKeySpecException | NoSuchAlgorithmException | ServletException e) {
+            e.printStackTrace();
             throw new RuntimeException(e);
         }
     }

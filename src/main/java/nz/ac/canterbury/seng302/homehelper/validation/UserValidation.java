@@ -1,54 +1,13 @@
-package nz.ac.canterbury.seng302.homehelper.utility;
+package nz.ac.canterbury.seng302.homehelper.validation;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class UserUtil {
-    Logger logger = LoggerFactory.getLogger(UserUtil.class);
-
-    private AuthenticationManager authenticationManager;
-
-
-    /**
-     * Authenticates the user
-     * IntelliJ did basically everything after typing "UsernamePasswordAuthenticationToken"
-     * @param user the user being authenticated
-     */
-    public void authenticateUser(User user, String plaintextPassword) throws NoSuchAlgorithmException, InvalidKeySpecException {
-        logger.info("Starting authentication for user: {}", user.getEmail()); // log before the authentication
-        // Makes AuthToken with the plaintext so it can be passed into CustomAuthenticationProvider
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(user.getEmail(), plaintextPassword);
-
-        plaintextPassword = null; // Making sure plaintext is removed from program
-        Authentication authenticatedUser = authenticationManager.authenticate(token);
-
-        if (authenticatedUser != null) {
-            logger.info("User authenticated successfully: {}", authenticatedUser.getName()); // log after successful authentication
-        } else {
-            logger.error("Authentication failed for user: {}", user.getEmail()); // log if authentication fails
-        }
-
-        SecurityContextHolder.getContext().setAuthentication(authenticatedUser);
-
-        if (SecurityContextHolder.getContext().getAuthentication() != null) {
-            logger.info("User authenticated and set in SecurityContext: {}", SecurityContextHolder.getContext().getAuthentication().getName());
-        } else {
-            logger.error("User authenticated and not set in SecurityContext: {}", SecurityContextHolder.getContext().getAuthentication().getName());
-        }
-
-    }
+public class UserValidation {
+    Logger logger = LoggerFactory.getLogger(UserValidation.class);
 
     /**
      * Check validity of submitted name
@@ -61,14 +20,14 @@ public class UserUtil {
         if (name.length() > 64) {
             return position + " name must be 64 characters long or less";
         }
-        if (name.length() < 1) {
+        if (name.isEmpty()) {
             return position + " name cannot be empty";
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
         int whiteCount = 0;
         for (int i=0; i < name.length(); i++) {
             if (!Character.isLetter(name.charAt(i)) && !Character.isWhitespace(name.charAt(i))
-                    && name.charAt(i) != "-".charAt(0) && name.charAt(i) != "'".charAt(0)) {
+                    && name.charAt(i) != '-' && name.charAt(i) != '\'') {
                 return position + " name must only include letters, spaces, hyphens, or apostrophes";
             }
             if (Character.isWhitespace(name.charAt(i))) {

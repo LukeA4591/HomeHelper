@@ -52,19 +52,6 @@ public class LoginController {
         return "login";
     }
 
-    /**
-     * Duplicate from RegisterController
-     * Validate email format (must be of form "name@domain.tld"); must not be an empty string
-     * @param email     Email string to validate
-     * @return          Boolean result of evaluation
-     */
-    public boolean validateEmail(String email) {
-        // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{1,}$", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = regex.matcher(email);
-        return matcher.matches();
-    }
-
     @Autowired
     private AuthenticationManager authManager;
 

@@ -23,6 +23,9 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Room> rooms = new ArrayList<>();
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Task> tasks = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -112,6 +115,23 @@ public class Renovation {
         if (rooms.contains(room)) {
             rooms.remove(room);
             room.setRenovation(null);
+        }
+    }
+
+    /**
+     * Gets the tasks included in this renovation.
+     * @return A list of tasks
+     */
+    public List<Task> getTasks() {return tasks;}
+
+    /**
+     * Adds a new task to this renovation
+     * @param task the task to add.
+     */
+    public void addTask(Task task) {
+        if (!tasks.contains(task)) {
+            tasks.add(task);
+            task.setRenovation(this);
         }
     }
 

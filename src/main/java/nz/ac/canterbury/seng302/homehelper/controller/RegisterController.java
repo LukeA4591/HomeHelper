@@ -65,7 +65,7 @@ public class RegisterController {
 
             request.login(user.getEmail(), password);
             logger.info(String.valueOf(request.getUserPrincipal()));
-            return "redirect:/userPage"; //TODO Change to user page once imported
+            return "redirect:/verificationPage";
         } catch (IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";

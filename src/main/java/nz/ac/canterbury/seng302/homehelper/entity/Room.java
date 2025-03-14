@@ -20,7 +20,10 @@ public class Room {
     private Renovation renovation;
 
     @ManyToMany
-    @JoinColumn(name = "task_id")
+    @JoinTable(
+            name="task_room",
+            joinColumns = @JoinColumn(name = "room_id"),
+            inverseJoinColumns = @JoinColumn(name = "task_id"))
     private List<Task> tasks;
 
     /**

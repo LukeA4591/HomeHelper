@@ -193,4 +193,13 @@ public class RenovationController {
         model.addAttribute("activeLink", "My Renovations");
         return "redirect:/myRenovations";
     }
+
+    /**
+     * Gets form to be displayed
+     * @return thymeleaf taskForm
+     */
+    @GetMapping("/myRenovations/{id}/taskForm")
+    public String getTaskForm(@PathVariable String id) {
+        return "taskForm";
+    }
 }

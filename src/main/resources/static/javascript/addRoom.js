@@ -1,4 +1,8 @@
-let renovationForm, addRoomButton, roomNameInput, errorMessageLabel, addedRoomsContainer;
+let renovationForm,
+    addRoomButton,
+    roomNameInput,
+    errorMessageLabel,
+    addedRoomsContainer;
 
 document.addEventListener("DOMContentLoaded", () => {
     renovationForm = document.getElementById("renovationForm");
@@ -16,6 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
     init();
 })
 
+/**
+ * Initialises the create renovation form if the invalidRenovationRecordDetails value is true. If so,
+ * it will display all the rooms and the corresponding error messages.
+ */
 const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
@@ -37,6 +45,11 @@ const init = () => {
     renovationForm.addEventListener('hidden.bs.modal', () => resetForm());
 }
 
+/**
+ * Handles validating a room name from the room name input. If a room name contains a validation
+ * error, it will display the error to the user, otherwise it will add the room element to the
+ * renovation room.
+ */
 const addRoom = () => {
     const roomName = roomNameInput.value;
     const errorMessage = getRoomNameErrors(roomName);
@@ -49,6 +62,12 @@ const addRoom = () => {
     addRoomElement(roomName, undefined);
 }
 
+/**
+ * Handles adding a room element to the form. The add room template is cloned and the name and error
+ * messages are displayed. The cloned room template is added to the room's container.
+ * @param roomName - The room name to be added.
+ * @param errorMessage - The validation error message for a room name.
+ */
 const addRoomElement = (roomName, errorMessage) => {
     // find the template (defined in /templates/fragments/addedRenovationRoomFragment.html) then clone it
     const template = document.getElementById("addedRoomTemplate");
@@ -68,6 +87,10 @@ const addRoomElement = (roomName, errorMessage) => {
     addedRoomsContainer.appendChild(container);
 }
 
+/**
+ * Removes a room element from the form.
+ * @param container - The room element to be removed.
+ */
 const removeRoom = (container) => {
     container.remove();
 }
@@ -94,7 +117,6 @@ const clearError = () => {
  * @returns An error message if validation fails, otherwise an empty string.
  */
 const getRoomNameErrors = (roomName) => {
-    const errors = [];
     const regex = /^[A-Za-z0-9 .'-]+$/
     const existingRooms = Array.from(addedRoomsContainer.querySelectorAll('.room-input'));
 
@@ -103,14 +125,16 @@ const getRoomNameErrors = (roomName) => {
     roomName = roomName.trim().toLowerCase();
 
     if (existingRooms.some((existingRoomName) => existingRoomName.value.trim().toLowerCase() === roomName)) {
-        errors.push("Renovation record room name is not unique");
+        return "Renovation record room name is not unique";
     }
     if (!regex.test(roomNameInput.value)) {
-        errors.push("Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }
-    return errors.length > 0 ? errors.join("\n") : undefined
 }
 
+/**
+ * Resets the form by clearing all the error messages, input values, and the character counter.
+ */
 const resetForm = () => {
     renovationForm.querySelectorAll('.alert-danger')
         .forEach((error) => error.style.display = 'none');

@@ -208,4 +208,18 @@ public class RenovationController {
                 model.addAttribute("renovation", renovation);
         return "taskForm";
     }
+    /**
+     * Saves task to a renovation
+     */
+    @PostMapping("/myRenovations/{id}/taskForm")
+    public String submitTaskForm(@PathVariable(name = "id") long id,
+                                 @RequestParam(name = "taskName") String name,
+                                 @RequestParam(name = "taskDescription") String description,
+                                 Model model) {
+        Task task = new Task(renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found")), name, description);
+        return "redirect:/myRenovations/{id}";
+
+    }
 }

@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -46,7 +47,6 @@ public class UserPageController {
         // Get authenticated user's details
         // User user = getUser(model, request);
         try {
-            logger.info(model.getAttribute("date").toString());
             model.addAttribute("formattedDate", formatDate(model.getAttribute("date").toString().substring(0, 10)));
         } catch (NullPointerException e){
             model.addAttribute("formattedDate", "Error formatting date");
@@ -59,6 +59,7 @@ public class UserPageController {
         User user = userService.findUserByEmail(email);
         model.addAttribute("fname", user.getFname());
         model.addAttribute("lname", user.getLname());
+        model.addAttribute("image", user.getImage());
         model.addAttribute("email", email);
         model.addAttribute("date", formatDate(user.getDate().toString()));
         return user;

@@ -27,6 +27,9 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column //(nullable = false)
+    private String image = "images/PlaceholderIcon.png";
+
     @Column
     private LocalDateTime createdTimestamp;
 
@@ -58,6 +61,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.retypePassword = retypePassword;
+        this.image = "images/PlaceholderIcon.png";
         userRoles = new ArrayList<>();
     }
 
@@ -99,6 +103,8 @@ public class User {
 
     public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
 
+    public void setImage(String image) { this.image = image; }
+
     public String getFname() {
         return fname;
     }
@@ -120,5 +126,7 @@ public class User {
     public String getRetypePassword() {
         return retypePassword;
     }
+
+    public String getImage() { return image; }
 
 }

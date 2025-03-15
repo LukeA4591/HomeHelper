@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import org.slf4j.LoggerFactory;
@@ -38,21 +39,28 @@ public class UserPageController {
         return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
     }
 
-    /**
-     * GETs initial user page
-     * @return user page
-     */
     @GetMapping("/userPage")
-    public String userPage(Model model) {
+    public String userPage(Model model, HttpServletRequest request) {
         logger.info("GET /userPage");
-        // Get authenticated user's email
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getPrincipal().toString();
+
+        // Get authenticated user's details
+        // User user = getUser(model, request);
+        try {
+            logger.info(model.getAttribute("date").toString());
+            model.addAttribute("formattedDate", formatDate(model.getAttribute("date").toString().substring(0, 10)));
+        } catch (NullPointerException e){
+            model.addAttribute("formattedDate", "Error formatting date");
+        }
+        return "userPage";
+    }
+
+    public User getUser(Model model, HttpServletRequest request) {
+        String email = request.getUserPrincipal().getName();
         User user = userService.findUserByEmail(email);
         model.addAttribute("fname", user.getFname());
         model.addAttribute("lname", user.getLname());
         model.addAttribute("email", email);
         model.addAttribute("date", formatDate(user.getDate().toString()));
-        return "userPage";
+        return user;
     }
 }

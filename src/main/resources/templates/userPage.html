@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <title>Home Helper User Page</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
-<body>
-<!-- Reference: https://www.baeldung.com/spring-thymeleaf-user-info -->
+<body style="padding-top:70px">
+    <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
 
-<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
-        <span class="navbar-brand mb-0 h1">Profile Page</span>
-        <!-- <span class="navbar-text">User: idk</span> -->
-    </div>
+    <div class="container mt-5">
+        <div class="jumbotron text-center">
+            <h4 class="display-4">User Profile</h4>
+            <img th:src="@{images/PlaceholderIcon.png}" width="200" height="200" style="border-radius: 50%" alt="User Icon">
+        </div>
 
-</nav>
+        <hr class="w-50 mx-auto" />
+        
+        <div class="jumbotron text-left col-lg-6 mx-auto">
+            <!-- The old way: <b>First Name:</b> <span th:text="${fname}"></span>
+                 "fname" then needs to be added in UserPageController: model.addAttribute("fname", user.getFname()); -->
+            <!-- The new way: getting details from authentication object instead of assigning attributes to model -->
+            <p class="lead">
+                <b>First Name:</b>
+                <span th:text="${user.fname}"></span>
+                <br />
+                <b>Last Name:</b>
+                <span th:text="${user.lname}"></span>
+                <br />
+                <b>Email:</b>
+                <span th:text="${user.email}"></span>
+                <br />
+                <b>Account Creation Date:</b>
+                <span th:text="${formattedDate}"></span>
+            </p>
+            <span th:text="${error}"></span>
+        </div>
 
-<div class="container mt-5">
-    <div class="jumbotron text-center">
-        <h4 class="display-4">User Profile</h4>
-    </div>
+        <hr class="w-50 mx-auto" />
 
-    <hr class="w-50 mx-auto" />
-
-    <div class="jumbotron text-left col-lg-6 mx-auto">
-        <p class="lead">
-            <b>First Name:</b> <span th:text="${fname}">Not Found</span>
-            <br />
-            <b>Last Name:</b> <span th:text="${lname}">Not Found</span>
-            <br />
-            <b>Email:</b> <span th:text="${email}">Not Found</span>
-            <br />
-            <b>Creation Date:</b> <span th:text="${date}">Not Found</span>
-        </p>
-        <span th:text="${error}"></span>
-    </div>
-
-    <hr class="w-50 mx-auto" />
-
-    <div class="jumbotron text-center">
-        <div class="btn-group-vertical">
-            <a th:href="@{/mainPage}" class="btn btn-primary mb-2">Main Page</a>
+        <div class="jumbotron text-center">
+            <div class="btn-group-vertical">
+                <a th:href="@{/mainPage}" class="btn btn-primary mb-2">Main Page</a>
+            </div>
         </div>
     </div>
-</div>
 </body>
 </html>

@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +66,8 @@ public class RegisterController {
 
             request.login(user.getEmail(), password);
             logger.info(String.valueOf(request.getUserPrincipal()));
+            // UserAdvice adv = new UserAdvice(userService);
+            // adv.addUserToModel(model, request);
             return "redirect:/userPage"; //TODO Change to user page once imported
         } catch (IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());

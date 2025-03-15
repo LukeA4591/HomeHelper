@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
+
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
  * This controller defines endpoints as functions with specific HTTP mappings

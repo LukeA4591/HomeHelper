@@ -44,6 +44,12 @@ public class UploadController {
         // TODO: limit max filesize (check link above for assistance); validate file format !!
         // TODO: Delete old image after uploading new one
 
+        // Check if the user hit upload without selecting a file
+        if (file.isEmpty()) {
+            model.addAttribute("uploadError", "Please select a file to upload.");
+            return "userPage";
+        }
+
         // Get the user's email from the security context
         // Doing this from the model was giving me issues for some reason
         String email = SecurityContextHolder.getContext().getAuthentication().getName();

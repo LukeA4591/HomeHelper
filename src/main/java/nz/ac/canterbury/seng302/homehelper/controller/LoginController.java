@@ -83,7 +83,7 @@ public class LoginController {
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }
-        return "redirect:/home"; //TODO change to correct url
+        return "redirect:/mainPage"; //TODO change to correct url
     }
 
 }

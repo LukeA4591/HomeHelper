@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.File;
 
 /**
  * Controller for file uploads
@@ -51,7 +53,7 @@ public class UploadController {
     public String uploadImage(Model model, @RequestParam("image") MultipartFile file) throws IOException {
 
         // TODO: Validate file format !!
-        // TODO: Delete old image after uploading new one   
+        // TODO: Delete old image after uploading new one
 
         logger.info("POST: /iconUpload");
 
@@ -59,8 +61,8 @@ public class UploadController {
         if (file.isEmpty()) {
             model.addAttribute("uploadError", "Please select a file to upload.");
             return "userPage";
-        }
-
+        } 
+    
         // Check if file is too large
         // The normal method (throwing MaxUploadSizeExceededException) is not working for some reason
         // It never even hits the controller and is seemingly handled somewhere else but I cannot find where
@@ -69,19 +71,21 @@ public class UploadController {
             return "userPage";
         }
 
+        // Get file extension
+        String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
+
         // Get the user's email from the security context
         // Doing this from the model was giving me issues for some reason
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        StringBuilder fileNames = new StringBuilder();
         String id = email.replace("@", "_");
-        Path fileNameAndPath = Paths.get(UPLOAD_DIRECTORY, id + "_" + file.getOriginalFilename());
+        id = id.replace(".", "_");
+        Path fileNameAndPath = Paths.get(UPLOAD_DIRECTORY, id + "." + ext);
 
         // Create upload directory if it does not exist
         Files.createDirectories(Paths.get(UPLOAD_DIRECTORY));
 
-        // Save file to directory
-        fileNames.append(file.getOriginalFilename());
+        // Save file to directory; automatically overwrites old file if it exists
         Files.write(fileNameAndPath, file.getBytes());
 
         try {

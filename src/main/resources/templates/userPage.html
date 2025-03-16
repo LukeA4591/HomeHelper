@@ -9,10 +9,16 @@
 
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
 
-<div class="container mt-5">
-    <div class="jumbotron text-center">
-        <h4 class="display-4">User Profile</h4>
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="container mt-4 position-relative">
+        <h1 class="welcome-message">User Profile</h1>
+    <div class="d-flex gap-3 justify-content-end">
+        <a th:href="@{/userPage/edit}" class="button button-outline-primary position-absolute end-0 top-50 translate-middle-y">
+            Edit
+        </a>
     </div>
+    </div>
+
 
     <hr class="w-50 mx-auto" />
 

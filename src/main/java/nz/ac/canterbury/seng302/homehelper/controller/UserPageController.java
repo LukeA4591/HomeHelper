@@ -56,4 +56,10 @@ public class UserPageController {
         model.addAttribute("activeLink", "userPage");
         return "userPage";
     }
+
+    @GetMapping("/userPage/edit")
+    public String editUserPage(Model model) {
+        logger.info("GET /userPage/edit");
+        return "editUserPage";
+    }
 }

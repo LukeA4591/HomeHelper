@@ -45,7 +45,7 @@ public class Task {
      * @param description The description of the task
      */
     public Task(Renovation renovation, String name, String description) {
-        this.renovation = renovation;
+        setRenovation(renovation);
         this.name = name;
         this.description = description;
     }
@@ -116,5 +116,9 @@ public class Task {
                 ", description='" + description + '\'' +
                 ", due date='" + due_date + '\'' +
                 ", renovation=" + renovation.getId() + '}';
+    }
+
+    public void setDue_date(LocalDate due_date) {
+        this.due_date = due_date;
     }
 }

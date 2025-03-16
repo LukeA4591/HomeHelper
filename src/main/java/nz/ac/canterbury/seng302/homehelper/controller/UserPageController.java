@@ -53,6 +53,7 @@ public class UserPageController {
         model.addAttribute("lname", user.getLname());
         model.addAttribute("email", email);
         model.addAttribute("date", formatDate(user.getDate().toString()));
+        model.addAttribute("activeLink", "userPage");
         return "userPage";
     }
 }

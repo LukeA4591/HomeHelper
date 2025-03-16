@@ -42,4 +42,5 @@ out/
 # Database
 /database
 
-/static/images
+# Uploaded images
+/static

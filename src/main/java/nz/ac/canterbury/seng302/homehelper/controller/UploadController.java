@@ -42,9 +42,15 @@ public class UploadController {
     public String uploadImage(Model model, @RequestParam("image") MultipartFile file) throws IOException {
 
         // TODO: limit max filesize (check link above for assistance); validate file format !!
+        // TODO: Delete old image after uploading new one
+
+        // Get the user's email from the security context
+        // Doing this from the model was giving me issues for some reason
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         StringBuilder fileNames = new StringBuilder();
-        Path fileNameAndPath = Paths.get(UPLOAD_DIRECTORY, file.getOriginalFilename());
+        String id = email.replace("@", "_");
+        Path fileNameAndPath = Paths.get(UPLOAD_DIRECTORY, id + "_" + file.getOriginalFilename());
 
         // Create upload directory if it does not exist
         Files.createDirectories(Paths.get(UPLOAD_DIRECTORY));
@@ -52,10 +58,6 @@ public class UploadController {
         // Save file to directory
         fileNames.append(file.getOriginalFilename());
         Files.write(fileNameAndPath, file.getBytes());
-
-        // Get the user's email from the security context
-        // Doing this from the model was giving me issues for some reason
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         try {
             // Save filepath in DB

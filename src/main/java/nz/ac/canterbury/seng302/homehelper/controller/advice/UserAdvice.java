@@ -25,19 +25,38 @@ public class UserAdvice {
         this.userService = userService;
     }
 
+    /**
+     * Reformats date to a more readable form
+     * @param date          Date string in form YYYY-MM-DD
+     * @return              Date string in form DD/MM/YYYY
+     */
+    public String formatDate(String date) {
+        String[] dateArray = date.split("-");
+        return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
+    }
+
+    /**
+     * Add the user's information to the model so their details can be retrieved easily
+     * @param model         Model
+     * @param request       HTTP request
+     */
     @ModelAttribute
     public void addUserToModel(Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
+            // If user is logged in
             String email = userPrincipal.getName();
             User user = userService.findUserByEmail(email);
             if (user != null) {
+                // Add user to model
                 model.addAttribute("user", user);
-                model.addAttribute("date", user.getDate());
+                model.addAttribute("formattedDate", formatDate(user.getDate().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
                 return;
             }
+        } else {
+            // User is not logged in
+            model.addAttribute("isAuthenticated", false);
         }
-        model.addAttribute("isAuthenticated", false);
     }
 }

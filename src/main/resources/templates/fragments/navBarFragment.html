@@ -25,11 +25,13 @@
             <div th:switch="${isAuthenticated}">
                 <div th:case="false">
                 <!-- <div sec:authorize="isAnonymous()"> -->
+                    <!-- Displays when user is logged out -->
                     <a th:href="@{/login}" class="button button-primary">Sign In</a>
                     <a th:href="@{/register}" class="button button-white">Register</a>
                 </div>
                 <div th:case="true" class="ms-2 fs-4 fw-bold text-white">
                 <!-- <div sec:authorize="isAuthenticated()" class="ms-2 fs-4 fw-bold text-white"> -->
+                    <!-- Displays when user is logged in -->
                     <span th:text="${user.fname}"></span> 
                     <span th:text="${user.lname}"></span> &nbsp;
                     <a th:href="@{/userPage}" style="text-decoration:none">

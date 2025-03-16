@@ -27,9 +27,9 @@ public class UploadController {
         this.userRepository = userRepository;
     }
 
-    // Don't know what directory is better to use; will probably change once we are deploying to the production server anyway
+    // This is the only directory that works; I have no idea why yet
+    public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = System.getProperty("user.dir") + "/uploads";
-    public static String UPLOAD_DIRECTORY = Paths.get("static", "images", "user_icons").toString();
 
     /**
      * Endpoint for uploading user profile images

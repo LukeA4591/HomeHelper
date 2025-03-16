@@ -25,7 +25,7 @@ public class SecurityConfiguration {
 
     private static final AntPathRequestMatcher[] PASSTHROUGH_URLS = new AntPathRequestMatcher[] {AntPathRequestMatcher.antMatcher("/h2/**"),
             AntPathRequestMatcher.antMatcher("/webjars/**"), AntPathRequestMatcher.antMatcher("/css/**"),
-            AntPathRequestMatcher.antMatcher("/javascript/**"), AntPathRequestMatcher.antMatcher("/images/**")};
+            AntPathRequestMatcher.antMatcher("/javascript/**"), AntPathRequestMatcher.antMatcher("**/images/**")};
 
     private static final String[] ALLOWED_URLS = new String[]{"/", "/home", "/register", "/login", "/demo", "/logout", "do_login"};
 

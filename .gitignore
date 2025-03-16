@@ -42,5 +42,4 @@ out/
 # Database
 /database
 
-/uploads
-/src/main/resources/static/images/user_icons
+/static/images

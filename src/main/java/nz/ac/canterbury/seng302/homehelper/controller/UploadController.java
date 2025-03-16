@@ -1,12 +1,19 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import java.io.IOException;
@@ -20,6 +27,8 @@ import java.nio.file.Paths;
  */
 @Controller
 public class UploadController {
+
+    Logger logger = LoggerFactory.getLogger(UserAdvice.class);
 
     private final UserRepository userRepository;
 
@@ -41,12 +50,22 @@ public class UploadController {
     @PostMapping("/iconUpload")
     public String uploadImage(Model model, @RequestParam("image") MultipartFile file) throws IOException {
 
-        // TODO: limit max filesize (check link above for assistance); validate file format !!
-        // TODO: Delete old image after uploading new one
+        // TODO: Validate file format !!
+        // TODO: Delete old image after uploading new one   
+
+        logger.info("POST: /iconUpload");
 
         // Check if the user hit upload without selecting a file
         if (file.isEmpty()) {
             model.addAttribute("uploadError", "Please select a file to upload.");
+            return "userPage";
+        }
+
+        // Check if file is too large
+        // The normal method (throwing MaxUploadSizeExceededException) is not working for some reason
+        // It never even hits the controller and is seemingly handled somewhere else but I cannot find where
+        if (file.getSize() > 10 * 1024 * 1024) {
+            model.addAttribute("uploadError", "Image must be less than 10MB.");
             return "userPage";
         }
 
@@ -75,6 +94,13 @@ public class UploadController {
             e.printStackTrace();
             return "userPage";
         }
+
+        // Doesn't work, exception is handled somewhere else for some reason (???)
+        // } catch (MaxUploadSizeExceededException e) {
+        //     model.addAttribute("uploadError", "File must be smaller than 10MB.");
+        //     e.printStackTrace();
+        //     return "userPage";
+        // }
 
         // Redirect to make sure image is updated on the page immediately
         return "redirect:/userPage";

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -21,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Set;
 import java.io.File;
 
 /**
@@ -38,6 +41,9 @@ public class UploadController {
         this.userRepository = userRepository;
     }
 
+    @Autowired
+    private ServletContext servletContext;
+
     // This is the only directory that works; I have no idea why yet
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = System.getProperty("user.dir") + "/uploads";
@@ -51,10 +57,6 @@ public class UploadController {
      */
     @PostMapping("/iconUpload")
     public String uploadImage(Model model, @RequestParam("image") MultipartFile file) throws IOException {
-
-        // TODO: Validate file format !!
-        // TODO: Delete old image after uploading new one
-
         logger.info("POST: /iconUpload");
 
         // Check if the user hit upload without selecting a file
@@ -73,6 +75,15 @@ public class UploadController {
 
         // Get file extension
         String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
+
+        // Check if file format is allowed (png, jpg, svg)
+        // Note: this is basically insecure but robust type-checking seems pretty hard without external libraries
+        // Will discuss in the next few days
+        Set<String> allowedFiletypes = Set.of("png", "jpg", "jpeg", "svg");
+        if (ext == null || !allowedFiletypes.contains(ext.toLowerCase())) {
+            model.addAttribute("uploadError", "Image must be of type png, jpg, or svg.");
+            return "userPage";
+        }
 
         // Get the user's email from the security context
         // Doing this from the model was giving me issues for some reason

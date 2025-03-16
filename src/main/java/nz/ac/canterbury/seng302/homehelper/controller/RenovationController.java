@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -209,16 +210,23 @@ public class RenovationController {
         return "taskForm";
     }
     /**
-     * Saves task to a renovation
+     * Gets fields from form to save task to renovation
      */
     @PostMapping("/myRenovations/{id}/taskForm")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
+                                 @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
                                  Model model) {
-        Task task = new Task(renovationService.getRenovation(id)
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                "Renovation with the provided ID was not found")), name, description);
+                        "Renovation with the provided ID was not found"));
+        Task task = new Task(renovation, name, description);
+        if(dueDate != null) {
+            task.setDue_date(dueDate);
+        }
+        renovationService.saveTask(id, task);
+
         return "redirect:/myRenovations/{id}";
 
     }

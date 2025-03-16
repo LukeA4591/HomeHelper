@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -154,5 +155,17 @@ public class RenovationService {
 
         renovation.removeRoom(room);
         roomRepository.delete(room);
+    }
+
+    /**
+     * Saves a task
+     * @param renovationId The ID of the renovation to which the task should be saved.
+     * @param task The task to be saved.
+     */
+    @Transactional
+    public void saveTask(long renovationId, Task task){
+        Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
+        renovation.addTask(task);
+        renovationRepository.save(renovation);
     }
 }

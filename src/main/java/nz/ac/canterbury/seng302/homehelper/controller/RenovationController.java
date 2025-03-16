@@ -8,7 +8,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -218,21 +216,14 @@ public class RenovationController {
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false ) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate dueDate,
+                                 @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Task task = new Task(renovation, name, description);
         if(dueDate != null) {
-
-            // Define a custom format
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-
-            // Convert LocalDate to String
-            String formattedDate = dueDate.format(formatter);
-
-            task.setDue_date(LocalDate.parse(formattedDate, formatter));
+            task.setDue_date(dueDate);
         }
         renovationService.saveTask(id, task);
 

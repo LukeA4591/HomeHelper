@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.mail.MessagingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -31,9 +33,10 @@ public class VerificationEmailService {
      * Sends a generated 6-digit code to a user's email
      * @param userEmail The user's email that the code is sent to
      */
-    public void sendVerificationEmail(String userEmail) {
+    public void sendVerificationEmail(String userEmail) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
-        emailService.sendEmail(userEmail, "HomeHelper Verification Code", verificationCode);
+        Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
+        emailService.sendHtmlTemplateEmail("verificationMail.html", userEmail, "HomeHelper Verification Code", verificationCodeMapping);
     }
 
     /**

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <!-- Need to do styling here, CSS stylesheet will not work for most email clients -->
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+                --color-primary: oklch(0.424 0.199 265.638); /* blue-900 */
+                --color-primary-dark: color-mix(in oklch, var(--color-primary) 75%, black);
+                --color-primary-light: color-mix(in oklch, var(--color-primary) 75%, white);
+            }
+
+        </style>
+    </head>
+    <body>
+        <span>Home Helper</span>
+        <p>Here is your verification code: <span th:text="${verificationCode}"></span></p>
+    </body>
+</html>

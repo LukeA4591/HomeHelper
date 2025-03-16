@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
@@ -33,7 +34,7 @@ public class VerificationController {
      * @return verification page
      */
     @GetMapping("/verificationPage")
-    public String verificationPage(Model model) {
+    public String verificationPage(Model model) throws MessagingException {
         logger.info("GET /verification");
 
         // Get authenticated user's email

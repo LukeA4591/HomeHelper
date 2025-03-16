@@ -1,20 +1,46 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <!-- Need to do styling here, CSS stylesheet will not work for most email clients -->
-        <style>
-            body {
-                font-family: 'Inter', sans-serif;
-                --color-primary: oklch(0.424 0.199 265.638); /* blue-900 */
-                --color-primary-dark: color-mix(in oklch, var(--color-primary) 75%, black);
-                --color-primary-light: color-mix(in oklch, var(--color-primary) 75%, white);
-            }
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Home Helper Email</title>
+    <!-- Need to do styling in head, linking stylesheet won't work on a lot of email clients -->
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            background-color: rgb(25, 60, 184);
+        }
 
-        </style>
-    </head>
-    <body>
-        <span>Home Helper</span>
-        <p>Here is your verification code: <span th:text="${verificationCode}"></span></p>
-    </body>
+        .header {
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2em;
+            padding: 10px 5%;
+            background-color: rgb(25, 60, 184);
+        }
+
+        .container {
+            max-width: 60%;
+            margin: 5% auto;
+            padding: 5%;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="header">Home Helper</div>
+
+    <div class="container">
+        <p>Your verification code is:
+            <b th:text="${verificationCode}"></b>
+        </p>
+        <p>If you didn't register, ignore this email, and your account will be deleted in 10 minutes.</p>
+    </div>
+</body>
 </html>

@@ -310,3 +310,29 @@ h1, h2, h3, h4, h5 {
 .form-label {
     font-family: 'Inter', sans-serif;
 }
+
+.add-image-button {
+    position: absolute;
+    right: 60%;
+    bottom: 70%;
+    background-color: var(--color-card-border);
+    border: transparent;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 100%;
+    margin: 4px 2px;
+    font-size: 15px;
+    opacity: 0.6;
+    color: black;
+    padding-left: 5px;
+    padding-right: 5px;;
+}
+
+.add-image-button:hover {
+    opacity: 1;
+}
+
+.image-wrap {
+    display:inline-block;
+    position: relative;
+}

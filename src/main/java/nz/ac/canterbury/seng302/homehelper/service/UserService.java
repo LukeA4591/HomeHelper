@@ -1,19 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+
+import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -27,8 +33,6 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    private final PasswordUtil passwordUtil;
-
     private UserValidation userValidation;
 
     /**
@@ -39,7 +43,6 @@ public class UserService {
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.userValidation = new UserValidation();
-        this.passwordUtil = new PasswordUtil();
     }
 
     /**
@@ -76,7 +79,7 @@ public class UserService {
             throw new IllegalArgumentException(passwordMatchCheck);
         }
         String plaintextPassword = user.getPassword();
-        String password = passwordUtil.hashPasswordWithSalt(plaintextPassword, passwordUtil.createSalt());
+        String password = PasswordUtil.hashPasswordWithSalt(plaintextPassword, PasswordUtil.createSalt());
         user.setPassword(password);
         user.setRetypePassword(password);
         user.grantAuthority("ROLE_USER");
@@ -104,8 +107,8 @@ public class UserService {
 
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         String hash = userFromDB.getPassword();
-        byte[] salt = passwordUtil.getSalt(hash);
-        String newHash = passwordUtil.hashPasswordWithSalt(user.getPassword(), salt);
+        byte[] salt = PasswordUtil.getSalt(hash);
+        String newHash = PasswordUtil.hashPasswordWithSalt(user.getPassword(), salt);
         if (!Objects.equals(hash, newHash)) {
             throw new IllegalArgumentException("The email address is unknown, or the password is invalid.");
         }
@@ -148,8 +151,6 @@ public class UserService {
         userRepository.save(user);
     }
 
-
-
     /**
      * Finds the user by email
      * @param email email of the user
@@ -165,4 +166,30 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) {
+        // check if the old password matches their current password
+        if (!PasswordUtil.verifyPassword(passwordUpdate.getOldPassword(), user.getPassword())) {
+            throw createOldPasswordError("Your old password is incorrect");
+        }
+
+        // check if the new password is of valid strength
+        String passwordStrengthCheck = userValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+        if (!passwordStrengthCheck.isEmpty()) {
+            throw createRetypedNewPasswordError("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character");
+        }
+
+        // check if the new password and the retyped new password matches
+        if (!passwordUpdate.getNewPassword().equals(passwordUpdate.getRetypedNewPassword())) {
+            throw createNewPasswordError("The new passwords do not match");
+        }
+        
+        byte[] salt = PasswordUtil.createSalt();
+        try {
+            String hashedPassword = PasswordUtil.hashPasswordWithSalt(passwordUpdate.getNewPassword(), salt);
+            user.setPassword(hashedPassword);
+            userRepository.save(user);
+        } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        }
+    }
 }

@@ -65,6 +65,8 @@ public class Renovation {
         this.name = name;
     }
 
+    public void setId(long id) {this.id = id;}
+
     /**
      * Gets the description of the renovation.
      * @return The renovation description.

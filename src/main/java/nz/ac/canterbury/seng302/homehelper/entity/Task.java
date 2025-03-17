@@ -117,4 +117,8 @@ public class Task {
                 ", due date='" + due_date + '\'' +
                 ", renovation=" + renovation.getId() + '}';
     }
+
+    public void setDue_date(LocalDate dueDate) {
+        this.due_date = dueDate;
+    }
 }

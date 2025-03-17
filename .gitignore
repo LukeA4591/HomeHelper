@@ -43,4 +43,4 @@ out/
 /database
 
 # Uploaded images
-/static
+/static/images/*

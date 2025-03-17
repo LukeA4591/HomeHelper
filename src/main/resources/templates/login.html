@@ -13,6 +13,7 @@
             Sign in here
         </p>
     </div>
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
     <form th:action="@{/do_login}" method="post" th:object="${user}">
         <!-- Made fields non-required, else correct error messages don't show -->
         <div class="form-group">

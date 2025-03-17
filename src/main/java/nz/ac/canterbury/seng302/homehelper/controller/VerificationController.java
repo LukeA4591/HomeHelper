@@ -15,6 +15,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class VerificationController {
@@ -48,7 +49,7 @@ public class VerificationController {
     }
 
     @PostMapping("/verificationPage")
-    public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model) {
+    public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /verificationPage");
 
         // Get authenticated user's email
@@ -60,11 +61,11 @@ public class VerificationController {
 
         if (userCode) {
             user.setActivated(true);
-            //testing purposes
-            model.addAttribute("error", "Success!");
+            redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
+            return "redirect:/login";
         } else {
-            model.addAttribute("error", "Invalid or expired verification code. Please try again.");
+            model.addAttribute("error", "Signup code invalid");
+            return "verificationPage";
         }
-        return "verificationPage";
     }
 }

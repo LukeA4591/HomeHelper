@@ -35,6 +35,7 @@ public class VerificationEmailService {
      */
     public void sendVerificationEmail(String userEmail) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
+        // Maps verification num to verificationCode string so that it can be parsed into the template.
         Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
         emailService.sendHtmlTemplateEmail("verificationMail.html", userEmail, "HomeHelper Verification Code", verificationCodeMapping);
     }

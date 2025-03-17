@@ -40,7 +40,6 @@ public class VerificationController {
         // Get authenticated user's email
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getPrincipal().toString();
-        verificationEmailService.sendVerificationEmail(email);
         model.addAttribute("email", email);
 
         return "verificationPage";

@@ -5,12 +5,16 @@ import java.security.spec.InvalidKeySpecException;
 import java.sql.SQLException;
 
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,15 +29,18 @@ public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     private final UserService userService;
+    private final VerificationEmailService verificationEmailService;
 
 
     /**
      * Constructs an {@code LoginController} with the required service
      * @param userService the user service
+     * @param verificationEmailService the verification email service
      */
     @Autowired
-    public RegisterController(UserService userService) {
+    public RegisterController(UserService userService, VerificationEmailService verificationEmailService) {
         this.userService = userService;
+        this.verificationEmailService = verificationEmailService;
     }
 
     /**
@@ -61,15 +68,16 @@ public class RegisterController {
 
         try {
             String password = user.getPassword();
+            String email = user.getEmail();
+            verificationEmailService.sendVerificationEmail(email);
             userService.addUser(user);
-
             request.login(user.getEmail(), password);
             logger.info(String.valueOf(request.getUserPrincipal()));
             return "redirect:/verificationPage";
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException | ServletException e) {
+        } catch (InvalidKeySpecException | NoSuchAlgorithmException | ServletException | MessagingException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
         }

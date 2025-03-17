@@ -201,7 +201,11 @@ public class RenovationController {
      * @return thymeleaf taskForm
      */
     @GetMapping("/myRenovations/{id}/taskForm")
-    public String getTaskForm(@PathVariable String id) {
+    public String getTaskForm(@PathVariable(name = "id") long id, Model model) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        model.addAttribute("renovation", renovation);
         return "taskForm";
     }
 }

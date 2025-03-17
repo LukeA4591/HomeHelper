@@ -290,3 +290,22 @@ h1, h2, h3, h4, h5 {
     margin-right: auto; /* Center horizontally */
 
 }
+
+#roomDropdown {
+    background-color: #1447e6;
+    font-family: 'Inter', sans-serif;
+}
+
+.form-check-input {
+    transform: scale(1.5);
+    margin: 10px
+}
+
+.form-check-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+}
+
+.form-label {
+    font-family: 'Inter', sans-serif;
+}

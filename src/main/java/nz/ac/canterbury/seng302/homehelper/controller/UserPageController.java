@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import java.security.Principal;
 import java.sql.SQLException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
@@ -44,7 +48,7 @@ public class UserPageController {
      * @return user page
      */
     @GetMapping("/userPage")
-    public String userPage(Model model, HttpServletRequest request) {
+    public String userPage(Model model) {
         logger.info("GET /userPage");
         model.addAttribute("activeLink", "userPage");
         return "userPage";
@@ -55,5 +59,23 @@ public class UserPageController {
     public String editUserPage(Model model) {
         logger.info("GET /userPage/edit");
         return "editUserPage";
+    }
+
+    @PostMapping("/userPage")
+    public String submitEditUserForm(@RequestParam String firstNameInput,
+                                     @RequestParam String lastNameInput,
+                                     @RequestParam String emailInput,
+                                     Model model, HttpServletRequest request) {
+        try {
+            Principal userPrincipal = request.getUserPrincipal();
+            //If userPage has been accessed then there must be an authenticated user present hence no null check
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
+            userService.updateUser(user, firstNameInput, lastNameInput, emailInput);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("editError", e.getMessage());
+            return "editUserPage";
+        }
+        return "redirect:/userPage";
     }
 }

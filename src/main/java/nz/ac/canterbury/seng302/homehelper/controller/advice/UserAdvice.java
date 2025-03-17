@@ -24,8 +24,8 @@ public class UserAdvice {
     public void addUserToModel(Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
-            String email = userPrincipal.getName();
-            User user = userService.findUserByEmail(email);
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
             if (user != null) {
                 model.addAttribute("user", user);
                 model.addAttribute("isAuthenticated", true);

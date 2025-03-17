@@ -8,28 +8,33 @@
     <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
     <h1 class="welcome-message">User Profile</h1>
     <div class="container mt-5">
-    <form>
+    <form th:action="@{/userPage}" method="post" th:object="${user}">
         <div class="form-group">
-            <label for="InputFirstName">First Name</label>
-            <input type="text" class="form-control" id="InputFirstName"
+            <label for="firstNameInput">First Name</label>
+            <input type="text" class="form-control" id="firstNameInput" name="firstNameInput"
                    placeholder="Enter first name" th:value="${user.fname}">
         </div>
         <div class="form-group">
-            <label for="InputLastName">Last Name</label>
-            <input type="text" class="form-control" id="InputLastName"
+            <label for="lastNameInput">Last Name</label>
+            <input type="text" class="form-control" id="lastNameInput" name="lastNameInput"
                    placeholder="Enter last name" th:value="${user.lname}">
         </div>
         <div class="form-group">
-            <label for="InputEmail">Email address</label>
-            <input type="text" class="form-control" id="InputEmail" aria-describedby="emailHelp"
+            <label for="emailInput">Email address</label>
+            <input type="text" class="form-control" id="emailInput" name="emailInput" aria-describedby="emailHelp"
                    placeholder="Enter email" th:value="${user.email}">
             <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
         </div>
 
+        <div th:if="${editError != null and #strings.trim(editError) != ''}" class="alert alert-danger mt-3" role="alert">
+            <span th:text="${editError}"></span>
+        </div>
+
         <div class="btn-group-horizontal mt-3">
-            <a type="submit" class="button button-primary submit-button">Submit</a>
+            <Button type="submit" class="button button-primary submit-button">Submit</Button>
             <a th:href="@{/userPage}" class="button button-secondary">Cancel</a>
         </div>
+
     </form>
     </div>
 </body>

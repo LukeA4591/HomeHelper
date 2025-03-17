@@ -160,5 +160,9 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    public User findUserById(long id) {
+        List<User> users =  userRepository.findById(id);
+        return users.isEmpty() ? null : users.get(0);
+    }
 
 }

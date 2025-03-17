@@ -12,7 +12,8 @@
     <div class="container mt-5">
         <div class="jumbotron text-center">
             <h4 class="display-4">User Profile</h4>
-            <img th:src="${user.image}" width="200" height="200" style="border-radius: 50%" alt="User Icon">
+                <img th:src="${user.image}" width="200" height="200" style="border-radius: 50%"
+                     alt="User Icon" onerror="this.onerror=null;this.src='images/PlaceholderIcon.png';">
         </div>
 
         <hr class="w-50 mx-auto" />

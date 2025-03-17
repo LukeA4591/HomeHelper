@@ -11,9 +11,13 @@
 <div class="container mt-5">
     <h4>A verification code has been sent to your email at </h4><h4 th:text="${email}">Email Not Found</h4>
     <br>
-    <form th:action="@{/verification}" method="post">
-        <label for="VerificationCode">Enter your code</label>
-        <input type="text" class="form-control" id="VerificationCode" aria-describedby="emailHelp">
+    <!-- Display error message if present -->
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/verificationPage}" method="post">
+        <label for="verificationCode">Enter your code</label>
+        <input type="text" class="form-control" id="verificationCode" name="verificationCode" aria-describedby="emailHelp">
+        <button type="submit" class="btn btn-primary mt-3">Verify</button>
     </form>
 </div>
 </body>

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,13 +32,14 @@ public class VerificationEmailService {
 
     /**
      * Sends a generated 6-digit code to a user's email
-     * @param userEmail The user's email that the code is sent to
+     * @param user The user that the code is sent to
      */
-    public void sendVerificationEmail(String userEmail) throws MessagingException {
+    public void sendVerificationEmail(User user) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
+        user.setVerificationToken(verificationCode);
         // Maps verification num to verificationCode string so that it can be parsed into the template.
         Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
-        emailService.sendHtmlTemplateEmail("verificationMail.html", userEmail, "HomeHelper Verification Code", verificationCodeMapping);
+        emailService.sendHtmlTemplateEmail("verificationMail.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);
     }
 
     /**

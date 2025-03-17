@@ -68,8 +68,8 @@ public class RegisterController {
 
         try {
             String password = user.getPassword();
-            String email = user.getEmail();
-            verificationEmailService.sendVerificationEmail(email);
+            user.setActivated(false);
+            verificationEmailService.sendVerificationEmail(user);
             userService.addUser(user);
             request.login(user.getEmail(), password);
             logger.info(String.valueOf(request.getUserPrincipal()));

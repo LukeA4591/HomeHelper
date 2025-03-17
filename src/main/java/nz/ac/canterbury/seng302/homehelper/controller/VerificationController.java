@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.mail.MessagingException;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class VerificationController {
@@ -42,6 +44,27 @@ public class VerificationController {
         String email = auth.getPrincipal().toString();
         model.addAttribute("email", email);
 
+        return "verificationPage";
+    }
+
+    @PostMapping("/verificationPage")
+    public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model) {
+        logger.info("POST /verificationPage");
+
+        // Get authenticated user's email
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getPrincipal().toString();
+
+        User user = userService.findUserByEmail(email);
+        boolean userCode = verificationEmailService.verifyVerificationCode(verificationCode, user.getVerificationToken());
+
+        if (userCode) {
+            user.setActivated(true);
+            //testing purposes
+            model.addAttribute("error", "Success!");
+        } else {
+            model.addAttribute("error", "Invalid or expired verification code. Please try again.");
+        }
         return "verificationPage";
     }
 }

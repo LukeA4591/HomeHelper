@@ -30,6 +30,12 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private boolean activated;
+
+    @Column
+    private String verificationToken;
+
     @Transient
     private String retypePassword;
 
@@ -120,5 +126,13 @@ public class User {
     public String getRetypePassword() {
         return retypePassword;
     }
+
+    public void setActivated(boolean activated) { this.activated = activated; }
+
+    public boolean isActivated() { return activated; }
+
+    public void setVerificationToken(String verificationToken) { this.verificationToken = verificationToken; }
+
+    public String getVerificationToken() { return verificationToken; }
 
 }

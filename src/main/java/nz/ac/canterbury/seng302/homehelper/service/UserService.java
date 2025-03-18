@@ -182,10 +182,9 @@ public class UserService {
         if (!passwordUpdate.getNewPassword().equals(passwordUpdate.getRetypedNewPassword())) {
             throw createNewPasswordError("The new passwords do not match");
         }
-        
-        byte[] salt = PasswordUtil.createSalt();
+
         try {
-            String hashedPassword = PasswordUtil.hashPasswordWithSalt(passwordUpdate.getNewPassword(), salt);
+            String hashedPassword = PasswordUtil.hashPasswordWithSalt(passwordUpdate.getNewPassword(), PasswordUtil.createSalt());
             user.setPassword(hashedPassword);
             userRepository.save(user);
         } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {

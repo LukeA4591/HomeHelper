@@ -62,7 +62,7 @@ public class PasswordUtil {
             String passwordHash = hashPasswordWithSalt(password, salt);
             return Objects.equals(storedHash, passwordHash);
         } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 }

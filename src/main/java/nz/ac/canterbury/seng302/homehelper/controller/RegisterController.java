@@ -68,6 +68,7 @@ public class RegisterController {
             return "redirect:/userPage"; //TODO Change to user page once imported
         } catch (IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());
+            logger.error(e.getMessage(), e);
             return "register";
         } catch (InvalidKeySpecException | NoSuchAlgorithmException | ServletException e) {
             e.printStackTrace();

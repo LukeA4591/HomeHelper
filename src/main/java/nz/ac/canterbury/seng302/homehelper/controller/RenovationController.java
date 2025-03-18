@@ -201,7 +201,7 @@ public class RenovationController {
      * Gets form to be displayed
      * @return thymeleaf taskForm
      */
-    @GetMapping("/myRenovations/{id}/taskForm")
+    @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id, Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -212,7 +212,7 @@ public class RenovationController {
     /**
      * Gets fields from form to save task to renovation
      */
-    @PostMapping("/myRenovations/{id}/taskForm")
+    @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,

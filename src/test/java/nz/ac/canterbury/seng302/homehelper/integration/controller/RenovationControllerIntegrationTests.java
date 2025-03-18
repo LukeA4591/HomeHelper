@@ -49,7 +49,7 @@ public class RenovationControllerIntegrationTests {
         renovationService.addRenovation(renovation);
         when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
 
-        mockMvc.perform(get("/myRenovations/{id}/taskForm", renovation.getId()))
+        mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
                 .andExpect(status().isOk());
     }
 }

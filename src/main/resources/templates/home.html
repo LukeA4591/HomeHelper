@@ -2,8 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
     <head>
         <title>Home</title>
-        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-               </th:block> /*/-->
+        <th:block th:include="~{fragments/generalHeadersFragment.html :: headers}">
+               </th:block>
     </head>
     <body style="padding-top:70px">
         <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>

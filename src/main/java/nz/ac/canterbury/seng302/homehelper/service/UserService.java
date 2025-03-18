@@ -183,12 +183,12 @@ public class UserService {
         // check if the new password is of valid strength
         String passwordStrengthCheck = userValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
         if (!passwordStrengthCheck.isEmpty()) {
-            throw createRetypedNewPasswordError("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character");
+            throw createNewPasswordError("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character");
         }
 
         // check if the new password and the retyped new password matches
         if (!passwordUpdate.getNewPassword().equals(passwordUpdate.getRetypedNewPassword())) {
-            throw createNewPasswordError("The new passwords do not match");
+            throw createRetypedNewPasswordError("The new passwords do not match");
         }
 
         try {

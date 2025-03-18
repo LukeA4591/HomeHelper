@@ -106,6 +106,11 @@ public class UserService {
         if (!Objects.equals(hash, newHash)) {
             throw new IllegalArgumentException("The email address is unknown, or the password is invalid.");
         }
+
+        if(!user.isActivated()) {
+            throw new IllegalArgumentException("This user is not activated.");
+        }
+
     }
 
     /**

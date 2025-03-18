@@ -1,15 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import jakarta.websocket.SessionException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +35,7 @@ public class VerificationController {
      * @return verification page
      */
     @GetMapping("/verificationPage")
-    public String verificationPage(Model model, HttpServletRequest request) throws MessagingException {
+    public String verificationPage(Model model, HttpServletRequest request) {
         logger.info("GET /verification");
 
         // Get user's email using the HttpSession instead of authentication

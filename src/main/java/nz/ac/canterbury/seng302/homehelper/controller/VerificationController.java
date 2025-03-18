@@ -59,14 +59,21 @@ public class VerificationController {
         String email = session.getAttribute("userEmail").toString();
 
         User user = userService.findUserByEmail(email);
-        boolean userCode = verificationEmailService.verifyVerificationCode(verificationCode, user.getVerificationToken());
+        boolean userCode = false;
+
+        try {
+            userCode = verificationEmailService.verifyVerificationCode(verificationCode, user.getVerificationToken());
+        } catch (NullPointerException e) {
+            model.addAttribute("verificationError", "Verification Error");
+        }
+
 
         if (userCode) {
             user.setActivated(true);
             redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
             return "redirect:/login";
         } else {
-            model.addAttribute("error", "Signup code invalid");
+            model.addAttribute("verificationError", "Signup code invalid");
             return "verificationPage";
         }
     }

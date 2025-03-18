@@ -15,10 +15,12 @@ import java.util.Random;
 public class VerificationEmailService {
 
     private final EmailService emailService;
+    private final UserService userService;
 
     @Autowired
-    public VerificationEmailService(EmailService emailService) {
+    public VerificationEmailService(EmailService emailService, UserService userService) {
         this.emailService = emailService;
+        this.userService = userService;
     }
 
     /**
@@ -36,7 +38,7 @@ public class VerificationEmailService {
      */
     public void sendVerificationEmail(User user) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
-        user.setVerificationToken(verificationCode);
+        userService.updateVerificationToken(user, verificationCode);
         // Maps verification num to verificationCode string so that it can be parsed into the template.
         Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
         emailService.sendHtmlTemplateEmail("verificationMail.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);

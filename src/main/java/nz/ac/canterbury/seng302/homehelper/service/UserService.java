@@ -128,5 +128,15 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    /**
+     * Saves the verification token in a persistent manner
+     * @param user the user which is being saved to
+     * @param token the token that is being saved and was sent to the user's email
+     */
+    public void updateVerificationToken(User user, String token) {
+        user.setVerificationToken(token);
+        userRepository.save(user);
+    }
+
 
 }

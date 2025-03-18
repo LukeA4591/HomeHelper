@@ -36,7 +36,7 @@
             <a th:href="@{/}" class="btn btn-danger">Cancel</a>
         </div>
         <br>
-        <div th:if="${loginMessage}" class="alert">
+        <div th:if="${loginMessage}" class="alert alert-danger mt-3" role="alert">
             <p th:text="${loginMessage}"></p>
         </div>
     </form>

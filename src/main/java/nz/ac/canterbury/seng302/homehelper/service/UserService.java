@@ -166,7 +166,15 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
-    public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) {
+    /**
+     * Updates the password for the specified user after validating the old password, the strength of the new password,
+     * and checking that the new password matches the retyped new password.
+     *
+     * @param user The user whose password is to be updated.
+     * @param passwordUpdate An object containing the old password, new password, and retyped new password.
+     * @throws UserUpdatePasswordException If any of the validation checks fail.
+     */
+    public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
         if (!PasswordUtil.verifyPassword(passwordUpdate.getOldPassword(), user.getPassword())) {
             throw createOldPasswordError("Your old password is incorrect");

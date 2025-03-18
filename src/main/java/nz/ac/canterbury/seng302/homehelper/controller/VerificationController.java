@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.websocket.SessionException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -37,24 +40,23 @@ public class VerificationController {
      * @return verification page
      */
     @GetMapping("/verificationPage")
-    public String verificationPage(Model model) throws MessagingException {
+    public String verificationPage(Model model, HttpServletRequest request) throws MessagingException {
         logger.info("GET /verification");
 
-        // Get authenticated user's email
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getPrincipal().toString();
+        // Get user's email using the HttpSession instead of authentication
+        HttpSession session = request.getSession(true);
+        String email = session.getAttribute("userEmail").toString();
         model.addAttribute("email", email);
 
         return "verificationPage";
     }
 
     @PostMapping("/verificationPage")
-    public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes) {
+    public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
         logger.info("POST /verificationPage");
 
-        // Get authenticated user's email
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getPrincipal().toString();
+        HttpSession session = request.getSession(true);
+        String email = session.getAttribute("userEmail").toString();
 
         User user = userService.findUserByEmail(email);
         boolean userCode = verificationEmailService.verifyVerificationCode(verificationCode, user.getVerificationToken());

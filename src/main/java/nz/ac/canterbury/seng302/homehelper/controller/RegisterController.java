@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
@@ -67,17 +68,17 @@ public class RegisterController {
         logger.info("POST /register");
 
         try {
-            String password = user.getPassword();
             user.setActivated(false);
-            verificationEmailService.sendVerificationEmail(user);
             userService.addUser(user);
-            request.login(user.getEmail(), password);
-            logger.info(String.valueOf(request.getUserPrincipal()));
+            HttpSession session = request.getSession(true);
+            String email = user.getEmail();
+            session.setAttribute("userEmail", email);
+            verificationEmailService.sendVerificationEmail(user);
             return "redirect:/verificationPage";
         } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException | ServletException | MessagingException e) {
+        } catch (InvalidKeySpecException | NoSuchAlgorithmException | MessagingException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
         }

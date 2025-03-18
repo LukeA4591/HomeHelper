@@ -27,7 +27,7 @@ public class SecurityConfiguration {
             AntPathRequestMatcher.antMatcher("/webjars/**"), AntPathRequestMatcher.antMatcher("/css/**"),
             AntPathRequestMatcher.antMatcher("/javascript/**"), AntPathRequestMatcher.antMatcher("/user-photos/**")};
 
-    private static final String[] ALLOWED_URLS = new String[]{"/", "/home", "/register", "/login", "/demo", "/logout", "do_login"};
+    private static final String[] ALLOWED_URLS = new String[]{"/", "/home", "/register", "/login", "/demo", "/logout", "do_login", "/verificationPage", "verificationPage"};
 
     /**
      * Custom Auth Provider {@link CustomAuthenticationProvider}

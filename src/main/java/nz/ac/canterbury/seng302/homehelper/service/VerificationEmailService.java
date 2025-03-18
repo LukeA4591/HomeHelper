@@ -1,11 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -15,12 +20,12 @@ import java.util.Random;
 public class VerificationEmailService {
 
     private final EmailService emailService;
-    private final UserService userService;
+    private final VerificationTokenRepository verificationTokenRepository;
 
     @Autowired
-    public VerificationEmailService(EmailService emailService, UserService userService) {
+    public VerificationEmailService(EmailService emailService, VerificationTokenRepository verificationTokenRepository) {
         this.emailService = emailService;
-        this.userService = userService;
+        this.verificationTokenRepository = verificationTokenRepository;
     }
 
     /**
@@ -38,7 +43,14 @@ public class VerificationEmailService {
      */
     public void sendVerificationEmail(User user) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
-        userService.updateVerificationToken(user, verificationCode);
+        LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
+
+        // Delete token before sending to prevent a user getting two tokens
+        verificationTokenRepository.deleteByUser(user);
+
+        VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);
+        verificationTokenRepository.save(verificationToken);
+
         // Maps verification num to verificationCode string so that it can be parsed into the template.
         Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
         emailService.sendHtmlTemplateEmail("verificationMail.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);
@@ -47,10 +59,25 @@ public class VerificationEmailService {
     /**
      * Checks if the user's inputted code is the same as the one sent to the email
      * @param userEnteredCode The code the user inputs on the verification page
-     * @param sentCode The code sent to the email
+     * @param user The user being verified
      * @return If the code sent to the user matches the inputted code
      */
-    public boolean verifyVerificationCode(String userEnteredCode, String sentCode) {
-        return sentCode.equals(userEnteredCode);
+    public boolean verifyVerificationCode(String userEnteredCode, User user) {
+        Optional<VerificationToken> repoToken = verificationTokenRepository.findByUser(user);
+
+        if (repoToken.isEmpty()) {
+            return false;
+        }
+
+        VerificationToken verificationToken = repoToken.get();
+
+        if (verificationToken.isTokenExpired()) {
+            verificationTokenRepository.delete(verificationToken);
+            return false;
+        }
+
+        return verificationToken.getToken().equals(userEnteredCode);
     }
+
+
 }

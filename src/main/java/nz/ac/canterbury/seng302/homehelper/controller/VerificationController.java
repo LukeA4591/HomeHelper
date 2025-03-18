@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.springframework.ui.Model;
@@ -18,16 +20,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class VerificationController {
 
+    private final UserRepository userRepository;
+    private final VerificationTokenRepository verificationTokenRepository;
     Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
     private final UserService userService;
     private final VerificationEmailService verificationEmailService;
 
     @Autowired
-    public VerificationController(UserService userService, VerificationEmailService verificationEmailService) {
+    public VerificationController(UserService userService, VerificationEmailService verificationEmailService, UserRepository userRepository, VerificationTokenRepository verificationTokenRepository) {
         this.userService = userService;
         this.verificationEmailService = verificationEmailService;
-
+        this.userRepository = userRepository;
+        this.verificationTokenRepository = verificationTokenRepository;
     }
 
     /**
@@ -54,17 +59,20 @@ public class VerificationController {
         String email = session.getAttribute("userEmail").toString();
 
         User user = userService.findUserByEmail(email);
-        boolean userCode = false;
+        boolean isValid = false;
 
         try {
-            userCode = verificationEmailService.verifyVerificationCode(verificationCode, user.getVerificationToken());
+            isValid = verificationEmailService.verifyVerificationCode(verificationCode, user);
         } catch (NullPointerException e) {
             model.addAttribute("verificationError", "Verification Error");
         }
 
-
-        if (userCode) {
+        if (isValid) {
             user.setActivated(true);
+            userRepository.save(user);
+            // Deletes token after user activation
+            verificationTokenRepository.deleteByUser(user);
+
             redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
             return "redirect:/login";
         } else {

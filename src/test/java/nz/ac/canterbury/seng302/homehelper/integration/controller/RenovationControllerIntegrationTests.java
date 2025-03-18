@@ -50,6 +50,26 @@ public class RenovationControllerIntegrationTests {
         when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
 
         mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation));
+    }
+    @Test
+    void testPostTaskForm_WithValidParameters_ReturnToRenovationView() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", "Name")
+                        .param("taskDescription", "Description"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("individualRenovation"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("tasks", renovation.getTasks()));
     }
 }

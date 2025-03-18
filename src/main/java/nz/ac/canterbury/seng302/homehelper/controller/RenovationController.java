@@ -227,7 +227,7 @@ public class RenovationController {
         }
         renovationService.saveTask(id, task);
 
-        return "redirect:/myRenovations/{id}";
+        return "redirect:/myRenovations/" + id;
 
     }
 }

@@ -9,7 +9,7 @@
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
         <!-- Header -->
 
-        <form id='taskFormCard' th:action="@{/myRenovations/{id}/taskForm(id=${renovation.id})}" method="POST">
+        <form id='taskFormCard' th:action="@{/myRenovations/{id}/newTask(id=${renovation.id})}" method="POST">
                 <div style="padding: 20px 0">
                     <h2 style="text-align:center">Add Task</h2>
                 </div>

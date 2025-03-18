@@ -77,7 +77,10 @@ const addRoomElement = (roomName, errorMessage) => {
 
     // set the room name and add an event to remove the room when the delete button is pressed
     roomInput.value = roomName;
-    container.querySelector(".room-delete-button").addEventListener("click", () => removeRoom(container))
+    container.querySelector(".room-delete-button").addEventListener("click",
+        (event) => removeRoom(event.target));
+
+    // container.querySelector(".room-delete-button").addEventListener("click", () => removeRoom(container))
     if (errorMessage && errorMessage.trim() !== "") {
         roomErrorMessageLabel.innerText = errorMessage;
     } else {
@@ -89,11 +92,10 @@ const addRoomElement = (roomName, errorMessage) => {
 
 /**
  * Removes a room element from the form.
- * @param container - The room element to be removed.
+ * @param button - The button element that was clicked.
  */
-const removeRoom = (container) => {
-    console.log("removed")
-    console.log(container);
+const removeRoom = (button) => {
+    const container = button.closest('.input-row');
     addedRoomsContainer.removeChild(container);
 }
 

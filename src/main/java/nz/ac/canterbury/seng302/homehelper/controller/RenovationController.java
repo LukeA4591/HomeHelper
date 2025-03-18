@@ -109,7 +109,6 @@ public class RenovationController {
         List<String> roomNames = new ArrayList<>();
         roomNames.add("");
         roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
-        logger.info(Arrays.toString(roomNames.toArray()));
         model.addAttribute("roomNames", roomNames);
         model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
 

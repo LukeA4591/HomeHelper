@@ -84,14 +84,14 @@
                                         <div class="modal-content">
                                             <div class="modal-header">
                                                 <h1 class="modal-title fs-5" id="taskIconModalLabel">Pick an Icon</h1>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                             </div>
                                             <div class="modal-body">
                                                 <button type="button" class="btn btn-outline-danger">
                                                     Reset to default
                                                 </button>
                                                 <div class="outlined-div">
-                                                    <div style= "display: inline-flex; justify-content: space-between; align-items: center">
+                                                    <div style= "display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
                                                         <button type="button" class="task-icon-button">
                                                             <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
                                                         </button>

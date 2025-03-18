@@ -3,12 +3,12 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const nameInput = document.getElementById("nameInput");
-    const submitButton = document.getElementById("submitButton");
-    nameInput.addEventListener('keydown', function (event) {
+    const roomNameInput = document.getElementById("room-name-input");
+    const addRoomButton = document.getElementById("add-room-button");
+    roomNameInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
             event.preventDefault();
-            submitButton.click();
+            addRoomButton.click();
         }
     })
 })

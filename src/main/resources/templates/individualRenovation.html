@@ -75,12 +75,77 @@
                         <div class="d-flex align-items-center">
                             <div class="image-wrap">
                                 <img th:src="@{/images/task_icons/house.png}" width="30" height="30" class="d-line-block align-top" alt="House Icon" style="margin-bottom: 7px; margin-right: 3px">
-                                <a type="button" class="add-image-button" data-bs-toggle="popover" data-bs-placement="top" data-bs-content-id="popover-content" tabindex="0" role="button">
+                                <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#taskIconModal">
                                     +
-                                </a>
+                                </button>
 
-                                <div id="popover-content" class="d-none">
-                                    Popover content with <strong>HTML</strong>.
+                                <div class="modal fade" id="taskIconModal" tabindex="-1" aria-labelledby="taskIconModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="taskIconModalLabel">Pick an Icon</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <button type="button" class="btn btn-outline-danger">
+                                                    Reset to default
+                                                </button>
+                                                <div class="outlined-div">
+                                                    <div style= "display: inline-flex; justify-content: space-between; align-items: center">
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                        <button type="button" class="task-icon-button">
+                                                            <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="button" class="button button-primary submit-button">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <h1 class="task-title"><span>Task Name</span></h1>

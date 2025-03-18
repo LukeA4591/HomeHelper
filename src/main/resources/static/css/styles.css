@@ -324,8 +324,8 @@ h1, h2, h3, h4, h5 {
     font-size: 15px;
     opacity: 0.6;
     color: black;
-    padding-left: 5px;
-    padding-right: 5px;;
+    padding-left: 6px;
+    padding-right: 6px;;
 }
 
 .add-image-button:hover {
@@ -335,4 +335,19 @@ h1, h2, h3, h4, h5 {
 .image-wrap {
     display:inline-block;
     position: relative;
+}
+
+.outlined-div {
+    outline: 1px solid #EDEDED;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.task-icon-button {
+    border: 1px solid #C0C0C0;
+    border-radius: 10px;
+    background-color: transparent;
+    margin-bottom: 5px;
 }

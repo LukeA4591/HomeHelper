@@ -125,14 +125,12 @@ public class UserService {
             if (!fNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(fNameCheck);
             }
-            user.setFname(updatedFirstName);
         }
         if (!user.getLname().equals(updatedLastName)) {
             String lNameCheck = userValidation.validateName(updatedLastName, "Last");
             if (!lNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(lNameCheck);
             }
-            user.setLname(updatedLastName);
         }
         if (!user.getEmail().equals(updatedEmail)) {
             String emailFormatCheck = userValidation.validateEmailFormat(updatedEmail);
@@ -143,8 +141,12 @@ public class UserService {
             if (!emailExistenceCheck.isEmpty()) {
                 throw new IllegalArgumentException(emailExistenceCheck);
             }
-            user.setEmail(updatedEmail);
         }
+        // only apply changes once all validation has passed, else the object provided by user advice will be modified
+        // until reloaded when urls change
+        user.setFname(updatedFirstName);
+        user.setLname(updatedLastName);
+        user.setEmail(updatedEmail);
         userRepository.save(user);
     }
 

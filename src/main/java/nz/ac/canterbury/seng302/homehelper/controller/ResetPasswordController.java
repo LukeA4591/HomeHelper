@@ -69,7 +69,7 @@ public class ResetPasswordController {
      */
     @PostMapping
     public String postResetPasswordTemplate(@ModelAttribute String password, @ModelAttribute String confirmedPassword, Model model) {
-        logger.info("/POST /lost-password - newPassword: {}, confirmedPassword: {}", password, confirmedPassword);
+        logger.info("/POST /reset-password - newPassword: {}, confirmedPassword: {}", password, confirmedPassword);
         return "resetPassword";
     }
 }

@@ -147,7 +147,7 @@ public class UserService {
 
     /**
      * Finds the user by email
-     * @param email email of the user
+     * @param email the email of the user
      * @return the user that has been found in the database
      */
     public User findUserByEmail(String email) {
@@ -155,6 +155,11 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    /**
+     * Finds the user by id
+     * @param id the id of the user
+     * @return the user that has been found in the database
+     */
     public User findUserById(long id) {
         List<User> users =  userRepository.findById(id);
         return users.isEmpty() ? null : users.get(0);

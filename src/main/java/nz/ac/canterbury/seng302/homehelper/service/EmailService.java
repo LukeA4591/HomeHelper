@@ -20,14 +20,19 @@ import java.util.Map;
 @Service
 public class EmailService {
 
-    // Gets From email from environment variables
-    @Value("${MAIL_USERNAME}")
-    private String FromEmail;
+    // Gets From email from application.properties
+    @Value("${spring.mail.username}")
+    private String fromEmail;
 
     private final JavaMailSender mailSender;
 
     private final SpringTemplateEngine templateEngine;
 
+    /**
+     * Constructs a {@code EmailService}
+     * @param mailSender the Spring Mail object that handles email sending
+     * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
+     */
     @Autowired
     public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine) {
         this.mailSender = mailSender;
@@ -46,7 +51,7 @@ public class EmailService {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-        helper.setFrom(new InternetAddress(FromEmail));
+        helper.setFrom(new InternetAddress(fromEmail));
         helper.setTo(to);
         helper.setSubject(subject);
 

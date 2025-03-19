@@ -1,13 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
-import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
-import nz.ac.canterbury.seng302.homehelper.security.CustomAuthenticationProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -31,27 +27,12 @@ import java.util.Set;
 @Controller
 public class UploadController {
 
-    private final HomeHelperApplication homeHelperApplication;
-
-    private final HomeController homeController;
-
-    private final SecurityFilterChain filterChain;
-
-    private final CustomAuthenticationProvider customAuthenticationProvider;
-
-    private final AuthenticationManager authManager;
-
     Logger logger = LoggerFactory.getLogger(UserAdvice.class);
 
     private final UserRepository userRepository;
 
-    public UploadController(UserRepository userRepository, AuthenticationManager authManager, CustomAuthenticationProvider customAuthenticationProvider, SecurityFilterChain filterChain, HomeController homeController, HomeHelperApplication homeHelperApplication) {
+    public UploadController(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.authManager = authManager;
-        this.customAuthenticationProvider = customAuthenticationProvider;
-        this.filterChain = filterChain;
-        this.homeController = homeController;
-        this.homeHelperApplication = homeHelperApplication;
     }
 
     @Autowired

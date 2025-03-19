@@ -182,7 +182,7 @@ body {
     background-color: color-mix(in oklch, white 80%, var(--color-danger));
 }
 
-.renovation-card {
+.renovation-card, .task-card {
     display: flex;
     flex-direction: row;
     border-radius: 8px;
@@ -195,22 +195,22 @@ body {
     color: var(--color-text-dark);
 }
 
-.renovation-content {
+.renovation-content, .task-content {
     flex-grow: 1;
 }
 
-.renovation-title {
+.renovation-title, .task-title {
     font-size: 1.25rem;
     font-weight: 500;
     word-break: break-word;
 }
 
-.renovation-description {
+.renovation-description, .task-description {
     color: #6b7280;
     word-break: break-word;
 }
 
-.renovation-rooms {
+.renovation-rooms, .task-rooms {
     gap: 8px;
     margin-top: 8px;
 }
@@ -223,7 +223,14 @@ body {
     display: inline-block;
 }
 
-.renovation-actions {
+.date-badge {
+    border-radius: 9999px;
+    background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+}
+
+.renovation-actions, .task-actions {
     display: flex;
     align-items: center;
 }
@@ -261,6 +268,27 @@ h1, h2, h3, h4, h5 {
     font-size: 0.85rem;
     text-align: end;
     color: oklch(0.708 0 0);
+}
+#dateInput {
+    margin-left: 30px;
+    width: 150px;
+    padding: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#taskFormCard {
+    border-radius: 8px;
+    border: 1px solid var(--color-card-border);
+    background-color: white;
+    padding: 30px 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    color: var(--color-text-dark);
+    width: 50%;   /* Adjust width of the form */
+    margin-top: 70px;   /* Move the form down */
+    margin-left: auto;  /* Center horizontally */
+    margin-right: auto; /* Center horizontally */
+
 }
 
 .error-message {

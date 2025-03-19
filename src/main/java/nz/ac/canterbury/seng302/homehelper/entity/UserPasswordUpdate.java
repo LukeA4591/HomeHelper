@@ -78,4 +78,13 @@ public class UserPasswordUpdate {
     public void setRetypedNewPassword(String retypedNewPassword) {
         this.retypedNewPassword = retypedNewPassword;
     }
+
+    @Override
+    public String toString() {
+        return "UserPasswordUpdate{" +
+                "oldPassword='" + oldPassword + '\'' +
+                ", newPassword='" + newPassword + '\'' +
+                ", retypedNewPassword='" + retypedNewPassword + '\'' +
+                '}';
+    }
 }

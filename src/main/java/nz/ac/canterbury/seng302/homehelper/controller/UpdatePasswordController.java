@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.apache.juli.logging.Log;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,7 @@ public class UpdatePasswordController {
         User user = getUserFromHttpServletRequest(userService, request);
         try {
             userService.updateUserPassword(user, passwordUpdate);
+            return "redirect:/userPage";
         } catch (UserUpdatePasswordException e) {
             logger.error(e.getOldPasswordError());
             logger.error(e.getNewPasswordError());
@@ -46,6 +48,7 @@ public class UpdatePasswordController {
             model.addAttribute("newPasswordError", e.getNewPasswordError());
             model.addAttribute("retypedNewPasswordError", e.getRetypedNewPasswordError());
         }
+        logger.info(passwordUpdate.toString());
         model.addAttribute("passwordUpdate", passwordUpdate);
         return "updatePassword";
     }

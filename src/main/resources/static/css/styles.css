@@ -264,7 +264,6 @@ h1, h2, h3, h4, h5 {
 }
 
 .error-message {
-<<<<<<< HEAD
     display: flex;
     align-items: center;
     font-size: 1rem;
@@ -278,7 +277,3 @@ h1, h2, h3, h4, h5 {
     width: 1rem;
     flex-shrink: 0; /* Prevents shrinking of the icon */
 }
-=======
-    color: var(--color-red)
-}
->>>>>>> dev

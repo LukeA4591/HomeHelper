@@ -37,7 +37,7 @@
         <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
             <div class="d-flex align-content-center justify-content-between">
                 <h3 class="m-0">Tasks</h3>
-                <a class="button button-primary" th:href="@{/myRenovations/{id}/taskForm(id=${renovation.id})}">Add New Task</a>
+                <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
             </div>
             <div class="d-flex flex-column gap-2 mt-3">
                 <div th:if="${tasks.empty}">
@@ -51,7 +51,7 @@
                             <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
                         </div>
                         <div th:if="${task.dueDate != null}">
-                            <span class="date-badge" th:text="'Due date: ' + ${task.dueDate}">Due Date: DD/MM/YY</span>
+                            <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
                         </div>
                     </div>
                     <p class="task-description"><span th:text="${task.description}">Task Description</span></p>

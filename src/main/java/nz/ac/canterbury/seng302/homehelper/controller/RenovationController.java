@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -203,7 +204,7 @@ public class RenovationController {
      * Gets form to be displayed
      * @return thymeleaf taskForm
      */
-    @GetMapping("/myRenovations/{id}/taskForm")
+    @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id, Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -214,29 +215,34 @@ public class RenovationController {
     /**
      * Gets fields from form to save task to renovation
      */
-    @PostMapping("/myRenovations/{id}/taskForm")
+    @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false ) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate dueDate,
+                                 @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description);
-        if(dueDate != null) {
+        try {
 
-            // Define a custom format
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            Task task = new Task(renovation, name, description);
+            if (dueDate != null) {
 
-            // Convert LocalDate to String
-            String formattedDate = dueDate.format(formatter);
+                task.setDue_date(dueDate);
+            }
+            renovationService.saveTask(id, task);
 
-            task.setDue_date(LocalDate.parse(formattedDate, formatter));
+            return "redirect:/myRenovations/{id}";
+        } catch (TaskDetailsExceptions e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("taskName", name.trim());
+            model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskNameError", e.getNameErrorMessage());
+            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            return "taskForm";
         }
-        renovationService.saveTask(id, task);
-
-        return "redirect:/myRenovations/{id}";
 
     }
 }

@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -164,8 +165,16 @@ public class RenovationService {
      */
     @Transactional
     public void saveTask(long renovationId, Task task){
-        Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
-        renovation.addTask(task);
-        renovationRepository.save(renovation);
+        String nameErrors = validateTaskName(task.getName());
+        String descriptionErrors = validateRenovationDescription(task.getDescription());
+        String dueDateErrors = null;
+        if (task.getDueDate() != null) { dueDateErrors = validateTaskDueDate(task.getDueDate());}
+        if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
+            Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
+            renovation.addTask(task);
+            renovationRepository.save(renovation);}
+        else {
+            throw new TaskDetailsExceptions(nameErrors, descriptionErrors, dueDateErrors);
+        }
     }
 }

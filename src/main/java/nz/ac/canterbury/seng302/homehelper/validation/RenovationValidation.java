@@ -120,9 +120,7 @@ public class RenovationValidation {
      * @param taskDueDate the task due date to be validated
      */
     public static String validateTaskDueDate(LocalDate taskDueDate) {
-        if (taskDueDate == null)  {
-            return TASK_DUE_DATE_INVALID_MESSAGE;
-        } else if (taskDueDate.isBefore(LocalDate.now())) {
+        if (taskDueDate.isBefore(LocalDate.now())) {
             return TASK_DUE_DATE_IN_PAST_MESSAGE;
         }
         return "";

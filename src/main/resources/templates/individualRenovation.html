@@ -169,9 +169,9 @@
         </div>
 
 
-        <div th:replace="~{fragments/editRenovationFormFragment :: editRenovationForm(invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames}, renovationId=${renovation.id})}"></div>
+        <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
-        <script th:src="@{/javascript/addRoomScript.js}"></script>
+        <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
         <script th:src="@{/javascript/submitFocus.js}"></script>
         <script th:src="@{/javascript/taskImagePopover.js}"></script>

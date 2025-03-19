@@ -163,4 +163,12 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    /**
+     * Saves changes made to a user
+     * @param user the user which is being saved
+     */
+    public void saveUser(User user) {
+        userRepository.save(user);
+    }
+
 }

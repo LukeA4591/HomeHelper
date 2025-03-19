@@ -79,5 +79,13 @@ public class VerificationEmailService {
         return verificationToken.getToken().equals(userEnteredCode);
     }
 
+    /**
+     * Deletes a token based on the user it related to
+     * @param user the user the token relates to
+     */
+    public void deleteTokenByUser(User user) {
+        verificationTokenRepository.deleteByUser(user);
+    }
+
 
 }

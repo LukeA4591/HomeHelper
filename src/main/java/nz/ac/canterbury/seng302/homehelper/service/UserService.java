@@ -66,7 +66,7 @@ public class UserService {
            throw new IllegalArgumentException(emailFormatCheck);
         }
         if (!emailExistenceCheck.isEmpty()) {
-            throw new IllegalArgumentException(emailFormatCheck);
+            throw new IllegalArgumentException(emailExistenceCheck);
         }
         if (!passwordStrengthCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordStrengthCheck);

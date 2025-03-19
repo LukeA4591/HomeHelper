@@ -66,14 +66,18 @@ public class UserPageController {
                                      @RequestParam String lastNameInput,
                                      @RequestParam String emailInput,
                                      Model model, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+        //If userPage has been accessed then there must be an authenticated user present hence no null check
+        long id = Long.parseLong(userPrincipal.getName());
+        User user = userService.findUserById(id);
         try {
-            Principal userPrincipal = request.getUserPrincipal();
-            //If userPage has been accessed then there must be an authenticated user present hence no null check
-            long id = Long.parseLong(userPrincipal.getName());
-            User user = userService.findUserById(id);
             userService.updateUser(user, firstNameInput, lastNameInput, emailInput);
         } catch (IllegalArgumentException e) {
             model.addAttribute("editError", e.getMessage());
+            //Send inputs back to the model so the user can see their invalid changes
+            model.addAttribute("firstName", firstNameInput.trim());
+            model.addAttribute("lastName", lastNameInput.trim());
+            model.addAttribute("email", emailInput.trim());
             return "editUserPage";
         }
         return "redirect:/userPage";

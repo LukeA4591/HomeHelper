@@ -1,4 +1,5 @@
-<div th:fragment="createRenovationForm(invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames, renovationId)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
+<script src="../../static/javascript/submitFocus.js"></script>
+<div th:fragment="createRenovationForm(existingRenovation, invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
@@ -6,10 +7,10 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form th:action="@{/myRenovations}" method="post">
+                <form th:action="${existingRenovation == null} ? '/myRenovations' : '/myRenovations/' + ${existingRenovation.id}" method="post">
                     <div class="mb-3">
                         <label for="nameInput" class="form-label">Name</label>
-                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder = "Enter Renovation Name">
+                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
                     </div>
                     <div th:if="${nameErrorMessage != null and #strings.trim(nameErrorMessage) != ''}" class="alert alert-danger mt-3 w-100" role="alert">
                         <span th:text="${nameErrorMessage}"></span>
@@ -26,16 +27,17 @@
                         <div class="row">
                             <div class="col">
                                 <label class="form-label">Rooms</label>
-                                <div id="showItem">
-                                    <div class="row input-row">
-                                        <div class="col-md-8 mb-3">
-                                            <input type="text" name="roomName[]" class="form-control" placeholder="Enter a room name" id="roomName">
-                                        </div>
-                                        <div class="col-md-4 mb-3 d-grid">
-                                            <button id="addRoomButton" type="button" class="button button-green addRoomBtn">Add Room</button>
-                                        </div>
+                                <div class="row input-row">
+                                    <div class="col-md-8 mb-3">
+                                        <input id="room-name-input" type="text" name="roomName[]" class="form-control" placeholder="Enter a room name">
                                     </div>
-                                    <div id="addRoomError" class="alert alert-danger w-100" role="alert" style="display: none;"></div>
+                                    <div class="col-md-4 mb-3 d-grid">
+                                        <button id="add-room-button" type="button" class="button button-green">Add Room</button>
+                                    </div>
+                                </div>
+                                <span id="room-error-message-label" class="col-12 alert alert-danger w-100" role="alert" style="display: none;"></span>
+                                <div id="added-rooms-container">
+
                                 </div>
                             </div>
                         </div>
@@ -43,110 +45,24 @@
 
                     <div class="modal-footer px-0">
                         <button type="button" class="button button-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button id="submitButton" type="submit" class="button button-primary submit-button" autofocus>Create</button>
+                        <button id="submit-button" type="submit" class="button button-primary submit-button" autofocus th:text="${existingRenovation == null} ? 'Create' : 'Submit'"></button>
                     </div>
                 </form>
-
             </div>
         </div>
     </div>
 
+    <th:block th:replace="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
 
+    <!-- Store Thymeleaf variables in JS -->
     <script th:inline="javascript">
+        const invalidRenovationRecordDetails = /*[[${invalidRenovationRecordDetails}]]*/ false;
+        const roomNames = /*[[${roomNames}]]*/ [];
+        const roomErrorMessages = /*[[${roomErrorMessages}]]*/ [];
 
-        /*<![CDATA[*/
-        document.addEventListener("DOMContentLoaded", function () {
-            const invalidRenovationRecordDetails = /*[[${invalidRenovationRecordDetails}]]*/ false;
-            const roomNameInput = document.getElementById("roomName");
-            const roomNames = /*[[${roomNames}]]*/ [];
-            const roomErrorMessages = /*[[${roomErrorMessages}]]*/ [];
-
-            const modalElement = document.getElementById('renovationForm');
-
-
-            function populateRooms () {
-                for (let i = 1; i < roomNames.length; i++) {
-                    const errorMessage = roomErrorMessages[i] != null && roomErrorMessages[i].trim() !== ''
-                        ? `
-                            <div class="col-12">
-                                <div class="alert alert-danger mt-3" role="alert">
-                                    <span>${roomErrorMessages[i]}</span>
-                                </div>
-                             </div>`
-                        : '';
-                    roomNameInput.value = roomNames[i]
-                    const newRoomInput = document.createElement("div");
-                    newRoomInput.classList.add("row", "input-row");
-
-                    newRoomInput.innerHTML = `
-                                <div class="col-md-8 mb-3">
-                                    <input type="text" name="roomName[]" class="form-control" placeholder="Room Name" value="${roomNameInput.value}" readonly
-                                        style="background-color: transparent;
-                                        border: none;
-                                        pointer-events: none;">
-                                </div>
-                                <div class="col-md-4 mb-3 d-grid">
-                                    <button class="button button-red removeRoomBtn">Delete</button>
-                                </div>
-                                ${errorMessage}
-                                `;
-                    const showItem = document.getElementById("showItem");
-                    roomNameInput.focus(); // takes focus off new text box
-                    roomNameInput.focus(); // adds cursor back into the add one
-                    showItem.appendChild(newRoomInput);
-                }
-                roomNameInput.value = ""
-            }
-
-
-            if (invalidRenovationRecordDetails) {
-                populateRooms()
-
-                modalElement.classList.remove('fade');
-
-                const modal = new bootstrap.Modal(modalElement);
-                modal.show();
-
-                setTimeout(() => modalElement.classList.add('fade'), 10);
-            }
-
-
-        });
-        /*]]>*/
-
+        // prevent the form resending when refreshing the page
         if (window.history.replaceState) {
             window.history.replaceState(null, null, window.location.href)
         }
     </script>
-
-
-    <!--Javascript to clear a modal when it is closed, chatgpt used to translate a jquery example into javascript and for ideas -->
-    <script th:inline = "javascript">
-        document.getElementById("renovationForm").addEventListener('hidden.bs.modal', function () {
-            console.log("Modal is hidden")
-
-            const errorMessages = this.querySelectorAll('.alert-danger');
-            errorMessages.forEach(function(error) {
-                error.style.display = 'none';
-            });
-
-            const inputs = this.querySelectorAll("input, textarea");
-            inputs.forEach(function(input) {
-                input.value = '';
-                console.log('Clearing input: ', input.name || input.id);
-            });
-
-
-            const charCounterLabel = this.querySelector(".char-counter-label");
-            charCounterLabel.textContent = '0/512';
-
-            const roomRows = this.querySelectorAll('.input-row');
-            if (roomRows.length > 1) {
-                for (let i = 1; i < roomRows.length; i++) {
-                    roomRows[i].remove();
-                }
-            }
-        });
-    </script>
-
 </div>

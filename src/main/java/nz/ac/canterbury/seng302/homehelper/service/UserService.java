@@ -17,7 +17,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 
 import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
@@ -33,8 +32,6 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    private UserValidation userValidation;
-
     /**
      * Constructs a {@code UserService} with the user repository
      * @param userRepository the repository for handling users
@@ -42,7 +39,6 @@ public class UserService {
     @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.userValidation = new UserValidation();
     }
 
     /**
@@ -54,12 +50,12 @@ public class UserService {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
-        String fNameCheck = userValidation.validateName(user.getFname(), "First");
-        String lNameCheck = userValidation.validateName(user.getLname(), "Last");
-        String emailFormatCheck = userValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = userValidation.checkRegisterEmail(userRepository, user.getEmail());
-        String passwordStrengthCheck = userValidation.validatePasswordStrength(user.getPassword());
-        String passwordMatchCheck = userValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
+        String fNameCheck = UserValidation.validateName(user.getFname(), "First");
+        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
+        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!fNameCheck.isEmpty()) {
             throw new IllegalArgumentException(fNameCheck);
         }
@@ -70,7 +66,7 @@ public class UserService {
            throw new IllegalArgumentException(emailFormatCheck);
         }
         if (!emailExistenceCheck.isEmpty()) {
-            throw new IllegalArgumentException(emailFormatCheck);
+            throw new IllegalArgumentException(emailExistenceCheck);
         }
         if (!passwordStrengthCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordStrengthCheck);
@@ -83,7 +79,6 @@ public class UserService {
         user.setPassword(password);
         user.setRetypePassword(password);
         user.grantAuthority("ROLE_USER");
-        plaintextPassword = null;
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
@@ -96,21 +91,18 @@ public class UserService {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
-        String emailFormatCheck = userValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = userValidation.checkLoginEmail(userRepository, user.getEmail());
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
+        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
-
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
-        String hash = userFromDB.getPassword();
-        byte[] salt = PasswordUtil.getSalt(hash);
-        String newHash = PasswordUtil.hashPasswordWithSalt(user.getPassword(), salt);
-        if (!Objects.equals(hash, newHash)) {
-            throw new IllegalArgumentException("The email address is unknown, or the password is invalid.");
+        String passwordCorrectCheck = UserValidation.validatePasswordCorrect(userFromDB, user.getPassword());
+        if (!passwordCorrectCheck.isEmpty()) {
+            throw new IllegalArgumentException(passwordCorrectCheck);
         }
     }
 
@@ -124,30 +116,32 @@ public class UserService {
      */
     public void updateUser(User user, String updatedFirstName, String updatedLastName, String updatedEmail) throws IllegalArgumentException {
         if (!user.getFname().equals(updatedFirstName)) {
-            String fNameCheck = userValidation.validateName(updatedFirstName, "First");
+            String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
             if (!fNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(fNameCheck);
             }
-            user.setFname(updatedFirstName);
         }
         if (!user.getLname().equals(updatedLastName)) {
-            String lNameCheck = userValidation.validateName(updatedLastName, "Last");
+            String lNameCheck = UserValidation.validateName(updatedLastName, "Last");
             if (!lNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(lNameCheck);
             }
-            user.setLname(updatedLastName);
         }
         if (!user.getEmail().equals(updatedEmail)) {
-            String emailFormatCheck = userValidation.validateEmailFormat(updatedEmail);
-            String emailExistenceCheck = userValidation.checkRegisterEmail(userRepository, updatedEmail);
+            String emailFormatCheck = UserValidation.validateEmailFormat(updatedEmail);
+            String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, updatedEmail);
             if (!emailFormatCheck.isEmpty()) {
                 throw new IllegalArgumentException(emailFormatCheck);
             }
             if (!emailExistenceCheck.isEmpty()) {
                 throw new IllegalArgumentException(emailExistenceCheck);
             }
-            user.setEmail(updatedEmail);
         }
+        // only apply changes once all validation has passed, else the object provided by user advice will be modified
+        // until reloaded when urls change
+        user.setFname(updatedFirstName);
+        user.setLname(updatedLastName);
+        user.setEmail(updatedEmail);
         userRepository.save(user);
     }
 
@@ -181,7 +175,7 @@ public class UserService {
         }
 
         // check if the new password is of valid strength
-        String passwordStrengthCheck = userValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
         if (!passwordStrengthCheck.isEmpty()) {
             throw createNewPasswordError("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character");
         }

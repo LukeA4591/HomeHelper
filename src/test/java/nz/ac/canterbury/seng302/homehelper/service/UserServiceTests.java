@@ -42,12 +42,15 @@ public class UserServiceTests {
     }
 
     @Test
-    void testUpdatePassword_EmptyNewPassword_UserUpdatePasswordExceptionThrown() {
+    void testUpdatePassword_EmptyNewPassword_UserUpdatePasswordExceptionThrownWithNewPasswordError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "", "retyped new password");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -56,12 +59,18 @@ public class UserServiceTests {
     }
 
     @Test
-    void testUpdatePassword_EmptyNewRetypedPassword_UserUpdatePasswordExceptionThrown() {
+    void testUpdatePassword_EmptyNewRetypedPassword_UserUpdatePasswordExceptionThrownWithRetypedNewPasswordError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "Abc123!!", "");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            // mock the user validation returning a new password mismatch error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(eq(passwordUpdate.getNewPassword()), eq(passwordUpdate.getRetypedNewPassword())))
+                    .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -70,12 +79,12 @@ public class UserServiceTests {
     }
 
     @Test
-    void testUpdatePassword_OldPasswordIncorrect_UserUpdatePasswordExceptionThrown() {
+    void testUpdatePassword_OldPasswordIncorrect_UserUpdatePasswordExceptionThrownWithOldPasswordError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("wrongPassword", "Abc123!!", "Abc123!!");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the user validation returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn(UserValidation.OLD_PASSWORD_INCORRECT);
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -84,12 +93,15 @@ public class UserServiceTests {
     }
 
     @Test
-    void testUpdatePassword_LowStrengthNewPassword_UserUpdatePasswordExceptionThrown() {
+    void testUpdatePassword_LowStrengthNewPassword_UserUpdatePasswordExceptionThrownWithNewPasswordError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "password", "password");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -98,12 +110,18 @@ public class UserServiceTests {
     }
 
     @Test
-    void testUpdatePassword_MismatchNewRetypedPasswords_UserUpdatePasswordExceptionThrown() {
+    void testUpdatePassword_MismatchNewRetypedPasswords_UserUpdatePasswordExceptionThrownWithRetypedNewPasswordError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "Abc123!!", "Cba123!!");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            // mock the user validation returning a new password mismatch error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(eq(passwordUpdate.getNewPassword()), eq(passwordUpdate.getRetypedNewPassword())))
+                    .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -114,11 +132,17 @@ public class UserServiceTests {
     @Test
     void testUpdateUserPassword_HashFails_ShouldThrowInternalServerError() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "Abc123!!", "Abc123!!");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
-            // mock verifying the users password and entered password
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
-
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class);
+             MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(eq(passwordUpdate.getNewPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a new password mismatch error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(eq(passwordUpdate.getNewPassword()), eq(passwordUpdate.getRetypedNewPassword())))
+                    .thenReturn("");
             // mock hashPasswordWithSalt throwing an exception
             mockedPasswordUtil.when(() -> PasswordUtil.hashPasswordWithSalt(Mockito.anyString(), Mockito.any()))
                     .thenThrow(new NoSuchAlgorithmException("Hashing failed"));
@@ -132,9 +156,18 @@ public class UserServiceTests {
     @Test
     void testUpdatePassword_successfulUpdate1() {
         UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "NewPass123!!", "NewPass123!!");
-        try (MockedStatic<PasswordUtil> mockedPasswordUtil = Mockito.mockStatic(PasswordUtil.class)) {
-            mockedPasswordUtil.when(() -> PasswordUtil.verifyPassword(eq("password"), eq(user.getPassword())))
-                    .thenReturn(true);
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class);
+             MockedStatic<PasswordUtil> mockedPasswordUtil = mockStatic(PasswordUtil.class)) {
+            // mock the user validation not returning an incorrect old password error
+            mockedUserValidation.when(() -> UserValidation.validateOldPasswordCorrect(eq(user), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(eq(passwordUpdate.getNewPassword())))
+                    .thenReturn("");
+            // mock the user validation not returning a new password mismatch error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(eq(passwordUpdate.getNewPassword()), eq(passwordUpdate.getRetypedNewPassword())))
+                    .thenReturn("");
+            // mock the password util hashing the password
             mockedPasswordUtil.when(() -> PasswordUtil.hashPasswordWithSalt(eq("NewPass123!!"), any()))
                     .thenReturn("hashedNewPass123");
 

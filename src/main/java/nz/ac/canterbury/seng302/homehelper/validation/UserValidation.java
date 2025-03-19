@@ -172,12 +172,34 @@ public class UserValidation {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public static String validatePasswordCorrect(User user, String inputPassword) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        String hash = user.getPassword();
-        byte[] salt = PasswordUtil.getSalt(hash);
-        String newHash = PasswordUtil.hashPasswordWithSalt(inputPassword, salt);
-        if (!Objects.equals(hash, newHash)) {
-            return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
+        if (!inputPassword.isEmpty()) {
+            String hash = user.getPassword();
+            byte[] salt = PasswordUtil.getSalt(hash);
+            String newHash = PasswordUtil.hashPasswordWithSalt(inputPassword, salt);
+            if (Objects.equals(hash, newHash)) {
+                return "";
+            }
         }
-        return "";
+        return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
+    }
+
+    /**
+     * Checks if the user's input password is the same as the user's
+     * @param user user from database to check password against
+     * @param inputPassword input password from login
+     * @return string with an error message if password is incorrect, returns an empty string otherwise
+     * @throws InvalidKeySpecException thrown due to a hashing issue
+     * @throws NoSuchAlgorithmException thrown due to a hashing issue
+     */
+    public static String validateOldPasswordCorrect(User user, String inputPassword) throws InvalidKeySpecException, NoSuchAlgorithmException {
+        if (!inputPassword.isEmpty()) {
+            String hash = user.getPassword();
+            byte[] salt = PasswordUtil.getSalt(hash);
+            String newHash = PasswordUtil.hashPasswordWithSalt(inputPassword, salt);
+            if (Objects.equals(hash, newHash)) {
+                return "";
+            }
+        }
+        return OLD_PASSWORD_INCORRECT;
     }
 }

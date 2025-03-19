@@ -169,23 +169,25 @@ public class UserService {
      * @throws UserUpdatePasswordException If any of the validation checks fail.
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
-        // check if the old password matches their current password
-        if (passwordUpdate.getOldPassword().isEmpty() || !PasswordUtil.verifyPassword(passwordUpdate.getOldPassword(), user.getPassword())) {
-            throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
-        }
-
-        // check if the new password is of valid strength
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
-        if (!passwordStrengthCheck.isEmpty()) {
-            throw createNewPasswordError(UserValidation.PASSWORD_LOW_STRENGTH);
-        }
-
-        // check if the new password and the retyped new password matches
-        if (!passwordUpdate.getNewPassword().equals(passwordUpdate.getRetypedNewPassword())) {
-            throw createRetypedNewPasswordError(UserValidation.PASSWORD_RETYPE_NO_MATCH);
-        }
-
         try {
+            // check if the old password matches their current password
+            String validatePasswordCorrect = UserValidation.validateOldPasswordCorrect(user, passwordUpdate.getOldPassword());
+            if (!validatePasswordCorrect.isEmpty()) {
+                throw createOldPasswordError(validatePasswordCorrect);
+            }
+
+            // check if the new password is of valid strength
+            String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+            if (!passwordStrengthCheck.isEmpty()) {
+                throw createNewPasswordError(passwordStrengthCheck);
+            }
+
+            // check if the new password and the retyped new password matches
+            String passwordMatchCheck = UserValidation.validatePasswordMatch(passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+            if (!passwordMatchCheck.isEmpty()) {
+                throw createRetypedNewPasswordError(passwordMatchCheck);
+            }
+
             String hashedPassword = PasswordUtil.hashPasswordWithSalt(passwordUpdate.getNewPassword(), PasswordUtil.createSalt());
             user.setPassword(hashedPassword);
             userRepository.save(user);

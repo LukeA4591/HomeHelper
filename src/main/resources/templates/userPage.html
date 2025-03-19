@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Home Helper User Page</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+</head>
+<body>
+<!-- Reference: https://www.baeldung.com/spring-thymeleaf-user-info -->
+
+<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">Profile Page</span>
+        <!-- <span class="navbar-text">User: idk</span> -->
+    </div>
+
+</nav>
+
+<div class="container mt-5">
+    <div class="jumbotron text-center">
+        <h4 class="display-4">User Profile</h4>
+    </div>
+
+    <hr class="w-50 mx-auto" />
+
+    <div class="jumbotron text-left col-lg-6 mx-auto">
+        <p class="lead">
+            <b>First Name:</b> <span th:text="${fname}">Not Found</span>
+            <br />
+            <b>Last Name:</b> <span th:text="${lname}">Not Found</span>
+            <br />
+            <b>Email:</b> <span th:text="${email}">Not Found</span>
+            <br />
+            <b>Creation Date:</b> <span th:text="${date}">Not Found</span>
+        </p>
+        <span th:text="${error}"></span>
+    </div>
+
+    <hr class="w-50 mx-auto" />
+
+    <div class="jumbotron text-center">
+        <div class="btn-group-vertical">
+            <a th:href="@{/mainPage}" class="btn btn-primary mb-2">Main Page</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -193,7 +191,5 @@ public class FileUploadValidationTests {
         String result = uploadController.createFilePath(file, email).toString();
         assertEquals("static/images/e_m_ail.jpg", result);
     }
-
-    // TODO: test saveFile(); test entire endpoint (??) (how?)
 
 }

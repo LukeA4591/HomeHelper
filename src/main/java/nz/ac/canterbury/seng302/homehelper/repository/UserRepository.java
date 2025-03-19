@@ -26,6 +26,15 @@ public interface UserRepository extends CrudRepository<User, String> {
     List<User> findByEmail(String email);
 
     /**
+     * Get profile image of the given user
+     * @param email     User's email
+     * @return          File path of user's profile image
+     */
+    @Query
+    ("SELECT image FROM RENOVATION_USER u WHERE u.email = :email")
+    List<String> getUserImage(String email);
+
+    /**
      * Update the file path to the user's profile picture
      * @param image         New file path to save
      * @param email         Email address to find user by

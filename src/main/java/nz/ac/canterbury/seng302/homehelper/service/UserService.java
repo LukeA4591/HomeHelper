@@ -94,14 +94,14 @@ public class UserService {
     public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
         String emailFormatCheck = userValidation.validateEmailFormat(user.getEmail());
         String emailExistenceCheck = userValidation.checkLoginEmail(userRepository, user.getEmail());
-        User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
-        String passwordCorrectCheck = userValidation.validatePasswordCorrect(userFromDB, user.getPassword(), passwordUtil);
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+        User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
+        String passwordCorrectCheck = userValidation.validatePasswordCorrect(userFromDB, user.getPassword(), passwordUtil);
         if (!passwordCorrectCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordCorrectCheck);
         }

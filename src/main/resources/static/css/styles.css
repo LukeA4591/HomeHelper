@@ -351,6 +351,12 @@ h1, h2, h3, h4, h5 {
     background-color: transparent;
 }
 
+.task-icon-button:active {
+    border: 2px solid #A3C9FF;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
 .error-message {
     color: var(--color-red)
 }

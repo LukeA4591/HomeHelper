@@ -91,7 +91,7 @@
                                                     Reset to default
                                                 </button>
                                                 <div class="outlined-div">
-                                                    <div style= "display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
+                                                    <div id ="taskIconDiv" style= "display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
                                                         <button type="button" class="task-icon-button">
                                                             <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
                                                         </button>
@@ -177,6 +177,6 @@
         <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
         <script th:src="@{/javascript/submitFocus.js}"></script>
-        <script th:src="@{/javascript/taskImagePopover.js}"></script>
+        <script th:src="@{/javascript/activeTaskIcon.js}"></script>
     </body>
 </html>

@@ -41,9 +41,6 @@ public class UpdatePasswordController {
             userService.updateUserPassword(user, passwordUpdate);
             return "redirect:/userPage";
         } catch (UserUpdatePasswordException e) {
-            logger.error(e.getOldPasswordError());
-            logger.error(e.getNewPasswordError());
-            logger.error(e.getRetypedNewPasswordError());
             model.addAttribute("oldPasswordError", e.getOldPasswordError());
             model.addAttribute("newPasswordError", e.getNewPasswordError());
             model.addAttribute("retypedNewPasswordError", e.getRetypedNewPasswordError());

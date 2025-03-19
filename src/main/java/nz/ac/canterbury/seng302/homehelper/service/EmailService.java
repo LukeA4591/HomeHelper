@@ -20,8 +20,8 @@ import java.util.Map;
 @Service
 public class EmailService {
 
-    // Gets From email from environment variables
-    @Value("${MAIL_USERNAME}")
+    // Gets From email from application.properties
+    @Value("${spring.mail.username}")
     private String fromEmail;
 
     private final JavaMailSender mailSender;

@@ -143,7 +143,7 @@ public class UserValidation {
             }
         }
         // Return true if ALL values are nonzero
-        if (password.length() < 8 || (lowercase != 0 && uppercase != 0 && numbers != 0 && specials != 0)) {
+        if (password.length() < 8 || lowercase == 0 || uppercase == 0 || numbers == 0 || specials == 0) {
             return PASSWORD_LOW_STRENGTH;
         }
         return "";

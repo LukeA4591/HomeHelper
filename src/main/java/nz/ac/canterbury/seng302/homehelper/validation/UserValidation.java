@@ -176,7 +176,7 @@ public class UserValidation {
         byte[] salt = passwordUtil.getSalt(hash);
         String newHash = passwordUtil.hashPasswordWithSalt(inputPassword, salt);
         if (!Objects.equals(hash, newHash)) {
-            return EMAIL_INVALID_FORMAT;
+            return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
         return "";
     }

@@ -2,15 +2,35 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class UserValidation {
     Logger logger = LoggerFactory.getLogger(UserValidation.class);
+
+    /* Maximum allowed length for a first or last name. */
+    public static final int NAME_MAX_LENGTH = 64;
+
+    /* Name error messages as per the acceptance criteria */
+    public static final String NAME_TOO_LONG = " name must be 64 characters long or less";
+    public static final String NAME_EMPTY = " name cannot be empty";
+    public static final String NAME_INVALID_CHARACTERS =  " name must only include letters, spaces, hyphens, or apostrophes";
+
+    /* Email and password error messages as per the acceptance criteria */
+    public static final String EMAIL_INVALID_FORMAT = "Email address must be of the form 'jane@doe.nz'.";
+    public static final String EMAIL_IN_USE = "This email address is already in use.";
+    public static final String EMAIL_UNKNOWN_OR_PASSWORD_INVALID = "The email address is unknown, or the password is invalid.";
+    public static final String PASSWORD_LOW_STRENGTH ="Your password must be at least 8 characters long and include at " +
+            "least one uppercase letter, one lowercase letter, one number, and one special character.";
+    public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
 
     /**
      * Check validity of submitted name
@@ -20,26 +40,19 @@ public class UserValidation {
      */
     public String validateName(String name, String position) {
         // Check name length
-        if (name.length() > 64) {
-            return position + " name must be 64 characters long or less";
+        name = name.trim();
+        if (name.length() > NAME_MAX_LENGTH) {
+            return position + NAME_TOO_LONG;
         }
         if (name.isEmpty()) {
-            return position + " name cannot be empty";
+            return position + NAME_EMPTY;
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
-        int whiteCount = 0;
         for (int i=0; i < name.length(); i++) {
             if (!Character.isLetter(name.charAt(i)) && !Character.isWhitespace(name.charAt(i))
                     && name.charAt(i) != '-' && name.charAt(i) != '\'') {
-                return position + " name must only include letters, spaces, hyphens, or apostrophes";
+                return position + NAME_INVALID_CHARACTERS;
             }
-            if (Character.isWhitespace(name.charAt(i))) {
-                whiteCount += 1;
-            }
-        }
-        // Check name isn't all whitespace
-        if (whiteCount == name.length()) {
-            return position + " name cannot be empty";
         }
         // return empty error message if all checks pass
         return "";
@@ -52,11 +65,10 @@ public class UserValidation {
      */
     public String validateEmailFormat(String email) {
         // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
-        // because my own one wasn't working and idk why (yet)
         Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{1,}$", Pattern.CASE_INSENSITIVE);
         Matcher matcher = regex.matcher(email);
         if (!matcher.matches()) {
-            return "Email address must be of the form 'jane@doe.nz'.";
+            return EMAIL_INVALID_FORMAT;
         }
         return "";
     }
@@ -80,7 +92,7 @@ public class UserValidation {
      */
     public String checkLoginEmail(UserRepository userRepository, String email) {
         if (!checkUserExists(userRepository, email)) {
-            return "The email address is unknown, or the password is invalid.";
+            return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
         return "";
     }
@@ -93,7 +105,7 @@ public class UserValidation {
      */
     public String checkRegisterEmail(UserRepository userRepository, String email) {
         if (checkUserExists(userRepository, email)) {
-            return "This email address is already in use.";
+            return EMAIL_IN_USE;
         } else {
             return "";
         }
@@ -132,7 +144,7 @@ public class UserValidation {
         }
         // Return true if ALL values are nonzero
         if (password.length() < 8 || (lowercase != 0 && uppercase != 0 && numbers != 0 && specials != 0)) {
-            return "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.";
+            return PASSWORD_LOW_STRENGTH;
         }
         return "";
     }
@@ -145,7 +157,26 @@ public class UserValidation {
      */
     public String validatePasswordMatch(String passwordA, String passwordB) {
         if (!passwordA.equals(passwordB)) {
-            return "Passwords do not match.";
+            return PASSWORD_RETYPE_NO_MATCH;
+        }
+        return "";
+    }
+
+    /**
+     * Checks if the user's input password is the same as the user's
+     * @param user user from database to check password against
+     * @param inputPassword input password from login
+     * @param passwordUtil password utility
+     * @return string with an error message if password is incorrect, returns an empty string otherwise
+     * @throws InvalidKeySpecException thrown due to a hashing issue
+     * @throws NoSuchAlgorithmException thrown due to a hashing issue
+     */
+    public String validatePasswordCorrect(User user, String inputPassword, PasswordUtil passwordUtil) throws InvalidKeySpecException, NoSuchAlgorithmException {
+        String hash = user.getPassword();
+        byte[] salt = passwordUtil.getSalt(hash);
+        String newHash = passwordUtil.hashPasswordWithSalt(inputPassword, salt);
+        if (!Objects.equals(hash, newHash)) {
+            return EMAIL_INVALID_FORMAT;
         }
         return "";
     }

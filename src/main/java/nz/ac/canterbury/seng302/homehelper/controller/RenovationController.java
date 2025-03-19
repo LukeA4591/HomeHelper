@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -219,7 +220,7 @@ public class RenovationController {
                         "Renovation with the provided ID was not found"));
         Task task = new Task(renovation, name, description);
         if(dueDate != null) {
-            task.setDue_date(dueDate);
+            task.setDueDate(dueDate);
         }
         renovationService.saveTask(id, task);
 

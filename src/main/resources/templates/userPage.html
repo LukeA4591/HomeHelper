@@ -1,38 +1,36 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Home Helper User Page</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+    <th:block th:include="fragments/generalHeadersFragment.html :: headers">
+    </th:block>
 </head>
-<body>
+<body style="padding-top:70px">
 <!-- Reference: https://www.baeldung.com/spring-thymeleaf-user-info -->
 
-<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
-        <span class="navbar-brand mb-0 h1">Profile Page</span>
-        <!-- <span class="navbar-text">User: idk</span> -->
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
+
+<div class="mx-auto container-fluid " style="max-width: 64rem;">
+    <div class="container position-relative">
+        <h1 class="welcome-message">User Profile</h1>
+    <div class="d-flex gap-3 justify-content-end">
+        <a th:href="@{/userPage/edit}" class="button button-outline-primary position-absolute end-0 top-50 translate-middle-y">
+            Edit
+        </a>
+    </div>
     </div>
 
-</nav>
-
-<div class="container mt-5">
-    <div class="jumbotron text-center">
-        <h4 class="display-4">User Profile</h4>
-    </div>
 
     <hr class="w-50 mx-auto" />
 
     <div class="jumbotron text-left col-lg-6 mx-auto">
         <p class="lead">
-            <b>First Name:</b> <span th:text="${fname}">Not Found</span>
+            <b class="renovation-title">First Name:</b> <span th:text="${user.fname}" style="float: right;">Not Found</span>
             <br />
-            <b>Last Name:</b> <span th:text="${lname}">Not Found</span>
+            <b class="renovation-title">Last Name:</b> <span th:text="${user.lname}"style="float: right;">Not Found</span>
             <br />
-            <b>Email:</b> <span th:text="${email}">Not Found</span>
+            <b class="renovation-title">Email:</b> <span th:text="${user.email}" style="float: right;">Not Found</span>
             <br />
-            <b>Creation Date:</b> <span th:text="${date}">Not Found</span>
+            <b class="renovation-title">Creation Date:</b> <span  th:text="${user.createdTimestamp}" style="float: right;">Not Found</span>
         </p>
         <span th:text="${error}"></span>
     </div>
@@ -41,7 +39,7 @@
 
     <div class="jumbotron text-center">
         <div class="btn-group-vertical">
-            <a th:href="@{/mainPage}" class="btn btn-primary mb-2">Main Page</a>
+            <a th:href="@{/mainPage}" class="button button-primary mb-2">Main Page</a>
         </div>
     </div>
 </div>

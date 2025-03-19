@@ -170,19 +170,19 @@ public class UserService {
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
-        if (!PasswordUtil.verifyPassword(passwordUpdate.getOldPassword(), user.getPassword())) {
-            throw createOldPasswordError("Your old password is incorrect");
+        if (passwordUpdate.getOldPassword().isEmpty() || !PasswordUtil.verifyPassword(passwordUpdate.getOldPassword(), user.getPassword())) {
+            throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
         }
 
         // check if the new password is of valid strength
         String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
         if (!passwordStrengthCheck.isEmpty()) {
-            throw createNewPasswordError("Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character");
+            throw createNewPasswordError(UserValidation.PASSWORD_LOW_STRENGTH);
         }
 
         // check if the new password and the retyped new password matches
         if (!passwordUpdate.getNewPassword().equals(passwordUpdate.getRetypedNewPassword())) {
-            throw createRetypedNewPasswordError("The new passwords do not match");
+            throw createRetypedNewPasswordError(UserValidation.PASSWORD_RETYPE_NO_MATCH);
         }
 
         try {

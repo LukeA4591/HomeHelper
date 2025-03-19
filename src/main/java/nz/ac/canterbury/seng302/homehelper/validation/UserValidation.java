@@ -31,6 +31,7 @@ public class UserValidation {
     public static final String PASSWORD_LOW_STRENGTH ="Your password must be at least 8 characters long and include at " +
             "least one uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
+    public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
 
     /**
      * Check validity of submitted name

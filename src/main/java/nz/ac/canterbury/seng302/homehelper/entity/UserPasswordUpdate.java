@@ -10,6 +10,27 @@ public class UserPasswordUpdate {
     private String retypedNewPassword;
 
     /**
+     * Default constructor for UserPasswordUpdate.
+     * Initializes an empty password update request.
+     */
+    public UserPasswordUpdate() {
+    }
+
+    /**
+     * Constructs a new UserPasswordUpdate object with the given old password, new password,
+     * and retyped new password.
+     *
+     * @param oldPassword        The current password of the user.
+     * @param newPassword        The new password the user wants to set.
+     * @param retypedNewPassword The retyped new password for confirmation.
+     */
+    public UserPasswordUpdate(String oldPassword, String newPassword, String retypedNewPassword) {
+        this.oldPassword = oldPassword;
+        this.newPassword = newPassword;
+        this.retypedNewPassword = retypedNewPassword;
+    }
+
+    /**
      * Gets the current password of the user.
      * @return the old password.
      */

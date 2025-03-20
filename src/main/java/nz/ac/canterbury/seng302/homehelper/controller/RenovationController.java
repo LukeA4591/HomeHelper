@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -219,14 +220,11 @@ public class RenovationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
-
-            Task task = new Task(renovation, name, description);
+            Task task = new Task(renovation, name.trim(), description.trim());
             if (dueDate != null) {
-
-                task.setDue_date(dueDate);
+                task.setDueDate(dueDate);
             }
             renovationService.saveTask(id, task);
-
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);

@@ -168,10 +168,10 @@ public class RenovationService {
     @Transactional
     public void saveTask(long renovationId, Task task){
         String nameErrors = validateTaskName(task.getName());
-        String descriptionErrors = validateRenovationDescription(task.getDescription());
+        String descriptionErrors = validateTaskDescription(task.getDescription());
         String dueDateErrors = null;
         if (task.getDueDate() != null) { dueDateErrors = validateTaskDueDate(task.getDueDate());}
-        if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
+        if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors == null) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
             renovation.addTask(task);
             renovationRepository.save(renovation);}

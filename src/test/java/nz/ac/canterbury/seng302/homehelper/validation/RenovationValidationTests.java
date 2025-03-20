@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -284,5 +285,107 @@ public class RenovationValidationTests {
         String description = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT / 2);
         String error = RenovationValidation.validateRenovationDescription(description);
         assertEquals("", error);
+    }
+
+    @Test
+    void testValid_taskName_Correct() {
+        String taskName = "Cool Task";
+        assertEquals("", RenovationValidation.validateTaskName(taskName));
+    }
+
+    @Test
+    void testValid_taskName_hasComa() {
+        String taskName = "Cool Task'";
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals("", error);
+    }
+
+    @Test
+    void testValid_taskName_hasInvalidHash() {
+        String taskName = "#Cool Task";
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals(RenovationValidation.TASK_NAME_INVALID_MESSAGE, error);
+    }
+
+    @Test
+    void testValid_taskName_hasNumber() {
+        String taskName = "Cool Task123";
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals("", error);
+    }
+    @Test
+    void testValid_taskName_hasInvalidEmoji() {
+        String taskName = "Cool Task";
+        taskName += new String(Character.toChars(0x1F349));
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals(RenovationValidation.TASK_NAME_INVALID_MESSAGE, error);
+    }
+
+    @Test
+    void testValid_taskName_empty() {
+        String taskName = "";
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals(RenovationValidation.TASK_NAME_INVALID_MESSAGE, error);
+    }
+
+    @Test
+    void testValid_taskName_hasdots() {
+        String taskName = "Cool.Task";
+        String error = RenovationValidation.validateTaskName(taskName);
+        assertEquals("", error);
+    }
+    @Test
+    void testValid_taskDescription_correct() {
+        String taskDescription = "Cool Description";
+        String error = RenovationValidation.validateTaskDescription(taskDescription);
+        assertEquals("", error);
+    }
+
+    @Test
+    void testValid_taskDescription_oneCharTooLong() {
+        String taskDescription = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT + 1);
+        String error = RenovationValidation.validateTaskDescription(taskDescription);
+        assertEquals(RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE, error);
+    }
+    @Test
+    void testValid_taskDescription_exactCharCount() {
+        String taskDescription = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT);
+        String error = RenovationValidation.validateTaskDescription(taskDescription);
+        assertEquals("", error);
+    }
+    @Test
+    void testValid_taskDescription_empty() {
+        String taskDescription = "";
+        String error = RenovationValidation.validateTaskDescription(taskDescription);
+        assertEquals(RenovationValidation.TASK_DESCRIPTION_EMPTY_MESSAGE, error);
+    }
+
+    @Test
+    void testValid_taskDescription_hasEmoji() {
+        String taskDescription = "Cool Description" ;
+        taskDescription += new String(Character.toChars(0x1F349));
+        String error = RenovationValidation.validateTaskDescription(taskDescription);
+        assertEquals("", error);
+    }
+
+    @Test
+    void testValid_taskDueDate_correct() {
+        LocalDate today = LocalDate.now(); // Get today's date
+        LocalDate dueDate = today.plusDays(1); // Add one day to today
+        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        assertEquals("", error);
+        }
+    @Test
+    void testValid_taskDueDate_today() {
+        LocalDate dueDate = LocalDate.now(); // Get today's date
+        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        assertEquals("", error);
+    }
+    @Test
+    void testValid_taskDueDate_past() {
+        LocalDate today = LocalDate.now();
+        LocalDate dueDate = today.minusDays(1);
+        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        assertEquals(RenovationValidation.TASK_DUE_DATE_IN_PAST_MESSAGE, error);
     }
 }

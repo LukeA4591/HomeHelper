@@ -9,7 +9,7 @@
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
         <!-- Header -->
 
-            <form id='taskFormCard' th:action="@{/task}" method="POST" >
+        <form id='taskFormCard' th:action="@{/myRenovations/{id}/newTask(id=${renovation.id})}" method="POST">
                 <div style="padding: 20px 0">
                     <h2 style="text-align:center">Add Task</h2>
                 </div>
@@ -37,7 +37,7 @@
                     <div class="row justify-content-center mt-3 ">
                         <div class="col-10 d-flex justify-content-between">
                             <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
-                            <input type="date" id="dateInput" name="taskDate" >
+                            <input type="date" id="dateInput" name="taskDueDate" >
                         </div>
                     </div>
                     <div class="row justify-content-center mt-3">
@@ -68,18 +68,13 @@
                 <!-- Form footer -->
                 <div class="row justify-content-center mt-5">
                     <div class="col-10 d-flex justify-content-between">
-                        <button type="button" class="button button-secondary mx-2" onclick="returnToMyRenovation()">Cancel</button>
+                        <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" type="button" class="button button-secondary mx-2">Cancel</a>
                         <button id="submitButton" type="submit" class="button button-primary submit-button mx-2" autofocus>Create</button>
                     </div>
                 </div>
             </form>
 
     </body>
-    <script>
-        function returnToMyRenovation() {
-            window.location.replace("/myRenovations");
-        }
-    </script>
     <script th:src="@{/javascript/charCounter.js}"></script>
 
 

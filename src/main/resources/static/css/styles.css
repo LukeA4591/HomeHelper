@@ -269,6 +269,7 @@ h1, h2, h3, h4, h5 {
     text-align: end;
     color: oklch(0.708 0 0);
 }
+
 #dateInput {
     margin-left: 30px;
     width: 150px;

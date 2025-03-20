@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +15,8 @@ import java.util.Random;
 
 /**
  * Service class for user verification emails, defined by the @link{Service} annotation.
+ * This class links automatically with @link{VerificationTokenRepository}, see @link{Autowired}
+ * constructor below
  */
 @Service
 public class VerificationEmailService {
@@ -23,7 +25,7 @@ public class VerificationEmailService {
     private final VerificationTokenRepository verificationTokenRepository;
 
     @Autowired
-    public VerificationEmailService(EmailService emailService, VerificationTokenRepository verificationTokenRepository) {
+    public VerificationEmailService(EmailService emailService, VerificationTokenRepository verificationTokenRepository, UserRepository userRepository) {
         this.emailService = emailService;
         this.verificationTokenRepository = verificationTokenRepository;
     }
@@ -43,9 +45,11 @@ public class VerificationEmailService {
      */
     public void sendVerificationEmail(User user) throws MessagingException {
         String verificationCode = generateVerificationEmailCode();
+
+        // Sets the expiry date 10 minutes in the future
         LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
 
-        // Delete token before sending to prevent a user getting two tokens
+        // Deletes token before sending to prevent a user getting two tokens
         verificationTokenRepository.deleteByUser(user);
 
         VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);

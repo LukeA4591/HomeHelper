@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Controller for verification page
+ */
 @Controller
 public class VerificationController {
 
@@ -45,6 +48,14 @@ public class VerificationController {
         return "verificationPage";
     }
 
+    /**
+     * Submits the verification code to be checked and activates the user if successful
+     * @param verificationCode the verification code inputted by the user
+     * @param model map-like representation of user email and error message
+     * @param redirectAttributes sends a success message to the sign-in page
+     * @param request the request which we get the session from to carry over the user email from register page
+     * @return sign-in page if successful, otherwise stay on this page
+     */
     @PostMapping("/verificationPage")
     public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
         logger.info("POST /verificationPage");
@@ -58,7 +69,7 @@ public class VerificationController {
         try {
             isCodeValid = verificationEmailService.verifyVerificationCode(verificationCode, user);
         } catch (NullPointerException e) {
-            model.addAttribute("verificationError", "Verification Error");
+            model.addAttribute("verificationError", "Signup code invalid");
         }
 
         if (isCodeValid) {
@@ -72,6 +83,7 @@ public class VerificationController {
             return "redirect:/login";
         } else {
             model.addAttribute("verificationError", "Signup code invalid");
+            model.addAttribute("email", email);
             return "verificationPage";
         }
     }

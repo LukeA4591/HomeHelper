@@ -176,4 +176,12 @@ public class UserService {
         userRepository.save(user);
     }
 
+    /**
+     * Deletes a user from the repository
+     * @param user the user being deleted from the repository
+     */
+    public void deleteUser(User user) {
+        userRepository.delete(user);
+    }
+
 }

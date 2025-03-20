@@ -73,7 +73,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             throw new RuntimeException("Could not authenticate user", e);
         }
         password = null; // Making sure plaintext is removed from program
-        return new UsernamePasswordAuthenticationToken(user.getEmail(), null, user.getAuthorities());
+        return new UsernamePasswordAuthenticationToken(user.getId(), null, user.getAuthorities());
     }
 
     /**

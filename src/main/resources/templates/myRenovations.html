@@ -40,10 +40,9 @@
             </div>
         </div>
 
-        <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames}, renovationId=${renovationId})}"></div>
+        <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${null}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames}, renovationId=${renovationId})}"></div>
 
-        <script th:src="@{/javascript/addRoomScript.js}"></script>
+        <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
-        <script th:src="@{/javascript/submitFocus.js}"></script>
     </body>
 </html>

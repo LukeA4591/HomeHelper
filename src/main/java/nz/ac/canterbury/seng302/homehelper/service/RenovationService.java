@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidatio
 public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
-
+    private final TaskRepository taskRepository;
     /**
      * Constructs a {@code RenovationService} with the given repositories.
      *
@@ -33,9 +34,10 @@ public class RenovationService {
      * @param roomRepository The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
+        this.taskRepository = taskRepository;
     }
 
     /**
@@ -176,5 +178,12 @@ public class RenovationService {
         else {
             throw new TaskDetailsExceptions(nameErrors, descriptionErrors, dueDateErrors);
         }
+    }
+    /**
+     * Gets a task
+     * @param taskId to be found
+     */
+    public Task getTask(long taskId) {
+        return taskRepository.findById(taskId).orElseThrow();
     }
 }

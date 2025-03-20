@@ -21,7 +21,7 @@ public class UserAdvice {
     private final UserService userService;
 
     @Autowired
-    public UserAdvice(UserService userService) {
+    public UserAdvice( UserService userService) {
         this.userService = userService;
     }
 
@@ -40,13 +40,14 @@ public class UserAdvice {
      * @param model         Model
      * @param request       HTTP request
      */
-    @ModelAttribute
+    @ModelAttribute()
     public void addUserToModel(Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
             // If user is logged in
             String email = userPrincipal.getName();
-            User user = userService.findUserByEmail(email);
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);

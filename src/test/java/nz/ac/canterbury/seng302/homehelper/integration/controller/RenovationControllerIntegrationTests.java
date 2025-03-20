@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -72,4 +73,18 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("tasks", renovation.getTasks()));
     }
+    @Test
+    void testPostTaskForm_WithInvalidName_errorPop() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
+    }
+
 }

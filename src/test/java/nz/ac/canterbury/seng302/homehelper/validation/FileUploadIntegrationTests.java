@@ -56,17 +56,17 @@ public class FileUploadIntegrationTests {
         userService.addUser(user);
         byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
         MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
-        Path fileNameAndPath = Paths.get("static/images/t_e_st.png");
-        String email = "t@e.st";
+        String id = String.valueOf(userService.findUserByEmail("t@e.st").getId());
+        Path fileNameAndPath = Paths.get("static/images", id + ".png");
 
         // Upload
-        boolean result = uploadController.saveFile(file, fileNameAndPath, email);
+        boolean result = uploadController.saveFile(file, fileNameAndPath, id);
 
         // Verify
         assertTrue(result);
         assertTrue(Files.exists(fileNameAndPath));
-        String savedPath = userRepository.getUserImage(email).get(0);
-        assertEquals("images/t_e_st.png", savedPath);
+        String savedPath = userRepository.getUserImage("t@e.st").get(0);
+        assertEquals("images/" + id + ".png", savedPath);
 
         // Cleanup
         Files.deleteIfExists(fileNameAndPath);

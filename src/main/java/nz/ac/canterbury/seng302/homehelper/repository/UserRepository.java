@@ -34,18 +34,19 @@ public interface UserRepository extends CrudRepository<User, String> {
      * @return          File path of user's profile image
      */
     @Query
-    ("SELECT image FROM RENOVATION_USER u WHERE u.email = :email")
+    ("SELECT u.image FROM RENOVATION_USER u WHERE u.email = :email")
     List<String> getUserImage(String email);
 
     /**
      * Update the file path to the user's profile picture
      * @param image         New file path to save
-     * @param email         Email address to find user by
+     * @param id            ID to find user by
      */
     @Transactional
     @Modifying
-    @Query("update RENOVATION_USER u set u.image = ?1 where u.email = ?2")
-    void setUserImage(String image, String email);
+    @Query("update RENOVATION_USER u set u.image = ?1 where u.id = ?2")
+    void setUserImage(String image, String id);
+
     @Query("SELECT u from RENOVATION_USER  u WHERE u.id = :id")
     List<User> findById(long id);
 

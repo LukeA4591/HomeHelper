@@ -4,6 +4,7 @@ import java.security.Principal;
 import java.sql.SQLException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,13 +41,13 @@ public class UserPageController {
     public String userPage(Model model, HttpServletRequest request) {
         logger.info("GET /userPage");
         // Get authenticated user's email
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getPrincipal().toString();
-        User user = userService.findUserByEmail(email);
-        model.addAttribute("fname", user.getFname());
-        model.addAttribute("lname", user.getLname());
-        model.addAttribute("email", email);
-        model.addAttribute("date", formatDate(user.getDate().toString()));
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        String email = auth.getPrincipal().toString();
+//        User user = userService.findUserByEmail(email);
+//        model.addAttribute("fname", user.getFname());
+//        model.addAttribute("lname", user.getLname());
+//        model.addAttribute("email", email);
+        // model.addAttribute("date", formatDate(user.getCreatedTimestamp().toString()));
         return "userPage";
     }
 

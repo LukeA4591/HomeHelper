@@ -75,7 +75,7 @@ public class UploadController {
     }
 
     /**
-     * Check extension of uploaded file is allowed (ie. png, jpg/jpeg, or svg)
+     * Check extension of uploaded file is allowed (i.e. png, jpg/jpeg, or svg)
      * @param file      File to check
      * @return          Boolean result of check
      */
@@ -94,38 +94,34 @@ public class UploadController {
     }
 
     /**
-     * Generates a unique file path for the user based on their email address
-     * Since emails are unique, this ensures they will not overwrite another user's image
+     * Generates a unique file path for the user based on their ID number
+     * Since IDs are unique, this ensures they will not overwrite another user's image
      * @param file      User's uploaded file
-     * @param email     User's email
+     * @param id        User's ID number
      * @return          File path to save image to
      */
-    public Path createFilePath(MultipartFile file, String email) {
+    public Path createFilePath(MultipartFile file, String id) {
         // Get file extension
         String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
-
-        // Create unique file name from user's email
-        String id = email.replace("@", "_");
-        id = id.replace(".", "_");
         return Paths.get(UPLOAD_DIRECTORY, id + "." + ext);
     }
 
     /**
-     * Save the user's file to machine (automatically overwrites old file if it extsis) and upload file path in database
+     * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
      * @param file                  File to save
      * @param fileNameAndPath       File path to save to
-     * @param email                 User's email
+     * @param id                    User's ID number
      * @return                      Boolean success or failure
      * @throws IOException          Something went wrong
      */
-    public boolean saveFile(MultipartFile file, Path fileNameAndPath, String email) throws IOException {
+    public boolean saveFile(MultipartFile file, Path fileNameAndPath, String id) throws IOException {
         try {
             // Save file to directory; automatically overwrites old file if it exists
             Files.write(fileNameAndPath, file.getBytes());
 
             // Save filepath in DB
             String path = fileNameAndPath.toString().substring(7);
-            userRepository.setUserImage(path, email);
+            userRepository.setUserImage(path, id);
         } catch (Exception e) {
             // Something went wrong updating DB
             return false;
@@ -147,36 +143,37 @@ public class UploadController {
         // Check if the user hit upload without selecting a file
         if (!checkFileExists(file)) {
             model.addAttribute("uploadError", "Please select a file to upload.");
-            return "userPage";
+            return "editUserPage";
         } 
     
         // Check if file is too large
         if (!checkFileSize(file)) {
             model.addAttribute("uploadError", "Image must be less than 10MB.");
-            return "userPage";
+            return "editUserPage";
         }
 
         // Check if file format is allowed (png, jpg, svg)
         if (!checkFileExtension(file)) {
             model.addAttribute("uploadError", "Image must be of type png, jpg, or svg.");
-            return "userPage";
+            return "editUserPage";
         }
 
-        // Get the user's email from the security context
+        // Get the user's id from the security context
         // Doing this from the model was giving me issues for some reason
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        String id = SecurityContextHolder.getContext().getAuthentication().getName();
 
         // Create unique file name for image
-        Path fileNameAndPath = createFilePath(file, email);
+        Path fileNameAndPath = createFilePath(file, id);
 
         // Create upload directory if it does not exist
         Files.createDirectories(Paths.get(UPLOAD_DIRECTORY));
 
         // Save file to directory; automatically overwrites old file if it exists
-        if (!saveFile(file, fileNameAndPath, email)) {
+        boolean result = saveFile(file, fileNameAndPath, id);
+        if (!result) {
             // Update failed for some reason
             model.addAttribute("uploadError", "There was an error adding your image to the database.");
-            return "userPage";
+            return "editUserPage";
         }
 
         // Redirect to make sure image is updated on the page immediately

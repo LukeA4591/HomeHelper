@@ -81,6 +81,16 @@ public class FileUploadValidationTests {
     }
 
     /**
+     * Check 110MB file is correctly rejected
+     */
+    @Test
+    void checkFileSize_WayOver10MB_ReturnFalse() {
+        Mockito.when(file.getSize()).thenReturn(110l * 1024 * 1024);
+        boolean result = uploadController.checkFileSize(file);
+        assertFalse(result);
+    }
+
+    /**
      * Check filename with .png ending is accepted
      */
     @Test
@@ -174,22 +184,22 @@ public class FileUploadValidationTests {
      * Test expected filepath is generated for PNG
      */
     @Test
-    void createFilePath_ValidEmailPNG_Success() {
+    void createFilePath_ValidIDPNG_Success() {
         Mockito.when(file.getOriginalFilename()).thenReturn("test.png");
-        String email = "e@m.ail";
-        String result = uploadController.createFilePath(file, email).toString();
-        assertEquals("static/images/e_m_ail.png", result);
+        String id = "1";
+        String result = uploadController.createFilePath(file, id).toString();
+        assertEquals("static/images/1.png", result);
     }
 
     /**
      * Test expected filepath is generated for JPG
      */
     @Test
-    void createFilePath_ValidEmailJPG_Success() {
+    void createFilePath_ValidIDJPG_Success() {
         Mockito.when(file.getOriginalFilename()).thenReturn("test.jpg");
-        String email = "e@m.ail";
-        String result = uploadController.createFilePath(file, email).toString();
-        assertEquals("static/images/e_m_ail.jpg", result);
+        String id = "2";
+        String result = uploadController.createFilePath(file, id).toString();
+        assertEquals("static/images/2.jpg", result);
     }
 
 }

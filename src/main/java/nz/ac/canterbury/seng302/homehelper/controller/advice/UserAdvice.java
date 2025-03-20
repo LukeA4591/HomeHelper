@@ -47,13 +47,13 @@ public class UserAdvice {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             // If user is logged in
-            String email = userPrincipal.getName();
+            String email = user.getEmail();
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);
-                model.addAttribute("formattedDate", formatDate(user.getDate().toString().substring(0, 10)));
+                model.addAttribute("formattedDate", formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
-                //logger.info(user.getImage());
+                logger.info(user.getImage());
                 return;
             }
         } else {

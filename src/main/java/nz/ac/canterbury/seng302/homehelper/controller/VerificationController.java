@@ -53,17 +53,18 @@ public class VerificationController {
         String email = session.getAttribute("userEmail").toString();
 
         User user = userService.findUserByEmail(email);
-        boolean isUserValid = false;
+        boolean isCodeValid = false;
 
         try {
-            isUserValid = verificationEmailService.verifyVerificationCode(verificationCode, user);
+            isCodeValid = verificationEmailService.verifyVerificationCode(verificationCode, user);
         } catch (NullPointerException e) {
             model.addAttribute("verificationError", "Verification Error");
         }
 
-        if (isUserValid) {
+        if (isCodeValid) {
             user.setActivated(true);
             userService.saveUser(user);
+
             // Deletes token after user activation
             verificationEmailService.deleteTokenByUser(user);
 

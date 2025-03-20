@@ -32,6 +32,10 @@ public class UserValidation {
             "least one uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
 
+    /* User activation error. Not in AC but still an issue that needs correcting */
+    public static final String USER_NOT_ACTIVATED = "User is not activated";
+
+
     /**
      * Check validity of submitted name
      * @param name          String to check
@@ -179,5 +183,18 @@ public class UserValidation {
             return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
         return "";
+    }
+
+    /**
+     * Check if the user has been activated by verification code
+     * @param user user from database to check activated
+     * @return String with error message if user is not activated, returns an empty string otherwise
+     */
+    public String validateUserActivated(User user) {
+        if (!user.isActivated()) {
+            return USER_NOT_ACTIVATED;
+        } else {
+            return "";
+        }
     }
 }

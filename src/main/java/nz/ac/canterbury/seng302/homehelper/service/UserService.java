@@ -105,6 +105,12 @@ public class UserService {
         if (!passwordCorrectCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordCorrectCheck);
         }
+
+        String userActivatedCheck = userValidation.validateUserActivated(userFromDB);
+
+        if (!userActivatedCheck.isEmpty()) {
+            throw new IllegalArgumentException(userActivatedCheck);
+        }
     }
 
     /**
@@ -145,7 +151,6 @@ public class UserService {
         user.setEmail(updatedEmail);
         userRepository.save(user);
     }
-
 
 
     /**

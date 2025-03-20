@@ -25,7 +25,7 @@ public class VerificationEmailService {
     private final VerificationTokenRepository verificationTokenRepository;
 
     @Autowired
-    public VerificationEmailService(EmailService emailService, VerificationTokenRepository verificationTokenRepository, UserRepository userRepository) {
+    public VerificationEmailService(EmailService emailService, VerificationTokenRepository verificationTokenRepository) {
         this.emailService = emailService;
         this.verificationTokenRepository = verificationTokenRepository;
     }

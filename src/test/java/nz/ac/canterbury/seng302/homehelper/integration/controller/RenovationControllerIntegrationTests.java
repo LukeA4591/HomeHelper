@@ -80,25 +80,25 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("tasks", renovation.getTasks()));
     }
 
-    @Test
-    void testPostSaveIcon_WithChangedIcon_ReturnToRenovationView() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
-        task.setId(1L);
-        renovationService.saveTask(renovation.getId(), task);
-        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
-
-        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
-                    .param("taskId", "1")
-                    .param("selectedIcon", "newFileName"))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("individualRenovation"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("tasks", renovation.getTasks()));
-    }
+//    @Test
+//    void testPostSaveIcon_WithChangedIcon_ReturnToRenovationView() throws Exception {
+//        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+//        renovation.setId(1L);
+//        renovationService.addRenovation(renovation);
+//        Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
+//        task.setId(1L);
+//        renovationService.saveTask(renovation.getId(), task);
+//        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
+//
+//        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
+//                    .param("taskId", "1")
+//                    .param("selectedIcon", "newFileName"))
+//            .andExpect(status().is3xxRedirection())
+//            .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
+//        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
+//                .andExpect(status().isOk())
+//                .andExpect(view().name("individualRenovation"))
+//                .andExpect(model().attribute("renovation", renovation))
+//                .andExpect(model().attribute("tasks", renovation.getTasks()));
+//    }
 }

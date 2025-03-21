@@ -82,12 +82,12 @@
                         <input type="hidden" name="selectedIcon" id=selectedIcon value="">
                         <input type="hidden" name="taskId" id="taskId" value="">
                         <div class="modal-body">
-                            <button type="button" class="btn btn-outline-danger">
+                            <button type="button" class="btn btn-outline-danger" data-icon="house.png" id="resetDefaultIcon">
                                 Reset to default
                             </button>
                             <div class="outlined-div">
                                 <div id ="taskIconDiv" style= "display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
-                                    <button type="button" class="task-icon-button" data-icon = "house.png">
+                                    <button type="button" class="task-icon-button" data-icon = "house.png" id="defaultButton">
                                         <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
                                     </button>
                                     <button type="button" class="task-icon-button" data-icon = "carpentry.png">

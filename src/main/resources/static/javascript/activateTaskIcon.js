@@ -1,6 +1,7 @@
 /** Activates the currently selected task icon **/
 
 // From this point to the next comment ChatGPT helped to code this
+/** Ensures the current task icon is highlight when form is opened, ensures no other buttons are highlighted, sets the input values to return to the task id and the name of the image file **/
 document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("click", function (event) {
         const addImageBtn = event.target.closest(".add-image-button");
@@ -25,6 +26,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 // To here
+
+    /** Unhighlights all buttons, then highlights the button just clicked and sets the return value for the image file name to the corresponding selected image **/
     const taskIconButtons = document.querySelectorAll(".task-icon-button");
 
     taskIconButtons.forEach((btn) => {
@@ -34,4 +37,13 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById('selectedIcon').value = e.target.getAttribute('data-icon');
         });
     });
+
+    /** Unhighlights all buttons, then highlights the default image button and sets the return value to the default image name **/
+    const resetDefaultBtn = document.getElementById('resetDefaultIcon');
+    resetDefaultBtn.addEventListener('click', function () {
+        taskIconButtons.forEach(f => f.classList.remove('active'));
+        const defaultButton = document.getElementById('defaultButton');
+        document.getElementById('selectedIcon').value = defaultButton.getAttribute('data-icon');
+        defaultButton.classList.add("active");
+    })
 });

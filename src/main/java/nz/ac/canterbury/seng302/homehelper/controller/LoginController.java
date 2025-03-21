@@ -5,12 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.slf4j.Logger;
@@ -20,14 +16,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
-import java.sql.SQLException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 
 @Controller
 public class LoginController {
@@ -48,13 +36,20 @@ public class LoginController {
     @GetMapping("/login")
     public String loginPage(Model model) {
         logger.info("GET /login");
+
+        // redirect the user to home if they are already logged in
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+            return "redirect:/";
+        }
+
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
         return "login";
     }
 
     @GetMapping("/logout")
-    public String logoutPage(Model model, HttpServletRequest request) {
+    public String logoutPage(HttpServletRequest request) {
         try {
             request.logout();
         } catch (ServletException e) {
@@ -71,19 +66,17 @@ public class LoginController {
      * @return               Either remain on login page or redirect to main page
      */
     @PostMapping("/do_login")
-    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
         logger.info("POST /do_login - Email: {}, Password: {}", user.getEmail(), user.getPassword());
 
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";
-        } catch (ServletException e) {
-            throw new RuntimeException(e);
         }
-        return "redirect:/home"; //TODO change to correct url
+        return "redirect:/userPage";
     }
 
 }

@@ -55,6 +55,7 @@ public class UploadController {
     }
 
     /**
+     * TODO: Solve MaxUploadSizeExceededException issues
      * Check uploaded file is less than 10MB
      * @param file      File to check
      * @return          Boolean result of check
@@ -75,6 +76,7 @@ public class UploadController {
     }
 
     /**
+     * TODO: More secure implementation; probably requires a spike
      * Check extension of uploaded file is allowed (i.e. png, jpg/jpeg, or svg)
      * @param file      File to check
      * @return          Boolean result of check

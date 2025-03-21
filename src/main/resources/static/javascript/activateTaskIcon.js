@@ -1,10 +1,32 @@
 /** Activates the currently selected task icon **/
 
-const taskIconButtons = document.querySelectorAll(".task-icon-button");
+// From this point to the next comment ChatGPT helped to code this
+document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("click", function (event) {
+        const addImageBtn = event.target.closest(".add-image-button");
 
-taskIconButtons.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-        taskIconButtons.forEach(f => f.classList.remove('active'));
-        e.target.classList.add("active");
+        if (addImageBtn) {
+            const savedIcon = addImageBtn.getAttribute("data-icon");
+
+            document.querySelectorAll(".task-icon-button").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            if (savedIcon) {
+                const activeButton = document.querySelector(`.task-icon-button[data-icon="${savedIcon}"]`);
+                if (activeButton) {
+                    activeButton.classList.add("active");
+                }
+            }
+        }
+    });
+// To here
+    const taskIconButtons = document.querySelectorAll(".task-icon-button");
+
+    taskIconButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            taskIconButtons.forEach(f => f.classList.remove('active'));
+            e.target.classList.add("active");
+        });
     });
 });

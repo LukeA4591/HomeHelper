@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
-import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-import java.time.LocalDateTime;
 import java.util.Map;
 
 

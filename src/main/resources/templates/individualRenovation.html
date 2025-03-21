@@ -142,6 +142,7 @@
                 </div>
             </div>
         </div>
+        </div>
 
 
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
@@ -149,5 +150,6 @@
         <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
         <script th:src="@{/javascript/submitFocus.js}"></script>
+        <script th:src="@{/javascript/activateTaskIcon.js}"></script>
     </body>
 </html>

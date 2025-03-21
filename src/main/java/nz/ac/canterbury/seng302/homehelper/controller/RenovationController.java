@@ -134,6 +134,7 @@ public class RenovationController {
             model.addAttribute("renovationId", id);
             model.addAttribute("renovationName", renovation.getName());
             model.addAttribute("renovationDescription", renovation.getDescription());
+            model.addAttribute("tasks", renovation.getTasks());
 
             renovationService.clearRoomsFromRenovation(renovation);
             List<String> roomErrorMessages = new ArrayList<>();

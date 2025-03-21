@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
@@ -34,13 +35,14 @@ public class PasswordUtil {
      * @return The hashed password.
      */
     public static String hashPasswordWithSalt(String password, byte[] salt) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATION_COUNT, HASH_LENGTH * 8);
+        byte[] passwordBytes = password.getBytes(StandardCharsets.UTF_8);
+        KeySpec spec = new PBEKeySpec(new String(passwordBytes, StandardCharsets.UTF_8).toCharArray(), salt, ITERATION_COUNT, HASH_LENGTH * 8);
         SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
         byte[] hash = factory.generateSecret(spec).getEncoded();
         byte[] saltAndHash = new byte[SALT_LENGTH + hash.length];
         System.arraycopy(salt, 0, saltAndHash, 0, SALT_LENGTH);
         System.arraycopy(hash, 0, saltAndHash, SALT_LENGTH, hash.length);
-        return Base64.getEncoder().encodeToString(saltAndHash);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(saltAndHash);
     }
 
     /**
@@ -50,7 +52,7 @@ public class PasswordUtil {
      * @return the salt.
      */
     public static byte[] getSalt(String storedHash) {
-        byte[] decodedBytes = Base64.getDecoder().decode(storedHash);
+        byte[] decodedBytes = Base64.getUrlDecoder().decode(storedHash);
         byte[] salt = new byte[SALT_LENGTH];
         System.arraycopy(decodedBytes, 0, salt, 0, SALT_LENGTH);
         return salt;

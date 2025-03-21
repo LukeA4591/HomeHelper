@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -91,7 +92,7 @@ public class UserService {
      * @throws InvalidKeySpecException thrown due to a hashing issue
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException, UserValidationException {
         String emailFormatCheck = userValidation.validateEmailFormat(user.getEmail());
         String emailExistenceCheck = userValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
@@ -109,7 +110,7 @@ public class UserService {
         String userActivatedCheck = userValidation.validateUserActivated(userFromDB);
 
         if (!userActivatedCheck.isEmpty()) {
-            throw new IllegalArgumentException(userActivatedCheck);
+            throw new UserValidationException(userActivatedCheck);
         }
     }
 

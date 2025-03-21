@@ -10,6 +10,7 @@
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
 <div class="container mt-5">
     <h4>A verification code has been sent to your email at </h4><h4 th:text="${email}">Email Not Found</h4>
+    <div class="alert alert-success" th:if="${userMessage}" th:text="${userMessage}"></div>
     <br>
     <!-- Display error message if present -->
     <div class="alert alert-danger" th:if="${verificationError}" th:text="${verificationError}"></div>

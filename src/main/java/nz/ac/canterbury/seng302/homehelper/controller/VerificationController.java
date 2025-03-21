@@ -43,6 +43,10 @@ public class VerificationController {
         // Get user's email using the HttpSession instead of authentication
         HttpSession session = request.getSession(true);
         String email = session.getAttribute("userEmail").toString();
+        if (session.getAttribute("userMessage") != null) {
+            String message = session.getAttribute("userMessage").toString();
+            model.addAttribute("userMessage", message);
+        }
         model.addAttribute("email", email);
 
         return "verificationPage";

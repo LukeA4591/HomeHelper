@@ -73,6 +73,7 @@ public class RegisterController {
             HttpSession session = request.getSession(true);
             String email = user.getEmail();
             session.setAttribute("userEmail", email);
+            session.setAttribute("userMessage", null);
             verificationEmailService.sendVerificationEmail(user);
             return "redirect:/verificationPage";
         } catch (IllegalArgumentException | MailException e) {

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.ServletException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -82,8 +83,13 @@ public class LoginController {
             return "login";
         } catch (ServletException e) {
             throw new RuntimeException(e);
+        } catch (UserValidationException e) {
+            HttpSession session = request.getSession(true);
+            session.setAttribute("userEmail", user.getEmail());
+            session.setAttribute("userMessage", e.getMessage());
+            return "redirect:/verificationPage";
         }
-        return "redirect:/home"; //TODO change to correct url
+        return "redirect:/myRenovations";
     }
 
 }

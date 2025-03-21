@@ -37,9 +37,6 @@ public class User {
     @Column
     private boolean activated;
 
-    @Column
-    private String verificationToken;
-
     @Transient
     private String retypePassword;
 
@@ -137,9 +134,4 @@ public class User {
     public void setActivated(boolean activated) { this.activated = activated; }
 
     public boolean isActivated() { return activated; }
-
-    public void setVerificationToken(String verificationToken) { this.verificationToken = verificationToken; }
-
-    public String getVerificationToken() { return verificationToken; }
-
 }

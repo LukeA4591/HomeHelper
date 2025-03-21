@@ -41,11 +41,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     @Override
     public Authentication authenticate(Authentication authentication) throws BadCredentialsException {
         String email = authentication.getName();
-//        String password = (String) authentication.getCredentials();
         User user = userService.findUserByEmail(email);
-//        if (user == null || !userService.verifyPassword(password, user.getPassword())) {
-//            throw new BadCredentialsException("Invalid Credentials");
-//        }
         return new UsernamePasswordAuthenticationToken(user.getId(), null, user.getAuthorities());
     }
 

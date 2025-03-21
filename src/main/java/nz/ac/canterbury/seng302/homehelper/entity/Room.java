@@ -82,15 +82,6 @@ public class Room {
      */
     public List<Task> getTasks() {return tasks;}
 
-    /**
-     * Adds a new task to this room
-     * @param task the task to add
-     */
-    public void addTask(Task task) {
-        if (!tasks.contains(task)) {
-            tasks.add(task);
-        }
-    }
 
     @Override
     public String toString() {

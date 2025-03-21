@@ -110,6 +110,14 @@ public class RenovationService {
     }
 
     /**
+     * Returns Room by id
+     *
+     * @param id ID of the room to be found
+     * @return returns room else returns Optional.empty()
+     */
+    public Optional<Room> findRoom(long id) { return roomRepository.findByRoomId(id); }
+
+    /**
      * Removes a renovation from the database.
      * @param renovation The renovation to be removed.
      */

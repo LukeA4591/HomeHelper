@@ -14,8 +14,12 @@ import java.util.List;
  */
 @Entity(name = "RENOVATION_USER")
 public class User {
+
     @Id
-    @Column(name = "user_id")
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(nullable = false)
     private String email;
 
     @Column(nullable = false)
@@ -86,6 +90,7 @@ public class User {
         return authorities;
     }
 
+    public void setId(Long id) { this.id = id; }
 
     public void setFname(String fname) {this.fname = fname;}
 
@@ -95,9 +100,11 @@ public class User {
 
     public void setPassword(String password) {this.password = password;}
 
-    public void setDate(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
 
     public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
+
+    public Long getId() { return id;}
 
     public String getFname() {
         return fname;
@@ -115,7 +122,7 @@ public class User {
         return password;
     }
 
-    public LocalDateTime getDate() { return createdTimestamp; }
+    public LocalDateTime getCreatedTimestamp() { return createdTimestamp; }
 
     public String getRetypePassword() {
         return retypePassword;

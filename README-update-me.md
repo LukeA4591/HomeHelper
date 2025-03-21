@@ -21,6 +21,15 @@ gradlew bootRun
 
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
+#### 1.5 - Environment variables
+In IntelliJ (or your terminal) set the following environment variables as follows:
+
+MAIL_USERNAME=donotreplyhomehelper@gmail.com
+MAIL_PASSWORD=iywyeqimdxutoarq
+
+If working in IntelliJ, go to Run -> Edit Configurations -> bootRun -> Environment variables and paste in this line:
+MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
+
 ### 2 - Using the application
 > You may want to include information here about how to use the application, notably:
 > - default user credentials if required

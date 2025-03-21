@@ -14,6 +14,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.anyString;
@@ -95,5 +96,96 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
     }
+    @Test
+    void testPostTaskForm_WithEmptyName_errorPop() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", " ") // Sending an invalid name
+                        .param("taskDescription", "Some Description"))
+
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
+    }
+    @Test
+    void testPostTaskForm_withEmptyDescription_errorPop() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", "Task Name") // Sending an invalid name
+                        .param("taskDescription", " "))
+
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_EMPTY_MESSAGE));
+    }
+    @Test
+    void testPostTaskForm_withLongDescription_errorPop() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+        String taskDescription = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT + 1);
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", "Task Name") // Sending an invalid name
+                        .param("taskDescription", taskDescription))
+
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE));
+    }
+
+    @Test
+    void testPostTaskForm_dueDateInFuture_noErrorPopUp() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+        LocalDate today = LocalDate.now();
+        LocalDate dueDate = today.plusDays(1);
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", "Task Name") // Sending an invalid name
+                        .param("taskDescription", "Task Description")
+                        .param("taskDueDate", String.valueOf(dueDate)) )
+
+
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskDueDateError", ""));
+    }
+
+    @Test
+    void testPostTaskForm_dueDateInPast_errorPopUp() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+        LocalDate today = LocalDate.now();
+        LocalDate dueDate = today.minusDays(1);
+
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                        .param("taskName", "Task Name") // Sending an invalid name
+                        .param("taskDescription", "Task Description")
+                        .param("taskDueDate", String.valueOf(dueDate)) )
+                .andExpect(status().isOk())
+                .andExpect(view().name("taskForm"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("taskDueDateError", RenovationValidation.TASK_DUE_DATE_IN_PAST_MESSAGE));
+    }
+
+
 
 }

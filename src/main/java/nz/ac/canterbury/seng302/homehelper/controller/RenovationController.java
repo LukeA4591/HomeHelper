@@ -205,6 +205,9 @@ public class RenovationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
                 model.addAttribute("renovation", renovation);
+                model.addAttribute("isNewTask", true);
+                model.addAttribute("formTitle", "Add Task");
+
         return "taskForm";
     }
     /**
@@ -226,6 +229,25 @@ public class RenovationController {
         renovationService.saveTask(id, task);
 
         return "redirect:/myRenovations/" + id;
+
+    }
+    @GetMapping("/myRenovations/{id}/editTask/{taskId}")
+    public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
+                                  @PathVariable(name = "taskId") long taskId,
+                                  Model model) {
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        model.addAttribute("renovation", renovation);
+        Task task = renovationService.getTask(taskId);
+        model.addAttribute("task", task);
+        model.addAttribute("taskName", task.getName().trim());
+        model.addAttribute("taskDescription",task.getDescription().trim());
+        model.addAttribute("taskDueDate", task.getDueDate());
+
+        model.addAttribute("isNewTask", false);
+        model.addAttribute("formTitle", "Edit Task");
+        return "taskForm";
 
     }
 }

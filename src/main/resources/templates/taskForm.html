@@ -9,9 +9,11 @@
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
         <!-- Header -->
 
-        <form id='taskFormCard' th:action="@{/myRenovations/{id}/newTask(id=${renovation.id})}" method="POST">
+        <form id='taskFormCard'
+              th:attr="action=${isNewTask ? '/myRenovations/' + renovation.id + '/newTask' : '/myRenovations/' + renovation.id + '/editTask/' + task.id}"
+              method="POST">
                 <div style="padding: 20px 0">
-                    <h2 style="text-align:center">Add Task</h2>
+                    <h2 style="text-align:center" th:text="${formTitle}"></h2>
                 </div>
                 <div class="container">
                     <!-- Name field -->
@@ -37,7 +39,7 @@
                     <div class="row justify-content-center mt-3 ">
                         <div class="col-10 d-flex justify-content-between">
                             <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
-                            <input type="date" id="dateInput" name="taskDueDate" >
+                            <input type="date" id="dateInput" name="taskDueDate" th:value="${taskDueDate}" >
                         </div>
                     </div>
                     <div class="row justify-content-center mt-3">

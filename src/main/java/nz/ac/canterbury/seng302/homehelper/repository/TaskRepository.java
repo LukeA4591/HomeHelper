@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -19,4 +20,12 @@ public interface TaskRepository extends CrudRepository<Task, Long>{
      */
     @Query("Select t FROM Task t WHERE LOWER(t.name) = Lower(:name) AND t.renovation.id = :renovationId")
     Optional<Task> findByNameAndRenovation(String name, Long renovationId);
+
+    /**
+     * Finds a task by its id
+     * @param id the id of the task
+     * @return An optional containing the task if found, otherwise empty.
+     */
+    @Query("SELECT t from Task  t WHERE t.id = :id")
+    Optional<Task> findTaskById(long id);
 }

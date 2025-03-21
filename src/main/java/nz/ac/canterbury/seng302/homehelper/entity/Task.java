@@ -91,6 +91,12 @@ public class Task {
     public String getIconFileName() {return icon_file_name;}
 
     /**
+     * Sets the tasks ID, used for tests
+     * @param id The id for the task
+     */
+    public void setId(long id) {this.id = id;}
+
+    /**
      * Sets the renovation that this task is for.
      * @param renovation The renovation the task is for
      */

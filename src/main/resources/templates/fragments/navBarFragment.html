@@ -35,9 +35,9 @@
                     <span th:text="${user.fname}"></span> 
                     <span th:text="${user.lname}"></span> &nbsp;
                     <a th:href="@{/userPage}" style="text-decoration:none">
-                        <img th:src="${user.image}" width="40" height="40" 
+                        <img th:src="@{${'/' + user.image}}" width="40" height="40"
                              class="d-inline-block align-top" style="border-radius: 50%"
-                             alt="User Icon" onerror="this.onerror=null;this.src='images/PlaceholderIcon.png';">
+                             alt="User Icon" onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';">
                     </a>
                 </div>
             </div>

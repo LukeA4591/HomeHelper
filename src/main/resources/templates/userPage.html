@@ -43,22 +43,7 @@
         <span th:text="${error}"></span>
     </div>
 
-        <hr class="w-50 mx-auto" />
-
-        <!-- TODO: Move this section to the Edit Profile page when it exists -->
-        <div class="jumbotron text-center">
-            <b>Edit Profile Image:</b><br />(move this to profile editing page when it exists)
-            <p>
-            <form method="post" th:action="@{/iconUpload}" enctype="multipart/form-data">
-                <div class="form-group">
-                    <input type="file" name ="image" accept="image/*" class="form-control-file">
-                </div>
-                <button type="submit" class="btn btn-primary">Upload</button>
-            </form>
-            </p>
-            <span th:text="${uploadError}"></span>
-        </div>
-        <hr class="w-50 mx-auto" />
+    <hr class="w-50 mx-auto" />
 
     <div class="jumbotron text-center">
         <div class="btn-group-vertical">

@@ -38,13 +38,13 @@ public class UserValidation {
      * @param position      Should read "First" or "Last" depending on what is being checked
      * @return              Appropriate error string if checks fail, otherwise returns an empty string
      */
-    public String validateName(String name, String position) {
+    public static String validateName(String name, String position) {
         // Check name length
         name = name.trim();
         if (name.length() > NAME_MAX_LENGTH) {
             return position + NAME_TOO_LONG;
         }
-        if (name.isEmpty()) {
+        if (name.isEmpty() && Objects.equals(position, "First")) {
             return position + NAME_EMPTY;
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
@@ -63,7 +63,7 @@ public class UserValidation {
      * @param email     Email string to validate
      * @return          Boolean result of evaluation
      */
-    public String validateEmailFormat(String email) {
+    public static String validateEmailFormat(String email) {
         // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
         Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{1,}$", Pattern.CASE_INSENSITIVE);
         Matcher matcher = regex.matcher(email);
@@ -79,7 +79,7 @@ public class UserValidation {
      * @param email email of user
      * @return bool stating if a user has been found or not
      */
-    private Boolean checkUserExists(UserRepository userRepository, String email) {
+    private static Boolean checkUserExists(UserRepository userRepository, String email) {
         List<User> users =  userRepository.findByEmail(email);
         return !users.isEmpty();
     }
@@ -90,7 +90,7 @@ public class UserValidation {
      * @param email email address to check
      * @return an error message if the user doesn't exist, else returns and empty string
      */
-    public String checkLoginEmail(UserRepository userRepository, String email) {
+    public static String checkLoginEmail(UserRepository userRepository, String email) {
         if (!checkUserExists(userRepository, email)) {
             return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
@@ -103,7 +103,7 @@ public class UserValidation {
      * @param email email address to check
      * @return an error message if the email is already in use, else returns and empty string
      */
-    public String checkRegisterEmail(UserRepository userRepository, String email) {
+    public static String checkRegisterEmail(UserRepository userRepository, String email) {
         if (checkUserExists(userRepository, email)) {
             return EMAIL_IN_USE;
         } else {
@@ -117,7 +117,7 @@ public class UserValidation {
      * @param password      Password to check
      * @return              Boolean result of check
      */
-    public String validatePasswordStrength(String password) {
+    public static String validatePasswordStrength(String password) {
         // Check overall length
         int lowercase = 0;
         int uppercase = 0;
@@ -155,7 +155,7 @@ public class UserValidation {
      * @param passwordB     User's retyped password
      * @return              Boolean result of check
      */
-    public String validatePasswordMatch(String passwordA, String passwordB) {
+    public static String validatePasswordMatch(String passwordA, String passwordB) {
         if (!passwordA.equals(passwordB)) {
             return PASSWORD_RETYPE_NO_MATCH;
         }
@@ -171,7 +171,7 @@ public class UserValidation {
      * @throws InvalidKeySpecException thrown due to a hashing issue
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public String validatePasswordCorrect(User user, String inputPassword, PasswordUtil passwordUtil) throws InvalidKeySpecException, NoSuchAlgorithmException {
+    public static String validatePasswordCorrect(User user, String inputPassword, PasswordUtil passwordUtil) throws InvalidKeySpecException, NoSuchAlgorithmException {
         String hash = user.getPassword();
         byte[] salt = passwordUtil.getSalt(hash);
         String newHash = passwordUtil.hashPasswordWithSalt(inputPassword, salt);

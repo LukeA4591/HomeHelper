@@ -228,4 +228,20 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
 
     }
+
+    /**
+     * Gets the submitted icon change and redirects back to the renovation view
+     * @return thymeleaf individual renovation
+     */
+    @PostMapping("/myRenovations/{id}/saveIcon")
+    public String submitTaskIcon(@PathVariable(name = "id") long id,
+                                 @RequestParam(name = "taskId") long taskId,
+                                 @RequestParam(name="selectedIcon") String imageFilename) {
+        Task task = renovationService.getTask(taskId);
+        if(imageFilename != null) {
+            task.setIconFileName(imageFilename);
+            renovationService.saveTask(id, task);
+        }
+        return "redirect:/myRenovations/" + id;
+    }
 }

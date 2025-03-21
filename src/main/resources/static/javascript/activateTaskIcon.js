@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (addImageBtn) {
             const savedIcon = addImageBtn.getAttribute("data-icon");
+            const taskId = addImageBtn.getAttribute("data-task-id");
+
+            document.getElementById('taskId').value = taskId;
+            document.getElementById('selectedIcon').value = savedIcon;
 
             document.querySelectorAll(".task-icon-button").forEach(btn => {
                 btn.classList.remove("active");
@@ -27,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.addEventListener("click", (e) => {
             taskIconButtons.forEach(f => f.classList.remove('active'));
             e.target.classList.add("active");
+            document.getElementById('selectedIcon').value = e.target.getAttribute('data-icon');
         });
     });
 });

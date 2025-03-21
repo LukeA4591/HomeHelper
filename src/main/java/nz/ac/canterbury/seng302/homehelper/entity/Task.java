@@ -22,6 +22,9 @@ public class Task {
     @Column
     private LocalDate due_date;
 
+    @Column(nullable = false)
+    private String icon_file_name;
+
     @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
@@ -44,10 +47,11 @@ public class Task {
      * @param name The name of the task
      * @param description The description of the task
      */
-    public Task(Renovation renovation, String name, String description) {
+    public Task(Renovation renovation, String name, String description, String icon_file_name) {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
+        this.icon_file_name = icon_file_name;
     }
 
     /**
@@ -81,6 +85,12 @@ public class Task {
     public Renovation getRenovation() {return renovation;}
 
     /**
+     * Gets the icon file name for this task
+     * @return The icon file name of the task
+     */
+    public String getIconFileName() {return icon_file_name;}
+
+    /**
      * Sets the renovation that this task is for.
      * @param renovation The renovation the task is for
      */
@@ -89,6 +99,14 @@ public class Task {
         if (renovation != null && !renovation.getTasks().contains(this)) {
             renovation.addTask(this);
         }
+    }
+
+    /**
+     * Sets the icon file name for this task
+     * @param icon_file_name the image file name to set to
+     */
+    public void setIconFileName(String icon_file_name) {
+        this.icon_file_name = icon_file_name;
     }
 
     /**

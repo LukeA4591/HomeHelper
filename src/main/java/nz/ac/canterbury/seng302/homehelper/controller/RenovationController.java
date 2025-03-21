@@ -219,7 +219,7 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description);
+        Task task = new Task(renovation, name, description, "house.png");
         if(dueDate != null) {
             task.setDueDate(dueDate);
         }

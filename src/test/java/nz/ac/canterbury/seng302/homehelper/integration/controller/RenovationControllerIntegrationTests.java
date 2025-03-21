@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,6 +42,11 @@ public class RenovationControllerIntegrationTests {
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationController).build();
+    }
+
+    @BeforeEach
+    void clearDatabase() {
+        renovationRepository.deleteAll();
     }
 
     @Test
@@ -80,7 +86,10 @@ public class RenovationControllerIntegrationTests {
         renovationService.addRenovation(renovation);
         when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
 
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()))
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+                .param("taskName", "!InvalidTask") // Sending an invalid name
+                .param("taskDescription", "Some Description"))
+
                 .andExpect(status().isOk())
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))

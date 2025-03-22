@@ -62,12 +62,16 @@ body {
     cursor: pointer;
 }
 
-.button-primary {
+.file-input {
+    display: none;
+}
+
+.button-primary, .file-picker-button {
     background-color: var(--color-primary);
     color: white;
 }
 
-.button-primary:hover {
+.button-primary:hover, .file-picker-button:hover {
     background-color: var(--color-primary-dark)
 }
 
@@ -293,4 +297,32 @@ h1, h2, h3, h4, h5 {
 
 .error-message {
     color: var(--color-red)
+}
+
+.profile-pic-form-group {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Ensures spacing between elements */
+    flex-wrap: nowrap; /* Prevents elements from wrapping */
+    min-width: 0; /* Ensures flex items can shrink */
+    flex-direction: column; /* Stack elements vertically */
+    justify-content: center; /* Center vertically (if needed) */
+    text-align: center;
+    margin-top: 20px;
+}
+
+#fileName {
+    white-space: nowrap; /* Prevents text from wrapping */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Adds '...' if text overflows */
+}
+
+
+.horizontal-content-container {
+    display: flex;
+    flex-direction: row; /* Stack elements vertically */
+    align-items: center; /* Center horizontally */
+    justify-content: center; /* Center vertically (if needed) */
+    text-align: center;
+    margin-top: 10px;
 }

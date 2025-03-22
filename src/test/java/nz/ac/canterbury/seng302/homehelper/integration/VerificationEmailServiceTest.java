@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,9 @@ public class VerificationEmailServiceTest {
     @Autowired
     private VerificationEmailService verificationEmailService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     private User user;
 
     @BeforeEach
@@ -37,6 +42,7 @@ public class VerificationEmailServiceTest {
         user.setLname("doe");
         user.setEmail("test@test.com");
         user.setPassword("Abc123!!");
+        user = userRepository.save(user);
     }
 
     @Test

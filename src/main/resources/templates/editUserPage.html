@@ -74,6 +74,7 @@
         }
     }
 
+    /* Displays the file name that has just been added by the file picker and the upload button to upload the file*/
     function displayFileName() {
         const fileInput = document.getElementById('fileInput');
         const fileNameDisplay = document.getElementById('fileName');
@@ -82,44 +83,9 @@
         if (fileInput.files.length > 0) {
             fileNameDisplay.textContent = `Selected file: ${fileInput.files[0].name}`;
             uploadDiv.style.display = 'block';  // Show the submit button when a file is selected
-            uploadErrorMessage.textContent ="";
+            uploadErrorMessage.textContent = "";
         } else {
             uploadDiv.style.display = 'none';  // Hide the submit button when no file is selected
         }
     }
-
-    document.getElementById('fileInput').addEventListener('change', function(event) {
-        const file = event.target.files[0];  // Get the first file selected
-        //const errorMessageDiv = document.getElementById('errorMessage');
-        const profileImage = document.getElementById('profileImage')
-        // Clear previous error message
-        //errorMessageDiv.textContent = '';
-        //errorMessageDiv.style.display = 'none';
-
-        if (file) {
-            // Check file size (Max size: 5MB in this case)
-            const maxSizeInMB = 2;
-            const maxSizeInBytes = maxSizeInMB * 1024 * 1024; // Convert MB to Bytes
-
-            // Check file type (Accept only image files in this example)
-            const acceptedTypes = ['image/jpeg', 'image/png', 'image/gif'];  // Add other types if needed
-
-            if (file.size > maxSizeInBytes) {
-                // File is too big
-                errorMessageDiv.textContent = `Error: File size must be less than ${maxSizeInMB}MB.`;
-                errorMessageDiv.style.display = 'block';
-            } else if (!acceptedTypes.includes(file.type)) {
-                // Invalid file type
-                errorMessageDiv.textContent = 'Error: Invalid file type. Please select an image (JPEG, PNG, GIF).';
-                errorMessageDiv.style.display = 'block';
-            } else {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    profileImage.src = e.target.result;  // Set the image source to the selected file
-                    profileImage.style.display = 'block'; // Show the image
-                };
-                reader.readAsDataURL(file);  // Read the file as a data URL (base64-encoded string)
-            }
-        }
-    });
 </script>

@@ -74,7 +74,7 @@ public class RegisterController {
      * @throws SQLException if database adding fails
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException {
+    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) {
         logger.info("POST /register");
 
         try {

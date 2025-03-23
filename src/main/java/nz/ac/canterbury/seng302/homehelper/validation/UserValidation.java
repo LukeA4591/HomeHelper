@@ -2,14 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import java.util.List;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -66,14 +62,13 @@ public class UserValidation {
      */
     public static String validateEmailFormat(String email) {
         // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{1,}$", Pattern.CASE_INSENSITIVE);
+        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]+$", Pattern.CASE_INSENSITIVE);
         Matcher matcher = regex.matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
         }
         return "";
     }
-
 
     /**
      * Checks that a user with a given email is part of the database
@@ -161,45 +156,5 @@ public class UserValidation {
             return PASSWORD_RETYPE_NO_MATCH;
         }
         return "";
-    }
-
-    /**
-     * Checks if the user's input password is the same as the user's
-     * @param user user from database to check password against
-     * @param inputPassword input password from login
-     * @return string with an error message if password is incorrect, returns an empty string otherwise
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
-     */
-    public static String validatePasswordCorrect(User user, String inputPassword) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        if (!inputPassword.isEmpty()) {
-            String hash = user.getPassword();
-            byte[] salt = PasswordUtil.getSalt(hash);
-            String newHash = PasswordUtil.hashPasswordWithSalt(inputPassword, salt);
-            if (Objects.equals(hash, newHash)) {
-                return "";
-            }
-        }
-        return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
-    }
-
-    /**
-     * Checks if the user's input password is the same as the user's
-     * @param user user from database to check password against
-     * @param inputPassword input password from login
-     * @return string with an error message if password is incorrect, returns an empty string otherwise
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
-     */
-    public static String validateOldPasswordCorrect(User user, String inputPassword) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        if (!inputPassword.isEmpty()) {
-            String hash = user.getPassword();
-            byte[] salt = PasswordUtil.getSalt(hash);
-            String newHash = PasswordUtil.hashPasswordWithSalt(inputPassword, salt);
-            if (Objects.equals(hash, newHash)) {
-                return "";
-            }
-        }
-        return OLD_PASSWORD_INCORRECT;
     }
 }

@@ -133,6 +133,7 @@ public class RenovationController {
             model.addAttribute("renovationId", id);
             model.addAttribute("renovationName", renovation.getName());
             model.addAttribute("renovationDescription", renovation.getDescription());
+            model.addAttribute("tasks", renovation.getTasks());
 
             renovationService.clearRoomsFromRenovation(renovation);
             List<String> roomErrorMessages = new ArrayList<>();
@@ -218,7 +219,7 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description);
+        Task task = new Task(renovation, name, description, "house.png");
         if(dueDate != null) {
             task.setDueDate(dueDate);
         }
@@ -226,5 +227,21 @@ public class RenovationController {
 
         return "redirect:/myRenovations/" + id;
 
+    }
+
+    /**
+     * Gets the submitted icon change and redirects back to the renovation view
+     * @return thymeleaf individual renovation
+     */
+    @PostMapping("/myRenovations/{id}/saveIcon")
+    public String submitTaskIcon(@PathVariable(name = "id") long id,
+                                 @RequestParam(name = "taskId") long taskId,
+                                 @RequestParam(name="selectedIcon") String imageFilename) {
+        Task task = renovationService.getTask(taskId);
+        if(imageFilename != null) {
+            task.setIconFileName(imageFilename);
+            renovationService.saveTask(id, task);
+        }
+        return "redirect:/myRenovations/" + id;
     }
 }

@@ -314,8 +314,8 @@ h1, h2, h3, h4, h5 {
 
 .add-image-button {
     position: absolute;
-    right: 60%;
-    bottom: 70%;
+    left: 60%;
+    bottom: 75%;
     background-color: var(--color-card-border);
     border: transparent;
     text-align: center;
@@ -352,10 +352,14 @@ h1, h2, h3, h4, h5 {
     background-color: transparent;
 }
 
-.task-icon-button:active {
+.task-icon-button.active {
     border: 2px solid #A3C9FF;
     border-radius: 10px;
     background-color: transparent;
+}
+
+.task-icon-button img {
+    pointer-events: none;
 }
 
 .error-message {

@@ -33,7 +33,7 @@ public class SecurityConfiguration {
      * Publicly accessible URLs.
      */
     public static final String[] ALLOWED_URLS = {
-            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login"
+            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/lost-password", "/reset-password"
     };
 
     private final CustomAuthenticationProvider authProvider;

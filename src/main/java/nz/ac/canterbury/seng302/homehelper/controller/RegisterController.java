@@ -6,7 +6,6 @@ import java.sql.SQLException;
 
 
 import jakarta.mail.MessagingException;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -16,7 +15,6 @@ import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -71,7 +69,6 @@ public class RegisterController {
      * @param user    User to add to database
      * @param model   Representation of registerError for use in thymeleaf
      * @return "/" home page if success, otherwise return register
-     * @throws SQLException if database adding fails
      */
     @PostMapping("/register")
     public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) {

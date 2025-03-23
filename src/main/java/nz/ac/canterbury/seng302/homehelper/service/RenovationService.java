@@ -169,9 +169,9 @@ public class RenovationService {
     public void saveTask(long renovationId, Task task){
         String nameErrors = validateTaskName(task.getName());
         String descriptionErrors = validateTaskDescription(task.getDescription());
-        String dueDateErrors = null;
+        String dueDateErrors = "";
         if (task.getDueDate() != null) { dueDateErrors = validateTaskDueDate(task.getDueDate());}
-        if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors == null) {
+        if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors.isEmpty()) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
             renovation.addTask(task);
             renovationRepository.save(renovation);}

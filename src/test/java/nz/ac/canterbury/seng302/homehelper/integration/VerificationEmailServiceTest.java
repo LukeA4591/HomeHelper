@@ -71,6 +71,7 @@ public class VerificationEmailServiceTest {
 
         Map<String, Object> emailMapping = mapCaptor.getValue();
 
+        // Check if the email has the correct code
         assertTrue(emailMapping.containsKey("verificationCode"));
         String code = (String) emailMapping.get("verificationCode");
         assertEquals(6, code.length());
@@ -90,11 +91,13 @@ public class VerificationEmailServiceTest {
 
     @Test
     public void verifyVerificationCode_invalidInputtedCode_returnFalse() {
+        // The validCode is what the user would receive in the email
         String validCode = "012345";
         LocalDateTime validTime = LocalDateTime.now().plusMinutes(10);
         VerificationToken validToken = new VerificationToken(validCode, user, validTime);
         verificationTokenRepository.save(validToken);
 
+        // The "000000" is an incorrect code that is entered by the user and doesn't match the validCode
         assertFalse(verificationEmailService.verifyVerificationCode("000000", user));
     }
 
@@ -107,6 +110,7 @@ public class VerificationEmailServiceTest {
 
         assertFalse(verificationEmailService.verifyVerificationCode(expiredCode, user));
 
+        // Checks if the token is removed from the repository
         Optional<VerificationToken> foundExpiredToken = verificationTokenRepository.findByUser(user);
         assertTrue(foundExpiredToken.isEmpty());
     }

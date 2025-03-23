@@ -82,14 +82,17 @@ public class VerificationTokenTest {
 
     @Test
     public void findingTokensByExpiryDate_ExpiredTokenExists_NonEmptyListReturned() {
+        // No need to save the valid token
         verificationTokenRepository.save(verificationToken);
 
         VerificationToken insertedExpiredVerificationToken = verificationTokenRepository.save(expiredVerificationToken);
 
         List<VerificationToken> expiredTokens = verificationTokenRepository.findByExpiryDateBefore(now);
-        VerificationToken foundToken = expiredTokens.get(0);
 
+        // Checks that only the expired token is found and not the valid one
         assertEquals(1, expiredTokens.size());
+
+        VerificationToken foundToken = expiredTokens.get(0);
         assertEquals(insertedExpiredVerificationToken.getId(), foundToken.getId());
     }
 

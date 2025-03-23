@@ -43,7 +43,7 @@ class RenovationServiceTest {
 
     @Test
     void testSaveTask() {
-        Task task = new Task(renovation, "Task Name", "Description");
+        Task task = new Task(renovation, "Task Name", "Description", "image");
         renovationService.saveTask(1L, task);
         verify(renovationRepository, times(1)).save(renovation);
     }

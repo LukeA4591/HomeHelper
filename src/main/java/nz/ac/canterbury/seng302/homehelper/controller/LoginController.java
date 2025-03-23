@@ -49,13 +49,20 @@ public class LoginController {
     @GetMapping("/login")
     public String loginPage(Model model) {
         logger.info("GET /login");
+
+        // redirect the user to home if they are already logged in
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+            return "redirect:/";
+        }
+
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
         return "login";
     }
 
     @GetMapping("/logout")
-    public String logoutPage(Model model, HttpServletRequest request) {
+    public String logoutPage(HttpServletRequest request) {
         try {
             request.logout();
         } catch (ServletException e) {
@@ -78,7 +85,7 @@ public class LoginController {
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";
         } catch (ServletException e) {
@@ -89,7 +96,7 @@ public class LoginController {
             session.setAttribute("userMessage", e.getMessage());
             return "redirect:/verificationPage";
         }
-        return "redirect:/myRenovations";
+        return "redirect:/userPage";
     }
 
 }

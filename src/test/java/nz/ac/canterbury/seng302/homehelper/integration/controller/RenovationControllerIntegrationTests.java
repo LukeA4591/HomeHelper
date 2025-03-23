@@ -3,9 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -33,8 +36,12 @@ public class RenovationControllerIntegrationTests {
     @MockBean
     private RenovationRepository renovationRepository;
 
+    @MockBean
+    private TaskRepository taskRepository;
+
     @Autowired
     private RenovationService renovationService;
+
 
     // Set up MockMvc manually
     @PostConstruct
@@ -64,6 +71,56 @@ public class RenovationControllerIntegrationTests {
         mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
                         .param("taskName", "Name")
                         .param("taskDescription", "Description"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("individualRenovation"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("tasks", renovation.getTasks()));
+    }
+
+  @Test
+   void testPostSaveIcon_WithChangedIcon_ReturnToRenovationView() throws Exception {
+       Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
+        task.setId(1L);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
+        renovationService.saveTask(renovation.getId(), task);
+
+
+        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
+                    .param("taskId", "1")
+                    .param("selectedIcon", "newFileName"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("individualRenovation"))
+                .andExpect(model().attribute("renovation", renovation))
+                .andExpect(model().attribute("tasks", renovation.getTasks()));
+    }
+
+    @Test
+    void testPostSaveIcon_WithoutChangingIcon_ReturnToRenovationView() throws Exception {
+        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setId(1L);
+        renovationService.addRenovation(renovation);
+        Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
+        task.setId(1L);
+        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
+        renovationService.saveTask(renovation.getId(), task);
+
+
+        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
+                        .param("taskId", "1")
+                        .param("selectedIcon", "testIconFileName"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
         mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))

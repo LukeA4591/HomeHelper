@@ -269,6 +269,7 @@ h1, h2, h3, h4, h5 {
     text-align: end;
     color: oklch(0.708 0 0);
 }
+
 #dateInput {
     margin-left: 30px;
     width: 150px;
@@ -291,6 +292,87 @@ h1, h2, h3, h4, h5 {
 
 }
 
+#roomDropdown {
+    background-color: #1447e6;
+    font-family: 'Inter', sans-serif;
+}
+
+.form-check-input {
+    transform: scale(1.5);
+    margin: 10px
+}
+
+.form-check-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    margin-right: 10px;
+}
+
+.form-label {
+    font-family: 'Inter', sans-serif;
+}
+
+.add-image-button {
+    position: absolute;
+    left: 60%;
+    bottom: 75%;
+    background-color: var(--color-card-border);
+    border: transparent;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 100%;
+    margin: 4px 2px;
+    font-size: 15px;
+    opacity: 0.6;
+    color: black;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.add-image-button:hover {
+    opacity: 1;
+}
+
+.image-wrap {
+    display:inline-block;
+    position: relative;
+}
+
+.outlined-div {
+    outline: 1px solid #EDEDED;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.task-icon-button {
+    border: 1px solid #C0C0C0;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
+.task-icon-button.active {
+    border: 2px solid #A3C9FF;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
+.task-icon-button img {
+    pointer-events: none;
+}
+
 .error-message {
-    color: var(--color-red)
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    color: var(--color-red);
+    margin-top: 0.25rem;
+}
+
+.error-message svg {
+    margin-right: 0.5rem;
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0; /* Prevents shrinking of the icon */
 }

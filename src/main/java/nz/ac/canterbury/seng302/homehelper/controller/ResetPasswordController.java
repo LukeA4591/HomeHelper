@@ -63,10 +63,11 @@ public class ResetPasswordController {
      * @return the name of the lost password page template.
      */
     @PostMapping("lost-password")
-    public String postLostPasswordTemplate(@ModelAttribute String email, Model model) {
+    public String postLostPasswordTemplate(@RequestParam String email, Model model) {
         logger.info("/POST /lost-password - email: {}", email);
         try {
             resetPasswordService.sendResetPassword(email);
+            model.addAttribute("emailSentMessage", "An email was sent to the address if it was recognised");
         } catch (IllegalArgumentException e) {
             model.addAttribute("emailErrorMessage", e.getMessage());
         }
@@ -81,8 +82,8 @@ public class ResetPasswordController {
      * @param model the model to populate attributes for the view.
      * @return the name of the reset password page template.
      */
-    @PostMapping
-    public String postResetPasswordTemplate(@ModelAttribute String password, @ModelAttribute String confirmedPassword, Model model) {
+    @PostMapping("reset-password")
+    public String postResetPasswordTemplate(@RequestParam String password, @RequestParam String confirmedPassword, Model model) {
         logger.info("/POST /reset-password - newPassword: {}, confirmedPassword: {}", password, confirmedPassword);
         return "resetPassword";
     }

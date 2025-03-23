@@ -1,9 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Optional;
 
 
 @SpringBootTest
@@ -33,6 +36,8 @@ public class VerificationEmailServiceTest {
     private UserRepository userRepository;
 
     private User user;
+    @Autowired
+    private VerificationTokenRepository verificationTokenRepository;
 
     @BeforeEach
     public void setUp() {
@@ -46,7 +51,7 @@ public class VerificationEmailServiceTest {
     }
 
     @Test
-    public void generateVerificationCode_methodCalled_ReturnSixDigitCode() {
+    public void generateVerificationCode_methodCalled_returnSixDigitCode() {
         String code = verificationEmailService.generateVerificationEmailCode();
         assertNotNull(code);
         assertEquals(code.length(), 6);
@@ -60,6 +65,7 @@ public class VerificationEmailServiceTest {
 
         verificationEmailService.sendVerificationEmail(user);
 
+        // Unchecked method warning isn't a problem and trying to fix it as IntelliJ suggests makes more problems
         ArgumentCaptor<Map<String, Object>> mapCaptor = ArgumentCaptor.forClass(Map.class);
         verify(emailService).sendHtmlTemplateEmail(eq(emailTemplate), eq(userEmail), eq(emailSubject), mapCaptor.capture());
 
@@ -72,6 +78,41 @@ public class VerificationEmailServiceTest {
 
     }
 
+    @Test
+    public void verifyVerificationCode_validToken_returnTrue() {
+        String validCode = "012345";
+        LocalDateTime validTime = LocalDateTime.now().plusMinutes(10);
+        VerificationToken validToken = new VerificationToken(validCode, user, validTime);
+        verificationTokenRepository.save(validToken);
 
+        assertTrue(verificationEmailService.verifyVerificationCode(validCode, user));
+    }
 
+    @Test
+    public void verifyVerificationCode_invalidInputtedCode_returnFalse() {
+        String validCode = "012345";
+        LocalDateTime validTime = LocalDateTime.now().plusMinutes(10);
+        VerificationToken validToken = new VerificationToken(validCode, user, validTime);
+        verificationTokenRepository.save(validToken);
+
+        assertFalse(verificationEmailService.verifyVerificationCode("000000", user));
+    }
+
+    @Test
+    public void verifyVerificationCode_expiredToken_returnFalseAndTokenRemovedFromRepository() {
+        String expiredCode = "012345";
+        LocalDateTime expiredTime = LocalDateTime.now().minusMinutes(10);
+        VerificationToken expiredToken = new VerificationToken(expiredCode, user, expiredTime);
+        verificationTokenRepository.save(expiredToken);
+
+        assertFalse(verificationEmailService.verifyVerificationCode(expiredCode, user));
+
+        Optional<VerificationToken> foundExpiredToken = verificationTokenRepository.findByUser(user);
+        assertTrue(foundExpiredToken.isEmpty());
+    }
+
+    @Test
+    public void verifyVerificationCode_noTokenExists_returnFalse() {
+        assertFalse(verificationEmailService.verifyVerificationCode("012345", user));
+    }
 }

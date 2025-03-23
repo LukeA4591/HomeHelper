@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -167,30 +166,11 @@ public class UserValidation {
     }
 
     /**
-     * Checks if the user's input password is the same as the user's
-     * @param user user from database to check password against
-     * @param inputPassword input password from login
-     * @param passwordUtil password utility
-     * @return string with an error message if password is incorrect, returns an empty string otherwise
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
-     */
-    public String validatePasswordCorrect(User user, String inputPassword, PasswordUtil passwordUtil) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        String hash = user.getPassword();
-        byte[] salt = passwordUtil.getSalt(hash);
-        String newHash = passwordUtil.hashPasswordWithSalt(inputPassword, salt);
-        if (!Objects.equals(hash, newHash)) {
-            return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
-        }
-        return "";
-    }
-
-    /**
      * Check if the user has been activated by verification code
      * @param user user from database to check activated
      * @return String with error message if user is not activated, returns an empty string otherwise
      */
-    public String validateUserActivated(User user) {
+    public static String validateUserActivated(User user) {
         if (!user.isActivated()) {
             return USER_NOT_ACTIVATED;
         } else {

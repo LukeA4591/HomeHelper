@@ -5,15 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -95,8 +92,8 @@ public class UserService {
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException, UserValidationException {
-        String emailFormatCheck = userValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = userValidation.checkLoginEmail(userRepository, user.getEmail());
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
+        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
@@ -108,7 +105,7 @@ public class UserService {
             throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
         }
 
-        String userActivatedCheck = userValidation.validateUserActivated(userFromDB);
+        String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
 
         if (!userActivatedCheck.isEmpty()) {
             throw new UserValidationException(userActivatedCheck);
@@ -125,20 +122,20 @@ public class UserService {
      */
     public void updateUser(User user, String updatedFirstName, String updatedLastName, String updatedEmail) throws IllegalArgumentException {
         if (!user.getFname().equals(updatedFirstName)) {
-            String fNameCheck = userValidation.validateName(updatedFirstName, "First");
+            String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
             if (!fNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(fNameCheck);
             }
         }
         if (!user.getLname().equals(updatedLastName)) {
-            String lNameCheck = userValidation.validateName(updatedLastName, "Last");
+            String lNameCheck = UserValidation.validateName(updatedLastName, "Last");
             if (!lNameCheck.isEmpty()) {
                 throw new IllegalArgumentException(lNameCheck);
             }
         }
         if (!user.getEmail().equals(updatedEmail)) {
-            String emailFormatCheck = userValidation.validateEmailFormat(updatedEmail);
-            String emailExistenceCheck = userValidation.checkRegisterEmail(userRepository, updatedEmail);
+            String emailFormatCheck = UserValidation.validateEmailFormat(updatedEmail);
+            String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, updatedEmail);
             if (!emailFormatCheck.isEmpty()) {
                 throw new IllegalArgumentException(emailFormatCheck);
             }

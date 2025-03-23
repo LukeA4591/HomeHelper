@@ -79,22 +79,20 @@ public class LoginController {
      * @return               Either remain on login page or redirect to main page
      */
     @PostMapping("/do_login")
-    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
         logger.info("POST /do_login - Email: {}, Password: {}", user.getEmail(), user.getPassword());
 
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (Exception e) {
-            model.addAttribute("loginMessage", e.getMessage());
-            return "login";
-        } catch (ServletException e) {
-            throw new RuntimeException(e);
         } catch (UserValidationException e) {
             HttpSession session = request.getSession(true);
             session.setAttribute("userEmail", user.getEmail());
             session.setAttribute("userMessage", e.getMessage());
             return "redirect:/verificationPage";
+        }  catch (Exception e) {
+            model.addAttribute("loginMessage", e.getMessage());
+            return "login";
         }
         return "redirect:/userPage";
     }

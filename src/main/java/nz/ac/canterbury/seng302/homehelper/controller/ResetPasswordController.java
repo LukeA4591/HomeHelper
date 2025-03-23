@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +15,13 @@ import org.springframework.web.bind.annotation.*;
 public class ResetPasswordController {
 
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
+
+    private final ResetPasswordService resetPasswordService;
+
+    @Autowired
+    public ResetPasswordController(ResetPasswordService resetPasswordService) {
+        this.resetPasswordService = resetPasswordService;
+    }
 
     /**
      * Handles GET requests for the lost password page.
@@ -56,6 +65,11 @@ public class ResetPasswordController {
     @PostMapping("lost-password")
     public String postLostPasswordTemplate(@ModelAttribute String email, Model model) {
         logger.info("/POST /lost-password - email: {}", email);
+        try {
+            resetPasswordService.sendResetPassword(email);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("emailErrorMessage", e.getMessage());
+        }
         return "lostPassword";
     }
 

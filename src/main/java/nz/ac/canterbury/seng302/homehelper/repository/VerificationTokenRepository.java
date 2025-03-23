@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -19,8 +21,16 @@ public interface VerificationTokenRepository extends CrudRepository<Verification
      * @param time the current time
      * @return a list of expired verification tokens
      */
+    @Query("SELECT vt FROM VerificationToken vt WHERE vt.expiryDate < :time ")
     List<VerificationToken> findByExpiryDateBefore(LocalDateTime time);
-    Optional<VerificationToken> findByUser(User user);
+
+    /**
+     * Finds a verification token by user
+     * @param user the user whose token is being found
+     * @return an optional containing the token if found
+     */
+    @Query("SELECT vt FROM VerificationToken vt WHERE vt.user = :user")
+    Optional<VerificationToken> findByUser(@Param("user") User user);
 
     /**
      * Deletes a token given a user
@@ -28,6 +38,7 @@ public interface VerificationTokenRepository extends CrudRepository<Verification
      */
     @Transactional
     @Modifying
-    void deleteByUser(User user);
+    @Query("DELETE FROM VerificationToken vt WHERE vt.user = :user")
+    void deleteByUser(@Param("user") User user);
 
 }

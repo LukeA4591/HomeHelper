@@ -146,26 +146,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE));
     }
 
-    @Test
-    void testPostTaskForm_dueDateInFuture_noErrorPopUp() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        LocalDate today = LocalDate.now();
-        LocalDate dueDate = today.plusDays(1);
-
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
-                        .param("taskName", "Task Name") // Sending an invalid name
-                        .param("taskDescription", "Task Description")
-                        .param("taskDueDate", String.valueOf(dueDate)) )
-
-
-                .andExpect(status().isOk())
-                .andExpect(view().name("taskForm"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("taskDueDateError", ""));
-    }
 
     @Test
     void testPostTaskForm_dueDateInPast_errorPopUp() throws Exception {

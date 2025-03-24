@@ -208,6 +208,7 @@ public class RenovationController {
                 model.addAttribute("renovation", renovation);
                 model.addAttribute("isNewTask", true);
                 model.addAttribute("formTitle", "Add Task");
+                model.addAttribute("buttonName", "Create");
 
         return "taskForm";
     }
@@ -246,6 +247,9 @@ public class RenovationController {
             model.addAttribute("taskNameError", e.getNameErrorMessage());
             model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
             model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            model.addAttribute("isNewTask", true);
+            model.addAttribute("formTitle", "Add Task");
+            model.addAttribute("buttonName", "Create");
             return "taskForm";
         }
 
@@ -282,8 +286,8 @@ public class RenovationController {
 
         model.addAttribute("isNewTask", false);
         model.addAttribute("formTitle", "Edit Task");
+        model.addAttribute("buttonName", "Submit");
         return "taskForm";
-
     }
 
 }

@@ -81,7 +81,7 @@ public class UploadController {
         }
 
         // Check if file format is allowed
-        Set<String> allowedFiletypes = Set.of("image/png", "image/jpeg", "image/svg");
+        Set<String> allowedFiletypes = Set.of("image/png", "image/jpeg", "image/svg+xml");
         return allowedFiletypes.contains(type.toLowerCase());
     }
 
@@ -98,6 +98,9 @@ public class UploadController {
         String type = null;
         type = tika.detect(file.getBytes(), file.getOriginalFilename());
         String ext = type.split("/")[1];
+        if (ext.equals("svg+xml")) {
+            ext = "svg";
+        }
         // Create new filepath
         return Paths.get(UPLOAD_DIRECTORY, id + "." + ext);
     }

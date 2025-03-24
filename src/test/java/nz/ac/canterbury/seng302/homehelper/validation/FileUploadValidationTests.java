@@ -15,6 +15,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * Tests for user profile picture upload validation
@@ -93,93 +94,99 @@ public class FileUploadValidationTests {
     }
 
     /**
-     * Check filename with .png ending is accepted
+     * Check .png file is accepted
      */
     @Test
-    void checkFileExtension_PNG_ReturnTrue() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.png");
+    void checkFileExtension_PNG_ReturnTrue() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertTrue(result);
     }
 
     /**
-     * Check filename with .PNG (in caps) ending is accepted
+     * Check filename with .PNG (in caps) is accepted
      */
     @Test
-    void checkFileExtension_AllCaps_ReturnTrue() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.PNG");
+    void checkFileExtension_AllCaps_ReturnTrue() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon2.PNG");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon2.PNG");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertTrue(result);
     }
 
     /**
-     * Check filename with .png ending is accepted
+     * Check .jpg file is accepted
      */
     @Test
-    void checkFileExtension_JPG_ReturnTrue() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.jpg");
+    void checkFileExtension_JPG_ReturnTrue() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.jpg");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.jpg");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertTrue(result);
     }
 
     /**
-     * Check filename with .jpeg ending is accepted
+     * Check .svg file is accepted
      */
     @Test
-    void checkFileExtension_JPEG_ReturnTrue() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.jpeg");
+    void checkFileExtension_SVG_ReturnTrue() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("SVG_logo.svg");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/SVG_logo.svg");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertTrue(result);
     }
 
     /**
-     * Check filename with .png ending is accepted
+     * Check .zip file is rejected
      */
     @Test
-    void checkFileExtension_SVG_ReturnTrue() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.svg");
-        boolean result = uploadController.checkFileExtension(file);
-        assertTrue(result);
-    }
-
-    /**
-     * Check filename with .exe ending is rejected
-     */
-    @Test
-    void checkFileExtension_EXE_ReturnFalse() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.exe");
+    void checkFileExtension_ZIP_ReturnFalse() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("TestZIP.zip");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/TestZIP.zip");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertFalse(result);
     }
 
     /**
-     * Check filename with .pdf ending is rejected
+     * Check renamed .zip file is rejected
      */
     @Test
-    void checkFileExtension_PDF_ReturnFalse() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.pdf");
+    void checkFileExtension_RenamedZIP_ReturnFalse() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("TestZIP.png");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/TestZIP.png");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertFalse(result);
     }
 
     /**
-     * Check filename with .pngg (nonexistent format) ending is rejected
+     * Check .pdf is rejected
      */
     @Test
-    void checkFileExtension_PNGG_ReturnFalse() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.pngg");
+    void checkFileExtension_PDF_ReturnFalse() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("TestPDF.pdf");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/TestPDF.pdf");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
         assertFalse(result);
     }
 
     /**
-     * Check filename with no extension is rejected
+     * Check png with no extension is accepted
      */
     @Test
-    void checkFileExtension_NoExtension_ReturnFalse() {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test");
+    void checkFileExtension_NoExtension_ReturnTrue() throws IOException {
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         boolean result = uploadController.checkFileExtension(file);
-        assertFalse(result);
+        assertTrue(result);
     }
 
     /**
@@ -187,7 +194,9 @@ public class FileUploadValidationTests {
      */
     @Test
     void createFilePath_ValidIDPNG_Success() throws IOException {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.png");
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "1";
         String result = uploadController.createFilePath(file, id).toString();
         assertEquals("static/images/1.png", result);
@@ -198,10 +207,12 @@ public class FileUploadValidationTests {
      */
     @Test
     void createFilePath_ValidIDJPG_Success() throws IOException {
-        Mockito.when(file.getOriginalFilename()).thenReturn("test.jpg");
+        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.jpg");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.jpg");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "2";
         String result = uploadController.createFilePath(file, id).toString();
-        assertEquals("static/images/2.jpg", result);
+        assertEquals("static/images/2.jpeg", result);
     }
 
 }

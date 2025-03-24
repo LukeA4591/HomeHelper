@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -126,9 +127,11 @@ public class Task {
      * @param room the room to add
      */
     public void addRoom(Room room) {
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+        }
         if (!rooms.contains(room)) {
             rooms.add(room);
-            room.addTask(this);
         }
     }
 

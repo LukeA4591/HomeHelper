@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
+import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import jakarta.servlet.ServletContext;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -48,51 +50,39 @@ public class UploadController {
      * @return          Boolean result of check
      */
     public boolean checkFileExists(MultipartFile file) {
-        if (file.isEmpty()) {
-            return false;
-        }
-        return true;
+        return !file.isEmpty();
     }
 
     /**
-     * TODO: Solve MaxUploadSizeExceededException issues
      * Check uploaded file is less than 10MB
      * @param file      File to check
      * @return          Boolean result of check
      */
     public boolean checkFileSize(MultipartFile file) {
-        // NOTE: The normal method (throwing MaxUploadSizeExceededException) is not working for some reason
-        // It never even hits the controller and is seemingly handled somewhere else but I cannot find where
-
-        // catch (MaxUploadSizeExceededException e) {
-        //     model.addAttribute("uploadError", "File must be smaller than 10MB.");
-        //     return "userPage";
-        // }
-
-        if (file.getSize() > 10 * 1024 * 1024) {
-            return false;
-        }
-        return true;
+        return file.getSize() <= 10 * 1024 * 1024;
     }
 
     /**
-     * TODO: More secure implementation; probably requires a spike
      * Check extension of uploaded file is allowed (i.e. png, jpg/jpeg, or svg)
+     * Now uses Apache Tika for better type checking
      * @param file      File to check
      * @return          Boolean result of check
      */
     public boolean checkFileExtension(MultipartFile file) {
-        // Get file extension
-        String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
-
-        // Check if file format is allowed
-        // Note: this is basically insecure but robust type-checking seems pretty hard without external libraries
-        // Will consider alternative options
-        Set<String> allowedFiletypes = Set.of("png", "jpg", "jpeg", "svg");
-        if (ext == null || !allowedFiletypes.contains(ext.toLowerCase())) {
+        // Get file type
+        Tika tika = new Tika();
+        String type = null;
+        try {
+            type = tika.detect(file.getBytes(), file.getOriginalFilename());
+            logger.info(type);
+        } catch (IOException e) {
+            // Something went wrong, abort
             return false;
         }
-        return true;
+
+        // Check if file format is allowed
+        Set<String> allowedFiletypes = Set.of("image/png", "image/jpeg", "image/svg");
+        return allowedFiletypes.contains(type.toLowerCase());
     }
 
     /**
@@ -102,9 +92,13 @@ public class UploadController {
      * @param id        User's ID number
      * @return          File path to save image to
      */
-    public Path createFilePath(MultipartFile file, String id) {
+    public Path createFilePath(MultipartFile file, String id) throws IOException {
         // Get file extension
-        String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
+        Tika tika = new Tika();
+        String type = null;
+        type = tika.detect(file.getBytes(), file.getOriginalFilename());
+        String ext = type.split("/")[1];
+        // Create new filepath
         return Paths.get(UPLOAD_DIRECTORY, id + "." + ext);
     }
 

@@ -14,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
+import java.io.IOException;
+
 /**
  * Tests for user profile picture upload validation
  */
@@ -184,7 +186,7 @@ public class FileUploadValidationTests {
      * Test expected filepath is generated for PNG
      */
     @Test
-    void createFilePath_ValidIDPNG_Success() {
+    void createFilePath_ValidIDPNG_Success() throws IOException {
         Mockito.when(file.getOriginalFilename()).thenReturn("test.png");
         String id = "1";
         String result = uploadController.createFilePath(file, id).toString();
@@ -195,7 +197,7 @@ public class FileUploadValidationTests {
      * Test expected filepath is generated for JPG
      */
     @Test
-    void createFilePath_ValidIDJPG_Success() {
+    void createFilePath_ValidIDJPG_Success() throws IOException {
         Mockito.when(file.getOriginalFilename()).thenReturn("test.jpg");
         String id = "2";
         String result = uploadController.createFilePath(file, id).toString();

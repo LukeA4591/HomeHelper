@@ -53,7 +53,6 @@ public class UserAdvice {
                 model.addAttribute("user", user);
                 model.addAttribute("formattedDate", formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
-                logger.info(user.getImage());
                 return;
             }
         } else {

@@ -66,7 +66,8 @@ public class FileUploadIntegrationTests {
         assertTrue(result);
         assertTrue(Files.exists(fileNameAndPath));
         String savedPath = userRepository.getUserImage("t@e.st").get(0);
-        assertEquals("images/" + id + ".png", savedPath);
+        String correctPath = Paths.get("images", id + ".png").toString();
+        assertEquals(correctPath, savedPath);
 
         // Cleanup
         Files.deleteIfExists(fileNameAndPath);

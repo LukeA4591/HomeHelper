@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Service class for user verification emails, defined by the @link{Service} annotation.
@@ -34,7 +34,7 @@ public class VerificationEmailService {
      * @return a 6-digit code (e.g. 012345)
      */
     public String generateVerificationEmailCode() {
-        int verificationCode = new Random().nextInt(999999);
+        int verificationCode = ThreadLocalRandom.current().nextInt(999999);
         return String.format("%06d", verificationCode);
     }
 

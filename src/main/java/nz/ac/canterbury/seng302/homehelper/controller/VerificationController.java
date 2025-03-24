@@ -68,15 +68,8 @@ public class VerificationController {
         String email = session.getAttribute("userEmail").toString();
 
         User user = userService.findUserByEmail(email);
-        boolean isCodeValid = false;
 
-        try {
-            isCodeValid = verificationEmailService.verifyVerificationCode(verificationCode, user);
-        } catch (NullPointerException e) {
-            model.addAttribute("verificationError", "Signup code invalid");
-        }
-
-        if (isCodeValid) {
+        if (verificationEmailService.verifyVerificationCode(verificationCode, user)) {
             user.setActivated(true);
             userService.saveUser(user);
 

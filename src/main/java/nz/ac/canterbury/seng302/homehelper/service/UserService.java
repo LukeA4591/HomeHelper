@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -8,10 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -89,10 +88,8 @@ public class UserService {
      * Validates that the user is able to be logged in
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public void validateUserForSignIn(User user) throws IllegalArgumentException, UserValidationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
@@ -104,6 +101,12 @@ public class UserService {
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
             throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+        }
+
+        String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
+
+        if (!userActivatedCheck.isEmpty()) {
+            throw new UserValidationException(userActivatedCheck);
         }
     }
 
@@ -146,6 +149,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+
     /**
      * Finds the user by email
      * @param email the email of the user
@@ -164,6 +168,22 @@ public class UserService {
     public User findUserById(long id) {
         List<User> users =  userRepository.findById(id);
         return users.isEmpty() ? null : users.get(0);
+    }
+
+    /**
+     * Saves changes made to a user
+     * @param user the user which is being saved
+     */
+    public void saveUser(User user) {
+        userRepository.save(user);
+    }
+
+    /**
+     * Deletes a user from the repository
+     * @param user the user being deleted from the repository
+     */
+    public void deleteUser(User user) {
+        userRepository.delete(user);
     }
 
     /**

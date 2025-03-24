@@ -42,6 +42,10 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles = new ArrayList<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Renovation> renovations = new ArrayList<>();
+
+
     /**
      * Empty constructor for JPA
      */
@@ -127,5 +131,23 @@ public class User {
     public String getRetypePassword() {
         return retypePassword;
     }
+
+    /**
+     * Gets the renovations included with this user
+     * @return A list of renovations
+     */
+    public List<Renovation> getRenovations() {return renovations;}
+
+    /**
+     * Adds a new renovation to this user
+     * @param renovation the renovation to add
+     */
+    public void addRenovation(Renovation renovation) {
+        if (!renovations.contains(renovation)) {
+            renovations.add(renovation);
+            renovation.setUser(this);
+        }
+    }
+
 
 }

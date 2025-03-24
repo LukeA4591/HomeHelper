@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -151,7 +152,7 @@ public class UserValidation {
      * @param passwordB     User's retyped password
      * @return              Boolean result of check
      */
-    public String validatePasswordMatch(String passwordA, String passwordB) {
+    public static String validatePasswordMatch(String passwordA, String passwordB) {
         if (!passwordA.equals(passwordB)) {
             return PASSWORD_RETYPE_NO_MATCH;
         }

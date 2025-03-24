@@ -1,40 +1,44 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.ResetPasswordController;
+import nz.ac.canterbury.seng302.homehelper.security.CustomAuthenticationProvider;
+import nz.ac.canterbury.seng302.homehelper.security.SecurityConfiguration;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-@SpringBootTest
+@WebMvcTest(controllers = ResetPasswordController.class)
+@Import(SecurityConfiguration.class)
 public class ResetPasswordControllerIntegrationTests {
     private static final String INVALID_EMAIL = "test@test";
     private static final String VALID_EMAIL = "test@test.com";
     private static final String INVALID_EMAIL_ERROR_MESSAGE = "Invalid email";
 
-    private MockMvc mockMvc;
-
     @Autowired
-    private ResetPasswordController resetPasswordController;
+    private MockMvc mockMvc;
 
     @MockBean
     private ResetPasswordService resetPasswordService;
 
-    @PostConstruct
-    public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(resetPasswordController).build();
-    }
+    // required for user advice
+    @MockBean
+    private UserService userService;
+
+    // required for the security configuration
+    @MockBean
+    private CustomAuthenticationProvider customAuthenticationProvider;
 
     @Test
     void testGetLostPasswordTemplate_RequestSuccess_ReturnsLostPasswordView() throws Exception {
@@ -51,7 +55,7 @@ public class ResetPasswordControllerIntegrationTests {
                 .when(resetPasswordService)
                 .sendResetPassword(INVALID_EMAIL);
 
-        mockMvc.perform(post("/lost-password").param("email", INVALID_EMAIL))
+        mockMvc.perform(post("/lost-password").with(csrf()).param("email", INVALID_EMAIL))
                 .andExpect(status().isOk())
                 .andExpect(view().name("lostPassword"))
                 .andExpect(model().attributeExists("emailErrorMessage"))
@@ -60,7 +64,7 @@ public class ResetPasswordControllerIntegrationTests {
 
     @Test
     void postLostPassword_ValidEmail_SendsResetEmail() throws Exception {
-        mockMvc.perform(post("/lost-password").param("email", VALID_EMAIL))
+        mockMvc.perform(post("/lost-password").with(csrf()).param("email", VALID_EMAIL))
                 .andExpect(status().isOk())
                 .andExpect(view().name("lostPassword"))
                 .andExpect(model().attributeExists("emailSentMessage"));

@@ -19,4 +19,12 @@ public interface RoomRepository extends CrudRepository<Room, Long> {
      */
     @Query("Select r FROM Room r WHERE LOWER(r.name) = Lower(:name) AND r.renovation.id = :renovationId")
     Optional<Room> findByNameAndRenovation(String name, Long renovationId);
+
+    /**
+     * Finds a room by its id
+     * @param id The id of the room
+     * @return An option containing the room if found, otherwise empty.
+     */
+    @Query("Select r FROM Room r WHERE r.id = :id")
+    Optional<Room> findByRoomId(Long id);
 }

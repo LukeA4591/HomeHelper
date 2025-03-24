@@ -218,16 +218,41 @@ public class RenovationController {
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
                                  @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
-                                 Model model) {
+                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description);
+        Task task = new Task(renovation, name, description, "house.png");
         if(dueDate != null) {
             task.setDueDate(dueDate);
         }
+        // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
+        if(roomIds != null) {
+            for (long roomId : roomIds) {
+                Room room = renovationService.findRoom(roomId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
+                task.addRoom(room);
+            }
+        }
         renovationService.saveTask(id, task);
 
+        return "redirect:/myRenovations/" + id;
+
+    }
+
+    /**
+     * Gets the submitted icon change and redirects back to the renovation view
+     * @return thymeleaf individual renovation
+     */
+    @PostMapping("/myRenovations/{id}/saveIcon")
+    public String submitTaskIcon(@PathVariable(name = "id") long id,
+                                 @RequestParam(name = "taskId") long taskId,
+                                 @RequestParam(name="selectedIcon") String imageFilename) {
+        Task task = renovationService.getTask(taskId);
+        if(imageFilename != null) {
+            task.setIconFileName(imageFilename);
+            renovationService.saveTask(id, task);
+        }
         return "redirect:/myRenovations/" + id;
 
     }

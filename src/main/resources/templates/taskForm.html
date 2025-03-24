@@ -52,7 +52,7 @@
                                     </button>
                                     <ul class="dropdown-menu">
                                         <li th:each="room : ${renovation.rooms}">
-                                            <input class="form-check-input" type="checkbox" value="" th:id="${room.getId()}" style="margin-left: 10px">
+                                            <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:id="${room.getId()}" style="margin-left: 10px">
                                                 <label class="form-check-label" th:for="'room' + ${room.getId()}">
                                                     <span th:text="${room.getName()}">
                                                         Room Name

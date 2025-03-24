@@ -5,15 +5,16 @@ import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
-
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 
@@ -33,6 +34,7 @@ public class EmailServiceIntegrationTests {
     private String to;
     private String subject;
     private Map<String, Object> model;
+    private String emailHtml;
 
     @BeforeEach
     void setupParams() {
@@ -40,16 +42,25 @@ public class EmailServiceIntegrationTests {
         to = "jane@doe.com";
         subject = "subject";
         model = Map.of("name", "John Doe");
+        emailHtml = "<html><body><h1>Subject</h1></body></html>";
 
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         when(templateEngine.process(eq(emailTemplate), any(Context.class)))
-                .thenReturn("<html><body><h1>Subject</h1></body></html>");
+                .thenReturn(emailHtml);
     }
 
     @Test
-    public void genericEmailAttemptsToSend_validToAndFromCredentials_emailSends() throws MessagingException {
+    public void genericEmailAttemptsToSend_validToAndFromCredentials_emailSendsWithCorrectParameters() throws MessagingException {
         emailService.sendHtmlTemplateEmail(emailTemplate, to, subject, model);
+
+        ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
+        verify(templateEngine).process(eq(emailTemplate), contextCaptor.capture());
+        Context capturedContext = contextCaptor.getValue();
+
+
+        assertEquals("John Doe", capturedContext.getVariable("name"));
+
         verify(mailSender, times(1)).send(any(MimeMessage.class));
     }
 

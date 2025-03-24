@@ -29,6 +29,10 @@ public class UserValidation {
     public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
     public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
 
+    /* User activation error. Not in AC but still an issue that needs correcting */
+    public static final String USER_NOT_ACTIVATED = "User is not activated";
+
+
     /**
      * Check validity of submitted name
      * @param name          String to check
@@ -156,5 +160,18 @@ public class UserValidation {
             return PASSWORD_RETYPE_NO_MATCH;
         }
         return "";
+    }
+
+    /**
+     * Check if the user has been activated by verification code
+     * @param user user from database to check activated
+     * @return String with error message if user is not activated, returns an empty string otherwise
+     */
+    public static String validateUserActivated(User user) {
+        if (!user.isActivated()) {
+            return USER_NOT_ACTIVATED;
+        } else {
+            return "";
+        }
     }
 }

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -218,28 +219,37 @@ public class RenovationController {
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
                                  @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
-                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds) {
+                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                            Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description, "house.png");
-        if(dueDate != null) {
-            task.setDueDate(dueDate);
-        }
-        // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
-        if(roomIds != null) {
-            for (long roomId : roomIds) {
-                Room room = renovationService.findRoom(roomId)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
-                task.addRoom(room);
+        try {
+            Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
+            if (dueDate != null) {
+                task.setDueDate(dueDate);
             }
+            // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
+            if(roomIds != null) {
+                for (long roomId : roomIds) {
+                    Room room = renovationService.findRoom(roomId)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
+                    task.addRoom(room);
+                }
+            }
+            renovationService.saveTask(id, task);
+            return "redirect:/myRenovations/{id}";
+        } catch (TaskDetailsExceptions e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("taskName", name.trim());
+            model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskNameError", e.getNameErrorMessage());
+            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            return "taskForm";
         }
-        renovationService.saveTask(id, task);
-
-        return "redirect:/myRenovations/" + id;
 
     }
-
     /**
      * Gets the submitted icon change and redirects back to the renovation view
      * @return thymeleaf individual renovation
@@ -275,4 +285,5 @@ public class RenovationController {
         return "taskForm";
 
     }
+
 }

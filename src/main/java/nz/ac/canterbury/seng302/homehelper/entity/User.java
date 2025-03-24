@@ -34,6 +34,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private boolean activated;
+
     @Transient
     private String retypePassword;
 
@@ -128,4 +131,7 @@ public class User {
         return retypePassword;
     }
 
+    public void setActivated(boolean activated) { this.activated = activated; }
+
+    public boolean isActivated() { return activated; }
 }

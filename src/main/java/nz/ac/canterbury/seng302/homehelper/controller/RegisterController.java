@@ -1,13 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
 import java.sql.SQLException;
+
+
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,14 +31,18 @@ public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     private final UserService userService;
+    private final VerificationEmailService verificationEmailService;
+
 
     /**
      * Constructs an {@code LoginController} with the required service
      * @param userService the user service
+     * @param verificationEmailService the verification email service
      */
     @Autowired
-    public RegisterController(UserService userService) {
+    public RegisterController(UserService userService, VerificationEmailService verificationEmailService) {
         this.userService = userService;
+        this.verificationEmailService = verificationEmailService;
     }
 
     /**
@@ -57,21 +69,26 @@ public class RegisterController {
      * @param user    User to add to database
      * @param model   Representation of registerError for use in thymeleaf
      * @return "/" home page if success, otherwise return register
-     * @throws SQLException if database adding fails
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) throws SQLException {
+    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) {
         logger.info("POST /register");
 
         try {
-            String password = user.getPassword();
+            user.setActivated(false);
             userService.addUser(user);
-
-            request.login(user.getEmail(), password);
-            return "redirect:/userPage";
-        } catch (Exception e) {
+            HttpSession session = request.getSession(true);
+            String email = user.getEmail();
+            session.setAttribute("userEmail", email);
+            session.setAttribute("userMessage", null);
+            verificationEmailService.sendVerificationEmail(user);
+            return "redirect:/verificationPage";
+        } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
+        } catch (InvalidKeySpecException | NoSuchAlgorithmException | MessagingException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 }

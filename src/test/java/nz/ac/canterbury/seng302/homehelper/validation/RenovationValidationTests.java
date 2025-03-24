@@ -329,7 +329,7 @@ public class RenovationValidationTests {
     }
 
     @Test
-    void testValid_taskName_hasdots() {
+    void testValid_taskName_hasDots() {
         String taskName = "Cool.Task";
         String error = RenovationValidation.validateTaskName(taskName);
         assertEquals("", error);

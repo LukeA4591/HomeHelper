@@ -2,14 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.utility.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import java.util.List;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,6 +27,7 @@ public class UserValidation {
     public static final String PASSWORD_LOW_STRENGTH ="Your password must be at least 8 characters long and include at " +
             "least one uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
+    public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
 
     /**
      * Check validity of submitted name
@@ -38,7 +35,7 @@ public class UserValidation {
      * @param position      Should read "First" or "Last" depending on what is being checked
      * @return              Appropriate error string if checks fail, otherwise returns an empty string
      */
-    public String validateName(String name, String position) {
+    public static String validateName(String name, String position) {
         // Check name length
         name = name.trim();
         if (name.length() > NAME_MAX_LENGTH) {
@@ -63,9 +60,9 @@ public class UserValidation {
      * @param email     Email string to validate
      * @return          Boolean result of evaluation
      */
-    public String validateEmailFormat(String email) {
+    public static String validateEmailFormat(String email) {
         // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{1,}$", Pattern.CASE_INSENSITIVE);
+        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]+$", Pattern.CASE_INSENSITIVE);
         Matcher matcher = regex.matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
@@ -73,13 +70,12 @@ public class UserValidation {
         return "";
     }
 
-
     /**
      * Checks that a user with a given email is part of the database
      * @param email email of user
      * @return bool stating if a user has been found or not
      */
-    private Boolean checkUserExists(UserRepository userRepository, String email) {
+    private static boolean checkUserExists(UserRepository userRepository, String email) {
         List<User> users =  userRepository.findByEmail(email);
         return !users.isEmpty();
     }
@@ -90,7 +86,7 @@ public class UserValidation {
      * @param email email address to check
      * @return an error message if the user doesn't exist, else returns and empty string
      */
-    public String checkLoginEmail(UserRepository userRepository, String email) {
+    public static String checkLoginEmail(UserRepository userRepository, String email) {
         if (!checkUserExists(userRepository, email)) {
             return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
@@ -103,7 +99,7 @@ public class UserValidation {
      * @param email email address to check
      * @return an error message if the email is already in use, else returns and empty string
      */
-    public String checkRegisterEmail(UserRepository userRepository, String email) {
+    public static String checkRegisterEmail(UserRepository userRepository, String email) {
         if (checkUserExists(userRepository, email)) {
             return EMAIL_IN_USE;
         } else {
@@ -117,7 +113,7 @@ public class UserValidation {
      * @param password      Password to check
      * @return              Boolean result of check
      */
-    public String validatePasswordStrength(String password) {
+    public static String validatePasswordStrength(String password) {
         // Check overall length
         int lowercase = 0;
         int uppercase = 0;
@@ -155,28 +151,9 @@ public class UserValidation {
      * @param passwordB     User's retyped password
      * @return              Boolean result of check
      */
-    public String validatePasswordMatch(String passwordA, String passwordB) {
+    public static String validatePasswordMatch(String passwordA, String passwordB) {
         if (!passwordA.equals(passwordB)) {
             return PASSWORD_RETYPE_NO_MATCH;
-        }
-        return "";
-    }
-
-    /**
-     * Checks if the user's input password is the same as the user's
-     * @param user user from database to check password against
-     * @param inputPassword input password from login
-     * @param passwordUtil password utility
-     * @return string with an error message if password is incorrect, returns an empty string otherwise
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
-     */
-    public String validatePasswordCorrect(User user, String inputPassword, PasswordUtil passwordUtil) throws InvalidKeySpecException, NoSuchAlgorithmException {
-        String hash = user.getPassword();
-        byte[] salt = passwordUtil.getSalt(hash);
-        String newHash = passwordUtil.hashPasswordWithSalt(inputPassword, salt);
-        if (!Objects.equals(hash, newHash)) {
-            return EMAIL_UNKNOWN_OR_PASSWORD_INVALID;
         }
         return "";
     }

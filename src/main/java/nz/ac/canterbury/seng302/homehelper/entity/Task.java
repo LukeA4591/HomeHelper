@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,6 +22,9 @@ public class Task {
 
     @Column
     private LocalDate due_date;
+
+    @Column(nullable = false)
+    private String icon_file_name;
 
     @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
@@ -44,10 +48,11 @@ public class Task {
      * @param name The name of the task
      * @param description The description of the task
      */
-    public Task(Renovation renovation, String name, String description) {
+    public Task(Renovation renovation, String name, String description, String icon_file_name) {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
+        this.icon_file_name = icon_file_name;
     }
 
     /**
@@ -81,6 +86,18 @@ public class Task {
     public Renovation getRenovation() {return renovation;}
 
     /**
+     * Gets the icon file name for this task
+     * @return The icon file name of the task
+     */
+    public String getIconFileName() {return icon_file_name;}
+
+    /**
+     * Sets the tasks ID, used for tests
+     * @param id The id for the task
+     */
+    public void setId(long id) {this.id = id;}
+
+    /**
      * Sets the renovation that this task is for.
      * @param renovation The renovation the task is for
      */
@@ -89,6 +106,14 @@ public class Task {
         if (renovation != null && !renovation.getTasks().contains(this)) {
             renovation.addTask(this);
         }
+    }
+
+    /**
+     * Sets the icon file name for this task
+     * @param icon_file_name the image file name to set to
+     */
+    public void setIconFileName(String icon_file_name) {
+        this.icon_file_name = icon_file_name;
     }
 
     /**
@@ -102,9 +127,11 @@ public class Task {
      * @param room the room to add
      */
     public void addRoom(Room room) {
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+        }
         if (!rooms.contains(room)) {
             rooms.add(room);
-            room.addTask(this);
         }
     }
 

@@ -65,6 +65,12 @@ public class User {
         userRoles = new ArrayList<>();
     }
 
+    public User(String fname, String lname, String email) {
+        this.fname = fname;
+        this.lname = lname;
+        this.email = email;
+    }
+
     /**
      * Grants a user a given authority
      * Copied from Spring Security Handout

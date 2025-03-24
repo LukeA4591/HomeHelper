@@ -55,7 +55,7 @@ class RenovationServiceTest {
 
     @Test
     void testSaveTaskWithRoom() {
-        Task task = new Task(renovation, "Task Name", "Description", null);
+        Task task = new Task(renovation, "Task Name", "Description", "image");
         task.addRoom(room);
         renovationService.saveTask(1L, task);
         verify(renovationRepository, times(1)).save(renovation);

@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.LostPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.service.LostPasswordService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,6 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.UUID;
 
 /**
  * Controller responsible for handling password reset requests.
@@ -16,12 +21,19 @@ public class ResetPasswordController {
 
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
-    private final ResetPasswordService resetPasswordService;
+    private final LostPasswordService lostPasswordService;
 
     @Autowired
-    public ResetPasswordController(ResetPasswordService resetPasswordService) {
-        this.resetPasswordService = resetPasswordService;
+    public ResetPasswordController(LostPasswordService lostPasswordService) {
+        this.lostPasswordService = lostPasswordService;
     }
+
+//    private final ResetPasswordService resetPasswordService;
+//
+//    @Autowired
+//    public ResetPasswordController(ResetPasswordService resetPasswordService) {
+//        this.resetPasswordService = resetPasswordService;
+//    }
 
     /**
      * Handles GET requests for the lost password page.
@@ -44,15 +56,17 @@ public class ResetPasswordController {
      * @return the name of the reset password page template.
      */
     @GetMapping("reset-password")
-    public String getResetPasswordTemplate(@RequestParam(required = false) String token, Model model) {
+    public String getResetPasswordTemplate(@RequestParam(required = false) String token, Model model, RedirectAttributes redirectAttributes) {
         logger.info("/GET /reset-password - token: {}", token);
 
-        // if the token isn't given in the URL then send them to the login page
-        if (token == null) {
+        try {
+            LostPasswordToken lostPasswordToken =  lostPasswordService.findLostPasswordToken(token);
+            model.addAttribute("token", lostPasswordToken.getId().toString());
+            return "resetPassword";
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/login";
         }
-
-        return "resetPassword";
     }
 
     /**
@@ -66,7 +80,7 @@ public class ResetPasswordController {
     public String postLostPasswordTemplate(@RequestParam String email, Model model) {
         logger.info("/POST /lost-password - email: {}", email);
         try {
-            resetPasswordService.sendResetPassword(email);
+            lostPasswordService.sendResetPasswordEmail(email);
             model.addAttribute("emailSentMessage", "An email was sent to the address if it was recognised");
         } catch (IllegalArgumentException e) {
             model.addAttribute("emailErrorMessage", e.getMessage());

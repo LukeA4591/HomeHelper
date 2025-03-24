@@ -21,17 +21,22 @@
                             <input name="taskName" type="text" class="form-control" id="nameInput"
                                    th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
                         </div>
+                        <div th:if="${taskNameError != null and #strings.trim(taskNameError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                            <span th:text="${taskNameError}"></span>
                     </div>
+
                     <!-- Description field -->
                     <div class="row justify-content-center mt-3">
                         <div class="col-10">
                             <label for="descriptionInput" class="form-label">Description</label>
                             <div class="char-counter-wrapper">
                                 <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5"
-                                        placeholder="Enter your Task description" data-char-max="512">[[${taskDescription}]]</textarea>
+                                        placeholder="Enter your Task description" data-char-max="512" >[[${taskDescription}]]</textarea>
                                 <p class="char-counter-label"></p>
                             </div>
                         </div>
+                        <div th:if="${taskDescriptionError != null and #strings.trim(taskDescriptionError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                            <span th:text="${taskDescriptionError}"></span>
                     </div>
                     <!-- Due Date field -->
                     <div class="row justify-content-center mt-3 ">
@@ -39,6 +44,8 @@
                             <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
                             <input type="date" id="dateInput" name="taskDueDate" >
                         </div>
+                        <div th:if="${taskDueDateError != null and #strings.trim(taskDueDateError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                            <span th:text="${taskDueDateError}"></span>
                     </div>
                     <div class="row justify-content-center mt-3">
                         <div class="col-10">
@@ -75,7 +82,9 @@
             </form>
 
     </body>
-    <script th:src="@{/javascript/charCounter.js}"></script>
+    <script th:src="@{/javascript/charCounter.js}">
+
+    </script>
 
 
 

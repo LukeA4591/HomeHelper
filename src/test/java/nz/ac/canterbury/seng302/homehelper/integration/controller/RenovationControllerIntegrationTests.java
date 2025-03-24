@@ -184,7 +184,7 @@ public class RenovationControllerIntegrationTests {
         Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
         task.setId(1L);
         when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         renovationService.saveTask(renovation.getId(), task);
 
@@ -209,7 +209,7 @@ public class RenovationControllerIntegrationTests {
         Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
         task.setId(1L);
         when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         renovationService.saveTask(renovation.getId(), task);
 

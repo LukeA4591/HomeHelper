@@ -9,6 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -106,6 +109,10 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+        Pageable page = PageRequest.of(0, 2);
+        Page<Task> taskList = renovationService.getTaskList(id, page);
+        logger.info(String.valueOf(taskList));
+        model.addAttribute("taskList", taskList);
         model.addAttribute("renovation", renovation);
         model.addAttribute("renovationName", renovation.getName());
         model.addAttribute("renovationDescription", renovation.getDescription());

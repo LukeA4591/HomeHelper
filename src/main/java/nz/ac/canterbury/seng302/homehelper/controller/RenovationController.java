@@ -263,4 +263,14 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
     }
 
+    /**
+     * When a renovation is not found a user is redirected to this page
+     */
+    @GetMapping("/notFound")
+    public String notFound() {
+        logger.info("GET /notFound");
+
+        return "notFoundPage";
+    }
+
 }

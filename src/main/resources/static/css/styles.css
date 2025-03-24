@@ -391,3 +391,9 @@ h1, h2, h3, h4, h5 {
     width: 1rem;
     flex-shrink: 0; /* Prevents shrinking of the icon */
 }
+
+.not-found-text {
+    margin: auto;
+    display: block;
+
+}

@@ -2,8 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
     <head>
         <title>My Renovations</title>
-        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-               </th:block> /*/-->
+        <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+        <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+               </th:block>
     </head>
     <body style="padding-top:70px">
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>

@@ -41,4 +41,12 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      */
     @Query("SELECT t from Task  t WHERE t.id = :id")
     Optional<Task> findTaskById(long id);
+
+    /**
+     * Finds all renovations that match a users id
+     * @param user_id the id of the user
+     * @return a list of renovations that belong to the given user
+     */
+    @Query("SELECT r from Renovation r where r.user = :user_id")
+    List<Renovation> findByUserId(long user_id);
 }

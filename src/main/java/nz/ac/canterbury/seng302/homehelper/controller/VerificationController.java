@@ -36,7 +36,7 @@ public class VerificationController {
      * GETs verification code input page
      * @return verification page
      */
-    @GetMapping("/verificationPage")
+    @GetMapping("/verification")
     public String verificationPage(Model model, HttpServletRequest request) {
         logger.info("GET /verification");
 
@@ -60,9 +60,9 @@ public class VerificationController {
      * @param request the request which we get the session from to carry over the user email from register page
      * @return sign-in page if successful, otherwise stay on this page
      */
-    @PostMapping("/verificationPage")
+    @PostMapping("/verification")
     public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        logger.info("POST /verificationPage");
+        logger.info("POST /verification");
 
         HttpSession session = request.getSession(true);
         String email = session.getAttribute("userEmail").toString();

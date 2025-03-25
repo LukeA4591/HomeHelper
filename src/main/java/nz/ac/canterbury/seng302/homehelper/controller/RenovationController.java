@@ -290,4 +290,45 @@ public class RenovationController {
         return "taskForm";
     }
 
+    @PostMapping("/myRenovations/{id}/editTask/{taskId}")
+    public String submitEditTaskForm(@PathVariable(name = "id") long id,
+                                     @PathVariable(name = "taskId") long taskId,
+                                     @RequestParam(name = "taskName") String name,
+                                     @RequestParam(name = "taskDescription") String description,
+                                     @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
+                                     @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                     Model model) {
+
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        try {
+            Task task = renovationService.getTask(taskId);
+            task.setDueDate(dueDate);
+            task.setName(name);
+            task.setDescription(description);
+            if(roomIds != null) {
+                for (long roomId : roomIds) {
+                    Room room = renovationService.findRoom(roomId)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
+                    task.addRoom(room);
+                }
+            } else {
+                task.setRooms(null);
+            }
+            renovationService.saveTask(id, task);
+            return "redirect:/myRenovations/{id}";
+        } catch (TaskDetailsExceptions e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("taskName", name.trim());
+            model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskNameError", e.getNameErrorMessage());
+            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            model.addAttribute("isNewTask", true);
+            model.addAttribute("formTitle", "Add Task");
+            model.addAttribute("buttonName", "Create");
+            return "taskForm";
+        }
+    }
 }

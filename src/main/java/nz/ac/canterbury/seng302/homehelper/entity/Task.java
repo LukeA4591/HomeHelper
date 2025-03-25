@@ -148,4 +148,16 @@ public class Task {
     public void setDueDate(LocalDate dueDate) {
         this.due_date = dueDate;
     }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
 }

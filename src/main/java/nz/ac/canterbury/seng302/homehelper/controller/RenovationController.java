@@ -123,21 +123,28 @@ public class RenovationController {
     }
 
     @GetMapping("/myRenovations/{id}")
-    public String getRenovation(@PathVariable(name = "id") long id, Model model) {
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("renovationName", renovation.getName());
-        model.addAttribute("renovationDescription", renovation.getDescription());
-        List<String> roomNames = new ArrayList<>();
-        roomNames.add("");
-        roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
-        model.addAttribute("roomNames", roomNames);
-        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
-        model.addAttribute("tasks", renovation.getTasks());
-
-        return "individualRenovation";
+    public String getRenovation(@PathVariable(name = "id") long id, Model model, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal != null) {
+            long userId = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(userId);
+            List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+            if (renovations.isEmpty()) {
+                return "redirect:/notFound";
+            }
+            Renovation renovation = renovations.get(0);
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("renovationName", renovation.getName());
+            model.addAttribute("renovationDescription", renovation.getDescription());
+            List<String> roomNames = new ArrayList<>();
+            roomNames.add("");
+            roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+            model.addAttribute("roomNames", roomNames);
+            model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+            model.addAttribute("tasks", renovation.getTasks());
+            return "individualRenovation";
+        }
+        return "redirect:/login";
     }
 
     @PostMapping("/myRenovations/{id}")

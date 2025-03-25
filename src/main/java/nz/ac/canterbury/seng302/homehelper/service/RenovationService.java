@@ -50,10 +50,19 @@ public class RenovationService {
     }
 
     /**
-     * Get all renovations that match a users id
-     * @return list of renovations that match the user id
+     * Get all renovations that match a user
+     * @param user the user to find the renovations that belong to it
+     * @return list of renovations that match the user
      */
     public List<Renovation> getUserRenovations(User user) {return renovationRepository.findByUserId(user);}
+
+    /**
+     * Gets a list renovation that matches a user and a renovation id
+     * @param renovationId the renovation id to look for
+     * @param user the user to look for the renovation with
+     * @return list renovation that matches the renovationId and the user
+     */
+    public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {return renovationRepository.findByRenovationIdAndUser(renovationId, user);}
 
     /**
      * Adds a new renovation to the database.

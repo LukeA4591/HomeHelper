@@ -14,10 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.data.domain.Pageable;
 
@@ -30,7 +27,7 @@ import static java.lang.Integer.parseInt;
  * Controller for renovation form
  */
 @Controller
-
+@SessionAttributes("taskList")
 public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
@@ -132,6 +129,14 @@ public class RenovationController {
         return "individualRenovation";
     }
 
+    /**
+     * TODO
+     * https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Page.html
+     * @param id
+     * @param model
+     * @param taskPage
+     * @return
+     */
     @GetMapping("/myRenovations/{id}/tasks/{taskPage}")
     public String getTaskPage(@PathVariable(name = "id") long id, Model model, @PathVariable String taskPage) {
         Renovation renovation = renovationService.getRenovation(id)

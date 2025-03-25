@@ -5,14 +5,17 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,6 +50,8 @@ class ForgottenPasswordServiceTests {
 
         validToken = new ForgottenPasswordToken(testUser, LocalDateTime.now().plusMinutes(10));
         expiredToken = new ForgottenPasswordToken(testUser, LocalDateTime.now().minusMinutes(10));
+        validToken.setId(token);
+        expiredToken.setId(token);
     }
 
     // createForgottenPasswordToken(User)
@@ -164,5 +169,55 @@ class ForgottenPasswordServiceTests {
                 .thenReturn(Optional.of(validToken));
 
         assertEquals(validToken, forgottenPasswordService.findForgottenPasswordToken(tokenString));
+    }
+
+    @Test
+    void testSendResetPasswordEmail_WhenEmailIsInValid_ThenThrowIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("Invalid Email");
+
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> forgottenPasswordService.sendResetPasswordEmail("test@test"));
+            assertEquals("Invalid Email", exception.getMessage());
+        }
+    }
+
+    @Test
+    void testSendResetPasswordEmail_WhenEmailIsNotAssociatedWithUser_ThenForgottenPasswordTokenIsNotCreatedAndEmailIsNotSent() {
+        String email = "test@test.test";
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            when(userService.findUserByEmail(email)).thenReturn(null);
+
+            forgottenPasswordService.sendResetPasswordEmail(email);
+
+            verify(forgottenPasswordTokenRepository, never()).save(any());
+            verify(emailService, never()).sendHtmlTemplateEmail(any(), any(), any(), anyMap());
+        }
+    }
+
+    @Test
+    void testSendResetPasswordEmail_WhenEmailIsValid_ThenForgottenPasswordTokenIsCreatedAndEmailIsSent() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            when(userService.findUserByEmail(testUser.getEmail())).thenReturn(testUser);
+            when(forgottenPasswordTokenRepository.findByUser(any())).thenReturn(Optional.empty());
+            when(forgottenPasswordTokenRepository.save(any())).thenReturn(validToken);
+
+            forgottenPasswordService.sendResetPasswordEmail(testUser.getEmail());
+
+            String expectedResetLink = "http://localhost:8080/reset-password?token=" + validToken.getId();
+            Map<String, Object> expectedModel = Map.of("resetLink", expectedResetLink);
+
+            verify(emailService).sendHtmlTemplateEmail(
+                    eq("email/forgottenPasswordMailTemplate.html"),
+                    eq(testUser.getEmail()),
+                    eq("HomeHelper Forgotten Password"),
+                    eq(expectedModel)
+            );
+        }
     }
 }

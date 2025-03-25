@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.LostPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TokenExpiredException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.LostPasswordService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.slf4j.Logger;
@@ -27,13 +30,6 @@ public class ResetPasswordController {
     public ResetPasswordController(LostPasswordService lostPasswordService) {
         this.lostPasswordService = lostPasswordService;
     }
-
-//    private final ResetPasswordService resetPasswordService;
-//
-//    @Autowired
-//    public ResetPasswordController(ResetPasswordService resetPasswordService) {
-//        this.resetPasswordService = resetPasswordService;
-//    }
 
     /**
      * Handles GET requests for the lost password page.
@@ -63,7 +59,7 @@ public class ResetPasswordController {
             LostPasswordToken lostPasswordToken =  lostPasswordService.findLostPasswordToken(token);
             model.addAttribute("token", lostPasswordToken.getId().toString());
             return "resetPassword";
-        } catch (IllegalArgumentException e) {
+        } catch (TokenInvalidException | TokenExpiredException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/login";
         }
@@ -78,7 +74,7 @@ public class ResetPasswordController {
      */
     @PostMapping("lost-password")
     public String postLostPasswordTemplate(@RequestParam String email, Model model) {
-        logger.info("/POST /lost-password - email: {}", email);
+        logger.info("/POST /lost-password");
         try {
             lostPasswordService.sendResetPasswordEmail(email);
             model.addAttribute("emailSentMessage", "An email was sent to the address if it was recognised");
@@ -91,14 +87,30 @@ public class ResetPasswordController {
     /**
      * Handles POST requests for submitting a password reset.
      *
-     * @param password the new password chosen by the user.
-     * @param confirmedPassword the confirmed password chosen by the user.
+     * @param newPassword the new password chosen by the user.
+     * @param confirmedNewPassword the confirmed password chosen by the user.
      * @param model the model to populate attributes for the view.
      * @return the name of the reset password page template.
      */
     @PostMapping("reset-password")
-    public String postResetPasswordTemplate(@RequestParam String password, @RequestParam String confirmedPassword, Model model) {
-        logger.info("/POST /reset-password - newPassword: {}, confirmedPassword: {}", password, confirmedPassword);
-        return "resetPassword";
+    public String postResetPasswordTemplate(@RequestParam String token,
+                                            @RequestParam String newPassword,
+                                            @RequestParam String confirmedNewPassword,
+                                            Model model,
+                                            RedirectAttributes redirectAttributes) {
+        logger.info("/POST /reset-password");
+
+        try {
+            lostPasswordService.resetPassword(token, newPassword, confirmedNewPassword);
+            redirectAttributes.addFlashAttribute("successMessage", "Your password has been reset.");
+            return "redirect:/login";
+        } catch (TokenInvalidException | TokenExpiredException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/login";
+        } catch (UserUpdatePasswordException e) {
+            model.addAttribute("newPasswordError", e.getNewPasswordError());
+            model.addAttribute("confirmedNewPasswordError", e.getRetypedNewPasswordError());
+            return "resetPassword";
+        }
     }
 }

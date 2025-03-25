@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.LostPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TokenExpiredException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.LostPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
@@ -38,9 +40,11 @@ public class LostPasswordService {
     private final LostPasswordTokenRepository lostPasswordTokenRepository;
 
     /**
-     * Constructs a new LostPasswordService with the specified repository.
+     * Constructs a new LostPasswordService.
      *
-     * @param lostPasswordTokenRepository the repository for managing lost password tokens
+     * @param emailService The service responsible for sending emails.
+     * @param userService The service for user-related operations.
+     * @param lostPasswordTokenRepository The repository for managing lost password tokens.
      */
     @Autowired
     public LostPasswordService(EmailService emailService, UserService userService, LostPasswordTokenRepository lostPasswordTokenRepository) {
@@ -53,6 +57,7 @@ public class LostPasswordService {
      * Sends a password reset email to the specified email address.
      *
      * @param email the email of the user requesting the password reset.
+     * @throws IllegalArgumentException If the email format is invalid.
      */
     public void sendResetPasswordEmail(String email) {
         String emailValidationError = UserValidation.validateEmailFormat(email);
@@ -75,25 +80,45 @@ public class LostPasswordService {
     }
 
     /**
+     * Resets the user's password if the provided token is valid.
+     *
+     * @param token The password reset token.
+     * @param newPassword The new password.
+     * @param confirmedNewPassword The confirmed new password.
+     * @throws TokenInvalidException If the token is invalid.
+     * @throws TokenExpiredException If the token has expired.
+     * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
+     *  requirements or the new passwords do not match.
+     */
+    public void resetPassword(String token, String newPassword, String confirmedNewPassword) {
+        LostPasswordToken lostPasswordToken = findLostPasswordToken(token);
+        User user = lostPasswordToken.getUser();
+        userService.updateUserPassword(user, newPassword, confirmedNewPassword);
+        lostPasswordTokenRepository.delete(lostPasswordToken);
+    }
+
+    /**
      * Finds a lost password token by its unique identifier and validates its expiration.
      *
      * @param token the lost password token as a string
      * @return the lost password token
+     * @throws TokenInvalidException If the token is invalid.
+     * @throws TokenExpiredException If the token has expired.
      */
     public LostPasswordToken findLostPasswordToken(String token) {
         if (token == null || token.isEmpty()) {
-            throw new IllegalArgumentException("Reset password link is invalid");
+            throw new TokenInvalidException("Reset password link is invalid");
         }
 
         UUID uuid;
         try {
             uuid = UUID.fromString(token);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Reset password link is invalid");
+            throw new TokenInvalidException("Reset password link is invalid");
         }
 
-        return lostPasswordTokenRepository.findById(uuid)
-                .orElseThrow(() -> new IllegalArgumentException("Reset password link has expired"));
+        return findLostPasswordToken(uuid)
+                .orElseThrow(() -> new TokenExpiredException("Reset password link has expired"));
     }
 
     /**
@@ -111,7 +136,7 @@ public class LostPasswordService {
      * Finds a lost password token associated with a given user and validates its expiration.
      *
      * @param user the user whose token is to be found
-     * @return an {@code Optional} containing the token if valid, or empty if expired or not found
+     * @return an Optional containing the token if valid, or empty if expired or not found
      */
     public Optional<LostPasswordToken> findLostPasswordToken(User user) {
         return lostPasswordTokenRepository.findByUser(user)
@@ -122,7 +147,7 @@ public class LostPasswordService {
      * Creates a new lost password token for the specified user if none exists.
      *
      * @param user the user for whom the token is to be created
-     * @return an {@code Optional} containing the newly created token, or empty if a valid token already exists
+     * @return an Optional containing the newly created token, or empty if a valid token already exists
      */
     public Optional<LostPasswordToken> createLostPasswordToken(User user) {
         // check if there is already a lost password token for the given user that is not expired
@@ -136,10 +161,10 @@ public class LostPasswordService {
     }
 
     /**
-     * Validates a token's expiration. If expired, deletes it from the repository.
+     * Validates whether a token has expired. If expired, deletes it from the repository.
      *
-     * @param token the lost password token to validate
-     * @return true if the token should be filtered, false otherwise.
+     * @param token the lost password token to validate.
+     * @return an Optional containing the valid token, or empty if expired.
      */
     private Optional<LostPasswordToken> validateTokenOrDeleteFilter(LostPasswordToken token) {
         if (token.getExpiryDate().isBefore(LocalDateTime.now())) {

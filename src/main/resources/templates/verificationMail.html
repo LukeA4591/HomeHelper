@@ -1,45 +1,87 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Home Helper Email</title>
-    <!-- Need to do styling in head, linking stylesheet won't work on a lot of email clients -->
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            text-align: center;
-        }
-        .header {
-            text-align: center;
-            color: white;
-            font-weight: bold;
-            font-size: 2em;
-            padding: 10px 5%;
-            background-color: rgb(25, 60, 184);
-        }
-
-        .container {
-            max-width: 60%;
-            margin: 5% auto;
-            padding: 5%;
-            border-radius: 5px;
-            text-align: center;
-        }
-
-        p {
-            font-size: 1.5em;
-        }
-    </style>
-</head>
-<body>
-<div class="header">Home Helper</div>
-
-<div class="container">
-    <p>Your verification code is:
-        <b th:text="${verificationCode}"></b>
-    </p>
-    <p>If you didn't register, ignore this email, and your account will be deleted in 10 minutes.</p>
-</div>
-</body>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <title>Verify your Account</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f4;
+                text-align: center;
+            }
+            table {
+                width: 100%;
+                border-spacing: 0;
+            }
+            .email-container {
+                max-width: 600px;
+                margin: 0 auto;
+                background: #ffffff;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                overflow: hidden;
+            }
+            .header {
+                background-color: #193CB8;
+                color: white;
+                font-size: 24px;
+                font-weight: bold;
+                padding: 20px;
+                text-align: center;
+            }
+            .content {
+                padding: 30px;
+                font-size: 16px;
+                color: #333;
+                line-height: 1.6;
+                text-align: center;
+            }
+            .title {
+                font-size: 22px;
+                font-weight: bold;
+                margin-bottom: 20px;
+            }
+            .button {
+                display: inline-block;
+                background-color: #193CB8;
+                color: white;
+                font-size: 18px;
+                font-weight: bold;
+                padding: 12px 25px;
+                border-radius: 5px;
+                text-decoration: none;
+            }
+            .footer {
+                font-size: 14px;
+                color: #777;
+                padding: 20px;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <table role="presentation" width="100%" bgcolor="#f4f4f4">
+            <tr>
+                <td align="center">
+                    <table role="presentation" class="email-container" width="600" bgcolor="#ffffff">
+                        <tr>
+                            <td class="header">Home Helper</td>
+                        </tr>
+                        <tr>
+                            <td class="content">
+                                <p class="title">Verify your Account</p>
+                                <p>Your verification code is:</p>
+                                <p class="button" th:text="${verificationCode}"></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="footer">If you didn't register, ignore this email, and your account will be deleted in 10 minutes.</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
 </html>

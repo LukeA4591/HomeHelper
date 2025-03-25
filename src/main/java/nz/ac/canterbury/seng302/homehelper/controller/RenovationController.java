@@ -51,17 +51,23 @@ public class RenovationController {
     @GetMapping("/myRenovations")
     public String getTemplate( @RequestParam(name = "renovationName", defaultValue = "") String renovationName,
                                @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
-                               Model model) {
+                               Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
-        model.addAttribute("activeLink", "My Renovations");
-        model.addAttribute("renovationName", renovationName);
-        model.addAttribute("renovationDescription", renovationDescription);
-        model.addAttribute("errorMessage", "");
-        model.addAttribute("renovations", renovationService.getAllRenovations());
-        model.addAttribute("roomNames", new ArrayList<>());
-        model.addAttribute("renovationId", null);
-
-        return "myRenovations";
+        Principal userPrincipal = request.getUserPrincipal();
+        logger.info("userPrincipal: " + userPrincipal);
+        if (userPrincipal != null) {
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
+            model.addAttribute("activeLink", "My Renovations");
+            model.addAttribute("renovationName", renovationName);
+            model.addAttribute("renovationDescription", renovationDescription);
+            model.addAttribute("errorMessage", "");
+            model.addAttribute("renovations", renovationService.getUserRenovations(user));
+            model.addAttribute("roomNames", new ArrayList<>());
+            model.addAttribute("renovationId", null);
+            return "myRenovations";
+        }
+        return "redirect:/login";
     }
 
 
@@ -79,11 +85,11 @@ public class RenovationController {
                                     @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
                                     Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
-        try {
-            Principal userPrincipal = request.getUserPrincipal();
-            if (userPrincipal != null) {
-                long id = Long.parseLong(userPrincipal.getName());
-                User user = userService.findUserById(id);
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal != null) {
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
+            try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
                 renovationService.addRenovation(renovation);
@@ -104,15 +110,16 @@ public class RenovationController {
                     roomNames.forEach(roomName -> renovationService.addRoomToRenovation(renovation.getId(), roomName));
 
                 }
+            } catch (RenovationDetailsException e) {
+                reloadOnError(e, renovationName, renovationDescription, roomNames, model);
+                model.addAttribute("renovationName", renovationName.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
             }
-        } catch (RenovationDetailsException e) {
-            reloadOnError(e, renovationName, renovationDescription, roomNames, model);
-            model.addAttribute("renovationName", renovationName.trim());
-            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("renovations", renovationService.getUserRenovations(user));
+            model.addAttribute("activeLink", "My Renovations");
+            return "myRenovations";
         }
-        model.addAttribute("renovations", renovationService.getAllRenovations());
-        model.addAttribute("activeLink", "My Renovations");
-        return "myRenovations";
+        return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
     }
 
     @GetMapping("/myRenovations/{id}")

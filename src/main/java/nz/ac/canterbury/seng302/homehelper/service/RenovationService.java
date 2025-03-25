@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -47,6 +48,12 @@ public class RenovationService {
     public List<Renovation> getAllRenovations() {
         return renovationRepository.findAll();
     }
+
+    /**
+     * Get all renovations that match a users id
+     * @return list of renovations that match the user id
+     */
+    public List<Renovation> getUserRenovations(User user) {return renovationRepository.findByUserId(user);}
 
     /**
      * Adds a new renovation to the database.

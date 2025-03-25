@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
@@ -44,9 +45,9 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds all renovations that match a users id
-     * @param user_id the id of the user
+     * @param user the id of the user
      * @return a list of renovations that belong to the given user
      */
-    @Query("SELECT r from Renovation r where r.user = :user_id")
-    List<Renovation> findByUserId(long user_id);
+    @Query("SELECT r from Renovation r where r.user = :user")
+    List<Renovation> findByUserId(User user);
 }

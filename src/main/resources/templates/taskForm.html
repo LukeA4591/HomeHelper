@@ -21,7 +21,12 @@
                 <input name="taskName" type="text" class="form-control" id="nameInput"
                        th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
             </div>
+            <div th:if="${taskNameError != null and #strings.trim(taskNameError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskNameError}"></span>
+            </div>
         </div>
+
+
         <!-- Description field -->
         <div class="row justify-content-center mt-3">
             <div class="col-10">
@@ -32,14 +37,23 @@
                     <p class="char-counter-label"></p>
                 </div>
             </div>
+            <div th:if="${taskDescriptionError != null and #strings.trim(taskDescriptionError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskDescriptionError}"></span>
+            </div>
         </div>
+
+
         <!-- Due Date field -->
         <div class="row justify-content-center mt-3 ">
             <div class="col-10 d-flex justify-content-between">
                 <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
                 <input type="date" id="dateInput" name="taskDueDate" th:value="${taskDueDate}">
             </div>
+            <div th:if="${taskDueDateError != null and #strings.trim(taskDueDateError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskDueDateError}"></span>
+            </div>
         </div>
+
         <div class="row justify-content-center mt-3">
             <div class="col-10">
                 <a> (Optional) Add Room here </a>

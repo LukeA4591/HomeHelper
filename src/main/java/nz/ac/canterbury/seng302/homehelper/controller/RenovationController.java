@@ -244,6 +244,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskDueDate", dueDate);
             model.addAttribute("taskNameError", e.getNameErrorMessage());
             model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
             model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
@@ -322,6 +323,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskDueDate", dueDate);
             model.addAttribute("taskNameError", e.getNameErrorMessage());
             model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
             model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());

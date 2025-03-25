@@ -108,6 +108,7 @@ public class ResetPasswordController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/login";
         } catch (UserUpdatePasswordException e) {
+            model.addAttribute("token", token);
             model.addAttribute("newPasswordError", e.getNewPasswordError());
             model.addAttribute("confirmedNewPasswordError", e.getRetypedNewPasswordError());
             return "resetPassword";

@@ -66,7 +66,6 @@ public class VerificationController {
 
         HttpSession session = request.getSession(true);
         String email = session.getAttribute("userEmail").toString();
-
         User user = userService.findUserByEmail(email);
 
         if (verificationEmailService.verifyVerificationCode(verificationCode, user)) {

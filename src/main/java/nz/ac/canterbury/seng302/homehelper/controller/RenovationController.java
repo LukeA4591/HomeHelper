@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -29,9 +33,13 @@ import java.util.*;
 public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
+    private final UserService userService;
 
     @Autowired
-    public RenovationController(RenovationService renovationService) {this.renovationService = renovationService;}
+    public RenovationController(RenovationService renovationService, UserService userService) {
+        this.renovationService = renovationService;
+    this.userService = userService;}
+
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
@@ -69,27 +77,33 @@ public class RenovationController {
     public String submitRenovation( @RequestParam(name="renovationName") String renovationName,
                                     @RequestParam(name = "renovationDescription") String renovationDescription,
                                     @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
-                                    Model model) {
+                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         try {
-            Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
-            renovationService.addRenovation( renovation );
-            List<String> roomErrorMessages = new ArrayList<>();
-            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
-            roomErrorMessages.add("");
-            for (int i = 1; i < roomNames.size(); i++) {
-                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
-            }
-            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
-                renovationService.removeRenovation(renovation);
-                model.addAttribute("invalidRenovationRecordDetails", true);
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("roomErrorMessages", roomErrorMessages);
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
-            } else {
-                roomNames.forEach(roomName -> renovationService.addRoomToRenovation(renovation.getId(), roomName));
+            Principal userPrincipal = request.getUserPrincipal();
+            if (userPrincipal != null) {
+                long id = Long.parseLong(userPrincipal.getName());
+                User user = userService.findUserById(id);
+                Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
+                renovation.setUser(user);
+                renovationService.addRenovation(renovation);
+                List<String> roomErrorMessages = new ArrayList<>();
+                //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
+                roomErrorMessages.add("");
+                for (int i = 1; i < roomNames.size(); i++) {
+                    roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
+                }
+                if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
+                    renovationService.removeRenovation(renovation);
+                    model.addAttribute("invalidRenovationRecordDetails", true);
+                    model.addAttribute("roomNames", roomNames);
+                    model.addAttribute("roomErrorMessages", roomErrorMessages);
+                    model.addAttribute("renovationName", renovationName.trim());
+                    model.addAttribute("renovationDescription", renovationDescription.trim());
+                } else {
+                    roomNames.forEach(roomName -> renovationService.addRoomToRenovation(renovation.getId(), roomName));
 
+                }
             }
         } catch (RenovationDetailsException e) {
             reloadOnError(e, renovationName, renovationDescription, roomNames, model);

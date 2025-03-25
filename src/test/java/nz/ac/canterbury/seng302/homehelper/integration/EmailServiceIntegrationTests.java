@@ -13,6 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -51,8 +52,8 @@ public class EmailServiceIntegrationTests {
     }
 
     @Test
-    public void genericEmailAttemptsToSend_validToAndFromCredentials_emailSendsWithCorrectParameters() throws MessagingException {
-        emailService.sendHtmlTemplateEmail(emailTemplate, to, subject, model);
+    public void genericEmailAttemptsToSend_validToAndFromCredentials_emailSendsWithCorrectParameters() throws ExecutionException, InterruptedException {
+        emailService.sendHtmlTemplateEmail(emailTemplate, to, subject, model).get();
 
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
         verify(templateEngine).process(eq(emailTemplate), contextCaptor.capture());

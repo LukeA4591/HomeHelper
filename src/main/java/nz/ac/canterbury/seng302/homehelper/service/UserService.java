@@ -201,7 +201,7 @@ public class UserService {
             throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
         }
 
-        updateUserPassword(user, user.getPassword(), passwordUpdate.getNewPassword());
+        updateUserPassword(user, passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
     }
 
     /**

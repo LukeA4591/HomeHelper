@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.LostPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.LostPasswordTokenRepository;
-import nz.ac.canterbury.seng302.homehelper.service.LostPasswordService;
+import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ForgottenPasswordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.Test;
@@ -38,17 +38,17 @@ public class ResetPasswordIntegrationTests {
     private UserService userService;
 
     @Autowired
-    private LostPasswordService lostPasswordService;
+    private ForgottenPasswordService forgottenPasswordService;
 
     @Autowired
-    private LostPasswordTokenRepository lostPasswordTokenRepository;
+    private ForgottenPasswordTokenRepository forgottenPasswordTokenRepository;
 
-    /* lost-password */
+    /* forgotten-password */
     @Test
-    public void testLostPassword_WhenRequested_ThenShowsLostPasswordView() throws Exception {
-        mockMvc.perform(get("/lost-password"))
+    public void testForgottenPassword_WhenRequested_ThenShowsForgottenPasswordView() throws Exception {
+        mockMvc.perform(get("/forgotten-password"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("lostPassword"))
+                .andExpect(view().name("auth/forgottenPasswordTemplate"))
                 .andExpect(model().attribute("email", ""));
     }
 
@@ -62,30 +62,30 @@ public class ResetPasswordIntegrationTests {
             "invalid@.com",
             "invalid@email..com"
     })
-    public void testLostPassword_WhenSubmitInvalidEmail_ThenShowsLostPasswordViewWithEmailErrorMessage(String input) throws Exception {
-        mockMvc.perform(post("/lost-password")
+    public void testForgottenPassword_WhenSubmitInvalidEmail_ThenShowsForgottenPasswordViewWithEmailErrorMessage(String input) throws Exception {
+        mockMvc.perform(post("/forgotten-password")
                         .with(csrf())
                         .param("email", input))
                 .andExpect(status().isOk())
-                .andExpect(view().name("lostPassword"))
+                .andExpect(view().name("auth/forgottenPasswordTemplate"))
                 .andExpect(model().attribute("emailErrorMessage", UserValidation.EMAIL_INVALID_FORMAT));
     }
 
     @Test
-    public void testLostPassword_WhenSubmitValidEmailAssociatedWithUser_ThenShowsLostPasswordViewWithEmailSuccessMessage() throws Exception {
+    public void testForgottenPassword_WhenSubmitValidEmailAssociatedWithUser_ThenShowsForgottenPasswordViewWithEmailSuccessMessage() throws Exception {
         // setup user
         userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        mockMvc.perform(post("/lost-password").with(csrf()).param("email", VALID_EMAIL))
-                .andExpect(view().name("lostPassword"))
+        mockMvc.perform(post("/forgotten-password").with(csrf()).param("email", VALID_EMAIL))
+                .andExpect(view().name("auth/forgottenPasswordTemplate"))
                 .andExpect(model().attribute("emailSentMessage", "An email was sent to the address if it was recognised"));
     }
 
     @Test
-    public void testLostPassword_WhenSubmitValidEmailNotAssociatedWithUser_ThenShowsLostPasswordViewWithEmailSuccessMessage() throws Exception {
+    public void testForgottenPassword_WhenSubmitValidEmailNotAssociatedWithUser_ThenShowsForgottenPasswordViewWithEmailSuccessMessage() throws Exception {
         // assert a user with this email does not exist
         assertNull(userService.findUserByEmail(VALID_EMAIL));
-        mockMvc.perform(post("/lost-password").with(csrf()).param("email", VALID_EMAIL))
-                .andExpect(view().name("lostPassword"))
+        mockMvc.perform(post("/forgotten-password").with(csrf()).param("email", VALID_EMAIL))
+                .andExpect(view().name("auth/forgottenPasswordTemplate"))
                 .andExpect(model().attribute("emailSentMessage", "An email was sent to the address if it was recognised"));
     }
 
@@ -118,11 +118,11 @@ public class ResetPasswordIntegrationTests {
     public void testResetPassword_WheValidExpiredToken_ThenRedirectsToLoginWithResetPasswordLinkExpiredErrorMessage() throws Exception {
         // setup user and valid reset password token
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        LostPasswordToken lostPasswordToken = lostPasswordService.createLostPasswordToken(user).orElseThrow();
-        lostPasswordToken.setExpiryDate(lostPasswordToken.getExpiryDate().minusHours(1));
+        ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.createForgottenPasswordToken(user).orElseThrow();
+        forgottenPasswordToken.setExpiryDate(forgottenPasswordToken.getExpiryDate().minusHours(1));
 
         mockMvc.perform(get("/reset-password")
-                        .param("token", lostPasswordToken.getId().toString()))
+                        .param("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attribute("errorMessage", "Reset password link has expired"));
@@ -132,13 +132,14 @@ public class ResetPasswordIntegrationTests {
     public void testResetPassword_WhenValidToken_ThenShowsResetPasswordView() throws Exception {
         // setup user and valid reset password token
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        LostPasswordToken lostPasswordToken = lostPasswordService.createLostPasswordToken(user).orElseThrow();
-        lostPasswordTokenRepository.save(lostPasswordToken);
+        ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.createForgottenPasswordToken(user).orElseThrow();
+        forgottenPasswordTokenRepository.save(forgottenPasswordToken);
 
         mockMvc.perform(get("/reset-password")
-                        .param("token", lostPasswordToken.getId().toString()))
+                        .param("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("token", lostPasswordToken.getId().toString()))
+                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attributeDoesNotExist("newPassword"))
                 .andExpect(model().attributeDoesNotExist("confirmedNewPassword"));
     }
@@ -155,17 +156,17 @@ public class ResetPasswordIntegrationTests {
     public void testResetPassword_WhenSubmitValidTokenAndInvalidNewPassword_ThenShowsResetPasswordViewWithNewPasswordError(String input) throws Exception {
         // setup user and valid reset password token
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        LostPasswordToken lostPasswordToken = lostPasswordService.createLostPasswordToken(user).orElseThrow();
-        lostPasswordTokenRepository.save(lostPasswordToken);
+        ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.createForgottenPasswordToken(user).orElseThrow();
+        forgottenPasswordTokenRepository.save(forgottenPasswordToken);
 
         mockMvc.perform(post("/reset-password")
                         .with(csrf())
-                        .param("token", lostPasswordToken.getId().toString())
+                        .param("token", forgottenPasswordToken.getId().toString())
                         .param("newPassword", input)
                         .param("confirmedNewPassword", input))
                 .andExpect(status().isOk())
-                .andExpect(view().name("resetPassword"))
-                .andExpect(model().attribute("token", lostPasswordToken.getId().toString()))
+                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attribute("newPasswordError", UserValidation.PASSWORD_LOW_STRENGTH));
     }
 
@@ -173,17 +174,17 @@ public class ResetPasswordIntegrationTests {
     public void testResetPassword_WhenSubmitValidTokenAndMismatchingNewPasswords_ThenShowsResetPasswordViewWithConfirmedNewPasswordError() throws Exception {
         // setup user and valid reset password token
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        LostPasswordToken lostPasswordToken = lostPasswordService.createLostPasswordToken(user).orElseThrow();
-        lostPasswordTokenRepository.save(lostPasswordToken);
+        ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.createForgottenPasswordToken(user).orElseThrow();
+        forgottenPasswordTokenRepository.save(forgottenPasswordToken);
 
         mockMvc.perform(post("/reset-password")
                         .with(csrf())
-                        .param("token", lostPasswordToken.getId().toString())
+                        .param("token", forgottenPasswordToken.getId().toString())
                         .param("newPassword", "NewPassword123!!")
                         .param("confirmedNewPassword", "NotTheSamePassword123!!"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("resetPassword"))
-                .andExpect(model().attribute("token", lostPasswordToken.getId().toString()))
+                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attribute("confirmedNewPasswordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
     }
 
@@ -192,12 +193,12 @@ public class ResetPasswordIntegrationTests {
         // setup user and valid reset password token
         String newPassword = "NewPassword123!!";
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
-        LostPasswordToken lostPasswordToken = lostPasswordService.createLostPasswordToken(user).orElseThrow();
-        lostPasswordTokenRepository.save(lostPasswordToken);
+        ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.createForgottenPasswordToken(user).orElseThrow();
+        forgottenPasswordTokenRepository.save(forgottenPasswordToken);
 
         mockMvc.perform(post("/reset-password")
                         .with(csrf())
-                        .param("token", lostPasswordToken.getId().toString())
+                        .param("token", forgottenPasswordToken.getId().toString())
                         .param("newPassword", newPassword)
                         .param("confirmedNewPassword", newPassword))
                 .andExpect(status().is3xxRedirection())
@@ -208,7 +209,7 @@ public class ResetPasswordIntegrationTests {
         User updatedUser = userService.findUserById(user.getId());
         assertTrue(userService.verifyPassword(newPassword, updatedUser.getPassword()));
 
-        // check the lost password token has expired
-        assertTrue(lostPasswordService.findLostPasswordToken(lostPasswordToken.getId()).isEmpty());
+        // check the forgotten password token has expired
+        assertTrue(forgottenPasswordService.findForgottenPasswordToken(forgottenPasswordToken.getId()).isEmpty());
     }
 }

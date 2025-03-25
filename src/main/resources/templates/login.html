@@ -27,7 +27,7 @@
                             <label for="InputPassword">Password</label>
                             <input type="password" class="form-control" id="InputPassword" placeholder="Enter password"
                                    th:field="*{password}">
-                            <small class="form-text text-muted"><a th:href="@{/lost-password}">Forgot your password?</a></small>
+                            <small class="form-text text-muted"><a th:href="@{/forgotten-password}">Forgot your password?</a></small>
                         </div>
 
                         <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${loginMessage})}"/>

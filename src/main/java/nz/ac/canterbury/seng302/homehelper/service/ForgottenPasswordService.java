@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.LostPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
-import nz.ac.canterbury.seng302.homehelper.repository.LostPasswordTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,13 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Service class for handling lost password tokens. This service provides methods to create, find, and validate
- * lost password tokens.
+ * Service class for handling forgotten password tokens. This service provides methods to create, find, and validate
+ * forgotten password tokens.
  */
 @Service
-public class LostPasswordService {
+public class ForgottenPasswordService {
 
-    private final Logger logger = LoggerFactory.getLogger(LostPasswordService.class);
+    private final Logger logger = LoggerFactory.getLogger(ForgottenPasswordService.class);
 
     /**
      * The duration for which a token remains valid before expiration.
@@ -37,20 +37,20 @@ public class LostPasswordService {
 
     private final UserService userService;
 
-    private final LostPasswordTokenRepository lostPasswordTokenRepository;
+    private final ForgottenPasswordTokenRepository forgottenPasswordTokenRepository;
 
     /**
-     * Constructs a new LostPasswordService.
+     * Constructs a new ForgottenPasswordService.
      *
      * @param emailService The service responsible for sending emails.
      * @param userService The service for user-related operations.
-     * @param lostPasswordTokenRepository The repository for managing lost password tokens.
+     * @param forgottenPasswordTokenRepository The repository for managing forgotten password tokens.
      */
     @Autowired
-    public LostPasswordService(EmailService emailService, UserService userService, LostPasswordTokenRepository lostPasswordTokenRepository) {
+    public ForgottenPasswordService(EmailService emailService, UserService userService, ForgottenPasswordTokenRepository forgottenPasswordTokenRepository) {
         this.emailService = emailService;
         this.userService = userService;
-        this.lostPasswordTokenRepository = lostPasswordTokenRepository;
+        this.forgottenPasswordTokenRepository = forgottenPasswordTokenRepository;
     }
 
     /**
@@ -70,12 +70,12 @@ public class LostPasswordService {
             return;
         }
 
-        createLostPasswordToken(user).ifPresent(lostPasswordToken -> {
+        createForgottenPasswordToken(user).ifPresent(forgottenPasswordToken -> {
             // this will need to be changed when we deploy
-            String resetLink = "http://localhost:8080/reset-password?token=" + lostPasswordToken.getId().toString();
+            String resetLink = "http://localhost:8080/reset-password?token=" + forgottenPasswordToken.getId().toString();
             Map<String, Object> model = Map.of("resetLink", resetLink);
-            emailService.sendHtmlTemplateEmail("email/lostPasswordMailTemplate.html", user.getEmail(),
-                    "HomeHelper Lost Password", model);
+            emailService.sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html", user.getEmail(),
+                    "HomeHelper Forgotten Password", model);
         });
     }
 
@@ -91,21 +91,21 @@ public class LostPasswordService {
      *  requirements or the new passwords do not match.
      */
     public void resetPassword(String token, String newPassword, String confirmedNewPassword) {
-        LostPasswordToken lostPasswordToken = findLostPasswordToken(token);
-        User user = lostPasswordToken.getUser();
+        ForgottenPasswordToken forgottenPasswordToken = findForgottenPasswordToken(token);
+        User user = forgottenPasswordToken.getUser();
         userService.updateUserPassword(user, newPassword, confirmedNewPassword);
-        lostPasswordTokenRepository.delete(lostPasswordToken);
+        forgottenPasswordTokenRepository.delete(forgottenPasswordToken);
     }
 
     /**
-     * Finds a lost password token by its unique identifier and validates its expiration.
+     * Finds a forgotten password token by its unique identifier and validates its expiration.
      *
-     * @param token the lost password token as a string
-     * @return the lost password token
+     * @param token the forgotten password token as a string
+     * @return the forgotten password token
      * @throws TokenInvalidException If the token is invalid.
      * @throws TokenExpiredException If the token has expired.
      */
-    public LostPasswordToken findLostPasswordToken(String token) {
+    public ForgottenPasswordToken findForgottenPasswordToken(String token) {
         if (token == null || token.isEmpty()) {
             throw new TokenInvalidException("Reset password link is invalid");
         }
@@ -117,58 +117,58 @@ public class LostPasswordService {
             throw new TokenInvalidException("Reset password link is invalid");
         }
 
-        return findLostPasswordToken(uuid)
+        return findForgottenPasswordToken(uuid)
                 .orElseThrow(() -> new TokenExpiredException("Reset password link has expired"));
     }
 
     /**
-     * Finds a lost password token by its unique identifier and validates its expiration.
+     * Finds a forgotten password token by its unique identifier and validates its expiration.
      *
-     * @param token the UUID of the lost password token
+     * @param token the UUID of the forgotten password token
      * @return an Optional containing the token if valid, or empty if expired or not found
      */
-    public Optional<LostPasswordToken> findLostPasswordToken(UUID token) {
-        return lostPasswordTokenRepository.findById(token)
+    public Optional<ForgottenPasswordToken> findForgottenPasswordToken(UUID token) {
+        return forgottenPasswordTokenRepository.findById(token)
                 .flatMap(this::validateTokenOrDeleteFilter);
     }
 
     /**
-     * Finds a lost password token associated with a given user and validates its expiration.
+     * Finds a forgotten password token associated with a given user and validates its expiration.
      *
      * @param user the user whose token is to be found
      * @return an Optional containing the token if valid, or empty if expired or not found
      */
-    public Optional<LostPasswordToken> findLostPasswordToken(User user) {
-        return lostPasswordTokenRepository.findByUser(user)
+    public Optional<ForgottenPasswordToken> findForgottenPasswordToken(User user) {
+        return forgottenPasswordTokenRepository.findByUser(user)
                 .flatMap(this::validateTokenOrDeleteFilter);
     }
 
     /**
-     * Creates a new lost password token for the specified user if none exists.
+     * Creates a new forgotten password token for the specified user if none exists.
      *
      * @param user the user for whom the token is to be created
      * @return an Optional containing the newly created token, or empty if a valid token already exists
      */
-    public Optional<LostPasswordToken> createLostPasswordToken(User user) {
-        // check if there is already a lost password token for the given user that is not expired
-        if (findLostPasswordToken(user).isPresent()) {
+    public Optional<ForgottenPasswordToken> createForgottenPasswordToken(User user) {
+        // check if there is already a forgotten password token for the given user that is not expired
+        if (findForgottenPasswordToken(user).isPresent()) {
             return Optional.empty();
         }
 
         LocalDateTime expiryDate = LocalDateTime.now().plus(TOKEN_EXPIRATION);
-        LostPasswordToken token = new LostPasswordToken(user, expiryDate);
-        return Optional.of(lostPasswordTokenRepository.save(token));
+        ForgottenPasswordToken token = new ForgottenPasswordToken(user, expiryDate);
+        return Optional.of(forgottenPasswordTokenRepository.save(token));
     }
 
     /**
      * Validates whether a token has expired. If expired, deletes it from the repository.
      *
-     * @param token the lost password token to validate.
+     * @param token the forgotten password token to validate.
      * @return an Optional containing the valid token, or empty if expired.
      */
-    private Optional<LostPasswordToken> validateTokenOrDeleteFilter(LostPasswordToken token) {
+    private Optional<ForgottenPasswordToken> validateTokenOrDeleteFilter(ForgottenPasswordToken token) {
         if (token.getExpiryDate().isBefore(LocalDateTime.now())) {
-            lostPasswordTokenRepository.delete(token);
+            forgottenPasswordTokenRepository.delete(token);
             return Optional.empty();
         }
         return Optional.of(token);

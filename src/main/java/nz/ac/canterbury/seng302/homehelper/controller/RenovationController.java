@@ -24,6 +24,8 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.*;
 
+import static java.lang.Integer.parseInt;
+
 /**
  * Controller for renovation form
  */
@@ -109,10 +111,40 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+
+        // Pagination
         Pageable page = PageRequest.of(0, 2);
         Page<Task> taskList = renovationService.getTaskList(id, page);
         logger.info(String.valueOf(taskList));
         model.addAttribute("taskList", taskList);
+        model.addAttribute("totalPages", taskList.getTotalPages());
+
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("renovationName", renovation.getName());
+        model.addAttribute("renovationDescription", renovation.getDescription());
+        List<String> roomNames = new ArrayList<>();
+        roomNames.add("");
+        roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+        model.addAttribute("roomNames", roomNames);
+        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+        model.addAttribute("tasks", renovation.getTasks());
+
+        return "individualRenovation";
+    }
+
+    @GetMapping("/myRenovations/{id}/tasks/{taskPage}")
+    public String getTaskPage(@PathVariable(name = "id") long id, Model model, @PathVariable String taskPage) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+
+        // Pagination
+        Pageable page = PageRequest.of(parseInt(taskPage) - 1, 2);
+        Page<Task> taskList = renovationService.getTaskList(id, page);
+        logger.info(String.valueOf(taskList));
+        model.addAttribute("taskList", taskList);
+        model.addAttribute("totalPages", taskList.getTotalPages());
+
         model.addAttribute("renovation", renovation);
         model.addAttribute("renovationName", renovation.getName());
         model.addAttribute("renovationDescription", renovation.getDescription());

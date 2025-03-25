@@ -56,7 +56,7 @@ public class VerificationEmailService {
 
         // Maps verification num to verificationCode string so that it can be parsed into the template.
         Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
-        emailService.sendHtmlTemplateEmail("verificationMail.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);
+        emailService.sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);
     }
 
     /**

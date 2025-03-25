@@ -61,7 +61,7 @@ public class VerificationEmailServiceTest {
 
     @Test
     public void sendVerificationEmail_validParameters_sendEmailWithVerificationCode() throws Exception {
-        String emailTemplate = "verificationMail.html";
+        String emailTemplate = "registerVerificationMailTemplate.html";
         String userEmail = user.getEmail();
         String emailSubject = "HomeHelper Verification Code";
 

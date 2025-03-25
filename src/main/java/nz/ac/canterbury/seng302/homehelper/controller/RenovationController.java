@@ -111,7 +111,7 @@ public class RenovationController {
 
                 }
             } catch (RenovationDetailsException e) {
-                reloadOnError(e, renovationName, renovationDescription, roomNames, model);
+                reloadOnError(e, renovationName, renovationDescription, roomNames, new ArrayList<>(), model);
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
             }
@@ -185,7 +185,7 @@ public class RenovationController {
             }
 
         } catch (RenovationDetailsException e) {
-            reloadOnError(e, renovationName, renovationDescription, roomNames, model);
+            reloadOnError(e, renovationName, renovationDescription, roomNames, renovation.getTasks(), model);
             model.addAttribute("renovation", renovation);
         }
 
@@ -193,7 +193,7 @@ public class RenovationController {
 
     }
 
-    private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, Model model) {
+    private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, List<Task> tasks, Model model) {
         model.addAttribute("invalidRenovationRecordDetails", true);
         model.addAttribute("roomNames", roomNames); //to reload room names
         model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
@@ -207,6 +207,7 @@ public class RenovationController {
         }
         model.addAttribute("renovationName", renovationName.trim());
         model.addAttribute("renovationDescription", renovationDescription.trim());
+        model.addAttribute("tasks", tasks);
     }
 
 

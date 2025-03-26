@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,12 +24,12 @@ public class VerificationController {
     Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
     private final UserService userService;
-    private final VerificationEmailService verificationEmailService;
+    private final VerificationTokenService verificationTokenService;
 
     @Autowired
-    public VerificationController(UserService userService, VerificationEmailService verificationEmailService) {
+    public VerificationController(UserService userService, VerificationTokenService verificationTokenService) {
         this.userService = userService;
-        this.verificationEmailService = verificationEmailService;
+        this.verificationTokenService = verificationTokenService;
     }
 
     /**
@@ -68,12 +68,12 @@ public class VerificationController {
         String email = session.getAttribute("userEmail").toString();
         User user = userService.findUserByEmail(email);
 
-        if (verificationEmailService.verifyVerificationCode(verificationCode, user)) {
+        if (verificationTokenService.verifyVerificationCode(verificationCode, user)) {
             user.setActivated(true);
             userService.saveUser(user);
 
             // Deletes token after user activation
-            verificationEmailService.deleteTokenByUser(user);
+            verificationTokenService.deleteTokenByUser(user);
 
             redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
             return "redirect:/login";

@@ -70,13 +70,8 @@ public class ForgottenPasswordService {
             return;
         }
 
-        createForgottenPasswordToken(user).ifPresent(forgottenPasswordToken -> {
-            // this will need to be changed when we deploy
-            String resetLink = "http://localhost:8080/reset-password?token=" + forgottenPasswordToken.getId().toString();
-            Map<String, Object> model = Map.of("resetLink", resetLink);
-            emailService.sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html", user.getEmail(),
-                    "HomeHelper Forgotten Password", model);
-        });
+        createForgottenPasswordToken(user).ifPresent(forgottenPasswordToken ->
+                emailService.sendResetPasswordMail(user, forgottenPasswordToken));
     }
 
     /**

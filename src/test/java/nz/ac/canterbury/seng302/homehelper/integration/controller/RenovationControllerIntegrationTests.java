@@ -306,8 +306,8 @@ public class RenovationControllerIntegrationTests {
         renovationService.saveTask(renovation.getId(), task);
         when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
         Room room = new Room(renovation, "Renovation Room");
-        renovation.addRoom(room);
         room.setId(1L);
+        renovation.addRoom(room);
 
         mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovation.getId(), task.getId())
                         .param("taskName", "Test2TaskName") // Sending an invalid name

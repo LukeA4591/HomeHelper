@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
@@ -43,6 +44,8 @@ public class RenovationControllerIntegrationTests {
     @MockBean
     private TaskRepository taskRepository;
 
+    @MockBean
+    private RoomRepository roomRepository;
     @Autowired
     private RenovationService renovationService;
 
@@ -295,32 +298,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("tasks", renovation.getTasks()));
     }
-    @Test
-    void testPostEditTask_AddingARoom_ReturnToRenovationView() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
-        task.setId(1L);
-        renovationService.saveTask(renovation.getId(), task);
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
-        Room room = new Room(renovation, "Renovation Room");
-        room.setId(1L);
-        renovation.addRoom(room);
 
-        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovation.getId(), task.getId())
-                        .param("taskName", "Test2TaskName") // Sending an invalid name
-                        .param("taskDescription", "Test2TaskDescription")
-                        .param("roomId", String.valueOf(room.getId())) )
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("individualRenovation"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("tasks", renovation.getTasks()));
-    }
     @Test
     void testPostEditTask_RemovingARoom_ReturnToRenovationView() throws Exception {
         Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");

@@ -82,7 +82,7 @@ public class RegisterController {
             session.setAttribute("userEmail", email);
             session.setAttribute("userMessage", null);
             verificationEmailService.sendVerificationEmail(user);
-            return "redirect:/verificationPage";
+            return "redirect:/verification";
         } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";

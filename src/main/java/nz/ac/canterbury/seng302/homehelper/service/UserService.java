@@ -192,7 +192,8 @@ public class UserService {
      *
      * @param user The user whose password is to be updated.
      * @param passwordUpdate An object containing the old password, new password, and retyped new password.
-     * @throws UserUpdatePasswordException If any of the validation checks fail.
+     * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
+     * requirements or the new passwords do not match.
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
@@ -200,23 +201,42 @@ public class UserService {
             throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
         }
 
+        updateUserPassword(user, passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+    }
+
+    /**
+     * Updates the user's password after validating its strength and ensuring it matches the confirmation.
+     *
+     * @param user the user whose password is being reset
+     * @param newPassword the new password to be set
+     * @param confirmedNewPassword the retyped new password for confirmation
+     * @throws UserUpdatePasswordException if the password does not meet strength requirements or does not match
+     */
+    public void updateUserPassword(User user, String newPassword, String confirmedNewPassword) {
         // check if the new password is of valid strength
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(newPassword);
         if (!passwordStrengthCheck.isEmpty()) {
             throw createNewPasswordError(passwordStrengthCheck);
         }
 
         // check if the new password and the retyped new password matches
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
         if (!passwordMatchCheck.isEmpty()) {
             throw createRetypedNewPasswordError(passwordMatchCheck);
         }
 
-        String hashedPassword = passwordEncoder.encode(passwordUpdate.getNewPassword());
+        String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);
         userRepository.save(user);
     }
 
+    /**
+     * Verifies if a provided password matches the stored hashed password.
+     *
+     * @param password       the plain-text password to verify
+     * @param hashedPassword the stored hashed password
+     * @return true if the password matches the hashed password, false otherwise
+     */
     public boolean verifyPassword(String password, String hashedPassword) {
         return passwordEncoder.matches(password, hashedPassword);
     }

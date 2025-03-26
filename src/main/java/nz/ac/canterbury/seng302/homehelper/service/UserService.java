@@ -16,6 +16,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
@@ -31,15 +32,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     /**
      * Constructs a {@code UserService} with the user repository
      * @param userRepository the repository for handling users
+     * @param passwordEncoder the password encoder for encoding passwords
+     * @param emailService the email service for handling sending emails
      */
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -104,7 +109,6 @@ public class UserService {
         }
 
         String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
-
         if (!userActivatedCheck.isEmpty()) {
             throw new UserValidationException(userActivatedCheck);
         }
@@ -228,6 +232,10 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);
         userRepository.save(user);
+
+        Map<String, Object> model = Map.of();
+        emailService.sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html", user.getEmail(),
+                "Home Helper Password Updated", model);
     }
 
     /**

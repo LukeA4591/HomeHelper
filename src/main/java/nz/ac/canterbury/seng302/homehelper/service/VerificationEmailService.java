@@ -67,18 +67,15 @@ public class VerificationEmailService {
      */
     public boolean verifyVerificationCode(String userEnteredCode, User user) {
         Optional<VerificationToken> repoToken = verificationTokenRepository.findByUser(user);
-
         if (repoToken.isEmpty()) {
             return false;
         }
 
         VerificationToken verificationToken = repoToken.get();
-
         if (verificationToken.isTokenExpired()) {
             verificationTokenRepository.delete(verificationToken);
             return false;
         }
-
         return verificationToken.getToken().equals(userEnteredCode);
     }
 

@@ -65,8 +65,7 @@ public class UserValidation {
      * @return          Boolean result of evaluation
      */
     public static String validateEmailFormat(String email) {
-        // Regex modified from one found at https://stackoverflow.com/questions/8204680/java-regex-email/8204716#8204716
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]+$", Pattern.CASE_INSENSITIVE);
+        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9-]+(\\.[A-Z0-9-]+)*\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
         Matcher matcher = regex.matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;

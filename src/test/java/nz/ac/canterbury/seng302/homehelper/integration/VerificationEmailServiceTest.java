@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -24,6 +25,7 @@ import java.util.Optional;
 
 
 @SpringBootTest
+@Transactional
 public class VerificationEmailServiceTest {
 
     @MockBean
@@ -59,7 +61,7 @@ public class VerificationEmailServiceTest {
 
     @Test
     public void sendVerificationEmail_validParameters_sendEmailWithVerificationCode() throws Exception {
-        String emailTemplate = "verificationMail.html";
+        String emailTemplate = "email/registerVerificationMailTemplate.html";
         String userEmail = user.getEmail();
         String emailSubject = "HomeHelper Verification Code";
 

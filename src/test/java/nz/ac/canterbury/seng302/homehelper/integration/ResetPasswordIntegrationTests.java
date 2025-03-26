@@ -222,9 +222,6 @@ public class ResetPasswordIntegrationTests {
         // check the forgotten password token has expired
         assertTrue(forgottenPasswordService.findForgottenPasswordToken(forgottenPasswordToken.getId()).isEmpty());
 
-        verify(emailService, times(1)).sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html",
-                user.getEmail(),
-                "Home Helper Password Updated",
-                Map.of());
+        verify(emailService, times(1)).sendPasswordUpdatedMail(user);
     }
 }

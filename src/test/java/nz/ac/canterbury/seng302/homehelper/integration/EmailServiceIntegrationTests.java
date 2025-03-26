@@ -19,7 +19,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -83,7 +82,7 @@ public class EmailServiceIntegrationTests {
     }
 
     @Test
-    void testSendPasswordUpdateMail_generatesCorrectContent() throws MessagingException, IOException {
+    void testSendPasswordUpdateMail_generatesCorrectContent() throws MessagingException {
         emailService.sendPasswordUpdatedMail(testUser).join();
         verify(mailSender, times(1)).send(messageCaptor.capture());
 

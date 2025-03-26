@@ -209,15 +209,7 @@ class ForgottenPasswordServiceTests {
 
             forgottenPasswordService.sendResetPasswordEmail(testUser.getEmail());
 
-            String expectedResetLink = "http://localhost:8080/reset-password?token=" + validToken.getId();
-            Map<String, Object> expectedModel = Map.of("resetLink", expectedResetLink);
-
-            verify(emailService).sendHtmlTemplateEmail(
-                    eq("email/forgottenPasswordMailTemplate.html"),
-                    eq(testUser.getEmail()),
-                    eq("HomeHelper Forgotten Password"),
-                    eq(expectedModel)
-            );
+            verify(emailService).sendResetPasswordMail(eq(testUser), any());
         }
     }
 }

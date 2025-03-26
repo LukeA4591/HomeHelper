@@ -232,10 +232,7 @@ public class UserService {
         String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);
         userRepository.save(user);
-
-        Map<String, Object> model = Map.of();
-        emailService.sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html", user.getEmail(),
-                "Home Helper Password Updated", model);
+        emailService.sendPasswordUpdatedMail(user);
     }
 
     /**

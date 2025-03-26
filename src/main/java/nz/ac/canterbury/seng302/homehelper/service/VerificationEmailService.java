@@ -54,9 +54,7 @@ public class VerificationEmailService {
         VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);
         verificationTokenRepository.save(verificationToken);
 
-        // Maps verification num to verificationCode string so that it can be parsed into the template.
-        Map<String, Object> verificationCodeMapping = Map.of("verificationCode", verificationCode);
-        emailService.sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html", user.getEmail(), "HomeHelper Verification Code", verificationCodeMapping);
+        emailService.sendRegistrationVerificationMail(user, verificationToken);
     }
 
     /**

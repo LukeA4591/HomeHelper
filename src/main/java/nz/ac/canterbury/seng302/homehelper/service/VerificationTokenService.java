@@ -108,7 +108,7 @@ public class VerificationTokenService {
      *
      * @return a 6-digit code (e.g. 012345)
      */
-    private String generateVerificationEmailCode() {
+    public String generateVerificationEmailCode() {
         int verificationCode = ThreadLocalRandom.current().nextInt(999999);
         return String.format("%06d", verificationCode);
     }

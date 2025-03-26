@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Service class for VerificationToken, defined by the @link{Service} annotation.
@@ -20,16 +23,64 @@ public class VerificationTokenService {
 
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserService userService;
+    private final EmailService emailService;
 
     /**
      * Constructs a @code{VerificationTokenService} using verificationTokenRepository
+     *
      * @param verificationTokenRepository the repository for handling verification tokens
      * @param userService the service for handling users
+     * @param emailService the service handling email related operations
      */
     @Autowired
-    public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService) {
+    public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService, EmailService emailService) {
         this.verificationTokenRepository = verificationTokenRepository;
         this.userService = userService;
+        this.emailService = emailService;
+    }
+
+    /**
+     * Sends a generated 6-digit code to a user's email
+     * @param user The user that the code is sent to
+     */
+    public void sendVerificationEmail(User user) throws MessagingException {
+        // Deletes token before sending to prevent a user getting two tokens
+        String verificationCode = generateVerificationEmailCode();
+        verificationTokenRepository.deleteByUser(user);
+
+        // Sets the expiry date 10 minutes in the future
+        LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
+        VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);
+        verificationTokenRepository.save(verificationToken);
+        emailService.sendRegistrationVerificationMail(user, verificationToken);
+    }
+
+    /**
+     * Checks if the user's inputted code is the same as the one sent to the email
+     * @param userEnteredCode The code the user inputs on the verification page
+     * @param user The user being verified
+     * @return If the code sent to the user matches the inputted code
+     */
+    public boolean verifyVerificationCode(String userEnteredCode, User user) {
+        Optional<VerificationToken> repoToken = verificationTokenRepository.findByUser(user);
+        if (repoToken.isEmpty()) {
+            return false;
+        }
+
+        VerificationToken verificationToken = repoToken.get();
+        if (verificationToken.isTokenExpired()) {
+            verificationTokenRepository.delete(verificationToken);
+            return false;
+        }
+        return verificationToken.getToken().equals(userEnteredCode);
+    }
+
+    /**
+     * Deletes a token based on the user it related to
+     * @param user the user the token relates to
+     */
+    public void deleteTokenByUser(User user) {
+        verificationTokenRepository.deleteByUser(user);
     }
 
     /**
@@ -50,5 +101,15 @@ public class VerificationTokenService {
                 userService.deleteUser(user);
             }
         }
+    }
+
+    /**
+     * Generates a random 6-digit number
+     *
+     * @return a 6-digit code (e.g. 012345)
+     */
+    private String generateVerificationEmailCode() {
+        int verificationCode = ThreadLocalRandom.current().nextInt(999999);
+        return String.format("%06d", verificationCode);
     }
 }

@@ -59,11 +59,11 @@ public class FileUploadIntegrationTests {
 //        byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
 //        MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
         String id = String.valueOf(userService.findUserByEmail("t@e.st").getId());
-        Path fileNameAndPath = Paths.get("static/images", id + ".png");
+        Path fileNameAndPath = Paths.get("static", "images", id + ".png");
 
         MultipartFile file = mock(MultipartFile.class);
 //        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
-        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
+        InputStream inputStream = getClass().getResourceAsStream(Paths.get("test-files", "PlaceholderIcon.png").toString());
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload

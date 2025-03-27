@@ -140,6 +140,10 @@ const getRoomNameErrors = (roomName) => {
  * Resets the form by clearing all the error messages, input values, and the character counter.
  */
 const resetForm = () => {
+    if (isIndividualRenovationView) {
+
+    }
+
     renovationForm.querySelectorAll('.alert-danger')
         .forEach((error) => error.style.display = 'none');
     renovationForm.querySelectorAll("input, textarea")

@@ -56,6 +56,7 @@
 
     <!-- Store Thymeleaf variables in JS -->
     <script th:inline="javascript">
+        const isIndividualRenovationView = /*[[${existingRenovation != null}]]*/ false;
         const invalidRenovationRecordDetails = /*[[${invalidRenovationRecordDetails}]]*/ false;
         const roomNames = /*[[${roomNames}]]*/ [];
         const roomErrorMessages = /*[[${roomErrorMessages}]]*/ [];

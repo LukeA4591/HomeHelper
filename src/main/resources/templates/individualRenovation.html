@@ -8,7 +8,7 @@
     <body style="padding-top:70px">
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
 
-        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+        <div class="mx-auto px-6 py-4 container-lg container-fluid">
             <div class="d-flex justify-content-between">
                 <div th:replace="~{fragments/breadcrumbsFragment :: breadcrumbs(text='My Renovations', link='/myRenovations')}"></div>
                 <div class="d-flex gap-3 justify-content-end">

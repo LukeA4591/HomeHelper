@@ -1,9 +1,10 @@
-package nz.ac.canterbury.seng302.homehelper.validation;
+package nz.ac.canterbury.seng302.homehelper.integration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -12,6 +13,7 @@ import java.security.spec.InvalidKeySpecException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
@@ -54,20 +56,25 @@ public class FileUploadIntegrationTests {
         // Prepare test data
         User user = new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!");
         userService.addUser(user);
-        byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
-        MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
+//        byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
+//        MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
         String id = String.valueOf(userService.findUserByEmail("t@e.st").getId());
         Path fileNameAndPath = Paths.get("static/images", id + ".png");
+
+        MultipartFile file = mock(MultipartFile.class);
+//        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
+        Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload
         boolean result = uploadController.saveFile(file, fileNameAndPath, id);
 
         // Verify
         assertTrue(result);
-        assertTrue(Files.exists(fileNameAndPath));
         String savedPath = userRepository.getUserImage("t@e.st").get(0);
-        String correctPath = Paths.get("images", id + ".png").toString();
-        assertEquals(correctPath, savedPath);
+        Path correctPath = Paths.get("images", id + ".png");
+        assertTrue(Files.exists(fileNameAndPath));
+        assertEquals(correctPath.toString(), savedPath);
 
         // Cleanup
         Files.deleteIfExists(fileNameAndPath);

@@ -120,7 +120,6 @@ public class LoginIntegrationTests {
     void testSubmitRegisterForm_WhenEmailInUseAndPasswordIsCorrectAndUserIsVerified_ThenLoginAndRedirectToUserPage() throws Exception {
         mockMvc.perform(post("/do_login")
                         .with(csrf())
-                        .session(new MockHttpSession()) // Attach session
                         .param("email", testUser.getEmail())
                         .param("password", testUserPassword))
                 .andExpect(status().is3xxRedirection())

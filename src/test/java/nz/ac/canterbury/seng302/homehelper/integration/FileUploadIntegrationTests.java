@@ -63,7 +63,7 @@ public class FileUploadIntegrationTests {
 
         MultipartFile file = mock(MultipartFile.class);
 //        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
-        InputStream inputStream = getClass().getResourceAsStream(Paths.get("test-files", "PlaceholderIcon.png").toString());
+        InputStream inputStream = getClass().getResourceAsStream(Paths.get("/test-files", "PlaceholderIcon.png").toString());
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload

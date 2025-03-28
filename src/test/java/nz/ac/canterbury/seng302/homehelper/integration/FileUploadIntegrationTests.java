@@ -56,6 +56,7 @@ public class FileUploadIntegrationTests {
         // Prepare test data
         User user = new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!");
         userService.addUser(user);
+        // Might need these later, leaving in for now
 //        byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
 //        MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
         String id = String.valueOf(userService.findUserByEmail("t@e.st").getId());

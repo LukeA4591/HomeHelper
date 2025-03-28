@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.UserPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
@@ -14,6 +13,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.security.Principal;
 
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+
 @ControllerAdvice
 public class UserAdvice {
     Logger logger = LoggerFactory.getLogger(UserAdvice.class);
@@ -23,16 +24,6 @@ public class UserAdvice {
     @Autowired
     public UserAdvice( UserService userService) {
         this.userService = userService;
-    }
-
-    /**
-     * Reformats date to a more readable form
-     * @param date          Date string in form YYYY-MM-DD
-     * @return              Date string in form DD/MM/YYYY
-     */
-    public String formatDate(String date) {
-        String[] dateArray = date.split("-");
-        return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
     }
 
     /**
@@ -50,7 +41,7 @@ public class UserAdvice {
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);
-                model.addAttribute("formattedDate", formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
+                model.addAttribute("formattedDate", UserUtil.formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
             }
         } else {

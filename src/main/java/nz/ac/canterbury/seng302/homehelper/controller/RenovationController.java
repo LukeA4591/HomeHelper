@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,7 +28,6 @@ import static java.lang.Integer.parseInt;
  * Controller for renovation form
  */
 @Controller
-@SessionAttributes("taskList")
 public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
@@ -104,47 +104,16 @@ public class RenovationController {
     }
 
     @GetMapping("/myRenovations/{id}")
-    public String getRenovation(@PathVariable(name = "id") long id, Model model) {
+    public String getRenovation(@PathVariable(name = "id") long id,
+                                @RequestParam(name = "page", defaultValue = "1") int pageNum,
+                                Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
 
         // Pagination
-        Pageable page = PageRequest.of(0, 2);
-        Page<Task> taskList = renovationService.getTaskList(id, page);
-        logger.info(String.valueOf(taskList));
-        model.addAttribute("taskList", taskList);
-        model.addAttribute("totalPages", taskList.getTotalPages());
-
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("renovationName", renovation.getName());
-        model.addAttribute("renovationDescription", renovation.getDescription());
-        List<String> roomNames = new ArrayList<>();
-        roomNames.add("");
-        roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
-        model.addAttribute("roomNames", roomNames);
-        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
-        model.addAttribute("tasks", renovation.getTasks());
-
-        return "individualRenovation";
-    }
-
-    /**
-     * TODO
-     * https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Page.html
-     * @param id
-     * @param model
-     * @param taskPage
-     * @return
-     */
-    @GetMapping("/myRenovations/{id}/tasks/{taskPage}")
-    public String getTaskPage(@PathVariable(name = "id") long id, Model model, @PathVariable String taskPage) {
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
-
-        // Pagination
-        Pageable page = PageRequest.of(parseInt(taskPage) - 1, 2);
+        pageNum -= 1;
+        Pageable page = PageRequest.of(pageNum, 2);
         Page<Task> taskList = renovationService.getTaskList(id, page);
         logger.info(String.valueOf(taskList));
         model.addAttribute("taskList", taskList);
@@ -205,7 +174,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
         }
 
-        return "individualRenovation";
+        return "redirect:/myRenovations/"+id;
 
     }
 
@@ -306,5 +275,4 @@ public class RenovationController {
         }
         return "redirect:/myRenovations/" + id;
     }
-
 }

@@ -7,13 +7,13 @@
             <!-- Previous -->
             <li class="page-item" th:classappend="${taskList.hasPrevious()} ? '' : 'disabled'">
                 <span th:if="${not taskList.hasPrevious()}" class="page-link">«</span>
-                <a th:if="${taskList.hasPrevious()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'/tasks/'+${taskList.number}}" class="page-link">« Prev</a>
+                <a th:if="${taskList.hasPrevious()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.number}}" class="page-link">« Prev</a>
             </li>
 
             <!-- First -->
             <li class="page-item" th:classappend="${taskList.isFirst()} ? 'disabled' : ''" th:if="${taskList.number > 2}">
                 <span th:if="${taskList.isFirst()}" class="page-link">1</span>
-                <a th:if="${not taskList.isFirst()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'/tasks/1'}" class="page-link">1</a>
+                <a th:if="${not taskList.isFirst()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page=1'}" class="page-link">1</a>
             </li>
 
             <!-- ... -->
@@ -24,7 +24,7 @@
             <!-- Current -->
             <li th:each="i : ${#numbers.sequence(T(java.lang.Math).max(1, taskList.number - 1), T(java.lang.Math).min(taskList.totalPages, taskList.number + 3))}" th:classappend="${taskList.number == i - 1} ? 'active' : ''">
                 <span th:if="${taskList.number == i - 1}" class="page-link">[[${i}]]</span>
-                <a th:if="${taskList.number != i - 1}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'/tasks/'+${i}}" class="page-link">[[${i}]]</a>
+                <a th:if="${taskList.number != i - 1}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${i}}" class="page-link">[[${i}]]</a>
             </li>
 
             <!-- ... -->
@@ -35,15 +35,45 @@
             <!-- Last -->
             <li class="page-item" th:classappend="${taskList.isLast()} ? 'disabled' : ''" th:if="${taskList.number < taskList.totalPages - 3}">
                 <span th:if="${taskList.isLast()}" class="page-link">[[${taskList.totalPages}]]</span>
-                <a th:if="${not taskList.isLast()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'/tasks/'+${taskList.totalPages}}" class="page-link">[[${taskList.totalPages}]]</a>
+                <a th:if="${not taskList.isLast()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.totalPages}}" class="page-link">[[${taskList.totalPages}]]</a>
             </li>
 
             <!-- Next -->
             <li class="page-item" th:classappend="${taskList.hasNext()} ? '' : 'disabled'">
                 <span th:if="${not taskList.hasNext()}" class="page-link">»</span>
-                <a th:if="${taskList.hasNext()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'/tasks/'+${taskList.number + 2}}" class="page-link">Next »</a>
+                <a th:if="${taskList.hasNext()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.number + 2}}" class="page-link">Next »</a>
             </li>
 
         </ul>
+
+        <!-- Page Input -->
+        <form id="pageForm" method="get" class="d-flex justify-content-center mt-2" style="gap: 0.5rem;"
+              onsubmit="return goToPage()">
+            <input type="number" id="pageInput" name="page" min="1" th:max="${taskList.totalPages}"
+                   th:value="${taskList.number + 1}" class="form-control" style="width: 80px;">
+            <span class="align-self-center">of <span th:text="${taskList.totalPages}">1</span></span>
+            <button type="submit" class="btn btn-primary btn-sm">Go</button>
+        </form>
+
     </nav>
 </div>
+
+
+<script>
+    function goToPage() {
+        const input = document.getElementById('pageInput');
+        const page = parseInt(input.value);
+        const max = parseInt(input.getAttribute('max'));
+        const id = /*[[${renovation.getId()}]]*/ 0; // Thymeleaf will render the actual ID
+
+        if (page >= 1 && page <= max) {
+            const url = `/myRenovations/${id}?page=${page}`;
+            window.location.href = url;
+        } else {
+            alert(`Please enter a valid page number (1–${max})`);
+        }
+
+        return false; // Prevent actual form submission
+    }
+</script>
+

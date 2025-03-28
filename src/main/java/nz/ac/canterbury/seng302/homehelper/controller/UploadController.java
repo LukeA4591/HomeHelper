@@ -7,16 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.servlet.ServletContext;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,12 +30,10 @@ public class UploadController {
 
     private final UserRepository userRepository;
 
+    @Autowired
     public UploadController(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
-
-    @Autowired
-    private ServletContext servletContext;
 
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = Paths.get(System.getProperty("user.dir"), "uploads";).toString();

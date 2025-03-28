@@ -1,9 +1,12 @@
-package nz.ac.canterbury.seng302.homehelper.validation;
+package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -26,6 +29,7 @@ public class FileUploadValidationTests {
     @Mock
     private UserRepository userRepository;
     private UploadController uploadController;
+    private UserService userService;
     MultipartFile file = mock(MultipartFile.class);
 
     /**
@@ -34,7 +38,7 @@ public class FileUploadValidationTests {
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        uploadController = new UploadController(userRepository);
+        uploadController = new UploadController(userService);
     }
 
     /**
@@ -43,7 +47,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileExists_ValidFile_ReturnTrue() {
         Mockito.when(file.isEmpty()).thenReturn(false);
-        boolean result = uploadController.checkFileExists(file);
+        boolean result = ImageValidation.checkFileExists(file);
         assertTrue(result);
     }
 
@@ -53,7 +57,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileExists_EmptyFile_ReturnFalse() {
         Mockito.when(file.isEmpty()).thenReturn(true);
-        boolean result = uploadController.checkFileExists(file);
+        boolean result = ImageValidation.checkFileExists(file);
         assertFalse(result);
     }
 
@@ -63,7 +67,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileSize_LessThan10MB_ReturnTrue() {
         Mockito.when(file.getSize()).thenReturn(9l * 1024 * 1024);
-        boolean result = uploadController.checkFileSize(file);
+        boolean result = ImageValidation.checkFileSize(file);
         assertTrue(result);
     }
 
@@ -73,7 +77,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileSize_Exactly10MB_ReturnTrue() {
         Mockito.when(file.getSize()).thenReturn(10l * 1024 * 1024);
-        boolean result = uploadController.checkFileSize(file);
+        boolean result = ImageValidation.checkFileSize(file);
         assertTrue(result);
     }
 
@@ -83,7 +87,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileSize_Over10MB_ReturnFalse() {
         Mockito.when(file.getSize()).thenReturn(11l * 1024 * 1024);
-        boolean result = uploadController.checkFileSize(file);
+        boolean result = ImageValidation.checkFileSize(file);
         assertFalse(result);
     }
 
@@ -93,7 +97,7 @@ public class FileUploadValidationTests {
     @Test
     void checkFileSize_WayOver10MB_ReturnFalse() {
         Mockito.when(file.getSize()).thenReturn(110l * 1024 * 1024);
-        boolean result = uploadController.checkFileSize(file);
+        boolean result = ImageValidation.checkFileSize(file);
         assertFalse(result);
     }
 
@@ -105,7 +109,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertTrue(result);
     }
 
@@ -117,7 +121,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon2.PNG");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon2.PNG");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertTrue(result);
     }
 
@@ -129,7 +133,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.jpg");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.jpg");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertTrue(result);
     }
 
@@ -141,7 +145,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("SVG_logo.svg");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/SVG_logo.svg");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertTrue(result);
     }
 
@@ -153,7 +157,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("TestZIP.zip");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/TestZIP.zip");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertFalse(result);
     }
 
@@ -165,7 +169,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("TestZIP.png");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/TestZIP.png");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertFalse(result);
     }
 
@@ -177,7 +181,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("TestPDF.pdf");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/TestPDF.pdf");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertFalse(result);
     }
 
@@ -189,7 +193,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon");
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
-        boolean result = uploadController.checkFileExtension(file);
+        boolean result = ImageValidation.checkFileExtension(file);
         assertTrue(result);
     }
 
@@ -202,7 +206,7 @@ public class FileUploadValidationTests {
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "1";
-        String result = uploadController.createFilePath(file, id).toString();
+        String result = ImageValidation.createFilePath(file, id).toString();
         assertEquals("static/images/1.png", result);
     }
 
@@ -215,7 +219,7 @@ public class FileUploadValidationTests {
         InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.jpg");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "2";
-        String result = uploadController.createFilePath(file, id).toString();
+        String result = ImageValidation.createFilePath(file, id).toString();
         assertEquals("static/images/2.jpeg", result);
     }
 

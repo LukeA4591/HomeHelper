@@ -73,6 +73,7 @@ public class User {
         this.retypePassword = retypePassword;
         this.image = "images/PlaceholderIcon.png";
         userRoles = new ArrayList<>();
+        this.createdTimestamp = LocalDateTime.now();
     }
 
     /**

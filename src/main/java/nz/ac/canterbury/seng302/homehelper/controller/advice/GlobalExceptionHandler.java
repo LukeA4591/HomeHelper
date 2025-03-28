@@ -37,6 +37,7 @@ public class GlobalExceptionHandler {
         model.addAttribute("uploadError", "Image must be less than 10MB.");
         model.addAttribute("isAuthenticated", true);
         return "editUserPage";
+    }
 
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)

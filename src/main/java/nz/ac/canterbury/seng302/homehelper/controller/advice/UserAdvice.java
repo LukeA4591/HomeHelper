@@ -47,13 +47,11 @@ public class UserAdvice {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             // If user is logged in
-            String email = user.getEmail();
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);
                 model.addAttribute("formattedDate", formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
-                return;
             }
         } else {
             // User is not logged in

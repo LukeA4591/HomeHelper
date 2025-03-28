@@ -1,100 +1,113 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 @SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
 public class RenovationControllerIntegrationTests {
-    @Autowired
-    private RenovationController renovationController;
 
+    @Autowired
     private MockMvc mockMvc;
     
-    @MockBean
+    @Autowired
     private RenovationRepository renovationRepository;
 
-    @MockBean
+    @SpyBean
     private TaskRepository taskRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private RenovationService renovationService;
 
-
-    // Set up MockMvc manually
-    @PostConstruct
-    public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationController).build();
-    }
+    private Renovation renovation;
 
     @BeforeEach
-    void clearDatabase() {
-        renovationRepository.deleteAll();
+    void setUpDatabase() {
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        userRepository.save(user);
+        renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setUser(user);
+        renovationRepository.save(renovation);
+        User secondUser = new User("Another", "user", "anotherUser@test.com", "Password123!", "Password123!");
+        userRepository.save(secondUser);
     }
 
+    @WithMockUser(username = "2")
+    @Test
+    void getAllUserRenovations_UserAccessOnlyTheirRenovations_HasNoRenovations() throws Exception {
+        mockMvc.perform(get("/myRenovations"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("myRenovations"))
+                .andExpect(model().attribute("renovations", List.of()));
+    }
+
+    @WithMockUser(username = "2")
+    @Test
+    void getRenovation_UserAccessUnownedRenovation_RedirectsToNotFoundPage() throws Exception {
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notFound"));
+    }
+
+    @WithMockUser(username = "1")
     @Test
     void testGetTaskForm_DefaultValues() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-
         mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation));
     }
+
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_WithValidParameters_ReturnToRenovationView() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                         .param("taskName", "Name")
                         .param("taskDescription", "Description"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("individualRenovation"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("tasks", renovation.getTasks()));
+        Optional<Task> optionalTask = taskRepository.findByNameAndRenovation("Name", renovation.getId());
+        assertTrue(optionalTask.isPresent());
+        Task task = optionalTask.get();
+        assertEquals("Name", task.getName());
+        assertEquals("Description", task.getDescription());
     }
+
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_WithInvalidName_errorPop() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                 .param("taskName", "!InvalidTask") // Sending an invalid name
                 .param("taskDescription", "Some Description"))
 
@@ -102,15 +115,13 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
+        verify(taskRepository, never()).save(any());
     }
+
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_WithEmptyName_errorPop() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                         .param("taskName", " ") // Sending an invalid name
                         .param("taskDescription", "Some Description"))
 
@@ -118,15 +129,13 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
+        verify(taskRepository, never()).save(any());
     }
+
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_withEmptyDescription_errorPop() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                         .param("taskName", "Task Name") // Sending an invalid name
                         .param("taskDescription", " "))
 
@@ -134,16 +143,15 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_EMPTY_MESSAGE));
+        verify(taskRepository, never()).save(any());
     }
+
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_withLongDescription_errorPop() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
         String taskDescription = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT + 1);
 
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                         .param("taskName", "Task Name") // Sending an invalid name
                         .param("taskDescription", taskDescription))
 
@@ -151,19 +159,16 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE));
+        verify(taskRepository, never()).save(any());
     }
 
-
+    @WithMockUser(username = "1")
     @Test
     void testPostTaskForm_dueDateInPast_errorPopUp() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.minusDays(1);
 
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId())
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renovation.getId()).with(csrf())
                         .param("taskName", "Task Name") // Sending an invalid name
                         .param("taskDescription", "Task Description")
                         .param("taskDueDate", String.valueOf(dueDate)) )
@@ -171,58 +176,40 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDueDateError", RenovationValidation.TASK_DUE_DATE_IN_PAST_MESSAGE));
+        verify(taskRepository, never()).save(any());
     }
 
-
-
-
+  @WithMockUser(username = "1")
   @Test
    void testPostSaveIcon_WithChangedIcon_ReturnToRenovationView() throws Exception {
-       Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
         Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
-        task.setId(1L);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
-        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         renovationService.saveTask(renovation.getId(), task);
 
-
-        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
-                    .param("taskId", "1")
+        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId()).with(csrf())
+                    .param("taskId", task.getId() + "")
                     .param("selectedIcon", "newFileName"))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("individualRenovation"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("tasks", renovation.getTasks()));
+      Optional<Task> optionalTask = taskRepository.findByNameAndRenovation("TestTaskName", renovation.getId());
+      assertTrue(optionalTask.isPresent());
+      Task updatedTask = optionalTask.get();
+      assertEquals("newFileName", updatedTask.getIconFileName());
     }
 
+    @WithMockUser(username = "1")
     @Test
     void testPostSaveIcon_WithoutChangingIcon_ReturnToRenovationView() throws Exception {
-        Renovation renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setId(1L);
-        renovationService.addRenovation(renovation);
         Task task = new Task(renovation, "TestTaskName", "TestTaskDescription", "testIconFileName");
-        task.setId(1L);
-        when(renovationRepository.findById(1L)).thenReturn(Optional.of(renovation));
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
-        when(renovationRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         renovationService.saveTask(renovation.getId(), task);
 
-
-        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId())
-                        .param("taskId", "1")
+        mockMvc.perform(post("/myRenovations/{id}/saveIcon", renovation.getId()).with(csrf())
+                        .param("taskId", task.getId() + "")
                         .param("selectedIcon", "testIconFileName"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovation.getId()));
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("individualRenovation"))
-                .andExpect(model().attribute("renovation", renovation))
-                .andExpect(model().attribute("tasks", renovation.getTasks()));
+        Optional<Task> optionalTask = taskRepository.findByNameAndRenovation("TestTaskName", renovation.getId());
+        assertTrue(optionalTask.isPresent());
+        Task updatedTask = optionalTask.get();
+        assertEquals("testIconFileName", updatedTask.getIconFileName());
     }
 }

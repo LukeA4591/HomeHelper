@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -8,15 +9,14 @@ import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
@@ -32,15 +32,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     /**
      * Constructs a {@code UserService} with the user repository
      * @param userRepository the repository for handling users
+     * @param passwordEncoder the password encoder for encoding passwords
+     * @param emailService the email service for handling sending emails
      */
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -53,26 +57,31 @@ public class UserService {
      */
     public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
-        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
-        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!fNameCheck.isEmpty()) {
             throw new IllegalArgumentException(fNameCheck);
         }
+
+        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
         if (!lNameCheck.isEmpty()) {
             throw new IllegalArgumentException(lNameCheck);
         }
+
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
            throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
         if (!passwordStrengthCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordStrengthCheck);
         }
+
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!passwordMatchCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordMatchCheck);
         }
@@ -89,21 +98,26 @@ public class UserService {
      * Validates that the user is able to be logged in
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public void validateUserForSignIn(User user) throws IllegalArgumentException, UserValidationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
             throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+        }
+
+        String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
+        if (!userActivatedCheck.isEmpty()) {
+            throw new UserValidationException(userActivatedCheck);
         }
     }
 
@@ -146,6 +160,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+
     /**
      * Finds the user by email
      * @param email the email of the user
@@ -167,12 +182,29 @@ public class UserService {
     }
 
     /**
+     * Saves changes made to a user
+     * @param user the user which is being saved
+     */
+    public void saveUser(User user) {
+        userRepository.save(user);
+    }
+
+    /**
+     * Deletes a user from the repository
+     * @param user the user being deleted from the repository
+     */
+    public void deleteUser(User user) {
+        userRepository.delete(user);
+    }
+
+    /**
      * Updates the password for the specified user after validating the old password, the strength of the new password,
      * and checking that the new password matches the retyped new password.
      *
      * @param user The user whose password is to be updated.
      * @param passwordUpdate An object containing the old password, new password, and retyped new password.
-     * @throws UserUpdatePasswordException If any of the validation checks fail.
+     * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
+     * requirements or the new passwords do not match.
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
@@ -180,23 +212,43 @@ public class UserService {
             throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
         }
 
+        updateUserPassword(user, passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+    }
+
+    /**
+     * Updates the user's password after validating its strength and ensuring it matches the confirmation.
+     *
+     * @param user the user whose password is being reset
+     * @param newPassword the new password to be set
+     * @param confirmedNewPassword the retyped new password for confirmation
+     * @throws UserUpdatePasswordException if the password does not meet strength requirements or does not match
+     */
+    public void updateUserPassword(User user, String newPassword, String confirmedNewPassword) {
         // check if the new password is of valid strength
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(newPassword);
         if (!passwordStrengthCheck.isEmpty()) {
             throw createNewPasswordError(passwordStrengthCheck);
         }
 
         // check if the new password and the retyped new password matches
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
         if (!passwordMatchCheck.isEmpty()) {
             throw createRetypedNewPasswordError(passwordMatchCheck);
         }
 
-        String hashedPassword = passwordEncoder.encode(passwordUpdate.getNewPassword());
+        String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);
         userRepository.save(user);
+        emailService.sendPasswordUpdatedMail(user);
     }
 
+    /**
+     * Verifies if a provided password matches the stored hashed password.
+     *
+     * @param password       the plain-text password to verify
+     * @param hashedPassword the stored hashed password
+     * @return true if the password matches the hashed password, false otherwise
+     */
     public boolean verifyPassword(String password, String hashedPassword) {
         return passwordEncoder.matches(password, hashedPassword);
     }

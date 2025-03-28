@@ -47,33 +47,32 @@
         </ul>
 
         <!-- Page Input -->
-        <form id="pageForm" method="get" class="d-flex justify-content-center mt-2" style="gap: 0.5rem;"
+        <form id="pageForm" method="get"
+              class="d-flex justify-content-center mt-2" style="gap: 0.5rem;"
               onsubmit="return goToPage()">
-            <input type="number" id="pageInput" name="page" min="1" th:max="${taskList.totalPages}"
-                   th:value="${taskList.number + 1}" class="form-control" style="width: 80px;">
+            <input type="text" id="pageInput" name="page" required
+                   class="form-control" style="width: 80px;"
+                   th:value="${taskList.number + 1}" placeholder="Page #"
+                   oninput="this.setCustomValidity('')">
             <span class="align-self-center">of <span th:text="${taskList.totalPages}">1</span></span>
             <button type="submit" class="btn btn-primary btn-sm">Go</button>
         </form>
 
+        <script th:inline="javascript">
+            function goToPage() {
+                const input = document.getElementById('pageInput');
+                const value = input.value.trim();
+                const page = parseInt(value, 10);
+                const totalPages = [[${taskList.totalPages}]];
+                input.setCustomValidity('');
+                if (page < 1 || page > totalPages || isNaN(page)) {
+                    input.setCustomValidity(`The page number is outside the range of available pages.`);
+                    input.reportValidity();
+                    return false;
+                }
+                return true;
+            }
+        </script>
+
     </nav>
 </div>
-
-
-<script>
-    function goToPage() {
-        const input = document.getElementById('pageInput');
-        const page = parseInt(input.value);
-        const max = parseInt(input.getAttribute('max'));
-        const id = /*[[${renovation.getId()}]]*/ 0; // Thymeleaf will render the actual ID
-
-        if (page >= 1 && page <= max) {
-            const url = `/myRenovations/${id}?page=${page}`;
-            window.location.href = url;
-        } else {
-            alert(`Please enter a valid page number (1–${max})`);
-        }
-
-        return false; // Prevent actual form submission
-    }
-</script>
-

@@ -10,7 +10,7 @@
             </div>
             <div class="modal-footer px-0" >
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form action="/delete" method="POST">
+                <form th:action="@{/delete}" method="POST">
                     <button type="submit" name="renovationInstance" th:value="${renovation.id}" class="button button-red" style="margin-right: 10px" >
                         Delete</button>
                 </form>

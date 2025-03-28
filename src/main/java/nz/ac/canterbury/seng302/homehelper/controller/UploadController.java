@@ -40,7 +40,6 @@ public class UploadController {
     @Autowired
     private ServletContext servletContext;
 
-    // This is the only directory that works; I have no idea why yet
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = Paths.get(System.getProperty("user.dir"), "uploads";).toString();
 

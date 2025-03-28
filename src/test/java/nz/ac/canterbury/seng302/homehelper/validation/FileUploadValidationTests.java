@@ -19,6 +19,7 @@ import java.io.InputStream;
 
 /**
  * Tests for user profile picture upload validation
+ * Test images are located in src/test/resources/test-files
  */
 public class FileUploadValidationTests {
 
@@ -27,6 +28,9 @@ public class FileUploadValidationTests {
     private UploadController uploadController;
     MultipartFile file = mock(MultipartFile.class);
 
+    /**
+     * Run before each test
+     */
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);

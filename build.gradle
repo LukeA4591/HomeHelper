@@ -52,6 +52,7 @@ tasks.register("cucumber", Test) {
 //		events "passed", "skipped", "failed", "standardOut", "standardError"
 //		exceptionFormat = "full"
 //	}
+//
 //// The cucumberTestReport will be run after the cucumber test task has completed
 //	finalizedBy "cucumberTestReport"
 }

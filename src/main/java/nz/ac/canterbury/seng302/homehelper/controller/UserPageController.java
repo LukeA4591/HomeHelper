@@ -38,16 +38,8 @@ public class UserPageController {
      * GET user profile page
      */
     @GetMapping("/userPage")
-    public String userPage(Model model, HttpServletRequest request) {
+    public String userPage(Model model) {
         logger.info("GET /userPage");
-        // Get authenticated user's email
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        String email = auth.getPrincipal().toString();
-//        User user = userService.findUserByEmail(email);
-//        model.addAttribute("fname", user.getFname());
-//        model.addAttribute("lname", user.getLname());
-//        model.addAttribute("email", email);
-        // model.addAttribute("date", formatDate(user.getCreatedTimestamp().toString()));
         return "userPage";
     }
 

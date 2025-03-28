@@ -57,26 +57,31 @@ public class UserService {
      */
     public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
-        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
-        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!fNameCheck.isEmpty()) {
             throw new IllegalArgumentException(fNameCheck);
         }
+
+        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
         if (!lNameCheck.isEmpty()) {
             throw new IllegalArgumentException(lNameCheck);
         }
+
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
            throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
         if (!passwordStrengthCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordStrengthCheck);
         }
+
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!passwordMatchCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordMatchCheck);
         }
@@ -96,13 +101,15 @@ public class UserService {
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, UserValidationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
             throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);

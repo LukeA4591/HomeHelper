@@ -44,42 +44,25 @@ public class VerificationTokenTest {
         now = LocalDateTime.now();
 
         // User with valid token
-        user = new User();
-        user.setFname("jane");
-        user.setLname("doe");
-        user.setEmail("test@test.com");
-        user.setPassword("Abc123!!");
+        user = new User("Jane", "Doe", "test@tst.com", "Abc123!!", "Abc123!!");
         user = userRepository.save(user);
 
-        verificationToken = new VerificationToken();
-        verificationToken.setToken("012345");
-        verificationToken.setUser(user);
-        verificationToken.setExpiryDate(now.plusMinutes(10));
+        verificationToken = new VerificationToken("012345", user, now.plusMinutes(10));
 
         // User with expired token
-        otherUser = new User();
-        otherUser.setFname("doe");
-        otherUser.setLname("jane");
-        otherUser.setEmail("test@testagain.com");
-        otherUser.setPassword("123Abc!!");
+        otherUser = new User("Doe", "Jane", "test@testagain.com", "123Abc!!", "123Abc!!");
         otherUser = userRepository.save(otherUser);
 
-        expiredVerificationToken = new VerificationToken();
-        expiredVerificationToken.setToken("543210");
-        expiredVerificationToken.setUser(otherUser);
-        expiredVerificationToken.setExpiryDate(now.minusMinutes(1));
-
+        expiredVerificationToken = new VerificationToken("54321", otherUser, now.minusMinutes(10));
     }
 
     @Test
     public void savingNewVerificationToken_ValidVerificationToken_TokenSaved() {
-
         VerificationToken insertedVerificationToken = verificationTokenRepository.save(verificationToken);
 
         assertNotNull(insertedVerificationToken);
         assertEquals("012345", insertedVerificationToken.getToken());
         assertEquals(now.plusMinutes(10), insertedVerificationToken.getExpiryDate());
-
     }
 
     @Test

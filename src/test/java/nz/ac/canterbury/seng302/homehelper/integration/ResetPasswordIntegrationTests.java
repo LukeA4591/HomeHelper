@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ForgottenPasswordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -15,9 +16,15 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,6 +49,9 @@ public class ResetPasswordIntegrationTests {
 
     @Autowired
     private ForgottenPasswordTokenRepository forgottenPasswordTokenRepository;
+
+    @MockBean // prevent the email actually sending
+    private EmailService emailService;
 
     /* forgotten-password */
     @Test
@@ -189,7 +199,7 @@ public class ResetPasswordIntegrationTests {
     }
 
     @Test
-    public void testResetPassword_WhenSubmitValidTokenAndValidNewPasswords_ThenUpdatePasswordAndShowLoginViewWithPasswordResetMessageAndTokenIsExpired() throws Exception {
+    public void testResetPassword_WhenSubmitValidTokenAndValidNewPasswords_ThenUpdatePasswordAndShowLoginViewWithPasswordResetMessageAndTokenIsExpiredAndUpdatePasswordEmailIsSent() throws Exception {
         // setup user and valid reset password token
         String newPassword = "NewPassword123!!";
         User user = userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
@@ -211,5 +221,7 @@ public class ResetPasswordIntegrationTests {
 
         // check the forgotten password token has expired
         assertTrue(forgottenPasswordService.findForgottenPasswordToken(forgottenPasswordToken.getId()).isEmpty());
+
+        verify(emailService, times(1)).sendPasswordUpdatedMail(user);
     }
 }

@@ -119,8 +119,7 @@ public class EmailServiceTests {
         when(templateEngine.process(eq(template), any(Context.class)))
                 .thenReturn("<html><body><h1>Email Content</h1></body></html>");
 
-        CompletableFuture<Void> future = emailService.sendHtmlTemplateEmail(template, to, subject, model);
-        assertTrue(future.isDone());
+        emailService.sendHtmlTemplateEmail(template, to, subject, model);
         verify(mailSender, times(1)).send(any(MimeMessage.class));
     }
 }

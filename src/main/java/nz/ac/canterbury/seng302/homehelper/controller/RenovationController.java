@@ -255,6 +255,7 @@ public class RenovationController {
         }
 
     }
+
     /**
      * Gets the submitted icon change and redirects back to the renovation view
      * @return thymeleaf individual renovation
@@ -271,6 +272,11 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
 
     }
+
+    /**
+     * Gets task form to display, inserts into to model task details
+     * @return returns taskForm.html
+     */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
                                   @PathVariable(name = "taskId") long taskId,
@@ -291,6 +297,9 @@ public class RenovationController {
         return "taskForm";
     }
 
+    /**
+     * Posts details from task form, edits a task.
+     */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
     public String submitEditTaskForm(@PathVariable(name = "id") long id,
                                      @PathVariable(name = "taskId") long taskId,

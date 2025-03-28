@@ -19,6 +19,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Set;
 
+import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
+
 /**
  * Controller for file uploads
  * With significant reference to: https://www.baeldung.com/spring-boot-thymeleaf-image-upload
@@ -37,67 +39,6 @@ public class UploadController {
 
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = Paths.get(System.getProperty("user.dir"), "uploads";).toString();
-
-    /**
-     * Check if a file was actually uploaded or if the user preemptively pressed submit
-     * @param file      File to check
-     * @return          Boolean result of check
-     */
-    public boolean checkFileExists(MultipartFile file) {
-        return !file.isEmpty();
-    }
-
-    /**
-     * Check uploaded file is less than 10MB
-     * @param file      File to check
-     * @return          Boolean result of check
-     */
-    public boolean checkFileSize(MultipartFile file) {
-        return file.getSize() <= 10 * 1024 * 1024;
-    }
-
-    /**
-     * Check extension of uploaded file is allowed (i.e. png, jpg/jpeg, or svg)
-     * Now uses Apache Tika for better type checking
-     * @param file      File to check
-     * @return          Boolean result of check
-     */
-    public boolean checkFileExtension(MultipartFile file) {
-        // Get file type
-        Tika tika = new Tika();
-        String type = null;
-        try {
-            type = tika.detect(file.getBytes(), file.getOriginalFilename());
-            logger.info(type);
-        } catch (IOException e) {
-            // Something went wrong, abort
-            return false;
-        }
-
-        // Check if file format is allowed
-        Set<String> allowedFiletypes = Set.of("image/png", "image/jpeg", "image/svg+xml");
-        return allowedFiletypes.contains(type.toLowerCase());
-    }
-
-    /**
-     * Generates a unique file path for the user based on their ID number
-     * Since IDs are unique, this ensures they will not overwrite another user's image
-     * @param file      User's uploaded file
-     * @param id        User's ID number
-     * @return          File path to save image to
-     */
-    public Path createFilePath(MultipartFile file, String id) throws IOException {
-        // Get file extension
-        Tika tika = new Tika();
-        String type = null;
-        type = tika.detect(file.getBytes(), file.getOriginalFilename());
-        String ext = type.split("/")[1];
-        if (ext.equals("svg+xml")) {
-            ext = "svg";
-        }
-        // Create new filepath
-        return Paths.get(UPLOAD_DIRECTORY, id + "." + ext);
-    }
 
     /**
      * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
@@ -134,19 +75,19 @@ public class UploadController {
         logger.info("POST: /iconUpload");
 
         // Check if the user hit upload without selecting a file
-        if (!checkFileExists(file)) {
+        if (!ImageValidation.checkFileExists(file)) {
             model.addAttribute("uploadError", "Please select a file to upload.");
             return "editUserPage";
         } 
     
         // Check if file is too large
-        if (!checkFileSize(file)) {
+        if (!ImageValidation.checkFileSize(file)) {
             model.addAttribute("uploadError", "Image must be less than 10MB.");
             return "editUserPage";
         }
 
         // Check if file format is allowed (png, jpg, svg)
-        if (!checkFileExtension(file)) {
+        if (!ImageValidation.checkFileExtension(file)) {
             model.addAttribute("uploadError", "Image must be of type png, jpg, or svg.");
             return "editUserPage";
         }
@@ -156,7 +97,7 @@ public class UploadController {
         String id = SecurityContextHolder.getContext().getAuthentication().getName();
 
         // Create unique file name for image
-        Path fileNameAndPath = createFilePath(file, id);
+        Path fileNameAndPath = ImageValidation.createFilePath(file, id);
 
         // Create upload directory if it does not exist
         Files.createDirectories(Paths.get(UPLOAD_DIRECTORY));

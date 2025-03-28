@@ -68,7 +68,7 @@ public class FileUploadIntegrationTests {
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload
-        boolean result = uploadController.saveFile(file, fileNameAndPath, id);
+        boolean result = userService.saveFile(file, fileNameAndPath, id);
 
         // Verify
         assertTrue(result);

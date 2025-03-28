@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,38 +31,15 @@ public class UploadController {
 
     Logger logger = LoggerFactory.getLogger(UserAdvice.class);
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Autowired
-    public UploadController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UploadController(UserService userService) {
+        this.userService = userService;
     }
 
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     // public static String UPLOAD_DIRECTORY = Paths.get(System.getProperty("user.dir"), "uploads";).toString();
-
-    /**
-     * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
-     * @param file                  File to save
-     * @param fileNameAndPath       File path to save to
-     * @param id                    User's ID number
-     * @return                      Boolean success or failure
-     * @throws IOException          Something went wrong
-     */
-    public boolean saveFile(MultipartFile file, Path fileNameAndPath, String id) throws IOException {
-        try {
-            // Save file to directory; automatically overwrites old file if it exists
-            Files.write(fileNameAndPath, file.getBytes());
-
-            // Save filepath in DB
-            String path = fileNameAndPath.toString().substring(7);
-            userRepository.setUserImage(path, id);
-        } catch (Exception e) {
-            // Something went wrong updating DB
-            return false;
-        }
-        return true;
-    }
 
     /**
      * Endpoint for uploading user profile images
@@ -103,7 +81,7 @@ public class UploadController {
         Files.createDirectories(Paths.get(UPLOAD_DIRECTORY));
 
         // Save file to directory; automatically overwrites old file if it exists
-        boolean result = saveFile(file, fileNameAndPath, id);
+        boolean result = userService.saveFile(file, fileNameAndPath, id);
         if (!result) {
             // Update failed for some reason
             model.addAttribute("uploadError", "There was an error adding your image to the database.");

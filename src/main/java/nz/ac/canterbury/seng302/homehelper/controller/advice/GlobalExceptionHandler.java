@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
         long id = Long.parseLong(userPrincipal.getName());
         User user = userService.findUserById(id);
         model.addAttribute("user", user);
-        model.addAttribute("uploadError", "File size exceeds the maximum limit!");
+        model.addAttribute("uploadError", "Image must be less than 10MB.");
         model.addAttribute("isAuthenticated", true);
         return "editUserPage";
 

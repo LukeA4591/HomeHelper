@@ -1,5 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.validation;
+package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
+import nz.ac.canterbury.seng302.homehelper.validation.Validation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;

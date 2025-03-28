@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block> /*/-->
     <title>User Profile</title>
@@ -18,7 +18,15 @@
         </a>
     </div>
     </div>
+<body style="padding-top:70px">
+    <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
 
+    <div class="container mt-5">
+        <div class="jumbotron text-center">
+<!--            <h4 class="display-4">User Profile</h4>-->
+                <img th:src="${user.image}" width="200" height="200" style="border-radius: 50%"
+                     alt="User Icon" onerror="this.onerror=null;this.src='images/PlaceholderIcon.png';">
+        </div>
 
     <hr class="w-50 mx-auto" />
 
@@ -30,7 +38,7 @@
             <br />
             <b class="renovation-title">Email:</b> <span th:text="${user.email}" style="float: right;">Not Found</span>
             <br />
-            <b class="renovation-title">Creation Date:</b> <span  th:text="${user.createdTimestamp}" style="float: right;">Not Found</span>
+            <b class="renovation-title">Creation Date:</b> <span  th:text="${formattedDate}" style="float: right;">Not Found</span>
         </p>
         <span th:text="${error}"></span>
     </div>

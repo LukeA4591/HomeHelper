@@ -152,6 +152,10 @@ dependencies {
 
 	implementation 'org.springframework.boot:spring-boot-starter-mail:3.2.2'
 
+	// Tika Spike
+	implementation 'org.apache.tika:tika-core:3.1.0'
+	//implementation 'org.apache.tika:tika-parsers-standard-package:3.1.0'
+
 	//Cucumber dependencies
 	testImplementation 'io.cucumber:cucumber-java:7.15.0'
 	testImplementation 'io.cucumber:cucumber-spring:7.15.0'
@@ -162,3 +166,4 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+

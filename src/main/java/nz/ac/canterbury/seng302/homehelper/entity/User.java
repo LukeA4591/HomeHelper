@@ -36,6 +36,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private boolean activated;
+
     @Transient
     private String retypePassword;
 
@@ -135,4 +138,7 @@ public class User {
 
     public String getImage() { return image; }
 
+    public void setActivated(boolean activated) { this.activated = activated; }
+
+    public boolean isActivated() { return activated; }
 }

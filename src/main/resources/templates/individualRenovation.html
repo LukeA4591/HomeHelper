@@ -47,11 +47,16 @@
                 <div class="task-content">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center">
-                            <img th:src="@{/images/task_icons/house.png}" width="20" height="20" class="d-line-block align-top" alt="House Icon" style="margin-bottom: 7px; margin-right: 3px">
+                            <div class="image-wrap">
+                                <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="margin-bottom: 7px; margin-right: 3px">
+                                <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#iconModal" th:data-icon = "${task.iconFileName}" th:data-task-id = "${task.id}">
+                                    +
+                                </button>
+                            </div>
                             <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
                         </div>
                         <div th:if="${task.dueDate != null}">
-                            <span class="date-badge" th:text="'Due date: ' + ${task.dueDate}">Due Date: DD/MM/YY</span>
+                            <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
                         </div>
                     </div>
                     <p class="task-description"><span th:text="${task.description}">Task Description</span></p>
@@ -66,11 +71,89 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" tabindex="-1" aria-labelledby="taskIconModalLabel" aria-hidden="true" id="iconModal">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="taskIconModalLabel">Pick an Icon</h1>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="iconForm" th:action="'/myRenovations/' + ${renovation.id} + '/saveIcon'" method="post">
+                        <input type="hidden" name="selectedIcon" id=selectedIcon value="">
+                        <input type="hidden" name="taskId" id="taskId" value="">
+                        <div class="modal-body">
+                            <button type="button" class="btn btn-outline-danger" data-icon="house.png" id="resetDefaultIcon">
+                                Reset to default
+                            </button>
+                            <div class="outlined-div">
+                                <div id ="taskIconDiv" style= "display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
+                                    <button type="button" class="task-icon-button" data-icon = "house.png" id="defaultButton">
+                                        <img th:src="@{/images/task_icons/house.png}" width="30" height="30" alt="House Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon = "carpentry.png">
+                                        <img th:src="@{/images/task_icons/carpentry.png}" width="30" height="30" alt="Carpentry Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="clean_up.png">
+                                        <img th:src="@{/images/task_icons/clean_up.png}" width="30" height="30" alt="Clean up Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="demolition.png">
+                                        <img th:src="@{/images/task_icons/demolition.png}" width="30" height="30" alt="Demolition Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="door.png">
+                                        <img th:src="@{/images/task_icons/door.png}" width="30" height="30" alt="Door Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="electrical.png">
+                                        <img th:src="@{/images/task_icons/electrical.png}" width="30" height="30" alt="Electrical Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="finishing_touches.png">
+                                        <img th:src="@{/images/task_icons/finishing_touches.png}" width="30" height="30" alt="Finishing touches Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="flooring.png">
+                                        <img th:src="@{/images/task_icons/flooring.png}" width="30" height="30" alt="Flooring Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="hvac.png">
+                                        <img th:src="@{/images/task_icons/hvac.png}" width="30" height="30" alt="HVAC Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="insulation.png">
+                                        <img th:src="@{/images/task_icons/insulation.png}" width="30" height="30" alt="Insulation Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="landscaping.png">
+                                        <img th:src="@{/images/task_icons/landscaping.png}" width="30" height="30" alt="Landscaping Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="painting.png">
+                                        <img th:src="@{/images/task_icons/painting.png}" width="30" height="30" alt="Painting Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="plumbing.png">
+                                        <img th:src="@{/images/task_icons/plumbing.png}" width="30" height="30" alt="Plumbing Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="roofing.png">
+                                        <img th:src="@{/images/task_icons/roofing.png}" width="30" height="30" alt="Roofing Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="structural.png">
+                                        <img th:src="@{/images/task_icons/structural.png}" width="30" height="30" alt="Structural Icon" style="margin: 5px">
+                                    </button>
+                                    <button type="button" class="task-icon-button" data-icon="window.png">
+                                        <img th:src="@{/images/task_icons/window.png}" width="30" height="30" alt="Windows Icon" style="margin: 5px">
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="button button-primary submit-button">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        </div>
+
 
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
         <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
         <script th:src="@{/javascript/submitFocus.js}"></script>
+        <script th:src="@{/javascript/activateTaskIcon.js}"></script>
     </body>
 </html>

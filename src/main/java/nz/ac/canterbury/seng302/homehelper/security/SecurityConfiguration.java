@@ -2,45 +2,57 @@ package nz.ac.canterbury.seng302.homehelper.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
- * Custom Security Config
- * NOTE: this code was (mostly) directly taken from the Spring Security Handout on LEARN
+ * Configuration class for Spring Security settings. This class sets up authentication and authorization rules, defines
+ * password encoding, and configures login and logout behaviors.
+ * Implemented by following the Spring Security Handout on LEARN
  */
-
 @Configuration
 @EnableWebSecurity
-@ComponentScan("com.baeldung.security")
 public class SecurityConfiguration {
 
-    private static final AntPathRequestMatcher[] PASSTHROUGH_URLS = new AntPathRequestMatcher[] {AntPathRequestMatcher.antMatcher("/h2/**"),
-            AntPathRequestMatcher.antMatcher("/webjars/**"), AntPathRequestMatcher.antMatcher("/css/**"),
-            AntPathRequestMatcher.antMatcher("/javascript/**"), AntPathRequestMatcher.antMatcher("**/images/**"),
-            AntPathRequestMatcher.antMatcher("/images/**")};
-
-    private static final String[] ALLOWED_URLS = new String[]{"/", "/home", "/register", "/login", "/demo", "/logout", "do_login"};
+    /**
+     * URLs that should bypass security.
+     */
+    public static final String[] PASSTHROUGH_URLS = {
+            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "**/images/**", "/images/**"
+    };
 
     /**
-     * Custom Auth Provider {@link CustomAuthenticationProvider}
+     * Publicly accessible URLs.
+     */
+    public static final String[] ALLOWED_URLS = {
+            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password"
+    };
+
+    private final CustomAuthenticationProvider authProvider;
+
+    /**
+     * Constructs a new SecurityConfiguration.
+     *
+     * @param authProvider the custom authentication provider that handles user authentication.
      */
     @Autowired
-    private CustomAuthenticationProvider authProvider;
+    public SecurityConfiguration(CustomAuthenticationProvider authProvider) {
+        this.authProvider = authProvider;
+    }
 
     /**
-     * Create an Authentication Manager with our {@link CustomAuthenticationProvider}
-     * @param http http security configuration object from Spring
-     * @return a new authentication manager
-     * @throws Exception if the AuthenticationManager cannot be built
+     * Configures the authentication manager using the custom authentication provider.
+     *
+     * @param http the HttpSecurity configuration object.
+     * @return an AuthenticationManager configured with the custom authentication provider.
+     * @throws Exception if there is an error building the {AuthenticationManager.
      */
     @Bean
     public AuthenticationManager authManager(HttpSecurity http) throws Exception{
@@ -50,24 +62,20 @@ public class SecurityConfiguration {
     }
 
     /**
-     * Determines if a request is authorized to access certain pages
-     * @param http http security config object from Spring (beaned in)
-     * @return Custom SecurityFilterChain
-     * @throws Exception if the SecurityFilterChain cannot be built
+     * Defines the security rules for HTTP requests, including login and logout behaviors.
+     *
+     * @param http The HttpSecurity configuration object.
+     * @return The configured SecurityFilterChain.
+     * @throws Exception If an error occurs during security configuration.
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // A lot of this code was from Morgan English
-        // Allow h2 console through security
-        http.authorizeHttpRequests(auth -> auth.requestMatchers(PASSTHROUGH_URLS).permitAll())
+        http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers(PASSTHROUGH_URLS).permitAll()
+                        .requestMatchers(ALLOWED_URLS).permitAll()
+                        .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(PASSTHROUGH_URLS))
-
-                // Allow "/", "/register", and "/login" to anyone (permitAll)
-                .authorizeHttpRequests(request -> request.requestMatchers(ALLOWED_URLS).permitAll()
-                        // Any other request requires authentication
-                        .anyRequest()
-                        .authenticated())
 
                 // Define logging in, a POST "/login" endpoint now exists under the hood after login redirect to user page
                 .formLogin(formLogin -> formLogin
@@ -78,14 +86,23 @@ public class SecurityConfiguration {
                         .defaultSuccessUrl("/userPage", true)
                         .failureUrl("/login?error=true"))
 
-                // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login", invalidate
-                // session and remove cookies
+                // Define logging out, a POST "/logout" endpoint now exists under the hood, redirect to "/login",
+                // invalidate session and remove cookies
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID"));
-
         return http.build();
+    }
+
+    /**
+     * Defines the password encoder to be used throughout the application.
+     *
+     * @return A {@link BCryptPasswordEncoder} instance.
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

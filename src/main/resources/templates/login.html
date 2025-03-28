@@ -1,45 +1,47 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <th:block th:include="fragments/generalHeadersFragment.html :: headers">
-    </th:block>
-</head>
-<body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
-<div class="container mt-5">
-    <div class="jumbotron text-center">
-        <h4 class="display-4">Home Helper</h4>
-        <p class="lead">
-            Sign in here
-        </p>
-    </div>
-    <form th:action="@{/do_login}" method="post" th:object="${user}">
-        <!-- Made fields non-required, else correct error messages don't show -->
-        <div class="form-group">
-            <label for="InputEmail">Email address</label>
-            <input type="text" class="form-control" id="InputEmail" aria-describedby="emailHelp"
-                   placeholder="Enter email" th:field="*{email}">
-            <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
-        </div>
-        <div class="form-group">
-            <label for="InputPassword">Password</label>
-            <input type="password" class="form-control" id="InputPassword" placeholder="Enter password"
-                   th:field="*{password}">
-        </div>
-        <p>
-            Not registered? <a href="/register">Create an account</a>
-        </p>
-        <br>
-        <div class="btn-group-horizontal">
-            <button type="submit" class="btn btn-primary">Sign In</button>
-            <a th:href="@{/}" class="btn btn-danger">Cancel</a>
-        </div>
-        <br>
-        <div th:if="${loginMessage}" class="alert">
-            <p th:text="${loginMessage}"></p>
-        </div>
-    </form>
+    <head>
+        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block> /*/-->
+        <title>Sign in</title>
+    </head>
+    <body style="padding-top:70px">
 
-</div>
-</body>
+        <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
+
+        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+            <div class="container position-relative">
+                <h3 class="m-0 text-center">Sign in</h3>
+                <form method="post" th:action="@{/do_login}" th:object="${user}" class="renovation-card">
+                    <div class="w-100">
+                        <div th:if="${successMessage != null or errorMessage != null}" class="pb-2">
+                            <th:block th:insert="~{fragments/infoMessageFragment.html :: infoMessage(${successMessage})}"/>
+                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errorMessage})}"/>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="InputEmail">Email address</label>
+                            <input type="text" class="form-control" id="InputEmail" aria-describedby="emailHelp"
+                                   placeholder="Enter email" th:field="*{email}">
+                            <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="InputPassword">Password</label>
+                            <input type="password" class="form-control" id="InputPassword" placeholder="Enter password"
+                                   th:field="*{password}">
+                            <small class="form-text text-muted"><a th:href="@{/forgotten-password}">Forgot your password?</a></small>
+                        </div>
+
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${loginMessage})}"/>
+
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <p class="flex-grow-1 m-0">
+                                Not registered? <a href="/register">Create an account</a>
+                            </p>
+                            <a th:href="@{/userPage}" class="button button-secondary">Cancel</a>
+                            <button type="submit" class="button button-primary">Sign in</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </body>
 </html>

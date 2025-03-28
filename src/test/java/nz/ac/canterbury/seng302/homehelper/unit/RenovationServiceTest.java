@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -30,12 +31,16 @@ class RenovationServiceTest {
 
     private Renovation renovation;
 
+    private Room room;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
 
         renovation = new Renovation("Kitchen Renovation","Renovating the kitchen");
         renovation.setId(1L);
+        room = new Room(renovation, "Renovation Room");
+        renovation.addRoom(room);
 
         // Set up mock behavior for renovationRepository
         when(renovationRepository.findById(1L)).thenReturn(java.util.Optional.of(renovation));
@@ -43,8 +48,17 @@ class RenovationServiceTest {
 
     @Test
     void testSaveTask() {
-        Task task = new Task(renovation, "Task Name", "Description");
+        Task task = new Task(renovation, "Task Name", "Description", "image");
         renovationService.saveTask(1L, task);
         verify(renovationRepository, times(1)).save(renovation);
+    }
+
+    @Test
+    void testSaveTaskWithRoom() {
+        Task task = new Task(renovation, "Task Name", "Description", "image");
+        task.addRoom(room);
+        renovationService.saveTask(1L, task);
+        verify(renovationRepository, times(1)).save(renovation);
+
     }
 }

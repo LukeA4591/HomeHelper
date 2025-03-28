@@ -33,7 +33,22 @@
 
     <!-- --- -->
 
-    <form th:action="@{/userPage}" method="post" th:object="${user}">
+        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+            <div class="container">
+                <div class="container position-relative text-center mb-2">
+                    <h3 class="m-0">Edit User Profile</h3>
+                    <!-- button shows when screen is large -->
+                    <a th:href="@{/update-password}" class="button button-outline-primary position-absolute top-50 end-0 translate-middle-y d-none d-md-inline">
+                        Update Password
+                    </a>
+                    <!-- button shows when screen is small so it doesn't overlap with title -->
+                    <a th:href="@{/update-password}" class="button button-outline-primary mt-2 d-md-none">
+                        Update Password
+                    </a>
+                </div>
+                <form th:action="@{/userPage}" method="post" th:object="${user}" class="renovation-card">
+                    <div class="w-100">
+<!--    <form th:action="@{/userPage}" method="post" th:object="${user}">-->
 
         <div class="form-group">
             <label for="firstNameInput">First Name</label>
@@ -52,17 +67,28 @@
             <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
         </div>
 
-        <div th:if="${editError != null and #strings.trim(editError) != ''}" class="alert alert-danger mt-3" role="alert">
-            <span th:text="${editError}"></span>
-        </div>
+                        <div th:if="${editError != null and #strings.trim(editError) != ''}" class="alert alert-danger mt-3" role="alert">
+                            <span th:text="${editError}"></span>
+                        </div>
 
-        <div class="btn-group-horizontal mt-3">
-            <Button type="submit" class="button button-primary submit-button">Submit</Button>
+        <div class="d-flex justify-content-end align-items-center gap-2">
             <a th:href="@{/userPage}" class="button button-secondary">Cancel</a>
+            <button type="submit" class="button button-primary">Submit</button>
         </div>
+    </div>
     </form>
     </div>
+    </div>
+    </div>
 </body>
+</html>
+<!--        <div class="btn-group-horizontal mt-3">-->
+<!--            <Button type="submit" class="button button-primary submit-button">Submit</Button>-->
+<!--            <a th:href="@{/userPage}" class="button button-secondary">Cancel</a>-->
+<!--        </div>-->
+<!--    </form>-->
+<!--    </div>-->
+<!--</body>-->
 
 <script>
     function toggleVisibility() {

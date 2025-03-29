@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,19 +24,19 @@ public class VerificationController {
     Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
     private final UserService userService;
-    private final VerificationEmailService verificationEmailService;
+    private final VerificationTokenService verificationTokenService;
 
     @Autowired
-    public VerificationController(UserService userService, VerificationEmailService verificationEmailService) {
+    public VerificationController(UserService userService, VerificationTokenService verificationTokenService) {
         this.userService = userService;
-        this.verificationEmailService = verificationEmailService;
+        this.verificationTokenService = verificationTokenService;
     }
 
     /**
      * GETs verification code input page
      * @return verification page
      */
-    @GetMapping("/verificationPage")
+    @GetMapping("/verification")
     public String verificationPage(Model model, HttpServletRequest request) {
         logger.info("GET /verification");
 
@@ -60,21 +60,20 @@ public class VerificationController {
      * @param request the request which we get the session from to carry over the user email from register page
      * @return sign-in page if successful, otherwise stay on this page
      */
-    @PostMapping("/verificationPage")
+    @PostMapping("/verification")
     public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        logger.info("POST /verificationPage");
+        logger.info("POST /verification");
 
         HttpSession session = request.getSession(true);
         String email = session.getAttribute("userEmail").toString();
-
         User user = userService.findUserByEmail(email);
 
-        if (verificationEmailService.verifyVerificationCode(verificationCode, user)) {
+        if (verificationTokenService.verifyVerificationCode(verificationCode, user)) {
             user.setActivated(true);
             userService.saveUser(user);
 
             // Deletes token after user activation
-            verificationEmailService.deleteTokenByUser(user);
+            verificationTokenService.deleteTokenByUser(user);
 
             redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
             return "redirect:/login";

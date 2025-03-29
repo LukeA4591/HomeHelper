@@ -1,91 +1,94 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title class="form-label">Add Task</title>
-        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-       </th:block> /*/-->
-    </head>
-    <body style="padding-top:70px">
-        <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
-        <!-- Header -->
+<head>
+    <title class="form-label">Add Task</title>
+    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+   </th:block> /*/-->
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
+<!-- Header -->
 
-        <form id='taskFormCard' th:action="@{/myRenovations/{id}/newTask(id=${renovation.id})}" method="POST">
-                <div style="padding: 20px 0">
-                    <h2 style="text-align:center">Add Task</h2>
-                </div>
-                <div class="container">
-                    <!-- Name field -->
-                    <div class="row justify-content-center">
-                        <div class="col-10">  <!-- Adjust column size -->
-                            <label for="nameInput" class="form-label">Name</label>
-                            <input name="taskName" type="text" class="form-control" id="nameInput"
-                                   th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
-                        </div>
-                        <div th:if="${taskNameError != null and #strings.trim(taskNameError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                            <span th:text="${taskNameError}"></span>
-                    </div>
+<form id='taskFormCard' th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" method="POST">
+    <div style="padding: 20px 0">
+        <h2 style="text-align:center">[[${formTitle}]]</h2>
+    </div>
+    <div class="container">
+        <!-- Name field -->
+        <div class="row justify-content-center">
+            <div class="col-10">  <!-- Adjust column size -->
+                <label for="nameInput" class="form-label">Name</label>
+                <input name="taskName" type="text" class="form-control" id="nameInput"
+                       th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
+            </div>
+            <div th:if="${taskNameError != null and #strings.trim(taskNameError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskNameError}"></span>
+            </div>
+        </div>
 
-                    <!-- Description field -->
-                    <div class="row justify-content-center mt-3">
-                        <div class="col-10">
-                            <label for="descriptionInput" class="form-label">Description</label>
-                            <div class="char-counter-wrapper">
+
+        <!-- Description field -->
+        <div class="row justify-content-center mt-3">
+            <div class="col-10">
+                <label for="descriptionInput" class="form-label">Description</label>
+                <div class="char-counter-wrapper">
                                 <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5"
-                                        placeholder="Enter your Task description" data-char-max="512" >[[${taskDescription}]]</textarea>
-                                <p class="char-counter-label"></p>
-                            </div>
-                        </div>
-                        <div th:if="${taskDescriptionError != null and #strings.trim(taskDescriptionError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                            <span th:text="${taskDescriptionError}"></span>
-                    </div>
-                    <!-- Due Date field -->
-                    <div class="row justify-content-center mt-3 ">
-                        <div class="col-10 d-flex justify-content-between">
-                            <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
-                            <input type="date" id="dateInput" name="taskDueDate" >
-                        </div>
-                        <div th:if="${taskDueDateError != null and #strings.trim(taskDueDateError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                            <span th:text="${taskDueDateError}"></span>
-                    </div>
-                    <div class="row justify-content-center mt-3">
-                        <div class="col-10">
-                            <a> (Optional) Add Room here </a>
-                            <div style="padding-top: 10px">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
-                                        Select rooms
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li th:each="room : ${renovation.rooms}">
-                                            <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:id="${room.getId()}" style="margin-left: 10px">
-                                                <label class="form-check-label" th:for="'room' + ${room.getId()}">
+                                          placeholder="Enter your Task description" data-char-max="512">[[${taskDescription}]]</textarea>
+                    <p class="char-counter-label"></p>
+                </div>
+            </div>
+            <div th:if="${taskDescriptionError != null and #strings.trim(taskDescriptionError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskDescriptionError}"></span>
+            </div>
+        </div>
+
+
+        <!-- Due Date field -->
+        <div class="row justify-content-center mt-3 ">
+            <div class="col-10 d-flex justify-content-between">
+                <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
+                <input type="date" id="dateInput" name="taskDueDate" th:value="${taskDueDate}">
+            </div>
+            <div th:if="${taskDueDateError != null and #strings.trim(taskDueDateError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
+                <span th:text="${taskDueDateError}"></span>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mt-3">
+            <div class="col-10">
+                <a> (Optional) Add Room here </a>
+                <div style="padding-top: 10px">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
+                            Select rooms
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li th:each="room : ${renovation.rooms}">
+                                <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:checked="${isNewTask} ? false : ${task.rooms.contains(room)}"
+                                       th:id="${room.getId()}" style="margin-left: 10px">
+                                <label class="form-check-label" th:for="'room' + ${room.getId()}">
                                                     <span th:text="${room.getName()}">
                                                         Room Name
                                                     </span>
-                                                </label>
-                                            </input>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-
-                        </div>
+                                </label>
+                                </input>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-                <!-- Form footer -->
-                <div class="row justify-content-center mt-5">
-                    <div class="col-10 d-flex justify-content-between">
-                        <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" type="button" class="button button-secondary mx-2">Cancel</a>
-                        <button id="submitButton" type="submit" class="button button-primary submit-button mx-2" autofocus>Create</button>
-                    </div>
-                </div>
-            </form>
 
-    </body>
-    <script th:src="@{/javascript/charCounter.js}">
+            </div>
+        </div>
+    </div>
+    <!-- Form footer -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-10 d-flex justify-content-between">
+            <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" type="button" class="button button-secondary mx-2">Cancel</a>
+            <button id="submitButton" type="submit" class="button button-primary submit-button mx-2" autofocus>[[${buttonName}]]</button>
+        </div>
+    </div>
+</form>
 
-    </script>
-
-
-
+</body>
+<script th:src="@{/javascript/charCounter.js}"></script>
 </html>

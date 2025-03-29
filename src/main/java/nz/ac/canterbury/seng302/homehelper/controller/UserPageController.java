@@ -4,6 +4,7 @@ import java.security.Principal;
 import java.sql.SQLException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -34,23 +35,11 @@ public class UserPageController {
     }
 
     /**
-     * Reformats date to a more readable form
-     * @param date          Date string in form YYYY-MM-DD
-     * @return              Date string in form DD/MM/YYYY
-     */
-    public String formatDate(String date) {
-        String[] dateArray = date.split("-");
-        return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
-    }
-
-    /**
-     * GETs initial user page
-     * @return user page
+     * GET user profile page
      */
     @GetMapping("/userPage")
     public String userPage(Model model) {
         logger.info("GET /userPage");
-        model.addAttribute("activeLink", "userPage");
         return "userPage";
     }
 

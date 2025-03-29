@@ -1,68 +1,106 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import java.util.Map;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
-
 @SpringBootTest
+@ExtendWith(MockitoExtension.class)
 public class EmailServiceIntegrationTests {
 
     @MockBean
-    private JavaMailSender mailSender;
-
-    @MockBean
-    private SpringTemplateEngine templateEngine;
+    private JavaMailSender mailSender; // prevent actual email sending
 
     @Autowired
     private EmailService emailService;
 
-    private String emailTemplate;
-    private String to;
-    private String subject;
-    private Map<String, Object> model;
-    private String emailHtml;
+    @Captor
+    private ArgumentCaptor<MimeMessage> messageCaptor;
+
+    private User testUser;
+    private ForgottenPasswordToken testForgottenPasswordToken;
+    private VerificationToken testVerificationToken;
 
     @BeforeEach
-    void setupParams() {
-        emailTemplate = "emailTemplate";
-        to = "jane@doe.com";
-        subject = "subject";
-        model = Map.of("name", "John Doe");
-        emailHtml = "<html><body><h1>Subject</h1></body></html>";
+    void setup() {
+        testUser = new User("John", "Smith", "john.smith@gmail.com", "password", "password");
+        testForgottenPasswordToken = new ForgottenPasswordToken(testUser, LocalDateTime.now().plusMinutes(10));
+        testVerificationToken = new VerificationToken("123456", testUser, LocalDateTime.now().plusMinutes(10));
+        testForgottenPasswordToken.setId(UUID.randomUUID());
 
-        MimeMessage mimeMessage = mock(MimeMessage.class);
-        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        when(templateEngine.process(eq(emailTemplate), any(Context.class)))
-                .thenReturn(emailHtml);
+        when(mailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+
+        // inject the "from" email address into the EmailService using reflection
+        ReflectionTestUtils.setField(emailService, "fromEmail", "test@example.com");
     }
 
     @Test
-    public void genericEmailAttemptsToSend_validToAndFromCredentials_emailSendsWithCorrectParameters() throws MessagingException {
-        emailService.sendHtmlTemplateEmail(emailTemplate, to, subject, model);
+    void testSendResetPasswordMail_whenSent_hasCorrectSubjectAndContainsForgottenPasswordToken() throws Exception {
+        emailService.sendResetPasswordMail(testUser, testForgottenPasswordToken).join();
+        verify(mailSender, times(1)).send(messageCaptor.capture());
 
-        ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
-        verify(templateEngine).process(eq(emailTemplate), contextCaptor.capture());
-        Context capturedContext = contextCaptor.getValue();
-
-
-        assertEquals("John Doe", capturedContext.getVariable("name"));
-
-        verify(mailSender, times(1)).send(any(MimeMessage.class));
+        MimeMessage message = messageCaptor.getValue();
+        String content = extractEmailContentManually(message);
+        assertEquals("HomeHelper Forgotten Password", message.getSubject());
+        assertTrue(content.contains(testForgottenPasswordToken.getId().toString()));
     }
 
+    @Test
+    void testSendRegistrationVerificationMail_whenSent_hasCorrectSubjectAndContainsVerificationToken() throws Exception {
+        emailService.sendRegistrationVerificationMail(testUser, testVerificationToken).join();
+        verify(mailSender, times(1)).send(messageCaptor.capture());
 
+        MimeMessage message = messageCaptor.getValue();
+        assertEquals("HomeHelper Verification Code", message.getSubject());
+        String content = extractEmailContentManually(message);
+        assertTrue(content.contains(testVerificationToken.getToken()));
+    }
+
+    @Test
+    void testSendPasswordUpdateMail_generatesCorrectContent() throws MessagingException {
+        emailService.sendPasswordUpdatedMail(testUser).join();
+        verify(mailSender, times(1)).send(messageCaptor.capture());
+
+        MimeMessage message = messageCaptor.getValue();
+        assertEquals("HomeHelper Password Updated", message.getSubject());
+    }
+
+    /* Generated by Claude AI - used to extract HTML from the MimeMessage */
+    private String extractEmailContentManually(MimeMessage message) throws Exception {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        message.writeTo(outputStream);
+
+        String rawMessage = outputStream.toString(StandardCharsets.UTF_8);
+        Pattern htmlPattern = Pattern.compile("(Content-Type: text/html;[\\s\\S]*?)\r\n\r\n([\\s\\S]*?)\r\n--");
+        Matcher matcher = htmlPattern.matcher(rawMessage);
+        if (matcher.find()) {
+            return matcher.group(2).trim();
+        }
+        return rawMessage;
+    }
 }

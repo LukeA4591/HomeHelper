@@ -91,4 +91,8 @@ public class Room {
                 ", renovation=" + renovation.getId() +
                 '}';
     }
+
+    public void setId(long l) {
+        this.id = l;
+    }
 }

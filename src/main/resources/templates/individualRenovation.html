@@ -73,7 +73,7 @@
             </div>
         </div>
 
-        <div th:insert="fragments/paginationFragment.html :: paginationbar(taskList=${taskList})" class="mt-4"></div>
+        <div th:if="${totalPages > 1}" th:insert="~{fragments/paginationFragment.html :: paginationbar(taskList=${taskList})}" class="mt-4"></div>
 
         <div class="modal fade" tabindex="-1" aria-labelledby="taskIconModalLabel" aria-hidden="true" id="iconModal">
             <div class="modal-dialog modal-dialog-centered modal-sm">

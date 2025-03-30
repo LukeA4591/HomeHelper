@@ -315,7 +315,7 @@ public class UserServiceTests {
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
                     .thenReturn("");
-
+            when(userRepository.findByEmail(any())).thenReturn(List.of(user));
             when(userService.verifyPassword(any(),any())).thenReturn(false);
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getMessage());

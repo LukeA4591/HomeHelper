@@ -51,7 +51,7 @@ public class UserService {
      * @throws InvalidKeySpecException thrown due to a hashing issue
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public User addUser(User user) throws IllegalArgumentException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
         String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());

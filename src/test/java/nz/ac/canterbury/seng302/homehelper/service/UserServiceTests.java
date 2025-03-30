@@ -15,9 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -286,5 +286,54 @@ public class UserServiceTests {
 
     /*Test validateUserForSignIn */
 
-    
+    @Test
+    void validateUserForSignIn_EmailFormatIncorrect_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.validateUserForSignIn(user));
+            assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getMessage());
+        }
+    }
+
+    @Test
+    void validateUserForSignIn_EmailDoesNotExist_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
+                    .thenReturn(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.validateUserForSignIn(user));
+            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getMessage());
+        }
+    }
+
+    @Test
+    void validateUserForSignIn_PasswordStrengthIncorrect_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
+                    .thenReturn("");
+
+            when(userService.verifyPassword(any(),any())).thenReturn(false);
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.validateUserForSignIn(user));
+            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getMessage());
+        }
+    }
+
+    @Test
+    void validateUserForSignIn_LoginValid() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
+                    .thenReturn("");
+            when(userRepository.findByEmail(any())).thenReturn(List.of(user));
+            when(userService.verifyPassword(any(),any())).thenReturn(true);
+            assertDoesNotThrow( () -> userService.validateUserForSignIn(user));
+        }
+    }
+
+    /* Tests for updateUser */
 }

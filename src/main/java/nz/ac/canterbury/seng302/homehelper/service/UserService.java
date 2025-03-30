@@ -89,10 +89,8 @@ public class UserService {
      * Validates that the user is able to be logged in
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws InvalidKeySpecException thrown due to a hashing issue
-     * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public void validateUserForSignIn(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public void validateUserForSignIn(User user) throws IllegalArgumentException{
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {

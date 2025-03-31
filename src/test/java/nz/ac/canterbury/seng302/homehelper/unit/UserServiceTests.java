@@ -1,9 +1,12 @@
-package nz.ac.canterbury.seng302.homehelper.service;
+package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -320,6 +323,21 @@ public class UserServiceTests {
             assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getMessage());
         }
     }
+    @Test
+    void validateUserForSignIn_UserNotActivated_ThrowsUserValidationException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
+                    .thenReturn(UserValidation.USER_NOT_ACTIVATED);
+            when(userRepository.findByEmail(any())).thenReturn(List.of(user));
+            when(userService.verifyPassword(any(),any())).thenReturn(true);
+            UserValidationException exception = assertThrows(UserValidationException.class, () -> userService.validateUserForSignIn(user));
+            assertEquals(UserValidation.USER_NOT_ACTIVATED, exception.getMessage());
+        }
+    }
 
     @Test
     void validateUserForSignIn_LoginValid() {
@@ -327,6 +345,8 @@ public class UserServiceTests {
             mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
                     .thenReturn("");
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
             when(userService.verifyPassword(any(),any())).thenReturn(true);

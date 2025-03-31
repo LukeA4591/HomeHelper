@@ -82,7 +82,7 @@ public class RegisterController {
         } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException | MessagingException e) {
+        } catch ( MessagingException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
         }

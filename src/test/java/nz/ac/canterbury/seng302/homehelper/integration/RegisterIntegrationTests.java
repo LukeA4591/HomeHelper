@@ -147,20 +147,6 @@ public class RegisterIntegrationTests {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidNamesEmpty")
-    void testSubmitRegisterForm_WhenLastNameIsEmpty_ThenShowRegisterWithError(String input) throws Exception {
-        mockMvc.perform(post("/register")
-                        .with(csrf())
-                        .param("fname", "John")
-                        .param("lname", input))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", "Last" + UserValidation.NAME_EMPTY));
-        verify(userRepository, never()).save(any());
-        verify(verificationTokenRepository, never()).save(any());
-        verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {
             "",
             "    ",

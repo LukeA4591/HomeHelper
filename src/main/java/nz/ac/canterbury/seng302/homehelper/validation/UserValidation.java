@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,7 +46,7 @@ public class UserValidation {
         if (name.length() > NAME_MAX_LENGTH) {
             return position + NAME_TOO_LONG;
         }
-        if (name.isEmpty()) {
+        if (name.isEmpty() && position.equals("First")) {
             return position + NAME_EMPTY;
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
@@ -66,7 +67,8 @@ public class UserValidation {
      */
     public static String validateEmailFormat(String email) {
         Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9-]+(\\.[A-Z0-9-]+)*\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = regex.matcher(email);
+        Matcher matcher = regex.
+                matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
         }

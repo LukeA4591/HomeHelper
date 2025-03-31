@@ -59,7 +59,7 @@ public class UserService {
      * @throws InvalidKeySpecException thrown due to a hashing issue
      * @throws NoSuchAlgorithmException thrown due to a hashing issue
      */
-    public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
+    public User addUser(User user) throws IllegalArgumentException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
         if (!fNameCheck.isEmpty()) {
             throw new IllegalArgumentException(fNameCheck);
@@ -181,7 +181,7 @@ public class UserService {
      * @return the user that has been found in the database
      */
     public User findUserById(long id) {
-        List<User> users =  userRepository.findById(id);
+        List<User> users =  userRepository.findUserById(id);
         return users.isEmpty() ? null : users.get(0);
     }
 

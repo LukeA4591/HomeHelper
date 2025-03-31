@@ -105,22 +105,11 @@ public class RenovationController {
 
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
-                                @RequestParam(name = "page", defaultValue = "1") int pageNum,
-                                @RequestParam(name = "pageHeight", defaultValue = "1") int pageHeight,
+                                @RequestParam(name = "page", defaultValue = "0") int page,
                                 Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        logger.info(String.valueOf((pageHeight)));
-        // Pagination
-        pageNum -= 1;
-        int tasks_per_page = 2;
-        Pageable page = PageRequest.of(pageNum, tasks_per_page);
-        Page<Task> taskList = renovationService.getTaskList(id, page);
-        logger.info(String.valueOf(taskList));
-        model.addAttribute("taskList", taskList);
-        model.addAttribute("totalPages", taskList.getTotalPages());
-
         model.addAttribute("renovation", renovation);
         model.addAttribute("renovationName", renovation.getName());
         model.addAttribute("renovationDescription", renovation.getDescription());
@@ -129,9 +118,26 @@ public class RenovationController {
         roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
         model.addAttribute("roomNames", roomNames);
         model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
-        model.addAttribute("tasks", renovation.getTasks());
+        model.addAttribute("page", page);
+        model.addAttribute("tasks", List.of()); // todo fix this
 
         return "individualRenovation";
+    }
+
+    @GetMapping("/myRenovations/{id}/tasks")
+    public String getRenovationTasks(@PathVariable(name = "id") long id,
+                                     @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "10") int size,
+                                     Model model) {
+        Renovation renovation = renovationService.getRenovation(id).orElseThrow();
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Task> tasks = renovationService.getTaskList(id, pageable);
+        logger.info("got page " + page);
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("page", page);
+        model.addAttribute("numberOfPages", tasks.getTotalPages());
+        model.addAttribute("renovation", renovation);
+        return "fragments/renovationTasksFragment :: tasksContainer";
     }
 
     @PostMapping("/myRenovations/{id}")

@@ -1,0 +1,80 @@
+<!-- Reference: https://stackoverflow.com/questions/18490820/spring-thymeleaf-how-to-implement-pagination-for-a-list -->
+<!-- Heavily copied from this post: https://stackoverflow.com/a/79315007 -->
+<div th:fragment="paginationbar(renovation, page, numberOfPages, hasNextPage, hasPreviousPage)">
+    <nav>
+        <ul class="pagination justify-content-center">
+            <!-- Previous -->
+            <li class="page-item" th:classappend="${page > numberOfPages} ? '' : 'disabled'">
+                <span th:if="${not hasPreviousPage}" class="page-link">«</span>
+                <a th:if="${hasPreviousPage}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+${page == 1 ? '' : '?page='+${page}}}" class="page-link">« Prev</a>
+            </li>
+<!--            &lt;!&ndash; Previous &ndash;&gt;-->
+<!--            <li class="page-item" th:classappend="${taskList.hasPrevious()} ? '' : 'disabled'">-->
+<!--                <span th:if="${not taskList.hasPrevious()}" class="page-link">«</span>-->
+<!--                <a th:if="${taskList.hasPrevious()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.number}}" class="page-link">« Prev</a>-->
+<!--            </li>-->
+
+<!--            &lt;!&ndash; First &ndash;&gt;-->
+<!--            <li class="page-item" th:classappend="${taskList.isFirst()} ? 'disabled' : ''" th:if="${taskList.number > 2}">-->
+<!--                <span th:if="${taskList.isFirst()}" class="page-link">1</span>-->
+<!--                <a th:if="${not taskList.isFirst()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page=1'}" class="page-link">1</a>-->
+<!--            </li>-->
+
+<!--            &lt;!&ndash; ... &ndash;&gt;-->
+<!--            <li th:if="${taskList.number > 3}" class="page-item disabled">-->
+<!--                <span class="page-link">...</span>-->
+<!--            </li>-->
+
+<!--            &lt;!&ndash; Current &ndash;&gt;-->
+<!--            <li th:each="i : ${#numbers.sequence(T(java.lang.Math).max(1, taskList.number - 1), T(java.lang.Math).min(taskList.totalPages, taskList.number + 3))}" th:classappend="${taskList.number == i - 1} ? 'active' : ''">-->
+<!--                <span th:if="${taskList.number == i - 1}" class="page-link">[[${i}]]</span>-->
+<!--                <a th:if="${taskList.number != i - 1}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${i}}" class="page-link">[[${i}]]</a>-->
+<!--            </li>-->
+
+<!--            &lt;!&ndash; ... &ndash;&gt;-->
+<!--            <li th:if="${taskList.number < taskList.totalPages - 4}" class="page-item disabled">-->
+<!--                <span class="page-link">...</span>-->
+<!--            </li>-->
+
+<!--            &lt;!&ndash; Last &ndash;&gt;-->
+<!--            <li class="page-item" th:classappend="${taskList.isLast()} ? 'disabled' : ''" th:if="${taskList.number < taskList.totalPages - 3}">-->
+<!--                <span th:if="${taskList.isLast()}" class="page-link">[[${taskList.totalPages}]]</span>-->
+<!--                <a th:if="${not taskList.isLast()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.totalPages}}" class="page-link">[[${taskList.totalPages}]]</a>-->
+<!--            </li>-->
+
+            <!-- Next -->
+<!--            <li class="page-item" th:classappend="${page < (numberOfPages - 1)} ? '' : 'disabled'">-->
+<!--                <span th:if="${not taskList.hasNext()}" class="page-link">»</span>-->
+<!--                <a th:if="${taskList.hasNext()}" th:href="@{${'/myRenovations/'}+${renovation.getId()}+'?page='+${taskList.number + 2}}" class="page-link">Next »</a>-->
+<!--            </li>-->
+
+        </ul>
+
+        <!-- Page Input -->
+<!--        <form id="pageForm" method="get"-->
+<!--              class="d-flex justify-content-center mt-2" style="gap: 0.5rem;"-->
+<!--              onsubmit="return goToPage()">-->
+<!--            <input type="text" id="pageInput" name="page" required-->
+<!--                   class="form-control" style="width: 80px;"-->
+<!--                   th:value="${taskList.number + 1}" placeholder="Page #"-->
+<!--                   oninput="this.setCustomValidity('')">-->
+<!--            <span class="align-self-center">of <span th:text="${taskList.totalPages}">1</span></span>-->
+<!--            <button type="submit" class="btn btn-primary btn-sm">Go</button>-->
+<!--        </form>-->
+<!--        <script th:inline="javascript">-->
+<!--            function goToPage() {-->
+<!--                const input = document.getElementById('pageInput');-->
+<!--                const value = input.value.trim();-->
+<!--                const page = parseInt(value, 10);-->
+<!--                const totalPages = [[${taskList.totalPages}]];-->
+<!--                input.setCustomValidity('');-->
+<!--                if (page < 1 || page > totalPages || isNaN(page)) {-->
+<!--                    input.setCustomValidity(`The page number is outside the range of available pages.`);-->
+<!--                    input.reportValidity();-->
+<!--                    return false;-->
+<!--                }-->
+<!--                return true;-->
+<!--            }-->
+<!--        </script>-->
+    </nav>
+</div>

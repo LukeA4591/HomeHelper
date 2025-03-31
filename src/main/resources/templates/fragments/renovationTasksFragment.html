@@ -1,0 +1,41 @@
+<th:block th:fragment="tasksContainer(renovation, tasks, page, numberOfPages)">
+    <div th:if="${tasks.empty}">
+        <p style="font-size: 20px">No tasks have been made yet.</p>
+    </div>
+    <div th:each="task : ${tasks}" class="task-card">
+        <div class="task-content">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="image-wrap">
+                        <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="margin-bottom: 7px; margin-right: 3px">
+                        <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#iconModal" th:data-icon = "${task.iconFileName}" th:data-task-id = "${task.id}">
+                            +
+                        </button>
+                    </div>
+                    <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
+                </div>
+                <div th:if="${task.dueDate != null}">
+                    <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
+                </div>
+            </div>
+            <p class="task-description"><span th:text="${task.description}">Task Description</span></p>
+            <div class="task-rooms">
+                <span th:each="room: ${task.rooms}" class="room-badge"><span th:text="${room.name}">Room Name</span></span>
+            </div>
+        </div>
+        <div class="task-actions">
+<!--            todo fix this cause we don't pass renovation here-->
+            <!--th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}" -->
+            <a class="button button-transparent-primary">
+                Edit
+            </a>
+        </div>
+    </div>
+    <div th:if="${numberOfPages > 0}" class="mt-4" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},
+                                                                                                                   page=${page},
+                                                                                                                   numberOfPages=${numberOfPages},
+                                                                                                                   hasNextPage=${(page + 1) < numberOfPages},
+                                                                                                                   hasPreviousPage=${page > 0}
+                                                                                                      )}">
+    </div>
+</th:block>

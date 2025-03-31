@@ -40,40 +40,8 @@
                 <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
             </div>
             <div class="d-flex flex-column gap-2 mt-3">
-                <div th:if="${tasks.empty}">
-                    <p style="font-size: 20px">No tasks have been made yet.</p>
+                <div id="tasks-container"></div>
             </div>
-
-            <div th:each="task : ${taskList}" class="task-card">
-                <div class="task-content">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center">
-                            <div class="image-wrap">
-                                <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="margin-bottom: 7px; margin-right: 3px">
-                                <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#iconModal" th:data-icon = "${task.iconFileName}" th:data-task-id = "${task.id}">
-                                    +
-                                </button>
-                            </div>
-                            <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
-                        </div>
-                        <div th:if="${task.dueDate != null}">
-                            <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
-                        </div>
-                    </div>
-                    <p class="task-description"><span th:text="${task.description}">Task Description</span></p>
-                    <div class="task-rooms">
-                        <span th:each="room: ${task.rooms}" class="room-badge"><span th:text="${room.name}">Room Name</span></span>
-                    </div>
-                </div>
-                <div class="task-actions">
-                    <a class="button button-transparent-primary" th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
-                        Edit
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div th:if="${totalPages > 1}" th:insert="~{fragments/paginationFragment.html :: paginationbar(taskList=${taskList})}" class="mt-4"></div>
 
         <div class="modal fade" tabindex="-1" aria-labelledby="taskIconModalLabel" aria-hidden="true" id="iconModal">
             <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -151,16 +119,22 @@
             </div>
         </div>
         </div>
-        <form id="pageHeightForm" method="get" onsubmit="return false;">
-            <input type="hidden" name="pageHeight" value="">
-        </form>
-        <script>
-            //document.getElementById("pageHeightForm").addEventListener("submit", function (event) {event.preventDefault();})
+        <script th:inline="javascript">
             document.addEventListener("DOMContentLoaded", function() {
-                let pageHeight = window.innerHeight;
-                document.querySelector('input[name="pageHeight"]').value = pageHeight;
-                document.getElementById('pageHeightForm').requestSubmit();
-            });
+                const id = /*[[${renovation.id}]]*/ 0;
+                const page = /*[[${page}]]*/ "0";
+                const screenHeight = window.innerHeight
+                const itemsToShow = Math.max(1, Math.floor((screenHeight - 400) / 150))
+                const tasksContainer = document.getElementById("tasks-container")
+                console.log(`screenHeight ${screenHeight}`)
+                console.log(`itemsToShow ${itemsToShow}`)
+                fetch(`/myRenovations/${id}/tasks?page=${page}&size=${itemsToShow}`)
+                    .then(response => response.text())
+                    .then(html => tasksContainer.innerHTML = html)
+                    .catch(error => {
+                        console.error("Error fetching tasks:", error);
+                    });
+                });
         </script>
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>

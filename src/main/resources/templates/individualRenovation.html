@@ -48,12 +48,12 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center">
                             <div class="image-wrap">
-                                <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="margin-bottom: 7px; margin-right: 3px">
+                                <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="width: calc(2vw + 5px); height: auto; max-width: 40px; margin-bottom: 7px; margin-right: 3px">
                                 <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#iconModal" th:data-icon = "${task.iconFileName}" th:data-task-id = "${task.id}">
                                     +
                                 </button>
                             </div>
-                            <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
+                            <h1 class="task-title" style="font-size: clamp(1rem, 2vw, 1.5rem); line-height: 1;"><span th:text="${task.name}">Task Name</span></h1>
                         </div>
                         <div th:if="${task.dueDate != null}">
                             <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>

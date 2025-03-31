@@ -1,9 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 
@@ -21,6 +25,25 @@ public interface UserRepository extends CrudRepository<User, String> {
      */
     @Query("SELECT u FROM RENOVATION_USER u WHERE u.email = :email")
     List<User> findByEmail(String email);
+
+    /**
+     * Get profile image of the given user
+     * @param email     User's email
+     * @return          File path of user's profile image
+     */
+    @Query
+    ("SELECT u.image FROM RENOVATION_USER u WHERE u.email = :email")
+    List<String> getUserImage(String email);
+
+    /**
+     * Update the file path to the user's profile picture
+     * @param image         New file path to save
+     * @param id            ID to find user by
+     */
+    @Transactional
+    @Modifying
+    @Query("update RENOVATION_USER u set u.image = ?1 where u.id = ?2")
+    void setUserImage(String image, String id);
 
     @Query("SELECT u from RENOVATION_USER  u WHERE u.id = :id")
     List<User> findUserById(long id);

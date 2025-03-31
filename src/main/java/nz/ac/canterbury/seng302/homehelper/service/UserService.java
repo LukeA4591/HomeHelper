@@ -11,7 +11,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
@@ -252,4 +256,29 @@ public class UserService {
     public boolean verifyPassword(String password, String hashedPassword) {
         return passwordEncoder.matches(password, hashedPassword);
     }
+
+
+    /**
+     * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
+     * @param file                  File to save
+     * @param fileNameAndPath       File path to save to
+     * @param id                    User's ID number
+     * @return                      Boolean success or failure
+     * @throws IOException          Something went wrong
+     */
+    public boolean saveFile(MultipartFile file, Path fileNameAndPath, String id) throws IOException {
+        try {
+            // Save file to directory; automatically overwrites old file if it exists
+            Files.write(fileNameAndPath, file.getBytes());
+
+            // Save filepath in DB
+            String path = fileNameAndPath.toString().substring(7);
+            userRepository.setUserImage(path, id);
+        } catch (Exception e) {
+            // Something went wrong updating DB
+            return false;
+        }
+        return true;
+    }
+
 }

@@ -21,9 +21,24 @@
         </div>
 
         <!-- Auth Buttons -->
-        <div class="d-flex gap-2">
-            <a th:href="@{/login}" class="button button-primary ">Sign In</a>
-            <a th:href="@{/register}" class="button button-white">Register</a>
+        <div class="navbar-brand d-flex align-items-center">
+            <div th:switch="${isAuthenticated}">
+                <div th:case="false">
+                    <!-- Displays when user is logged out -->
+                    <a th:href="@{/login}" class="button button-primary">Sign In</a>
+                    <a th:href="@{/register}" class="button button-white">Register</a>
+                </div>
+                <div th:case="true" class="ms-2 fs-4 fw-bold text-white">
+                    <!-- Displays when user is logged in -->
+                    <span th:text="${user.fname}"></span> 
+                    <span th:text="${user.lname}"></span> &nbsp;
+                    <a th:href="@{/userPage}" style="text-decoration:none">
+                        <img th:src="@{${'/' + user.image}}" width="40" height="40"
+                             class="d-inline-block align-top" style="border-radius: 50%"
+                             alt="User Icon" onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';">
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </nav>

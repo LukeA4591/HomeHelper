@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -207,7 +208,7 @@ public class FileUploadValidationTests {
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "1";
         String result = ImageValidation.createFilePath(file, id).toString();
-        assertEquals("static/images/1.png", result);
+        assertEquals("static" + File.separator + "images" + File.separator + "1.png", result);
     }
 
     /**
@@ -220,7 +221,8 @@ public class FileUploadValidationTests {
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
         String id = "2";
         String result = ImageValidation.createFilePath(file, id).toString();
-        assertEquals("static/images/2.jpeg", result);
+        assertEquals("static" + File.separator + "images" + File.separator + "2.jpeg", result);
+
     }
 
 }

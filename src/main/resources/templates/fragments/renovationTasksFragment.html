@@ -24,9 +24,7 @@
             </div>
         </div>
         <div class="task-actions">
-<!--            todo fix this cause we don't pass renovation here-->
-            <!--th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}" -->
-            <a class="button button-transparent-primary">
+            <a class="button button-transparent-primary" th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}" >
                 Edit
             </a>
         </div>

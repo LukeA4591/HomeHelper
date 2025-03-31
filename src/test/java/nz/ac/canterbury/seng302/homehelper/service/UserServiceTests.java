@@ -7,14 +7,11 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -436,5 +433,30 @@ public class UserServiceTests {
 
             verify(userRepository, times(1)).save(user);
         }
+    }
+
+    /* Test findUserByEmail */
+    @Test
+    void findUserByEmail_UserDoesNotExist_ReturnsNull() {
+        when(userRepository.findByEmail(any())).thenReturn(new ArrayList<>());
+        assertNull(userService.findUserByEmail("email@email.com"));
+    }
+
+    @Test
+    void findUserByEmail_UserExists_ReturnsUser() {
+        when(userRepository.findByEmail(any())).thenReturn(List.of(user));
+        assertEquals(user.getId(), userService.findUserByEmail("email@email.com").getId());
+    }
+    /* Test findUserById */
+    @Test
+    void findUserById_UserDoesNotExist_ReturnsNull() {
+        when(userRepository.findUserById(anyLong())).thenReturn(new ArrayList<>());
+        assertNull(userService.findUserById(1));
+    }
+
+    @Test
+    void findUserById_UserExists_ReturnsUser() {
+        when(userRepository.findUserById(anyLong())).thenReturn(List.of(user));
+        assertEquals(user.getId(), userService.findUserById(1).getId());
     }
 }

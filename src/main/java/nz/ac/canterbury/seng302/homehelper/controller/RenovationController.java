@@ -314,12 +314,13 @@ public class RenovationController {
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
-            model.addAttribute("taskNameError", e.getNameErrorMessage());
-            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
-            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            if (!e.getNameErrorMessage().isEmpty())
+                model.addAttribute("taskNameError", e.getNameErrorMessage());
+            if (!e.getDescriptionErrorMessage().isEmpty())
+                model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            if (!e.getDueDateErrorMessage().isEmpty())
+                model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
-            model.addAttribute("formTitle", "Add Task");
-            model.addAttribute("buttonName", "Create");
             return "taskForm";
         }
 
@@ -373,10 +374,7 @@ public class RenovationController {
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription",task.getDescription().trim());
         model.addAttribute("taskDueDate", task.getDueDate());
-
         model.addAttribute("isNewTask", false);
-        model.addAttribute("formTitle", "Edit Task");
-        model.addAttribute("buttonName", "Submit");
         return "taskForm";
     }
 
@@ -424,12 +422,13 @@ public class RenovationController {
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
-            model.addAttribute("taskNameError", e.getNameErrorMessage());
-            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
-            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            if (!e.getNameErrorMessage().isEmpty())
+                model.addAttribute("taskNameError", e.getNameErrorMessage());
+            if (!e.getDescriptionErrorMessage().isEmpty())
+                model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            if (!e.getDueDateErrorMessage().isEmpty())
+                model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
-            model.addAttribute("formTitle", "Add Task");
-            model.addAttribute("buttonName", "Create");
             return "taskForm";
         }
     }

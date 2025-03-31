@@ -8,88 +8,69 @@
     </head>
     <body style="padding-top:70px">
         <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
-        <!-- Header -->
 
-<form id='taskFormCard' th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" method="POST">
-    <div style="padding: 20px 0">
-        <h2 style="text-align:center">[[${formTitle}]]</h2>
-    </div>
-    <div class="container">
-        <!-- Name field -->
-        <div class="row justify-content-center">
-            <div class="col-10">  <!-- Adjust column size -->
-                <label for="nameInput" class="form-label">Name</label>
-                <input name="taskName" type="text" class="form-control" id="nameInput"
-                       th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
-            </div>
-            <div th:if="${taskNameError != null and #strings.trim(taskNameError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                <span th:text="${taskNameError}"></span>
-            </div>
-        </div>
+        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+            <div class="container position-relative">
+                <h3 class="m-0 text-center" th:text="${isNewTask ? 'Add Task' : 'Edit Task'}">Sign in</h3>
+                <form method="post" th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" th:object="${user}" class="renovation-card">
+                    <div class="w-100">
+                        <div class="form-group mb-3">
+                            <label for="nameInput" class="form-label">Name</label>
+                            <input name="taskName" type="text" class="form-control" id="nameInput" th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
+                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskNameError})}"/>
+                        </div>
 
+                        <div class="form-group mb-3">
+                            <label for="descriptionInput" class="form-label">Description</label>
+                            <div class="char-counter-wrapper">
+                                <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your Task description" data-char-max="512" th:text="${taskDescription}"></textarea>
+                                <div class="d-flex">
+                                    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDescriptionError})}"/>
+                                    <p class="char-counter-label ms-auto"></p>
+                                </div>
+                            </div>
+                        </div>
 
-        <!-- Description field -->
-        <div class="row justify-content-center mt-3">
-            <div class="col-10">
-                <label for="descriptionInput" class="form-label">Description</label>
-                <div class="char-counter-wrapper">
-                                <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5"
-                                          placeholder="Enter your Task description" data-char-max="512">[[${taskDescription}]]</textarea>
-                    <p class="char-counter-label"></p>
-                </div>
-            </div>
-            <div th:if="${taskDescriptionError != null and #strings.trim(taskDescriptionError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                <span th:text="${taskDescriptionError}"></span>
-            </div>
-        </div>
+                        <div class="form-group mb-3">
+                            <label for="dateInput" class="form-label">Select Date: </label>
+                            <input type="date" id="dateInput" name="taskDueDate" class="form-control" th:value="${taskDueDate}">
+                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
+                        </div>
 
+                        <div class="form-group mb-3">
+                            <div class="col-10">
+                                <a>Add Rooms</a>
+                                <div style="padding-top: 10px">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
+                                            Select rooms
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li th:each="room : ${renovation.rooms}">
+                                                <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:checked="${isNewTask} ? false : ${task.rooms.contains(room)}"
+                                                       th:id="${room.getId()}" style="margin-left: 10px">
+                                                    <label class="form-check-label" th:for="'room' + ${room.getId()}">
+                                                        <span th:text="${room.getName()}">
+                                                            Room Name
+                                                        </span>
+                                                    </label>
+                                                </input>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-        <!-- Due Date field -->
-        <div class="row justify-content-center mt-3 ">
-            <div class="col-10 d-flex justify-content-between">
-                <label for= "dateInput" class="form-label">(Optional) Select Date: </label>
-                <input type="date" id="dateInput" name="taskDueDate" th:value="${taskDueDate}">
-            </div>
-            <div th:if="${taskDueDateError != null and #strings.trim(taskDueDateError) != ''}" class="alert alert-danger mt-3 col-10" role="alert">
-                <span th:text="${taskDueDateError}"></span>
-            </div>
-        </div>
-
-        <div class="row justify-content-center mt-3">
-            <div class="col-10">
-                <a> (Optional) Add Room here </a>
-                <div style="padding-top: 10px">
-                    <div class="dropdown">
-                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
-                            Select rooms
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li th:each="room : ${renovation.rooms}">
-                                <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:checked="${isNewTask} ? false : ${task.rooms.contains(room)}"
-                                       th:id="${room.getId()}" style="margin-left: 10px">
-                                <label class="form-check-label" th:for="'room' + ${room.getId()}">
-                                                    <span th:text="${room.getName()}">
-                                                        Room Name
-                                                    </span>
-                                </label>
-                                </input>
-                            </li>
-                        </ul>
+                        <div class="d-flex justify-content-end align-items-center gap-2">
+                            <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" class="button button-secondary">Cancel</a>
+                            <button id="submitButton" type="submit" class="button button-primary submit-button" autofocus th:text="${isNewTask ? 'Create' : 'Submit'}"></button>
+                        </div>
                     </div>
-                </div>
-
+                </form>
             </div>
         </div>
-    </div>
-    <!-- Form footer -->
-    <div class="row justify-content-center mt-5">
-        <div class="col-10 d-flex justify-content-between">
-            <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" type="button" class="button button-secondary mx-2">Cancel</a>
-            <button id="submitButton" type="submit" class="button button-primary submit-button mx-2" autofocus>[[${buttonName}]]</button>
-        </div>
-    </div>
-</form>
 
-</body>
-<script th:src="@{/javascript/charCounter.js}"></script>
+        <script th:src="@{/javascript/charCounter.js}"></script>
+    </body>
 </html>

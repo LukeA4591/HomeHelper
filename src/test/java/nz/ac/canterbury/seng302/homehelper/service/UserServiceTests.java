@@ -336,4 +336,105 @@ public class UserServiceTests {
     }
 
     /* Tests for updateUser */
+    @Test
+    void updateUser_EmptyFirstName_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("First" + UserValidation.NAME_EMPTY);
+            String newFirstName = "";
+            String newLastName = "";
+            String newEmail = "";
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.updateUser(user, newFirstName, newLastName, newEmail));
+            assertEquals("First" + UserValidation.NAME_EMPTY, exception.getMessage());
+        }
+    }
+
+    @Test
+    void updateUser_FirstNameSpecialCharacters_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("First" + UserValidation.NAME_INVALID_CHARACTERS);
+            String newFirstName = "Jan$$";
+            String newLastName = "";
+            String newEmail = "";
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.updateUser(user, newFirstName, newLastName, newEmail));
+            assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, exception.getMessage());
+        }
+    }
+
+    @Test
+    void updateUser_LastNameSpecialCharacters_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("Last" + UserValidation.NAME_INVALID_CHARACTERS);
+            String newFirstName = "Jan";
+            String newLastName = "Sm#th";
+            String newEmail = "";
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.updateUser(user, newFirstName, newLastName, newEmail));
+            assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, exception.getMessage());
+        }
+    }
+
+    @Test
+    void updateUser_EmailFormatInvalid_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
+            String newFirstName = "Jan";
+            String newLastName = "Smith";
+            String newEmail = "email@email";
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.updateUser(user, newFirstName, newLastName, newEmail));
+            assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getMessage());
+        }
+    }
+
+    @Test
+    void updateUser_EmailInUse_ThrowsIllegalArgumentException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn(UserValidation.EMAIL_IN_USE);
+            String newFirstName = "Jan";
+            String newLastName = "Smith";
+            String newEmail = "email@email.com";
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.updateUser(user, newFirstName, newLastName, newEmail));
+            assertEquals(UserValidation.EMAIL_IN_USE, exception.getMessage());
+        }
+    }
+
+    @Test
+    void updateUser_SuccessfulUpdate() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            String newFirstName = "Jan";
+            String newLastName = "Doe";
+            String newEmail = "email@email.com";
+
+            userService.updateUser(user, newFirstName, newLastName, newEmail);
+
+            assertEquals(newFirstName, user.getFname());
+            assertEquals(newLastName, user.getLname());
+            assertEquals(newEmail, user.getEmail());
+
+            verify(userRepository, times(1)).save(user);
+        }
+    }
 }

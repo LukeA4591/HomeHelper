@@ -83,7 +83,7 @@ public class LoginController {
             HttpSession session = request.getSession(true);
             session.setAttribute("userEmail", user.getEmail());
             session.setAttribute("userMessage", e.getMessage());
-            return "redirect:/verificationPage";
+            return "redirect:/verification";
         }  catch (Exception e) {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";

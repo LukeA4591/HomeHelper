@@ -15,13 +15,19 @@
                 <form method="post" th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" th:object="${user}" class="renovation-card">
                     <div class="w-100">
                         <div class="form-group mb-3">
-                            <label for="nameInput" class="form-label">Name</label>
+                            <label for="nameInput" class="form-label">
+                                Name
+                                <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                            </label>
                             <input name="taskName" type="text" class="form-control" id="nameInput" th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskNameError})}"/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="descriptionInput" class="form-label">Description</label>
+                            <label for="descriptionInput" class="form-label">
+                                Description
+                                <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                            </label>
                             <div class="char-counter-wrapper">
                                 <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your Task description" data-char-max="512" th:text="${taskDescription}"></textarea>
                                 <div class="d-flex">

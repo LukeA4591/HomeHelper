@@ -10,14 +10,20 @@
             <div class="modal-body">
                 <form th:action="${existingRenovation == null} ? '/myRenovations' : '/myRenovations/' + ${existingRenovation.id}" method="post">
                     <div class="mb-3">
-                        <label for="nameInput" class="form-label">Name</label>
+                        <label for="nameInput" class="form-label">
+                            Name
+                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                        </label>
                         <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
                     </div>
                     <div th:if="${nameErrorMessage != null and #strings.trim(nameErrorMessage) != ''}" class="alert alert-danger mt-3 w-100" role="alert">
                         <span th:text="${nameErrorMessage}"></span>
                     </div>
                     <div class="char-counter-wrapper mb-3">
-                        <label for="descriptionInput" class="form-label">Description</label>
+                        <label for="descriptionInput" class="form-label">
+                            Description
+                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                        </label>
                         <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your renovations description" data-char-max="512">[[${renovationDescription}]]</textarea>
                         <p class="char-counter-label"></p>
                     </div>

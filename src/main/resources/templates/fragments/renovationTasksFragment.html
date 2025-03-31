@@ -32,8 +32,8 @@
     <div th:if="${numberOfPages > 0}" class="mt-4" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},
                                                                                                                    page=${page},
                                                                                                                    numberOfPages=${numberOfPages},
-                                                                                                                   hasNextPage=${(page + 1) < numberOfPages},
-                                                                                                                   hasPreviousPage=${page > 0}
+                                                                                                                   hasNextPage=${(page) < numberOfPages},
+                                                                                                                   hasPreviousPage=${page > 1}
                                                                                                       )}">
     </div>
 </th:block>

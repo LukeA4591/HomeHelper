@@ -105,7 +105,7 @@ public class RenovationController {
 
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
-                                @RequestParam(name = "page", defaultValue = "0") int page,
+                                @RequestParam(name = "page", defaultValue = "1") int page,
                                 Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -126,13 +126,13 @@ public class RenovationController {
 
     @GetMapping("/myRenovations/{id}/tasks")
     public String getRenovationTasks(@PathVariable(name = "id") long id,
-                                     @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "1") int page,
                                      @RequestParam(defaultValue = "10") int size,
                                      Model model) {
         Renovation renovation = renovationService.getRenovation(id).orElseThrow();
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Task> tasks = renovationService.getTaskList(id, pageable);
         logger.info("got page " + page);
+        Pageable pageable = PageRequest.of(page - 1, size);
+        Page<Task> tasks = renovationService.getTaskList(id, pageable);
         model.addAttribute("tasks", tasks);
         model.addAttribute("page", page);
         model.addAttribute("numberOfPages", tasks.getTotalPages());

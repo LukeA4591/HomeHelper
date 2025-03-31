@@ -122,6 +122,14 @@ public class RenovationController {
         return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
     }
 
+    /**
+     * Gets an individual renovation to be shown if the user owns the renovation
+     * @param id the id of the renovation
+     * @param model the representation of the renovation
+     * @param request the request sent to the server
+     * @return , there are three different returns, one to return to the not found page if a user doesn't own the renovation or said renovation doesn't exist,
+     *           the individual renovation page if the user owns the renovation, and it exists, a redirect to the login page if the user isn't logged in
+     */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id, Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
@@ -147,6 +155,15 @@ public class RenovationController {
         return "redirect:/login";
     }
 
+    /**
+     * A post mapping of an individual renovation after it has been edited
+     * @param id the id of the renovation
+     * @param renovationName the name of the renovation from the edited version
+     * @param renovationDescription the description of the renovation from the edited version
+     * @param roomNames a list of the name of the rooms of the renovation from the edited version
+     * @param model the model of the renovation to show
+     * @return the individual renovation
+     */
     @PostMapping("/myRenovations/{id}")
     public String submitRenovationEdits(@PathVariable(name = "id") long id,
                                         @RequestParam(name="renovationName") String renovationName,
@@ -193,6 +210,15 @@ public class RenovationController {
 
     }
 
+    /**
+     * A controller to reload the page as it currently is when there is an error with the input
+     * @param e the exception to the edited details
+     * @param renovationName the name of the renovation
+     * @param renovationDescription the description of the renovation
+     * @param roomNames a list of the names of the rooms
+     * @param tasks the tasks that belong to the renovation
+     * @param model the model to of the renovation to show
+     */
     private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, List<Task> tasks, Model model) {
         model.addAttribute("invalidRenovationRecordDetails", true);
         model.addAttribute("roomNames", roomNames); //to reload room names
@@ -211,6 +237,12 @@ public class RenovationController {
     }
 
 
+    /**
+     * A post mapping to delete a renovation
+     * @param id the id of the renovation to delete
+     * @param model the model only has which link to show as active
+     * @return a redirect to my renovations
+     */
     @PostMapping("/delete")
     public String deleteRenovation(@RequestParam(name="renovationInstance") String id, Model model) {
         Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
@@ -241,8 +273,16 @@ public class RenovationController {
 
         return "taskForm";
     }
+
     /**
      * Gets fields from form to save task to renovation
+     * @param id the id of the renovation
+     * @param name the name of the task
+     * @param description the description of the task
+     * @param dueDate the due date of the task
+     * @param roomIds the ids of the rooms the task is associated with
+     * @param model a model of the renovation to return as well as the task
+     * @return a redirection to the individual renovation the task is associated with if creation is successful, or the task form with the errors on the task form visiable
      */
     @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
@@ -304,6 +344,7 @@ public class RenovationController {
 
     /**
      * When a renovation is not found a user is redirected to this page
+     * @return the not found page
      */
     @GetMapping("/notFound")
     public String notFound() {
@@ -314,7 +355,10 @@ public class RenovationController {
 
     /**
      * Gets task form to display, inserts into to model task details
-     * @return returns taskForm.html
+     * @param renovationId the id of the renovation this task is associated with
+     * @param taskId the id of the task that is being edited
+     * @param model the model of what to display on the edit form
+     * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
@@ -338,6 +382,14 @@ public class RenovationController {
 
     /**
      * Posts details from task form, edits a task.
+     * @param id the id of the renovation
+     * @param taskId the id of the task
+     * @param name the name of the task from the edited form
+     * @param description the description of the task from the edited form
+     * @param dueDate the due date of the task from the edited form
+     * @param roomIds a list of the ids of the rooms that are associated with the task
+     * @param model the model of the task information to display if there is an error in the form
+     * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
     public String submitEditTaskForm(@PathVariable(name = "id") long id,

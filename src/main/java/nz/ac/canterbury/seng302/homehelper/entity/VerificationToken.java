@@ -29,6 +29,12 @@ public class VerificationToken {
         // JPA constructor
     }
 
+    /**
+     * General setter for a verification token
+     * @param token the token to set
+     * @param user the user to set the token for
+     * @param expiryDate the expiry date for the token
+     */
     public VerificationToken(String token, User user, LocalDateTime expiryDate) {
         this.token = token;
         this.user = user;

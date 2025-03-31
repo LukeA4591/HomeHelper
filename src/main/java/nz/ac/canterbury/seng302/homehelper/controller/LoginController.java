@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.ServletException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class LoginController {
@@ -72,7 +74,12 @@ public class LoginController {
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (Exception e) {
+        } catch (UserValidationException e) {
+            HttpSession session = request.getSession(true);
+            session.setAttribute("userEmail", user.getEmail());
+            session.setAttribute("userMessage", e.getMessage());
+            return "redirect:/verificationPage";
+        }  catch (Exception e) {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";
         }

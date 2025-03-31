@@ -3,22 +3,30 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.util.Map;
-
+import java.util.concurrent.CompletableFuture;
 
 /**
- * Service class for general emails, defined by the @link{Service} annotation.
+ * Service class responsible for handling email-related operations.
  */
 @Service
 public class EmailService {
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     // Gets From email from application.properties
     @Value("${spring.mail.username}")
@@ -30,6 +38,7 @@ public class EmailService {
 
     /**
      * Constructs a {@code EmailService}
+     *
      * @param mailSender the Spring Mail object that handles email sending
      * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
      */
@@ -40,27 +49,76 @@ public class EmailService {
     }
 
     /**
+     * Sends a password reset email to the specified user with a password reset token.
+     *
+     * @param user the user to send the email to.
+     * @param token the password reset token associated with the user.
+     */
+    public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
+        // this link will need to be changed when we deploy
+        String resetLink = "http://localhost:8080/reset-password?token=" + token.getId().toString();
+        Map<String, Object> model = Map.of("resetLink", resetLink);
+        return sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
+                user.getEmail(),
+                "HomeHelper Forgotten Password",
+                model);
+    }
+
+    /**
+     * Sends a registration verification email to the specified user with a registration token.
+     *
+     * @param user the user to send the email to.
+     * @param token the verification token associated with the user.
+     */
+    public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
+        Map<String, Object> model = Map.of("verificationCode", token.getToken());
+        return sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html",
+                user.getEmail(),
+                "HomeHelper Verification Code",
+                model);
+    }
+
+    /**
+     * Sends a password updated email to the specified user.
+     *
+     * @param user the user to send the email to.
+     */
+    public CompletableFuture<Void> sendPasswordUpdatedMail(User user) {
+        Map<String, Object> model = Map.of();
+        return sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html",
+                user.getEmail(),
+                "HomeHelper Password Updated",
+                model);
+    }
+
+    /**
      * Sends a Html email using a template for styling
+     *
      * @param emailTemplate The template the email uses
      * @param to The email the message is sent to
      * @param subject The subject of the email
      * @param model The mapping of the variables from the service to the template
-     * @throws MessagingException if SMTP error or incorrect From email
      */
-    public void sendHtmlTemplateEmail(String emailTemplate, String to, String subject, Map<String, Object> model) throws MessagingException {
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+    @Async
+    public CompletableFuture<Void> sendHtmlTemplateEmail(String emailTemplate, String to, String subject, Map<String, Object> model) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(new InternetAddress(fromEmail));
+            helper.setTo(to);
+            helper.setSubject(subject);
 
-        helper.setFrom(new InternetAddress(fromEmail));
-        helper.setTo(to);
-        helper.setSubject(subject);
-
-        // Sets variables from service to the html template (e.g. verification code)
-        Context context = new Context();
-        context.setVariables(model);
-        String htmlBody = templateEngine.process(emailTemplate, context);
-        helper.setText(htmlBody, true);
-
-        mailSender.send(message);
+            // Sets variables from service to the html template (e.g. verification code)
+            Context context = new Context();
+            context.setVariables(model);
+            String htmlBody = templateEngine.process(emailTemplate, context);
+            helper.setText(htmlBody, true);
+            mailSender.send(message);
+            logger.info("Sent email to {}", to);
+            return CompletableFuture.completedFuture(null);
+        } catch (MessagingException exception) {
+            logger.error("Failed to send email to {}", to, exception);
+            return CompletableFuture.failedFuture(exception);
+        }
     }
 }

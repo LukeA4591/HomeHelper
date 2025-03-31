@@ -23,13 +23,15 @@ public class UserServiceTests {
     private PasswordEncoder passwordEncoder;
     private UserRepository userRepository;
     private UserService userService;
+    private EmailService emailService;
     private User user;
 
     @BeforeEach
     public void setUp() {
         passwordEncoder = Mockito.mock(PasswordEncoder.class);
         userRepository = Mockito.mock(UserRepository.class);
-        userService = new UserService(userRepository, passwordEncoder);
+        emailService = Mockito.mock(EmailService.class);
+        userService = new UserService(userRepository, passwordEncoder, emailService);
         user = new User("John", "Smith", "john@smith.nz", "password", "password");
     }
 

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -205,6 +206,10 @@ public class RenovationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
                 model.addAttribute("renovation", renovation);
+                model.addAttribute("isNewTask", true);
+                model.addAttribute("formTitle", "Add Task");
+                model.addAttribute("buttonName", "Create");
+
         return "taskForm";
     }
     /**
@@ -215,25 +220,39 @@ public class RenovationController {
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
                                  @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
-                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds) {
+                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                            Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task task = new Task(renovation, name, description, "house.png");
-        if(dueDate != null) {
-            task.setDueDate(dueDate);
-        }
-        // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
-        if(roomIds != null) {
-            for (long roomId : roomIds) {
-                Room room = renovationService.findRoom(roomId)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
-                task.addRoom(room);
+        try {
+            Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
+            if (dueDate != null) {
+                task.setDueDate(dueDate);
             }
+            // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
+            if(roomIds != null) {
+                for (long roomId : roomIds) {
+                    Room room = renovationService.findRoom(roomId)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
+                    task.addRoom(room);
+                }
+            }
+            renovationService.saveTask(id, task);
+            return "redirect:/myRenovations/{id}";
+        } catch (TaskDetailsExceptions e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("taskName", name.trim());
+            model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("taskNameError", e.getNameErrorMessage());
+            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            model.addAttribute("isNewTask", true);
+            model.addAttribute("formTitle", "Add Task");
+            model.addAttribute("buttonName", "Create");
+            return "taskForm";
         }
-        renovationService.saveTask(id, task);
-
-        return "redirect:/myRenovations/" + id;
 
     }
 
@@ -251,5 +270,76 @@ public class RenovationController {
             renovationService.saveTask(id, task);
         }
         return "redirect:/myRenovations/" + id;
+
+    }
+
+    /**
+     * Gets task form to display, inserts into to model task details
+     * @return returns taskForm.html
+     */
+    @GetMapping("/myRenovations/{id}/editTask/{taskId}")
+    public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
+                                  @PathVariable(name = "taskId") long taskId,
+                                  Model model) {
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        model.addAttribute("renovation", renovation);
+        Task task = renovationService.getTask(taskId);
+        model.addAttribute("task", task);
+        model.addAttribute("taskName", task.getName().trim());
+        model.addAttribute("taskDescription",task.getDescription().trim());
+        model.addAttribute("taskDueDate", task.getDueDate());
+
+        model.addAttribute("isNewTask", false);
+        model.addAttribute("formTitle", "Edit Task");
+        model.addAttribute("buttonName", "Submit");
+        return "taskForm";
+    }
+
+    /**
+     * Posts details from task form, edits a task.
+     */
+    @PostMapping("/myRenovations/{id}/editTask/{taskId}")
+    public String submitEditTaskForm(@PathVariable(name = "id") long id,
+                                     @PathVariable(name = "taskId") long taskId,
+                                     @RequestParam(name = "taskName") String name,
+                                     @RequestParam(name = "taskDescription") String description,
+                                     @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
+                                     @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                     Model model) {
+
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        try {
+            Task task = renovationService.getTask(taskId);
+            task.setDueDate(dueDate);
+            task.setName(name);
+            task.setDescription(description);
+            if(roomIds != null) {
+                for (long roomId : roomIds) {
+                    Room room = renovationService.findRoom(roomId)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
+                    task.addRoom(room);
+                }
+            } else {
+                task.setRooms(null);
+            }
+            renovationService.saveTask(id, task);
+            return "redirect:/myRenovations/{id}";
+        } catch (TaskDetailsExceptions e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("taskName", name.trim());
+            model.addAttribute("taskDescription", description.trim());
+            model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("taskNameError", e.getNameErrorMessage());
+            model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
+            model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
+            model.addAttribute("isNewTask", true);
+            model.addAttribute("formTitle", "Add Task");
+            model.addAttribute("buttonName", "Create");
+            return "taskForm";
+        }
     }
 }

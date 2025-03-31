@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.LocalDate;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
 
 /**
@@ -20,13 +20,20 @@ public class RenovationValidation {
     /* Renovation validation and messages as per acceptance criteria */
     public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
     public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record room name is not unique";
-    public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String RENOVATION_NAME_INVALID_MESSAGE = "";
     public static final String RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE = "Renovation record description must be " + RENOVATION_DESCRIPTION_CHAR_LIMIT + " characters or less";
 
     /* Room validation messages as per acceptance criteria */
     public static final String ROOM_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
     public static final String ROOM_NAME_NOT_UNIQUE_MESSAGE = "Renovation record room name is not unique";
     public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+
+    /* Task validation messages as per acceptance criteria */
+    public static final String TASK_NAME_INVALID_MESSAGE = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String TASK_DESCRIPTION_EMPTY_MESSAGE = "Task description cannot be empty";
+    public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
+    public static  final String TASK_DUE_DATE_INVALID_MESSAGE = "Date is not in valid format, DD/MM/YYYY";
+    public static  final String TASK_DUE_DATE_IN_PAST_MESSAGE= "Due date must be in the future";
 
     /**
      * Returns an error message if the room name is not valid.
@@ -79,4 +86,42 @@ public class RenovationValidation {
         }
         return "";
     }
+
+    /**
+     * Returns an error message if the task name is not valid
+     *
+     * @param taskName the task name to be validated
+     */
+    public static String validateTaskName(String taskName) {
+        if (taskName == null || taskName.trim().isEmpty() || !isNameValid(taskName))  {
+            return TASK_NAME_INVALID_MESSAGE;
+        }
+        return "";
+    }
+
+    /**
+     * Returns an error message if the task description is not valid
+     *
+     * @param taskDescription the task description to be validated
+     */
+    public static String validateTaskDescription(String taskDescription) {
+        if (taskDescription == null || taskDescription.trim().isEmpty())  {
+            return TASK_DESCRIPTION_EMPTY_MESSAGE;
+        } else if (taskDescription.length() > RENOVATION_DESCRIPTION_CHAR_LIMIT ) {
+            return TASK_DESCRIPTION_TOO_LONG_MESSAGE;
+        }
+        return "";
+    }
+    /**
+     * Returns an error message if the task due date is not valid
+     *
+     * @param taskDueDate the task due date to be validated
+     */
+    public static String validateTaskDueDate(LocalDate taskDueDate) {
+        if (taskDueDate.isBefore(LocalDate.now())) {
+            return TASK_DUE_DATE_IN_PAST_MESSAGE;
+        }
+        return "";
+    }
+
 }

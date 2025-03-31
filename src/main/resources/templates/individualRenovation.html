@@ -151,8 +151,16 @@
             </div>
         </div>
         </div>
-
-
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                let innerWidth = window.innerWidth;
+                let innerHeight = window.innerHeight;
+                window.addEventListener('resize', function() {
+                    innerWidth = window.innerWidth;
+                    innerHeight = window.innerHeight;
+                });
+            });
+        </script>
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
         <script th:src="@{/javascript/addRoom.js}"></script>

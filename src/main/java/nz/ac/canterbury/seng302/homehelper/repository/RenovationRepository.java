@@ -32,6 +32,11 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Renovation> findByNameContainingIgnoreCase(String name);
 
+    /**
+     * Finds a renovation by its id
+     * @param id the id of the renovation
+     * @return an optional of the renovation
+     */
     @Query("SELECT r from Renovation  r WHERE r.id = :id")
     Optional<Renovation> findById(long id);
 

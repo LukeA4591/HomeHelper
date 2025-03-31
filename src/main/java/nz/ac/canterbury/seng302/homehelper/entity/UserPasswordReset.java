@@ -43,7 +43,6 @@ public class UserPasswordReset {
      *
      * @param retypedNewPassword the retyped new password
      */
-
     public void setRetypedNewPassword(String retypedNewPassword) {
         this.retypedNewPassword = retypedNewPassword;
     }

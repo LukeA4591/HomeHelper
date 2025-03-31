@@ -68,7 +68,7 @@ public class RenovationController {
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations")
-    public String submitRenovation( @RequestParam(name="renovationName") String renovationName,
+    public String submitRenovation( @RequestParam(name = "renovationName") String renovationName,
                                     @RequestParam(name = "renovationDescription") String renovationDescription,
                                     @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
                                     Model model) {
@@ -106,14 +106,16 @@ public class RenovationController {
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
                                 @RequestParam(name = "page", defaultValue = "1") int pageNum,
+                                @RequestParam(name = "pageHeight", defaultValue = "1") int pageHeight,
                                 Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-
+        logger.info(String.valueOf((pageHeight)));
         // Pagination
         pageNum -= 1;
-        Pageable page = PageRequest.of(pageNum, 2);
+        int tasks_per_page = 2;
+        Pageable page = PageRequest.of(pageNum, tasks_per_page);
         Page<Task> taskList = renovationService.getTaskList(id, page);
         logger.info(String.valueOf(taskList));
         model.addAttribute("taskList", taskList);

@@ -151,14 +151,15 @@
             </div>
         </div>
         </div>
+        <form id="pageHeightForm" method="get" onsubmit="return false;">
+            <input type="hidden" name="pageHeight" value="">
+        </form>
         <script>
+            //document.getElementById("pageHeightForm").addEventListener("submit", function (event) {event.preventDefault();})
             document.addEventListener("DOMContentLoaded", function() {
-                let innerWidth = window.innerWidth;
-                let innerHeight = window.innerHeight;
-                window.addEventListener('resize', function() {
-                    innerWidth = window.innerWidth;
-                    innerHeight = window.innerHeight;
-                });
+                let pageHeight = window.innerHeight;
+                document.querySelector('input[name="pageHeight"]').value = pageHeight;
+                document.getElementById('pageHeightForm').requestSubmit();
             });
         </script>
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>

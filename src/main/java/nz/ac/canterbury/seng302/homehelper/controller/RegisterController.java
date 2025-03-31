@@ -2,15 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
-import java.sql.SQLException;
-
-
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.VerificationEmailService;
+import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -31,18 +28,17 @@ public class RegisterController {
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     private final UserService userService;
-    private final VerificationEmailService verificationEmailService;
-
+    private final VerificationTokenService verificationTokenService;
 
     /**
      * Constructs an {@code LoginController} with the required service
      * @param userService the user service
-     * @param verificationEmailService the verification email service
+     * @param verificationTokenService the verification token service
      */
     @Autowired
-    public RegisterController(UserService userService, VerificationEmailService verificationEmailService) {
+    public RegisterController(UserService userService, VerificationTokenService verificationTokenService) {
         this.userService = userService;
-        this.verificationEmailService = verificationEmailService;
+        this.verificationTokenService = verificationTokenService;
     }
 
     /**
@@ -81,8 +77,8 @@ public class RegisterController {
             String email = user.getEmail();
             session.setAttribute("userEmail", email);
             session.setAttribute("userMessage", null);
-            verificationEmailService.sendVerificationEmail(user);
-            return "redirect:/verificationPage";
+            verificationTokenService.sendVerificationEmail(user);
+            return "redirect:/verification";
         } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";

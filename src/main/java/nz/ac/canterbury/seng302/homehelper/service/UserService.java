@@ -11,11 +11,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
@@ -31,15 +36,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     /**
      * Constructs a {@code UserService} with the user repository
      * @param userRepository the repository for handling users
+     * @param passwordEncoder the password encoder for encoding passwords
+     * @param emailService the email service for handling sending emails
      */
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -52,26 +61,31 @@ public class UserService {
      */
     public User addUser(User user) throws IllegalArgumentException, InvalidKeySpecException, NoSuchAlgorithmException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
-        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
-        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!fNameCheck.isEmpty()) {
             throw new IllegalArgumentException(fNameCheck);
         }
+
+        String lNameCheck = UserValidation.validateName(user.getLname(), "Last");
         if (!lNameCheck.isEmpty()) {
             throw new IllegalArgumentException(lNameCheck);
         }
+
+        String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
            throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(user.getPassword());
         if (!passwordStrengthCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordStrengthCheck);
         }
+
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(user.getPassword(), user.getRetypePassword());
         if (!passwordMatchCheck.isEmpty()) {
             throw new IllegalArgumentException(passwordMatchCheck);
         }
@@ -91,20 +105,21 @@ public class UserService {
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, UserValidationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             throw new IllegalArgumentException(emailFormatCheck);
         }
+
+        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
             throw new IllegalArgumentException(emailExistenceCheck);
         }
+
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
             throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
         }
 
         String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
-
         if (!userActivatedCheck.isEmpty()) {
             throw new UserValidationException(userActivatedCheck);
         }
@@ -192,7 +207,8 @@ public class UserService {
      *
      * @param user The user whose password is to be updated.
      * @param passwordUpdate An object containing the old password, new password, and retyped new password.
-     * @throws UserUpdatePasswordException If any of the validation checks fail.
+     * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
+     * requirements or the new passwords do not match.
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
@@ -200,24 +216,69 @@ public class UserService {
             throw createOldPasswordError(UserValidation.OLD_PASSWORD_INCORRECT);
         }
 
+        updateUserPassword(user, passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+    }
+
+    /**
+     * Updates the user's password after validating its strength and ensuring it matches the confirmation.
+     *
+     * @param user the user whose password is being reset
+     * @param newPassword the new password to be set
+     * @param confirmedNewPassword the retyped new password for confirmation
+     * @throws UserUpdatePasswordException if the password does not meet strength requirements or does not match
+     */
+    public void updateUserPassword(User user, String newPassword, String confirmedNewPassword) {
         // check if the new password is of valid strength
-        String passwordStrengthCheck = UserValidation.validatePasswordStrength(passwordUpdate.getNewPassword());
+        String passwordStrengthCheck = UserValidation.validatePasswordStrength(newPassword);
         if (!passwordStrengthCheck.isEmpty()) {
             throw createNewPasswordError(passwordStrengthCheck);
         }
 
         // check if the new password and the retyped new password matches
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
         if (!passwordMatchCheck.isEmpty()) {
             throw createRetypedNewPasswordError(passwordMatchCheck);
         }
 
-        String hashedPassword = passwordEncoder.encode(passwordUpdate.getNewPassword());
+        String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);
         userRepository.save(user);
+        emailService.sendPasswordUpdatedMail(user);
     }
 
+    /**
+     * Verifies if a provided password matches the stored hashed password.
+     *
+     * @param password       the plain-text password to verify
+     * @param hashedPassword the stored hashed password
+     * @return true if the password matches the hashed password, false otherwise
+     */
     public boolean verifyPassword(String password, String hashedPassword) {
         return passwordEncoder.matches(password, hashedPassword);
     }
+
+
+    /**
+     * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
+     * @param file                  File to save
+     * @param fileNameAndPath       File path to save to
+     * @param id                    User's ID number
+     * @return                      Boolean success or failure
+     * @throws IOException          Something went wrong
+     */
+    public boolean saveFile(MultipartFile file, Path fileNameAndPath, String id) throws IOException {
+        try {
+            // Save file to directory; automatically overwrites old file if it exists
+            Files.write(fileNameAndPath, file.getBytes());
+
+            // Save filepath in DB
+            String path = fileNameAndPath.toString().substring(7);
+            userRepository.setUserImage(path, id);
+        } catch (Exception e) {
+            // Something went wrong updating DB
+            return false;
+        }
+        return true;
+    }
+
 }

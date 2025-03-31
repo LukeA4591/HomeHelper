@@ -1,3 +1,5 @@
+// Team 900
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.2.2'
@@ -127,7 +129,7 @@ tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
 
-teamName = 'team-900'
+
 group = 'nz.ac.canterbury.seng302'
 version = '0.0.1-SNAPSHOT'
 sourceCompatibility = '17'

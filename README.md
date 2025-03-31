@@ -1,10 +1,6 @@
 # SENG302 HomeHelper Project
 Basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
-> This should be your project's README (renamed to `README.md`) that your team will continually update as your team progresses throughout the year.
->
-> Update this document as necessary.
-
 ## How to run
 ### 1 - Running the project
 From the root directory ...
@@ -43,9 +39,15 @@ MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
 ## How to run tests
 > Once you have some tests written make sure you detail how to run them, especially if there are special requirements.
 
-## Todo (Sprint 2)
+## Technologies
+This project makes use of several technologies that you will have to work with. Here are some helpful links to documentation/resources for the big one:
 
-- Decide on a LICENSE
+- [Spring Boot](https://spring.io/projects/spring-boot) - Used to provide http server functionality
+- [Spring Data JPA](https://spring.io/projects/spring-data-jpa) - Used to implement JPA (Java Persistence API) repositories
+- [h2](https://www.h2database.com/html/main.html) - Used as an SQL JDBC and embedded database
+- [Thymeleaf](https://www.thymeleaf.org/) - A templating engine to render HTML on the server, as opposed to a separate client-side application (such as React)
+- [Gradle](https://gradle.org/) - A build tool that greatly simplifies getting application up and running, even managing our dependencies (for those who did SENG202, you can think of Gradle as a Maven replacement)
+- [Spring Boot Gradle Plugin](https://docs.spring.io/spring-boot/docs/3.0.2/gradle-plugin/reference/html/) - Allows us to more easily integrate our Spring Boot application with Gradle
 
 ## Contributors
 

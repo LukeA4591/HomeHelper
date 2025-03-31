@@ -45,8 +45,6 @@ MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
 
 ## Todo (Sprint 2)
 
-- Update team name into `build.gradle`
-- Update this README title
 - Decide on a LICENSE
 
 ## Contributors

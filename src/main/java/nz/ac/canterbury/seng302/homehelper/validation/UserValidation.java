@@ -46,7 +46,7 @@ public class UserValidation {
         if (name.length() > NAME_MAX_LENGTH) {
             return position + NAME_TOO_LONG;
         }
-        if (name.isEmpty() && Objects.equals(position, "First")) {
+        if (name.isEmpty() && position.equals("First")) {
             return position + NAME_EMPTY;
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
@@ -67,7 +67,8 @@ public class UserValidation {
      */
     public static String validateEmailFormat(String email) {
         Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9-]+(\\.[A-Z0-9-]+)*\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = regex.matcher(email);
+        Matcher matcher = regex.
+                matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
         }

@@ -45,6 +45,11 @@ public interface UserRepository extends CrudRepository<User, String> {
     @Query("update RENOVATION_USER u set u.image = ?1 where u.id = ?2")
     void setUserImage(String image, String id);
 
+    /**
+     * Finds a user from a renovation user relationship with the users id
+     * @param id the id of the user
+     * @return the user
+     */
     @Query("SELECT u from RENOVATION_USER  u WHERE u.id = :id")
     List<User> findUserById(long id);
 

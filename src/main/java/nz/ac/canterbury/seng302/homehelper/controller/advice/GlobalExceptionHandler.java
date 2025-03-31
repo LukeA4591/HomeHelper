@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +11,14 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.io.IOException;
 import java.security.Principal;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 
+/**
+ * This controller handles exceptions that may happen when running the site
+ */
 @ControllerAdvice
 public class GlobalExceptionHandler {
     private final UserService userService;
@@ -25,6 +28,13 @@ public class GlobalExceptionHandler {
         this.userService = userService;
     }
 
+    /**
+     * Handles bad request max upload exceptions
+     * @param ex the max upload exception
+     * @param model model to add to the return
+     * @param request the request that was sent by the site
+     * @return the edit user page
+     */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)  // You can use other status codes as needed
     public String handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, Model model, HttpServletRequest request) {
@@ -36,6 +46,19 @@ public class GlobalExceptionHandler {
         model.addAttribute("uploadError", "Image must be less than 10MB.");
         model.addAttribute("isAuthenticated", true);
         return "editUserPage";
+    }
 
+    /**
+     * Handles any instance of a 404 error
+     * @param ex the 404 exception
+     * @param response the response to send back to the site
+     * @param model the model to add to the return with the exception message
+     * @throws IOException if an IO error occurs
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public void handleNotFound(NoResourceFoundException ex, HttpServletResponse response, Model model) throws IOException {
+        model.addAttribute("error", ex.getMessage());
+        response.sendRedirect("/notFound");
     }
 }

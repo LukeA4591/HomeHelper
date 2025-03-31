@@ -47,6 +47,10 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles = new ArrayList<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Renovation> renovations = new ArrayList<>();
+
+
     /**
      * Empty constructor for JPA
      */
@@ -69,6 +73,7 @@ public class User {
         this.retypePassword = retypePassword;
         this.image = "images/PlaceholderIcon.png";
         userRoles = new ArrayList<>();
+        this.createdTimestamp = LocalDateTime.now();
     }
 
     public User(String fname, String lname, String email) {
@@ -102,49 +107,138 @@ public class User {
         return authorities;
     }
 
+    /**
+     * Sets the id of a user
+     * @param id the id to set for a user
+     */
     public void setId(Long id) { this.id = id; }
 
+    /**
+     * Sets the users first name
+     * @param fname the first name to set for the user
+     */
     public void setFname(String fname) {this.fname = fname;}
 
+    /**
+     * Sets the last name for the user
+     * @param lname the last name to set for the user
+     */
     public void setLname(String lname) {this.lname = lname;}
 
+    /**
+     * Sets the email for the user
+     * @param email the email to set the user to
+     */
     public void setEmail(String email) {this.email = email;}
 
+    /**
+     * Sets the password for the user
+     * @param password the password to set the user to
+     */
     public void setPassword(String password) {this.password = password;}
 
+    /**
+     * Sets the created time stamp for the user
+     * @param createdTimestamp the created time stamp to set to
+     */
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
 
+    /**
+     * Sets the retyped password for the user
+     * @param retypePassword the retyped password of the user to set
+     */
     public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
 
+    /**
+     * Sets the users profile image
+     * @param image the image filename to set for the user
+     */
     public void setImage(String image) { this.image = image; }
 
+    /**
+     * Gets the id of a user
+     * @return the id of the user
+     */
     public Long getId() { return id;}
 
+    /**
+     * Gets the first name of the user
+     * @return the users first name
+     */
     public String getFname() {
         return fname;
     }
 
+    /**
+     * Gets the last name of a user
+     * @return the last name of the user
+     */
     public String getLname() {
         return lname;
     }
 
+    /**
+     * Gets the email of the user
+     * @return the users email
+     */
     public String getEmail() {
         return email;
     }
 
+    /**
+     * Gets the password of the user
+     * @return the password of the user
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * Gets the time the user was created
+     * @return the time stamp of when the user was created
+     */
     public LocalDateTime getCreatedTimestamp() { return createdTimestamp; }
 
+    /**
+     * Gets the retype of the password of the user
+     * @return the retype of the password of the user
+     */
     public String getRetypePassword() {
         return retypePassword;
     }
 
+    /**
+     * Gets the profile image filename of the user
+     * @return the filename of the users profile image
+     */
     public String getImage() { return image; }
 
+    /**
+     * Gets the renovations included with this user
+     * @return A list of renovations
+     */
+    public List<Renovation> getRenovations() {return renovations;}
+
+    /**
+     * Adds a new renovation to this user
+     * @param renovation the renovation to add
+     */
+    public void addRenovation(Renovation renovation) {
+        if (!renovations.contains(renovation)) {
+            renovations.add(renovation);
+            renovation.setUser(this);
+        }
+    }
+
+    /**
+     * Sets the user to activated
+     * @param activated boolean to set the users activation status to
+     */
     public void setActivated(boolean activated) { this.activated = activated; }
 
+    /**
+     * Gets the users activation status
+     * @return boolean of if the user is active
+     */
     public boolean isActivated() { return activated; }
 }

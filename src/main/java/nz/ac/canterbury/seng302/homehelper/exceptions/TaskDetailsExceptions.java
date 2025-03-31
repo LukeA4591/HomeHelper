@@ -11,13 +11,26 @@ public class TaskDetailsExceptions extends RuntimeException {
         this.dueDateErrorMessage = dueDateErrorMessage;
     }
 
+    /**
+     * Gets the name of the error message
+     * @return the name of the error message
+     */
     public String getNameErrorMessage() {
         return nameErrorMessage;
     }
 
+    /**
+     * Gets the description of the error message
+     * @return the description of the error message
+     */
     public String getDescriptionErrorMessage() {
         return descriptionErrorMessage;
     }
+
+    /**
+     * Gets the due date error message
+     * @return the due date error message
+     */
     public String getDueDateErrorMessage() {
         return dueDateErrorMessage;
     }

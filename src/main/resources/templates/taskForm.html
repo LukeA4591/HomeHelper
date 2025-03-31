@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title class="form-label">Add Task</title>
-    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-   </th:block> /*/-->
-</head>
-<body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
-<!-- Header -->
+    <head>
+        <title class="form-label">Add Task</title>
+        <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+       </th:block> /*/-->
+    </head>
+    <body style="padding-top:70px">
+        <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
+        <!-- Header -->
 
 <form id='taskFormCard' th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" method="POST">
     <div style="padding: 20px 0">

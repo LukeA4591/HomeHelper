@@ -54,14 +54,16 @@ public class EmailService {
      * @param user the user to send the email to.
      * @param token the password reset token associated with the user.
      */
+    @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
         // this link will need to be changed when we deploy
         String resetLink = "http://localhost:8080/reset-password?token=" + token.getId().toString();
         Map<String, Object> model = Map.of("resetLink", resetLink);
-        return sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
+        sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),
                 "HomeHelper Forgotten Password",
                 model);
+        return CompletableFuture.completedFuture(null);
     }
 
     /**
@@ -70,12 +72,14 @@ public class EmailService {
      * @param user the user to send the email to.
      * @param token the verification token associated with the user.
      */
+    @Async
     public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
         Map<String, Object> model = Map.of("verificationCode", token.getToken());
-        return sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html",
+        sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html",
                 user.getEmail(),
                 "HomeHelper Verification Code",
                 model);
+        return CompletableFuture.completedFuture(null);
     }
 
     /**
@@ -83,12 +87,14 @@ public class EmailService {
      *
      * @param user the user to send the email to.
      */
+    @Async
     public CompletableFuture<Void> sendPasswordUpdatedMail(User user) {
         Map<String, Object> model = Map.of();
-        return sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html",
+        sendHtmlTemplateEmail("email/passwordUpdatedMailTemplate.html",
                 user.getEmail(),
                 "HomeHelper Password Updated",
                 model);
+        return CompletableFuture.completedFuture(null);
     }
 
     /**
@@ -99,8 +105,7 @@ public class EmailService {
      * @param subject The subject of the email
      * @param model The mapping of the variables from the service to the template
      */
-    @Async
-    public CompletableFuture<Void> sendHtmlTemplateEmail(String emailTemplate, String to, String subject, Map<String, Object> model) {
+    public void sendHtmlTemplateEmail(String emailTemplate, String to, String subject, Map<String, Object> model) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -115,10 +120,8 @@ public class EmailService {
             helper.setText(htmlBody, true);
             mailSender.send(message);
             logger.info("Sent email to {}", to);
-            return CompletableFuture.completedFuture(null);
         } catch (MessagingException exception) {
             logger.error("Failed to send email to {}", to, exception);
-            return CompletableFuture.failedFuture(exception);
         }
     }
 }

@@ -145,18 +145,34 @@ public class Task {
                 ", renovation=" + renovation.getId() + '}';
     }
 
+    /**
+     * Sets the due date for a task
+     * @param dueDate the due date to set for the task
+     */
     public void setDueDate(LocalDate dueDate) {
         this.due_date = dueDate;
     }
 
+    /**
+     * Sets the description for a task
+     * @param description the description to set for the task
+     */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /**
+     * Sets the name of a task
+     * @param name the name to set the task to
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * Sets the rooms for a task
+     * @param rooms a list of rooms to set for the task
+     */
     public void setRooms(List<Room> rooms) {
         this.rooms = rooms;
     }

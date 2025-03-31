@@ -1,23 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import java.security.Principal;
-import java.sql.SQLException;
-
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -36,6 +30,7 @@ public class UserPageController {
 
     /**
      * GET user profile page
+     * @return the user page
      */
     @GetMapping("/userPage")
     public String userPage(Model model) {
@@ -43,13 +38,26 @@ public class UserPageController {
         return "userPage";
     }
 
-
+    /**
+     * The get for the edit user page
+     * @param model unused model
+     * @return the edit user page
+     */
     @GetMapping("/userPage/edit")
     public String editUserPage(Model model) {
         logger.info("GET /userPage/edit");
         return "editUserPage";
     }
 
+    /**
+     * The post mapping for editing a user
+     * @param firstNameInput the first name from the edit user form
+     * @param lastNameInput the last name from the edit user form
+     * @param emailInput the email from the edit user form
+     * @param model a model of the user to return
+     * @param request the request made to the server
+     * @return if editing is successful redirect to the user page, if unsuccessful the edit user page with errors preventing submission shown.
+     */
     @PostMapping("/userPage")
     public String submitEditUserForm(@RequestParam String firstNameInput,
                                      @RequestParam String lastNameInput,

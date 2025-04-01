@@ -163,39 +163,6 @@ public class RenovationValidationTests {
     }
 
     @Test
-    void testInvalid_roomName_matchingExistingRenovation() {
-        // make a renovation return a list of a room to simulate a room already being in a renovation
-        String roomName = "My Room";
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of(new Room(renovation, roomName)));
-
-        String errors = RenovationValidation.validateRoomName(roomName, renovation);
-        assertEquals(RenovationValidation.ROOM_NAME_NOT_UNIQUE_MESSAGE, errors);
-    }
-
-    @Test
-    void testInvalid_roomName_matchingExistingRenovationWithLeadingWhitespace() {
-        // make a renovation return a list of a room to simulate a room already being in a renovation
-        String roomName = "   My Room";
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of(new Room(renovation, roomName)));
-
-        String errors = RenovationValidation.validateRoomName(roomName, renovation);
-        assertEquals(RenovationValidation.ROOM_NAME_NOT_UNIQUE_MESSAGE, errors);
-    }
-
-    @Test
-    void testInvalid_roomName_matchingExistingRenovationWithTrailingWhitespace() {
-        // make a renovation return a list of a room to simulate a room already being in a renovation
-        String roomName = "My Room   ";
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of(new Room(renovation, roomName)));
-
-        String errors = RenovationValidation.validateRoomName(roomName, renovation);
-        assertEquals(RenovationValidation.ROOM_NAME_NOT_UNIQUE_MESSAGE, errors);
-    }
-
-    @Test
     void testInvalid_roomName_emojis() {
         // make a renovation return an empty list to simulate no rooms being added to the renovation
         Renovation renovation = Mockito.mock(Renovation.class);

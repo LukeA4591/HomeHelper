@@ -1,3 +1,5 @@
+// Team 900
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.2.2'
@@ -38,6 +40,7 @@ tasks.register("integration", Test) {
 	finalizedBy "integrationTestReport"
 }
 
+// This is commented out as it currently breaks the pipeline due to there being no acceptance tests
 tasks.register("cucumber", Test) {
 //	group 'verification'
 //	testLogging.showStandardStreams = true
@@ -127,6 +130,7 @@ tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
 
+
 group = 'nz.ac.canterbury.seng302'
 version = '0.0.1-SNAPSHOT'
 sourceCompatibility = '17'
@@ -154,9 +158,8 @@ dependencies {
 
 	// Tika Spike
 	implementation 'org.apache.tika:tika-core:3.1.0'
-	//implementation 'org.apache.tika:tika-parsers-standard-package:3.1.0'
 
-	//Cucumber dependencies
+	// Cucumber dependencies
 	testImplementation 'io.cucumber:cucumber-java:7.15.0'
 	testImplementation 'io.cucumber:cucumber-spring:7.15.0'
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'

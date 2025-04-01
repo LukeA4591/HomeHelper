@@ -123,6 +123,6 @@ public class LoginIntegrationTests {
                         .param("email", testUser.getEmail())
                         .param("password", testUserPassword))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/userPage"));
+                .andExpect(redirectedUrl("/home"));
     }
 }

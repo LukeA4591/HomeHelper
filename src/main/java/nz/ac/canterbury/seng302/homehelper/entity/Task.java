@@ -53,6 +53,7 @@ public class Task {
         this.name = name;
         this.description = description;
         this.icon_file_name = icon_file_name;
+        this.rooms = new ArrayList<>();
     }
 
     /**

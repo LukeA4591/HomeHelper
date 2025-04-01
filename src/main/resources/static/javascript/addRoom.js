@@ -128,9 +128,6 @@ const getRoomNameErrors = (roomName) => {
     // different capitalization's
     roomName = roomName.trim().toLowerCase();
 
-    if (existingRooms.some((existingRoomName) => existingRoomName.value.trim().toLowerCase() === roomName)) {
-        return "Renovation record room name is not unique";
-    }
     if (!regex.test(roomNameInput.value)) {
         return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }

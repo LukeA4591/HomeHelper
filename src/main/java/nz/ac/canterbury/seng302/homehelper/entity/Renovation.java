@@ -1,0 +1,170 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Entity class representing a renovation project.
+ */
+@Entity
+public class Renovation {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, length = 600 )
+    private String description;
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Room> rooms = new ArrayList<>();
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Task> tasks = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name="user_id", nullable = false)
+    private User user;
+
+    /**
+     * JPA required no-args constructor
+     */
+    protected Renovation() {}
+
+    /**
+     * Creates a new Renovation object.
+     * @param name The name of the renovation.
+     * @param description The description of the renovation.
+     */
+    public Renovation(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    /**
+     * Gets the ID of the renovation.
+     * @return The renovation ID.
+     */
+    public long getId() {
+        return id;
+    }
+
+    /**
+     * Gets the name of the renovation.
+     * @return The renovation name.
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Gets the name of the renovation.
+     * @param name The renovation name.
+     */
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setId(long id) {this.id = id;}
+
+    /**
+     * Gets the description of the renovation.
+     * @return The renovation description.
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Sets the description of the renovation
+     * @param description The renovation description.
+     */
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    /**
+     * Gets the rooms included in this renovation.
+     * @return A list of rooms.
+     */
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    public void clearRooms() {
+        for(Room room : rooms) {
+            room.setRenovation(null);
+        }
+        rooms.clear();
+    }
+
+    /**
+     * Adds a new room to this renovation.
+     * @param room The room to add.
+     */
+    public void addRoom(Room room) {
+        if (!rooms.contains(room)) {
+            rooms.add(room);
+            room.setRenovation(this);
+        }
+    }
+
+    /**
+     * Removes a room from this renovation.
+     * @param room The room to remove.
+     */
+    public void removeRoom(Room room) {
+        if (rooms.contains(room)) {
+            rooms.remove(room);
+            room.setRenovation(null);
+        }
+    }
+
+    /**
+     * Gets the tasks included in this renovation.
+     * @return A list of tasks
+     */
+    public List<Task> getTasks() {return tasks;}
+
+    /**
+     * Adds a new task to this renovation
+     * @param task the task to add.
+     */
+    public void addTask(Task task) {
+        if (!tasks.contains(task)) {
+            tasks.add(task);
+            task.setRenovation(this);
+        }
+    }
+
+    /**
+     * Gets the user that this renovation belongs to
+     * @return the user
+     */
+    public User getUser() {return user;}
+
+    /**
+     * Sets the user that this renovation is for
+     * @param user the user
+     */
+    public void setUser(User user) {
+        this.user = user;
+        if (user != null && !user.getRenovations().contains(this)) {
+            user.addRenovation(this);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Renovation{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", rooms=" + rooms +
+                '}';
+    }
+}

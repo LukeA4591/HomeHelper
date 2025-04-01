@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="../../static/css/styles.css">
+<script src="../../static/javascript/submitFocus.js"></script>
+<div th:fragment="createRenovationForm(existingRenovation, invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="renovationFormLongTitle" th:text="${existingRenovation == null} ? 'New Renovation' : 'Edit Renovation'"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form th:action="${existingRenovation == null} ? '/myRenovations' : '/myRenovations/' + ${existingRenovation.id}" method="post">
+                    <div class="mb-3">
+                        <label for="nameInput" class="form-label">
+                            Name
+                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                        </label>
+                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
+                    </div>
+                    <div th:if="${nameErrorMessage != null and #strings.trim(nameErrorMessage) != ''}" class="alert alert-danger mt-3 w-100" role="alert">
+                        <span th:text="${nameErrorMessage}"></span>
+                    </div>
+                    <div class="char-counter-wrapper mb-3">
+                        <label for="descriptionInput" class="form-label">Description</label>
+                        <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your renovations description" data-char-max="512">[[${renovationDescription}]]</textarea>
+                        <p class="char-counter-label"></p>
+                    </div>
+                    <div th:if="${descriptionErrorMessage != null and #strings.trim(descriptionErrorMessage) != ''}" class="alert alert-danger mt-3 w-100" role="alert">
+                        <span th:text="${descriptionErrorMessage}"></span>
+                    </div>
+                    <div class="mb-3" id="roomInputContainer">
+                        <div class="row">
+                            <div class="col">
+                                <label class="form-label">Rooms</label>
+                                <div class="row input-row">
+                                    <div class="col-md-8 mb-3">
+                                        <input id="room-name-input" type="text" name="roomName[]" class="form-control" placeholder="Enter a room name">
+                                    </div>
+                                    <div class="col-md-4 mb-3 d-grid">
+                                        <button id="add-room-button" type="button" class="button button-green">Add Room</button>
+                                    </div>
+                                </div>
+                                <span id="room-error-message-label" class="col-12 alert alert-danger w-100" role="alert" style="display: none;"></span>
+                                <div id="added-rooms-container">
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0">
+                        <button type="button" class="button button-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button id="submit-button" type="submit" class="button button-primary submit-button" autofocus th:text="${existingRenovation == null} ? 'Create' : 'Submit'"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+
+    <!-- Store Thymeleaf variables in JS -->
+    <script th:inline="javascript">
+        const isIndividualRenovationView = /*[[${existingRenovation != null}]]*/ false;
+        const invalidRenovationRecordDetails = /*[[${invalidRenovationRecordDetails}]]*/ false;
+        const roomNames = /*[[${roomNames}]]*/ [];
+        const roomErrorMessages = /*[[${roomErrorMessages}]]*/ [];
+
+        // prevent the form resending when refreshing the page
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href)
+        }
+    </script>
+</div>

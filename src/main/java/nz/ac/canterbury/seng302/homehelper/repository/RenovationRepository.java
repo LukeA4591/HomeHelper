@@ -1,0 +1,67 @@
+package nz.ac.canterbury.seng302.homehelper.repository;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Renovation repository accessor using Spring's @link{CrudRepository}.
+ */
+public interface RenovationRepository extends CrudRepository<Renovation, Long> {
+    List<Renovation> findAll();
+
+    /**
+     * Finds a renovation by its exact name (case-insensitive).
+     * @param name The name of the renovation.
+     * @return An Optional containing the renovation if found, otherwise empty.
+     */
+    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name)")
+    Optional<Renovation> findByName(String name);
+
+
+    /**
+     * Finds renovations whose names contain the given string (case-insensitive) .
+     * @param name The partial name to search for.
+     * @return A list of renovations that match the search criteria.
+     */
+    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%'))")
+    List<Renovation> findByNameContainingIgnoreCase(String name);
+
+    /**
+     * Finds a renovation by its id
+     * @param id the id of the renovation
+     * @return an optional of the renovation
+     */
+    @Query("SELECT r from Renovation  r WHERE r.id = :id")
+    Optional<Renovation> findById(long id);
+
+    /**
+     * Finds a task by its id
+     * @param id the id of the task
+     * @return An optional containing the task if found, otherwise empty.
+     */
+    @Query("SELECT t from Task  t WHERE t.id = :id")
+    Optional<Task> findTaskById(long id);
+
+    /**
+     * Finds all renovations that match a user
+     * @param user the user
+     * @return a list of renovations that belong to the given user
+     */
+    @Query("SELECT r from Renovation r where r.user = :user")
+    List<Renovation> findByUserId(User user);
+
+    /**
+     * Finds renovation by id and the user
+     * @param user the user
+     * @param renovationId the renovations id
+     * @return a renovation or null
+     */
+    @Query("SELECT r from Renovation r where r.id = :renovationId and r.user = :user")
+    List<Renovation> findByRenovationIdAndUser(long renovationId, User user);
+}

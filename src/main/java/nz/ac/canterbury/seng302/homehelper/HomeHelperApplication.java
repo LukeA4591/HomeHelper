@@ -2,11 +2,18 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Home Helper web app entry-point
  * Note @link{SpringBootApplication} annotation
+ * The @link{EnableScheduling} allows for scheduling tasks
  */
+@EnableScheduling
+@EnableAsync
 @SpringBootApplication
 public class HomeHelperApplication {
 

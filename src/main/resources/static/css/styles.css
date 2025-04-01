@@ -1,0 +1,413 @@
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    --color-primary: oklch(0.424 0.199 265.638); /* blue-900 */
+    --color-primary-dark: color-mix(in oklch, var(--color-primary) 75%, black);
+    --color-primary-light: color-mix(in oklch, var(--color-primary) 75%, white);
+
+    --color-gray: oklch(0.556 0 0); /* neutral-500 */
+    --color-gray-dark: color-mix(in oklch, var(--color-gray) 75%, black);
+    --color-gray-light: color-mix(in oklch, var(--color-gray) 75%, white);
+
+    --color-red: oklch(0.505 0.213 27.518); /* red-700 */
+    --color-red-dark: color-mix(in oklch, var(--color-red) 75%, black);
+    --color-red-light: color-mix(in oklch, var(--color-red) 75%, white);
+
+    --color-green: oklch(0.527 0.154 150.069); /* green-700 */
+    --color-green-dark: color-mix(in oklch, var(--color-green) 75%, white);
+    --color-green-light: color-mix(in oklch, var(--color-green) 75%, white);
+
+    --color-card-border: #E5E7EB;
+
+    --color-primary-hover: #1447e6;
+    --color-text-dark: #1e2939;
+    --color-danger: oklch(0.637 0.237 25.331)
+}
+
+.background-primary {
+    background-color: var(--color-primary);
+}
+
+.color-primary {
+    color: var(--color-primary)
+}
+
+.color-primary:hover {
+    color: color-mix(in oklch, var(--color-primary) 75%, white); /* make --color-primary 25% lighter */
+}
+
+.color-red {
+    color: var(--color-red)
+}
+
+.button {
+    all: unset;
+    border-radius: 0.375rem;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: background-color 0.3s ease-in-out;
+    text-align: center;
+}
+
+.button:hover {
+    cursor: pointer;
+}
+
+.file-input {
+    display: none;
+}
+
+.button-primary, .file-picker-button {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.button-primary:hover, .file-picker-button:hover {
+    background-color: var(--color-primary-dark)
+}
+
+.button-primary:active {
+    background-color: var(--color-primary-light)
+}
+
+.button-secondary {
+    background-color: var(--color-gray);
+    color: white;
+}
+
+.button-secondary:hover {
+    background-color: var(--color-gray-dark)
+}
+
+.button-secondary:active {
+    background-color: var(--color-gray-light)
+}
+
+.button-green {
+    background-color: var(--color-green);
+    color: white;
+}
+
+.button-green:hover {
+    background-color: var(--color-green-dark)
+}
+
+.button-green:active {
+    background-color: var(--color-green-light)
+}
+
+.button-red {
+    background-color: var(--color-red);
+    color: white;
+}
+
+.button-red:hover {
+    background-color: var(--color-red-dark)
+}
+
+.button-red:active {
+    background-color: var(--color-red-light)
+}
+
+.button-white {
+    background-color: white;
+    color: var(--color-primary)
+}
+
+.button-white:hover {
+    background-color: color-mix(in oklch, white 65%, var(--color-primary));
+}
+
+.button-white:active {
+    background-color: color-mix(in oklch, white 50%, var(--color-primary));
+}
+
+.button-transparent-primary {
+    color: var(--color-primary);
+}
+
+.button-transparent-primary:hover {
+    color: var(--color-primary-dark)
+}
+
+.button-transparent-primary:active {
+    color: var(--color-primary-light)
+}
+
+.button-transparent-red {
+    color: var(--color-red);
+}
+
+.button-transparent-red:hover {
+    color: var(--color-red-dark);
+}
+
+.button-transparent-red:active {
+    color: var(--color-red-light);
+}
+
+.button-outline-primary {
+    transition: background-color 0.3s ease-in-out;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    background-color: white;
+}
+
+.button-outline-primary:hover {
+    cursor: pointer;
+    background-color: color-mix(in oklch, white 90%, var(--color-primary));
+}
+
+.button-outline-primary:active {
+    background-color: color-mix(in oklch, white 80%, var(--color-primary));
+}
+
+.button-outline-danger {
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    background-color: white;
+}
+
+.button-outline-danger:hover {
+    cursor: pointer;
+    background-color: color-mix(in oklch, white 90%, var(--color-danger));
+}
+
+.button-outline-danger:active {
+    background-color: color-mix(in oklch, white 80%, var(--color-danger));
+}
+
+.renovation-card, .task-card {
+    display: flex;
+    flex-direction: row;
+    border-radius: 8px;
+    border: 1px solid var(--color-card-border);
+    background-color: white;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-top: 0.5rem;
+    justify-content: space-between;
+    color: var(--color-text-dark);
+}
+
+.renovation-content, .task-content {
+    flex-grow: 1;
+}
+
+.renovation-title, .task-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.renovation-description, .task-description {
+    color: #6b7280;
+    word-break: break-word;
+}
+
+.renovation-rooms, .task-rooms {
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.room-badge {
+    border-radius: 9999px;
+    background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+    display: inline-block;
+}
+
+.date-badge {
+    border-radius: 9999px;
+    background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+}
+
+.renovation-actions, .task-actions {
+    display: flex;
+    align-items: center;
+}
+
+.breadcrumbs, .breadcrumbs a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.breadcrumbs, .breadcrumbs:hover {
+    color: var(--color-primary-hover);
+}
+
+/* make the headings bold and a grey to fit the blue */
+h1, h2, h3, h4, h5 {
+    font-weight: 800;
+    color: var(--color-text-dark);
+}
+
+.modal-header {
+    background-color: var(--color-primary);
+}
+
+.modal-title {
+    color: #FFFFFF;
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 15px;
+}
+
+.char-counter-label {
+    font-size: 0.85rem;
+    text-align: end;
+    color: oklch(0.708 0 0);
+}
+
+#roomDropdown {
+    background-color: #1447e6;
+    font-family: 'Inter', sans-serif;
+}
+
+.form-check-input {
+    transform: scale(1.5);
+    margin: 10px
+}
+
+.form-check-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    margin-right: 10px;
+}
+
+.form-label {
+    font-family: 'Inter', sans-serif;
+}
+
+.add-image-button {
+    position: absolute;
+    left: 60%;
+    bottom: 75%;
+    background-color: var(--color-card-border);
+    border: transparent;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 100%;
+    margin: 4px 2px;
+    font-size: 15px;
+    opacity: 0.6;
+    color: black;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.add-image-button:hover {
+    opacity: 1;
+}
+
+.image-wrap {
+    display:inline-block;
+    position: relative;
+}
+
+.outlined-div {
+    outline: 1px solid #EDEDED;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.task-icon-button {
+    border: 1px solid #C0C0C0;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
+.task-icon-button.active {
+    border: 2px solid #A3C9FF;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
+.task-icon-button img {
+    pointer-events: none;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    color: var(--color-red);
+    margin-top: 0.25rem;
+}
+
+.error-message svg {
+    margin-right: 0.5rem;
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0; /* Prevents shrinking of the icon */
+}
+
+.info-message {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    color: var(--color-green);
+    margin-top: 0.25rem;
+}
+
+.info-message svg {
+    margin-right: 0.5rem;
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0; /* Prevents shrinking of the icon */
+}
+
+.profile-pic-form-group {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Ensures spacing between elements */
+    flex-wrap: nowrap; /* Prevents elements from wrapping */
+    min-width: 0; /* Ensures flex items can shrink */
+    flex-direction: column; /* Stack elements vertically */
+    justify-content: center; /* Center vertically (if needed) */
+    text-align: center;
+    margin-top: 20px;
+}
+
+#fileName {
+    white-space: nowrap; /* Prevents text from wrapping */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Adds '...' if text overflows */
+}
+
+
+.horizontal-content-container {
+    display: flex;
+    flex-direction: row; /* Stack elements vertically */
+    align-items: center; /* Center horizontally */
+    justify-content: center; /* Center vertically (if needed) */
+    text-align: center;
+    margin-top: 10px;
+}
+
+.not-found-text {
+    margin: auto;
+    display: block;
+
+}

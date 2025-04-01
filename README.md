@@ -29,9 +29,6 @@ gradlew bootRun
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
 ### 2 - Using the application
-> You may want to include information here about how to use the application, notably:
-> - disclosing known issues (and workarounds if applicable)
-
 > Default user credentials to sign in with:
 > - Email: test@example.com
 > - Password: Abc123!!
@@ -79,16 +76,6 @@ On Windows:
 ```
 gradlew integration
 ```
-
-## Technologies
-This project makes use of several technologies that you will have to work with. Here are some helpful links to documentation/resources for the big one:
-
-- [Spring Boot](https://spring.io/projects/spring-boot) - Used to provide http server functionality
-- [Spring Data JPA](https://spring.io/projects/spring-data-jpa) - Used to implement JPA (Java Persistence API) repositories
-- [h2](https://www.h2database.com/html/main.html) - Used as an SQL JDBC and embedded database
-- [Thymeleaf](https://www.thymeleaf.org/) - A templating engine to render HTML on the server, as opposed to a separate client-side application (such as React)
-- [Gradle](https://gradle.org/) - A build tool that greatly simplifies getting application up and running, even managing our dependencies (for those who did SENG202, you can think of Gradle as a Maven replacement)
-- [Spring Boot Gradle Plugin](https://docs.spring.io/spring-boot/docs/3.0.2/gradle-plugin/reference/html/) - Allows us to more easily integrate our Spring Boot application with Gradle
 
 ## Contributors
 

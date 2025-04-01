@@ -145,6 +145,7 @@ const resetForm = () => {
         renovationForm.querySelectorAll("input, textarea")
             .forEach((input) => input.value = '')
         renovationForm.querySelector(".char-counter-label").textContent = '0/512';
+        renovationForm.getElementById('room-name-input').reset();
 
         while (addedRoomsContainer.lastElementChild) {
             addedRoomsContainer.removeChild(addedRoomsContainer.lastElementChild);

@@ -20,10 +20,7 @@
                         <span th:text="${nameErrorMessage}"></span>
                     </div>
                     <div class="char-counter-wrapper mb-3">
-                        <label for="descriptionInput" class="form-label">
-                            Description
-                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
-                        </label>
+                        <label for="descriptionInput" class="form-label">Description</label>
                         <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your renovations description" data-char-max="512">[[${renovationDescription}]]</textarea>
                         <p class="char-counter-label"></p>
                     </div>

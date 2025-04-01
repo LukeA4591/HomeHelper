@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -203,11 +205,22 @@ public class RenovationService {
             throw new TaskDetailsExceptions(nameErrors, descriptionErrors, dueDateErrors);
         }
     }
+
+    /**
+     * TODO
+     * @param renoId
+     * @param pageable
+     * @return
+     */
+    public Page<Task> getTaskList(long renoId, Pageable pageable) {
+        return taskRepository.findByRenovationId(renoId, pageable);
+    }
+
     /**
      * Gets a task
      * @param taskId to be found
      */
     public Task getTask(long taskId) {
-        return taskRepository.findById(taskId).orElseThrow();
+        return taskRepository.findTaskById(taskId).orElseThrow();
     }
 }

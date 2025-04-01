@@ -12,24 +12,26 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.*;
 
+import static java.lang.Integer.parseInt;
+
 /**
  * Controller for renovation form
  */
 @Controller
-
 public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
@@ -80,7 +82,7 @@ public class RenovationController {
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations")
-    public String submitRenovation( @RequestParam(name="renovationName") String renovationName,
+    public String submitRenovation( @RequestParam(name = "renovationName") String renovationName,
                                     @RequestParam(name = "renovationDescription") String renovationDescription,
                                     @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
                                     Model model, HttpServletRequest request) {
@@ -131,7 +133,9 @@ public class RenovationController {
      *           the individual renovation page if the user owns the renovation, and it exists, a redirect to the login page if the user isn't logged in
      */
     @GetMapping("/myRenovations/{id}")
-    public String getRenovation(@PathVariable(name = "id") long id, Model model, HttpServletRequest request) {
+    public String getRenovation(@PathVariable(name = "id") long id,
+                                @RequestParam(name = "page", defaultValue = "1") int page,
+                                Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             long userId = Long.parseLong(userPrincipal.getName());
@@ -149,10 +153,62 @@ public class RenovationController {
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
+            model.addAttribute("page", page);
             model.addAttribute("tasks", renovation.getTasks());
             return "individualRenovation";
         }
         return "redirect:/login";
+    }
+
+    /**
+     * creates task container and number of tasks to display on screen.
+     * @param id renovation id
+     * @param page page number
+     * @param size page size
+     * @param gotoPage go to page
+     * @param model model
+     * @return renovation task fragment
+     */
+    @GetMapping("/myRenovations/{id}/tasks")
+    public String getRenovationTasks(@PathVariable(name = "id") long id,
+                                     @RequestParam(defaultValue = "1") int page,
+                                     @RequestParam(defaultValue = "10") int size,
+                                     @RequestParam(required = false) String gotoPage,
+                                     Model model) {
+        logger.info("GET /myRenovations/{id}/tasks {} {} {} {} ", id, page, size, gotoPage);
+
+        Renovation renovation = renovationService.getRenovation(id).orElseThrow();
+        int zeroBasedPage = Math.max(0, page - 1);
+        Pageable pageable = PageRequest.of(zeroBasedPage, size);
+        Page<Task> tasks = renovationService.getTaskList(id, pageable);
+        if (tasks.getTotalPages() < page) {
+            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
+            model.addAttribute("page", tasks.getTotalPages());
+            pageable = PageRequest.of(zeroBasedTotalPage, size);
+            tasks = renovationService.getTaskList(id, pageable);
+        } else {
+            model.addAttribute("page", page);
+        }
+
+        if (gotoPage != null) {
+            try {
+                int newPageNumber = Integer.parseInt(gotoPage);
+                if (newPageNumber < 1 || newPageNumber > tasks.getTotalPages()) {
+                    model.addAttribute("pageError", "The page number is outside the range of available pages.");
+                } else {
+                    pageable = PageRequest.of(newPageNumber - 1, size);
+                    tasks = renovationService.getTaskList(id, pageable);
+                    model.addAttribute("page", newPageNumber);
+                }
+            } catch (NumberFormatException e) {
+                model.addAttribute("pageError", "The page number is outside the range of available pages.");
+            }
+        }
+
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("numberOfPages", tasks.getTotalPages());
+        model.addAttribute("renovation", renovation);
+        return "fragments/renovationTasksFragment :: tasksContainer";
     }
 
     /**
@@ -206,7 +262,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
         }
 
-        return "individualRenovation";
+        return "redirect:/myRenovations/"+id;
 
     }
 

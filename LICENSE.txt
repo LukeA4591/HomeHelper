@@ -1,4 +1,4 @@
-Copyright 2025 SENG302 teaching team, Luke Armstrong, Sophia Copley, Corey Hines, James Li, Heather Peters, Hayden Topperwien, David Williamson
+Copyright 2025 SENG302 teaching team, Luke Armstrong, Sophia Copley, Corey Hines, James Li, Heather Peter, Hayden Topperwien, David Williamson
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

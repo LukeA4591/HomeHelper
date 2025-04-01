@@ -121,7 +121,7 @@ gradlew jacocoTestReport
 - Sophia Copley
 - Corey Hines
 - James Li
-- Heather Peters
+- Heather Peter
 - Hayden Topperwien
 - David Williamson
 - SENG302 teaching team

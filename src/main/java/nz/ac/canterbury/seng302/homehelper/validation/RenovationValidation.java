@@ -32,7 +32,6 @@ public class RenovationValidation {
     public static final String TASK_NAME_INVALID_MESSAGE = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     public static final String TASK_DESCRIPTION_EMPTY_MESSAGE = "Task description cannot be empty";
     public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
-    public static  final String TASK_DUE_DATE_INVALID_MESSAGE = "Date is not in valid format, DD/MM/YYYY";
     public static  final String TASK_DUE_DATE_IN_PAST_MESSAGE= "Due date must be in the future";
 
     /**
@@ -47,9 +46,6 @@ public class RenovationValidation {
         }
         if (!isNameValid(roomName)) {
             return ROOM_NAME_INVALID_MESSAGE;
-        }
-        if (renovation.getRooms().stream().anyMatch(room -> room.getName().equalsIgnoreCase(roomName))) {
-            return ROOM_NAME_NOT_UNIQUE_MESSAGE;
         }
         return "";
     }

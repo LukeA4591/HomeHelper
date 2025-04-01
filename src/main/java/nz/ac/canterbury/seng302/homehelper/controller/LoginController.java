@@ -88,7 +88,7 @@ public class LoginController {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";
         }
-        return "redirect:/userPage";
+        return "redirect:/home";
     }
 
 }

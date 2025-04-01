@@ -117,7 +117,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
-        verify(taskRepository, never()).save(any());
+        verify(renovationRepository, never()).save(any());
     }
 
     @WithMockUser(username = "1")
@@ -131,7 +131,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskNameError", RenovationValidation.TASK_NAME_INVALID_MESSAGE));
-        verify(taskRepository, never()).save(any());
+        verify(renovationRepository, never()).save(any());
     }
 
     @WithMockUser(username = "1")
@@ -145,7 +145,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_EMPTY_MESSAGE));
-        verify(taskRepository, never()).save(any());
+        verify(renovationRepository, never()).save(any());
     }
 
     @WithMockUser(username = "1")
@@ -161,7 +161,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDescriptionError", RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE));
-        verify(taskRepository, never()).save(any());
+        verify(renovationRepository, never()).save(any());
     }
 
     @WithMockUser(username = "1")
@@ -178,7 +178,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation))
                 .andExpect(model().attribute("taskDueDateError", RenovationValidation.TASK_DUE_DATE_IN_PAST_MESSAGE));
-        verify(taskRepository, never()).save(any());
+        verify(renovationRepository, never()).save(any());
     }
 
   @WithMockUser(username = "1")

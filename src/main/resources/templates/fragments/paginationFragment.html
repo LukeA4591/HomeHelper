@@ -12,7 +12,7 @@
             </li>
 
             <!-- Previous (max 2), current, next (max 2) -->
-            <th:block th:with="start=${T(java.lang.Math).max(page - 2, 0)}, end=${T(java.lang.Math).min(page + 2, numberOfPages - 1)}">
+            <th:block th:with="start=${T(java.lang.Math).max(page - 3, 0)}, end=${T(java.lang.Math).min(page + 1, numberOfPages - 1)}">
                 <li th:each="i : ${#numbers.sequence(start, end)}">
                     <a th:href="@{'/myRenovations/' + ${renovation.getId()} + ${i == 0 ? '' : '?page=' + (i + 1)}}"
                        th:text="${i + 1}"

@@ -130,9 +130,10 @@ public class RenovationController {
                                      @RequestParam(defaultValue = "10") int size,
                                      Model model) {
         Renovation renovation = renovationService.getRenovation(id).orElseThrow();
-        logger.info("got page " + page);
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<Task> tasks = renovationService.getTaskList(id, pageable);
+        logger.info("Total pages: " + tasks.getTotalPages() + ", current page; " + page + ", bool: " + (tasks.getTotalPages() < page));
+        model.addAttribute("redirectToLastPage", tasks.getTotalPages() < page);
         model.addAttribute("tasks", tasks);
         model.addAttribute("page", page);
         model.addAttribute("numberOfPages", tasks.getTotalPages());

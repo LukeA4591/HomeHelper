@@ -2,7 +2,18 @@
 Basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
 ## How to run
-### 1 - Running the project
+#### 1.1 - Environment variables
+In IntelliJ (or your terminal) set the following environment variables as follows:
+```
+MAIL_USERNAME=donotreplyhomehelper@gmail.com
+MAIL_PASSWORD=iywyeqimdxutoarq
+```
+If working in IntelliJ, go to Run -> Edit Configurations -> bootRun -> Environment variables and paste in this line:
+```
+MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
+```
+
+### 1.2 - Running the project
 From the root directory ...
 
 On Linux:
@@ -17,27 +28,50 @@ gradlew bootRun
 
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
-#### 1.5 - Environment variables
-In IntelliJ (or your terminal) set the following environment variables as follows:
-```
-MAIL_USERNAME=donotreplyhomehelper@gmail.com
-MAIL_PASSWORD=iywyeqimdxutoarq
-```
-If working in IntelliJ, go to Run -> Edit Configurations -> bootRun -> Environment variables and paste in this line:
-```
-MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
-```
-
 ### 2 - Using the application
 > You may want to include information here about how to use the application, notably:
 > - default user credentials if required
 > - link to home/login page
 > - disclosing known issues (and workarounds if applicable)
 > - ...
-> 
+
+Everything should now be up and running, so you can load up your preferred browser and connect to the application at
+[http://localhost:8080](http://localhost:8080).
+
+To register an account, you will need to use an email that you can access because the application will email
+confirm the account.
+
+Once signed in, you can create and edit renovation records with rooms and tasks. You can also view your profile page and change your profile picture.
+You can update your account's password and reset it if need be.
 
 ## How to run tests
 > Once you have some tests written make sure you detail how to run them, especially if there are special requirements.
+### Unit tests
+
+From the root directory ...
+
+On Linux:
+```
+./gradlew test
+```
+
+On Windows:
+```
+gradlew test
+```
+
+### Integration tests
+From the root directory ...
+
+On Linux:
+```
+./gradlew integration
+```
+
+On Windows:
+```
+gradlew integration
+```
 
 ## Technologies
 This project makes use of several technologies that you will have to work with. Here are some helpful links to documentation/resources for the big one:

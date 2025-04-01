@@ -40,6 +40,7 @@ tasks.register("integration", Test) {
 	finalizedBy "integrationTestReport"
 }
 
+// This is commented out as it currently breaks the pipeline due to there being no acceptance tests
 tasks.register("cucumber", Test) {
 //	group 'verification'
 //	testLogging.showStandardStreams = true

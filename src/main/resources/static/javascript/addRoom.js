@@ -144,7 +144,7 @@ const getRoomNameErrors = (roomName) => {
  */
 const resetForm = () => {
     if (isIndividualRenovationView) {
-        location.reload();
+        location.replace(location.href);
     } else {
         renovationForm.querySelectorAll('.alert-danger')
             .forEach((error) => error.style.display = 'none');

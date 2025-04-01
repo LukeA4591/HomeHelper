@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -64,7 +66,8 @@ public class FileUploadIntegrationTests {
 
         MultipartFile file = mock(MultipartFile.class);
 //        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
-        InputStream inputStream = getClass().getResourceAsStream(Paths.get("test-files", "PlaceholderIcon.png").toString());
+
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload

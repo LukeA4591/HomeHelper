@@ -1,15 +1,19 @@
+<link rel="stylesheet" href="../../static/css/styles.css">
 <script src="../../static/javascript/submitFocus.js"></script>
 <div th:fragment="createRenovationForm(existingRenovation, invalidRenovationRecordDetails, renovationName, renovationDescription, roomNames)" class="modal fade" id="renovationForm" tabindex="-1" aria-labelledby="${id}+'Label">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="renovationFormLongTitle">New Renovation</h5>
+                <h5 class="modal-title" id="renovationFormLongTitle" th:text="${existingRenovation == null} ? 'New Renovation' : 'Edit Renovation'"></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form th:action="${existingRenovation == null} ? '/myRenovations' : '/myRenovations/' + ${existingRenovation.id}" method="post">
                     <div class="mb-3">
-                        <label for="nameInput" class="form-label">Name</label>
+                        <label for="nameInput" class="form-label">
+                            Name
+                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                        </label>
                         <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
                     </div>
                     <div th:if="${nameErrorMessage != null and #strings.trim(nameErrorMessage) != ''}" class="alert alert-danger mt-3 w-100" role="alert">
@@ -56,6 +60,7 @@
 
     <!-- Store Thymeleaf variables in JS -->
     <script th:inline="javascript">
+        const isIndividualRenovationView = /*[[${existingRenovation != null}]]*/ false;
         const invalidRenovationRecordDetails = /*[[${invalidRenovationRecordDetails}]]*/ false;
         const roomNames = /*[[${roomNames}]]*/ [];
         const roomErrorMessages = /*[[${roomErrorMessages}]]*/ [];

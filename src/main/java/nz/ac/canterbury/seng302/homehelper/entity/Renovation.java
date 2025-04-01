@@ -26,6 +26,10 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name="user_id", nullable = false)
+    private User user;
+
     /**
      * JPA required no-args constructor
      */
@@ -134,6 +138,23 @@ public class Renovation {
         if (!tasks.contains(task)) {
             tasks.add(task);
             task.setRenovation(this);
+        }
+    }
+
+    /**
+     * Gets the user that this renovation belongs to
+     * @return the user
+     */
+    public User getUser() {return user;}
+
+    /**
+     * Sets the user that this renovation is for
+     * @param user the user
+     */
+    public void setUser(User user) {
+        this.user = user;
+        if (user != null && !user.getRenovations().contains(this)) {
+            user.addRenovation(this);
         }
     }
 

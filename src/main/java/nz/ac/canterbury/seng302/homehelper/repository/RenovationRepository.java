@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
@@ -31,6 +32,11 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Renovation> findByNameContainingIgnoreCase(String name);
 
+    /**
+     * Finds a renovation by its id
+     * @param id the id of the renovation
+     * @return an optional of the renovation
+     */
     @Query("SELECT r from Renovation  r WHERE r.id = :id")
     Optional<Renovation> findById(long id);
 
@@ -41,4 +47,21 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      */
     @Query("SELECT t from Task  t WHERE t.id = :id")
     Optional<Task> findTaskById(long id);
+
+    /**
+     * Finds all renovations that match a user
+     * @param user the user
+     * @return a list of renovations that belong to the given user
+     */
+    @Query("SELECT r from Renovation r where r.user = :user")
+    List<Renovation> findByUserId(User user);
+
+    /**
+     * Finds renovation by id and the user
+     * @param user the user
+     * @param renovationId the renovations id
+     * @return a renovation or null
+     */
+    @Query("SELECT r from Renovation r where r.id = :renovationId and r.user = :user")
+    List<Renovation> findByRenovationIdAndUser(long renovationId, User user);
 }

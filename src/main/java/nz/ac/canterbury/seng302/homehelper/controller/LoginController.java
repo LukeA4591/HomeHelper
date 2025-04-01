@@ -50,6 +50,11 @@ public class LoginController {
         return "login";
     }
 
+    /**
+     * Controller to log a user out
+     * @param request the request sent to the server
+     * @return a redirect to the login page
+     */
     @GetMapping("/logout")
     public String logoutPage(HttpServletRequest request) {
         try {
@@ -78,7 +83,7 @@ public class LoginController {
             HttpSession session = request.getSession(true);
             session.setAttribute("userEmail", user.getEmail());
             session.setAttribute("userMessage", e.getMessage());
-            return "redirect:/verificationPage";
+            return "redirect:/verification";
         }  catch (Exception e) {
             model.addAttribute("loginMessage", e.getMessage());
             return "login";

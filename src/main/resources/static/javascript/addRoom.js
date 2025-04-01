@@ -134,20 +134,27 @@ const getRoomNameErrors = (roomName) => {
     if (!regex.test(roomNameInput.value)) {
         return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }
+    if (roomName.length > 64) {
+        return "Renovation record room names must be 64 characters or less";
+    }
 }
 
 /**
  * Resets the form by clearing all the error messages, input values, and the character counter.
  */
 const resetForm = () => {
-    renovationForm.querySelectorAll('.alert-danger')
-        .forEach((error) => error.style.display = 'none');
-    renovationForm.querySelectorAll("input, textarea")
-        .forEach((input) => input.value = '')
-    renovationForm.querySelector(".char-counter-label").textContent = '0/512';
+    if (isIndividualRenovationView) {
+        location.replace(location.href);
+    } else {
+        renovationForm.querySelectorAll('.alert-danger')
+            .forEach((error) => error.style.display = 'none');
+        renovationForm.querySelectorAll("input, textarea")
+            .forEach((input) => input.value = '')
+        renovationForm.querySelector(".char-counter-label").textContent = '0/512';
 
-    while (addedRoomsContainer.lastElementChild) {
-        addedRoomsContainer.removeChild(addedRoomsContainer.lastElementChild);
+        while (addedRoomsContainer.lastElementChild) {
+            addedRoomsContainer.removeChild(addedRoomsContainer.lastElementChild);
+        }
     }
 }
 

@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Renovation repository accessor using Spring's @link{CrudRepository}
@@ -47,7 +45,12 @@ public interface UserRepository extends CrudRepository<User, String> {
     @Query("update RENOVATION_USER u set u.image = ?1 where u.id = ?2")
     void setUserImage(String image, String id);
 
+    /**
+     * Finds a user from a renovation user relationship with the users id
+     * @param id the id of the user
+     * @return the user
+     */
     @Query("SELECT u from RENOVATION_USER  u WHERE u.id = :id")
-    List<User> findById(long id);
+    List<User> findUserById(long id);
 
 }

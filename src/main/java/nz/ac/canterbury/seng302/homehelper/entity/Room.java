@@ -92,6 +92,10 @@ public class Room {
                 '}';
     }
 
+    /**
+     * Sets the id of a room
+     * @param l the id to set for the room
+     */
     public void setId(long l) {
         this.id = l;
     }

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,13 +11,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Set;
 
 import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 
@@ -39,7 +36,6 @@ public class UploadController {
     }
 
     public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
-    // public static String UPLOAD_DIRECTORY = Paths.get(System.getProperty("user.dir"), "uploads";).toString();
 
     /**
      * Endpoint for uploading user profile images

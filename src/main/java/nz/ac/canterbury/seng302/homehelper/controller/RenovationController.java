@@ -128,17 +128,38 @@ public class RenovationController {
     public String getRenovationTasks(@PathVariable(name = "id") long id,
                                      @RequestParam(defaultValue = "1") int page,
                                      @RequestParam(defaultValue = "10") int size,
+                                     @RequestParam(required = false) String gotoPage,
                                      Model model) {
+        logger.info("GET /myRenovations/{id}/tasks {} {} {} {} ", id, page, size, gotoPage);
+
         Renovation renovation = renovationService.getRenovation(id).orElseThrow();
-        Pageable pageable = PageRequest.of(page - 1, size);
+        int zeroBasedPage = Math.max(0, page - 1);
+        Pageable pageable = PageRequest.of(zeroBasedPage, size);
         Page<Task> tasks = renovationService.getTaskList(id, pageable);
         if (tasks.getTotalPages() < page) {
+            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
             model.addAttribute("page", tasks.getTotalPages());
-            pageable = PageRequest.of(tasks.getTotalPages() - 1, size);
+            pageable = PageRequest.of(zeroBasedTotalPage, size);
             tasks = renovationService.getTaskList(id, pageable);
         } else {
             model.addAttribute("page", page);
         }
+
+        if (gotoPage != null) {
+            try {
+                int newPageNumber = Integer.parseInt(gotoPage);
+                if (newPageNumber < 1 || newPageNumber > tasks.getTotalPages()) {
+                    model.addAttribute("pageError", "The page number is outside the range of available pages.");
+                } else {
+                    pageable = PageRequest.of(newPageNumber - 1, size);
+                    tasks = renovationService.getTaskList(id, pageable);
+                    model.addAttribute("page", newPageNumber);
+                }
+            } catch (NumberFormatException e) {
+                model.addAttribute("pageError", "The page number is outside the range of available pages.");
+            }
+        }
+
         model.addAttribute("tasks", tasks);
         model.addAttribute("numberOfPages", tasks.getTotalPages());
         model.addAttribute("renovation", renovation);

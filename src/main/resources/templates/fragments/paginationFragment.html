@@ -2,7 +2,7 @@
     <nav>
         <ul class="pagination justify-content-center">
             <!-- First Page - when there are more than 10 pages -->
-            <li class="page-item" th:if="${numberOfPages > 10}">
+            <li class="page-item" th:if="${numberOfPages > 9}">
                 <a th:href="@{${'/myRenovations/'}+${renovation.getId()}}" class="page-link">« First</a>
             </li>
 
@@ -27,34 +27,20 @@
             </li>
 
             <!-- Last Page - when there are more than 10 pages -->
-            <li class="page-item" th:if="${numberOfPages > 10}">
+            <li class="page-item" th:if="${numberOfPages > 9}">
                 <a th:href="@{${'/myRenovations/'}+${renovation.getId()} +'?page='+ ${numberOfPages}}" class="page-link">Last »</a>
             </li>
         </ul>
-        <form id="pageForm" method="get" th:if="${numberOfPages > 10}"
-              class="d-flex justify-content-center mt-2" style="gap: 0.5rem;"
-              onsubmit="return goToPage()">
-            <input type="text" id="pageInput" name="page" required
+        <form id="pageForm"
+              class="d-flex justify-content-center mt-2" style="gap: 0.5rem;">
+            <input type="text" id="pageInput" required
                    class="form-control" style="width: 80px;"
-                   th:value="${page}" placeholder="Page #"
-                   oninput="this.setCustomValidity('')">
+                   th:value="${page}" placeholder="Page #">
             <span class="align-self-center">of <span th:text="${numberOfPages}">1</span></span>
-            <button type="submit" class="btn btn-primary btn-sm">Go</button>
+            <button type="button" onclick="submitPageForm()" class="button button-primary btn-sm">Go</button>
         </form>
-        <script th:inline="javascript">
-            function goToPage() {
-                const input = document.getElementById('pageInput');
-                const value = input.value.trim();
-                const page = parseInt(value, 10);
-                const numPages = /*[[${numberOfPages}]]*/0;
-                input.setCustomValidity('');
-                if (page < 1 || page > numPages || isNaN(page)) {
-                    input.setCustomValidity(`The page number is outside the range of available pages.`);
-                    input.reportValidity();
-                    return false;
-                }
-                return true;
-            }
-        </script>
+        <div class="d-flex justify-content-center">
+            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${pageError})}"/>
+        </div>
     </nav>
 </div>

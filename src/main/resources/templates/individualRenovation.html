@@ -119,25 +119,19 @@
             </div>
         </div>
         </div>
-        <script th:inline="javascript">
-            document.addEventListener("DOMContentLoaded", function() {
-                const id = /*[[${renovation.id}]]*/ 0;
-                const page = /*[[${page}]]*/ "0";
-                const screenHeight = window.innerHeight
-                const itemsToShow = Math.max(1, Math.floor((screenHeight - 400) / 150))
-                const tasksContainer = document.getElementById("tasks-container")
-                console.log(`screenHeight ${screenHeight}`)
-                console.log(`itemsToShow ${itemsToShow}`)
-                fetch(`/myRenovations/${id}/tasks?page=${page}&size=${itemsToShow}`)
-                    .then(response => response.text())
-                    .then(html => tasksContainer.innerHTML = html)
-                    .catch(error => {
-                        console.error("Error fetching tasks:", error);
-                    });
-                });
-        </script>
+
+
         <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+        <script th:inline="javascript">
+            const id = /*[[${renovation.id}]]*/ 0;
+            const page = /*[[${page}]]*/ "0";
+            console.log("id");
+            console.log(id);
+            console.log("page");
+            console.log(page);
+        </script>
+        <script th:src="@{/javascript/taskPagination.js}"></script>
         <script th:src="@{/javascript/addRoom.js}"></script>
         <script th:src="@{/javascript/charCounter.js}"></script>
         <script th:src="@{/javascript/submitFocus.js}"></script>

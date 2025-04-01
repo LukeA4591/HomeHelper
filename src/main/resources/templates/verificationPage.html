@@ -18,7 +18,10 @@
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${verificationError})}"/>
                         </div>
                         <div class="form-group mb-3">
-                            <label for="verificationCode">Enter your verification code</label>
+                            <label for="verificationCode">
+                                Enter your verification code
+                                <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                            </label>
                             <input type="text" class="form-control" id="verificationCode" name="verificationCode" >
                         </div>
 

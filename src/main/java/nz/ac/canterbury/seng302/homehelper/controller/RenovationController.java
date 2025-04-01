@@ -132,10 +132,14 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id).orElseThrow();
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<Task> tasks = renovationService.getTaskList(id, pageable);
-        logger.info("Total pages: " + tasks.getTotalPages() + ", current page; " + page + ", bool: " + (tasks.getTotalPages() < page));
-        model.addAttribute("redirectToLastPage", tasks.getTotalPages() < page);
+        if (tasks.getTotalPages() < page) {
+            model.addAttribute("page", tasks.getTotalPages());
+            pageable = PageRequest.of(tasks.getTotalPages() - 1, size);
+            tasks = renovationService.getTaskList(id, pageable);
+        } else {
+            model.addAttribute("page", page);
+        }
         model.addAttribute("tasks", tasks);
-        model.addAttribute("page", page);
         model.addAttribute("numberOfPages", tasks.getTotalPages());
         model.addAttribute("renovation", renovation);
         return "fragments/renovationTasksFragment :: tasksContainer";

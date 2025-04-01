@@ -2,10 +2,6 @@
     <div th:if="${tasks.empty}">
         <p style="font-size: 20px">No tasks have been made yet.</p>
     </div>
-    <div th:if="${redirectToLastPage}"
-         th:attr="data-redirect=@{/myRenovations/{id}(id=${renovation.id}) + '?page=' + ${numberOfPages}}">
-    </div>
-
     <div th:each="task : ${tasks}" class="task-card">
         <div class="task-content">
             <div class="d-flex align-items-center justify-content-between">

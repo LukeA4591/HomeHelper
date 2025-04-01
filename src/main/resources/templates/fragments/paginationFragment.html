@@ -7,7 +7,7 @@
             </li>
 
             <!-- Previous -->
-            <li class="page-item" th:if="${numberOfPages <= 10}" th:classappend="${hasPreviousPage} ? '' : 'disabled'">
+            <li class="page-item" th:classappend="${hasPreviousPage} ? '' : 'disabled'">
                 <a th:href="@{'/myRenovations/' + ${renovation.getId()} + ${page == 1 ? '' : '?page=' + (page - 1)}}" class="page-link">Prev</a>
             </li>
 
@@ -22,7 +22,7 @@
             </th:block>
 
             <!-- Next -->
-            <li class="page-item" th:if="${numberOfPages <= 10}" th:classappend="${hasNextPage} ? '' : 'disabled'">
+            <li class="page-item" th:classappend="${hasNextPage} ? '' : 'disabled'">
                 <a th:href="@{${'/myRenovations/'}+${renovation.id}+'?page='+${page + 1}}" class="page-link">Next</a>
             </li>
 

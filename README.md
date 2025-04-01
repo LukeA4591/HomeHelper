@@ -30,10 +30,11 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 ### 2 - Using the application
 > You may want to include information here about how to use the application, notably:
-> - default user credentials if required
-> - link to home/login page
 > - disclosing known issues (and workarounds if applicable)
-> - ...
+
+> Default user credentials to sign in with:
+> - Email: test@example.com
+> - Password: Abc123!!
 
 Everything should now be up and running, so you can load up your preferred browser and connect to the application at
 [http://localhost:8080](http://localhost:8080).
@@ -45,7 +46,7 @@ Once signed in, you can create and edit renovation records with rooms and tasks.
 You can update your account's password and reset it if need be.
 
 ## How to run tests
-> Once you have some tests written make sure you detail how to run them, especially if there are special requirements.
+
 ### Unit tests
 
 From the root directory ...
@@ -62,6 +63,12 @@ gradlew test
 
 ### Integration tests
 From the root directory ...
+
+Ensure that the following environment variables are set:
+```
+MAIL_USERNAME=donotreplyhomehelper@gmail.com
+MAIL_PASSWORD=iywyeqimdxutoarq
+```
 
 On Linux:
 ```

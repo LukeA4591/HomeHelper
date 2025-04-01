@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.integration;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -57,14 +59,14 @@ public class FileUploadIntegrationTests {
         User user = new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!");
         userService.addUser(user);
         // Might need these later, leaving in for now
-//        byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
-//        MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
+        // byte[] imageBytes = { (byte) 137, 80, 78, 71, 13, 10, 26, 10 };
+        // MultipartFile file = new MockMultipartFile("testImage.png", "testImage.png", "image/png", imageBytes);
         String id = String.valueOf(userService.findUserByEmail("t@e.st").getId());
         Path fileNameAndPath = Paths.get("static", "images", id + ".png");
 
         MultipartFile file = mock(MultipartFile.class);
-//        Mockito.when(file.getOriginalFilename()).thenReturn("PlaceholderIcon.png");
-        InputStream inputStream = getClass().getResourceAsStream(Paths.get("/test-files", "PlaceholderIcon.png").toString());
+
+        InputStream inputStream = getClass().getResourceAsStream("/test-files/PlaceholderIcon.png");
         Mockito.when(file.getBytes()).thenReturn(inputStream.readAllBytes());
 
         // Upload

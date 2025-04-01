@@ -1,6 +1,34 @@
 # SENG302 HomeHelper Project
 Basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
+HomeHelper is an application that supports users in their renovation goals, allowing them to create renovation records with rooms and tasks.
+Users can also view their profile and change their profile picture.
+
+## Dependencies
+### Core Dependencies
+- Java version >= 21, [click here to get the latest stable OpenJDK release (as of time of writing)](https://jdk.java.net/21/)
+- Spring Boot Starter
+- Spring Boot Starter Thymeleaf
+- Spring Boot Starter Web
+- Spring Boot Starter Data JPA
+- Spring Boot Starter Security
+- Spring Boot Starter Mail
+- H2 database
+- Apache Tika
+
+### Development and Testing
+- Spring Boot DevTools
+- Spring Boot Starter Test
+- Spring Security Test
+- Jacoco
+- Cucumber
+- JUnit
+
+### Web Assets
+- WebJars Locator
+- Bootstrap
+
+
 ## How to run
 #### 1.1 - Environment variables
 In IntelliJ (or your terminal) set the following environment variables as follows:
@@ -30,7 +58,7 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 ### 2 - Using the application
 > Default user credentials to sign in with:
-> - Email: test@example.com
+> - Email: jane.doe@gmail.com
 > - Password: Abc123!!
 
 Everything should now be up and running, so you can load up your preferred browser and connect to the application at
@@ -75,6 +103,16 @@ On Linux:
 On Windows:
 ```
 gradlew integration
+```
+
+### Code Coverage
+On Linux:
+```
+./gradlew jacocoTestReport
+```
+On Windows:
+```
+gradlew jacocoTestReport
 ```
 
 ## Contributors

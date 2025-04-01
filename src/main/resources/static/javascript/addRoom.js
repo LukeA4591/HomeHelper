@@ -134,6 +134,9 @@ const getRoomNameErrors = (roomName) => {
     if (!regex.test(roomNameInput.value)) {
         return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }
+    if (roomName.length > 64) {
+        return "Renovation record room names must be 64 characters or less";
+    }
 }
 
 /**
@@ -141,7 +144,7 @@ const getRoomNameErrors = (roomName) => {
  */
 const resetForm = () => {
     if (isIndividualRenovationView) {
-        location.reload();
+        location.replace(location.href);
     } else {
         renovationForm.querySelectorAll('.alert-danger')
             .forEach((error) => error.style.display = 'none');

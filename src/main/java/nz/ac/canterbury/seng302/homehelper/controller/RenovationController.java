@@ -401,8 +401,8 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+        Task task = renovationService.getTask(taskId);
         try {
-            Task task = renovationService.getTask(taskId);
             task.setDueDate(dueDate);
             task.setName(name);
             task.setDescription(description);
@@ -419,6 +419,7 @@ public class RenovationController {
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
+            model.addAttribute("task", task);
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
@@ -428,7 +429,7 @@ public class RenovationController {
                 model.addAttribute("taskDescriptionError", e.getDescriptionErrorMessage());
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
-            model.addAttribute("isNewTask", true);
+            model.addAttribute("isNewTask", false);
             return "taskForm";
         }
     }

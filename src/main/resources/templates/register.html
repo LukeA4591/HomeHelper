@@ -24,7 +24,6 @@
                         <div class="form-group mb-3">
                             <label for="LastName">
                                 Last Name
-                                <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                             </label>
                             <input type="text" class="form-control" id="LastName" placeholder="Enter your last name"
                                    th:field="*{lname}">

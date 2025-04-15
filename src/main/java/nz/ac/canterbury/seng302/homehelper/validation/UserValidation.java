@@ -16,6 +16,13 @@ public class UserValidation {
     /* Maximum allowed length for a first or last name. */
     public static final int NAME_MAX_LENGTH = 64;
 
+    /*
+    * Taken from https://emailregex.com/
+    * This regex was created using the rules from RFC5322 which is the official email standard and SHOULD catch
+    * all invalid emails.
+    */
+    public static Pattern EMAIL_PATTERN = Pattern.compile("(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])");
+
     /* Name error messages as per the acceptance criteria */
     public static final String NAME_TOO_LONG = " name must be 64 characters long or less";
     public static final String NAME_EMPTY = " name cannot be empty";
@@ -66,9 +73,7 @@ public class UserValidation {
      * @return          Boolean result of evaluation
      */
     public static String validateEmailFormat(String email) {
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9-]+(\\.[A-Z0-9-]+)*\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = regex.
-                matcher(email);
+        Matcher matcher = EMAIL_PATTERN.matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
         }

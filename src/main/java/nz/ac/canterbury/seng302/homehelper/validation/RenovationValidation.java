@@ -19,7 +19,7 @@ public class RenovationValidation {
     public static int RENOVATION_TITLES_CHAR_LIMIT = 64;
 
     /* Renovation validation and messages as per acceptance criteria */
-    public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
+    public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record name cannot be empty";
     public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record room name is not unique";
     public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     public static final String RENOVATION_NAME_TOO_LONG_MESSAGE = "Renovation record name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";

@@ -21,6 +21,8 @@
                             <input type="text" class="form-control" id="FirstName" placeholder="Enter your first name"
                                    th:field="*{fname}" autofocus>
                         </div>
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${firstNameError})}"/>
+
                         <div class="form-group mb-3">
                             <label for="LastName">
                                 Last Name
@@ -29,6 +31,8 @@
                             <input type="text" class="form-control" id="LastName" placeholder="Enter your last name"
                                    th:field="*{lname}">
                         </div>
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${lastNameError})}"/>
+
                         <div class="form-group mb-3">
                             <label for="InputEmail">
                                 Email address
@@ -38,6 +42,8 @@
                                    placeholder="Enter email" th:field="*{email}">
                             <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
                         </div>
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${emailError})}"/>
+
                         <div class="form-group mb-3">
                             <label for="InputPassword">
                                 Password
@@ -54,8 +60,7 @@
                             <input type="password" class="form-control" id="RetypePassword" placeholder="Retype password"
                                    th:field="*{retypePassword}">
                         </div>
-
-                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${registerError})}"/>
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${passwordError})}"/>
 
                         <div class="d-flex justify-content-between align-items-center gap-2">
                             <p class="flex-grow-1 m-0">

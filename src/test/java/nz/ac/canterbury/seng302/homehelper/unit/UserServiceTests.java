@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -334,7 +334,7 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.USER_NOT_ACTIVATED);
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
             when(userService.verifyPassword(any(),any())).thenReturn(true);
-            UserValidationException exception = assertThrows(UserValidationException.class, () -> userService.validateUserForSignIn(user));
+            UserActivationException exception = assertThrows(UserActivationException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.USER_NOT_ACTIVATED, exception.getMessage());
         }
     }

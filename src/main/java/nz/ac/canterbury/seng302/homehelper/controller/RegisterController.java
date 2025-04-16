@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
@@ -67,23 +68,19 @@ public class RegisterController {
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, Model model, HttpServletRequest request) {
+    public String submitRegisterForm(@ModelAttribute User user, Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
 
         try {
             user.setActivated(false);
             userService.addUser(user);
-            HttpSession session = request.getSession(true);
-            String email = user.getEmail();
-            session.setAttribute("userEmail", email);
-            session.setAttribute("userMessage", null);
             verificationTokenService.sendVerificationEmail(user);
+            redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (IllegalArgumentException | MailException e) {
             model.addAttribute("registerError", e.getMessage());
             return "register";
         } catch ( MessagingException e) {
-            e.printStackTrace();
             throw new RuntimeException(e);
         }
     }

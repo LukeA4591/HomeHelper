@@ -489,13 +489,4 @@ public class RenovationController {
             return "taskForm";
         }
     }
-
-    @GetMapping("/myRenovations/newRenovation")
-    public String getNewRenovationForm(Model model) {
-        model.addAttribute("isNewRenovation", true);
-        model.addAttribute("formTitle", "Create Renovation");
-        model.addAttribute("buttonName", "Create");
-
-        return "renovationForm";
-    }
 }

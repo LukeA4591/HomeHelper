@@ -13,8 +13,8 @@
                 <h3 class="m-0 text-center">Verify your Account</h3>
                 <form method="post" th:action="@{/verification}" class="renovation-card">
                     <div class="w-100">
-                        <div class="pb-2">
-                            <th:block th:if="${verificationError == null}" th:insert="~{fragments/infoMessageFragment.html :: infoMessage('A verification code has been sent to your email at ' + ${email})}"/>
+                        <div th:if="${email != null || verificationError != null}" class="pb-2">
+                            <th:block th:if="${email != null}" th:insert="~{fragments/infoMessageFragment.html :: infoMessage('A verification code has been sent to your email at ' + ${email})}"/>
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${verificationError})}"/>
                         </div>
                         <div class="form-group mb-3">

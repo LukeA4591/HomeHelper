@@ -2,6 +2,7 @@ let renovationForm,
     addRoomButton,
     roomNameInput,
     errorMessageLabel,
+    errorMessageText,
     addedRoomsContainer;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     addRoomButton = document.getElementById("add-room-button");
     roomNameInput = document.getElementById("room-name-input");
     errorMessageLabel = document.getElementById("room-error-message-label");
+    errorMessageText = document.getElementById("room-error-text");
     addedRoomsContainer = document.getElementById("added-rooms-container");
     addRoomButton.addEventListener("click", () => addRoom())
     roomNameInput.addEventListener("keydown", (event) => {
@@ -104,7 +106,7 @@ const removeRoom = (button) => {
  * @param message - The error message to display.
  */
 const setError = (message) => {
-    errorMessageLabel.textContent = message;
+    errorMessageText.textContent = message;
     errorMessageLabel.style.display = "block";
 }
 
@@ -112,7 +114,7 @@ const setError = (message) => {
  * Clears the error message from the display.
  */
 const clearError = () => {
-    errorMessageLabel.textContent = "";
+    errorMessageText.textContent = "";
     errorMessageLabel.style.display = "none";
 }
 
@@ -128,6 +130,9 @@ const getRoomNameErrors = (roomName) => {
     // different capitalization's
     roomName = roomName.trim().toLowerCase();
 
+    if (roomNameInput.value === "") {
+        return "Renovation record room name cannot be empty";
+    }
     if (!regex.test(roomNameInput.value)) {
         return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }

@@ -1,10 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title class="form-label" th:text="${isNewRenovation ? 'New Renovation' : 'Edit Renovation'}"></title>
+    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
 </head>
-<body>
+<body style="padding-top:70px">
+    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"> </nav>
 
+    <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+        <div class="container position-relative">
+            <h3 class="m-0 text-center" th:text="${isNewRenovation ? 'New Renovation' : 'Edit Renovation'}"></h3>
+            <form method="post" th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'" th:object="${user}" class="renovation-card">
+                <div class="w-100">
+                    <div class="form-group mb-3">
+                        <label for="nameInput" class="form-label">
+                            Name
+                            <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
+                        </label>
+                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationNameError})}"/>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="descriptionInput" class="form-label">
+                            Description
+                        </label>
+                        <div class="char-counter-wrapper">
+                            <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter Your Renovations Description" data-char-max="512" th:text="${renovationDescription}"></textarea>
+                            <div class="d-flex">
+                                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationDescriptionError})}"/>
+                                <p class="char-counter-label ms-auto"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="room-name-input" class="form-label">Rooms</label>
+                        <div class="row input-row">
+                            <div class="col-md-8 mb-3">
+                                <input id="room-name-input" type="text" name="roomName[]" class="form-control" placeholder="Enter a Room Name">
+                            </div>
+                            <div class="col-md-4 mb-3 d-grid">
+                                <button id="add-room-button" type="button" class="button button-green">Add Room</button>
+                            </div>
+                        </div>
+                        <span id="room-error-message-label" class="error-message" style="display: none;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" x2="12" y1="8" y2="12"/>
+                                <line x1="12" x2="12.01" y1="16" y2="16"/>
+                            </svg>
+                            <span id="room-error-text"></span>
+                        </span>
+
+                        <div id="added-rooms-container">
+
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end align-items-center gap-2">
+                        <a th:href="@{/myRenovations}" class="button button-secondary">Cancel</a>
+                        <button id="submitButton" type="submit" class="button button-primary submit-button" autofocus th:text="${isNewRenovation ? 'Create' : 'Submit'}"></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+
+    <script th:src="@{/javascript/charCounter.js}"></script>
+    <script th:src="@{/javascript/addRoom.js}"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
                             Description
                         </label>
                         <div class="char-counter-wrapper">
-                            <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter Your Renovations Description" data-char-max="512" th:text="${renovationDescription}"></textarea>
+                            <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter Your Renovations Description" data-char-max="512" th:text="${renovationDescription}"></textarea>
                             <div class="d-flex">
                                 <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationDescriptionError})}"/>
                                 <p class="char-counter-label ms-auto"></p>

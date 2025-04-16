@@ -81,7 +81,7 @@ public class RenovationController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf ...
      */
-    @PostMapping("/myRenovations")
+    @PostMapping("/myRenovations/newRenovation")
     public String submitRenovation( @RequestParam(name = "renovationName") String renovationName,
                                     @RequestParam(name = "renovationDescription") String renovationDescription,
                                     @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
@@ -113,9 +113,17 @@ public class RenovationController {
 
                 }
             } catch (RenovationDetailsException e) {
-                reloadOnError(e, renovationName, renovationDescription, roomNames, new ArrayList<>(), model);
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("roomNames", roomNames);
+                if (!e.getNameErrorMessage().isEmpty()) {
+                    model.addAttribute("renovationNameError", e.getNameErrorMessage());
+                }
+                if (!e.getDescriptionErrorMessage().isEmpty()) {
+                    model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
+                }
+                model.addAttribute("isNewRenovation", true);
+                return "renovationForm";
             }
             model.addAttribute("renovations", renovationService.getUserRenovations(user));
             model.addAttribute("activeLink", "My Renovations");
@@ -489,12 +497,22 @@ public class RenovationController {
             return "taskForm";
         }
     }
-    @GetMapping("/myRenovations/newRenovation")
-    public String getNewRenovationForm(Model model) {
-        model.addAttribute("isNewRenovation", true);
-        model.addAttribute("formTitle", "Create Renovation");
-        model.addAttribute("buttonName", "Create");
 
-        return "renovationForm";
+    /**
+     * Gets a new renovation form
+     * @param model the model of if this is a new renovation to adjust elements in the html
+     * @param request the request that is made to the server to find if a user is currently authenticated
+     * @return the renovation form for a new renovation, or a redirect to login if a user is not currently authenticated
+     */
+    @GetMapping("/myRenovations/newRenovation")
+    public String getNewRenovationForm(Model model, HttpServletRequest request) {
+        logger.info("GET /myRenovations/newRenovation");
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal != null) {
+            model.addAttribute("isNewRenovation", true);
+            return "renovationForm";
+        }
+        return "redirect:/login";
     }
+
 }

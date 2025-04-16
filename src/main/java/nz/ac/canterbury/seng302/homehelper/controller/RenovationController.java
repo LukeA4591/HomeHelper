@@ -101,6 +101,7 @@ public class RenovationController {
                 for (int i = 1; i < roomNames.size(); i++) {
                     roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
                 }
+                logger.info("room errors" + roomErrorMessages);
                 if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
                     renovationService.removeRenovation(renovation);
                     model.addAttribute("invalidRenovationRecordDetails", true);
@@ -108,9 +109,6 @@ public class RenovationController {
                     model.addAttribute("roomErrorMessages", roomErrorMessages);
                     model.addAttribute("renovationName", renovationName.trim());
                     model.addAttribute("renovationDescription", renovationDescription.trim());
-                } else {
-                    roomNames.forEach(roomName -> renovationService.addRoomToRenovation(renovation.getId(), roomName));
-
                 }
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
@@ -127,7 +125,7 @@ public class RenovationController {
             }
             model.addAttribute("renovations", renovationService.getUserRenovations(user));
             model.addAttribute("activeLink", "My Renovations");
-            return "myRenovations";
+            return "redirect:/myRenovations";
         }
         return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
     }

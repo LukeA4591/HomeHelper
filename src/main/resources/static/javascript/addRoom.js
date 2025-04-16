@@ -124,7 +124,6 @@ const clearError = () => {
  */
 const getRoomNameErrors = (roomName) => {
     const regex = /^[A-Za-z0-9 .'-]+$/
-    const existingRooms = Array.from(addedRoomsContainer.querySelectorAll('.room-input'));
 
     // trim the room name and make it lower case so we don't distinguish between extra whitespace or
     // different capitalization's
@@ -139,6 +138,7 @@ const getRoomNameErrors = (roomName) => {
     if (roomName.length > 64) {
         return "Renovation record room names must be 64 characters or less";
     }
+    return null;
 }
 
 /**
@@ -160,4 +160,19 @@ const resetForm = () => {
         }
     }
 }
+
+document.getElementById("renovation-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const roomName = roomNameInput.value;
+    const errorMessage = getRoomNameErrors(roomName);
+    if(errorMessage) {
+        setError(errorMessage);
+    } else {
+        addRoom();
+        document.getElementById("renovation-form").submit();
+    }
+
+
+
+})
 

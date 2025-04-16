@@ -11,7 +11,7 @@
     <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
         <div class="container position-relative">
             <h3 class="m-0 text-center" th:text="${isNewRenovation ? 'New Renovation' : 'Edit Renovation'}"></h3>
-            <form method="post" th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'" th:object="${user}" class="renovation-card">
+            <form method="post" th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'" th:object="${user}" class="renovation-card" id="renovation-form">
                 <div class="w-100">
                     <div class="form-group mb-3">
                         <label for="nameInput" class="form-label">
@@ -39,7 +39,7 @@
                         <label for="room-name-input" class="form-label">Rooms</label>
                         <div class="row input-row">
                             <div class="col-md-8 mb-3">
-                                <input id="room-name-input" type="text" name="roomName[]" class="form-control" placeholder="Enter a Room Name">
+                                <input id="room-name-input" name="roomName[]" type="text" class="form-control" placeholder="Enter a Room Name">
                             </div>
                             <div class="col-md-4 mb-3 d-grid">
                                 <button id="add-room-button" type="button" class="button button-green">Add Room</button>
@@ -68,7 +68,7 @@
         </div>
     </div>
 
-    <th:block th:replace="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+    <th:block th:insert="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
 
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:src="@{/javascript/addRoom.js}"></script>

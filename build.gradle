@@ -172,7 +172,3 @@ dependencies {
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
-}
-

@@ -130,6 +130,12 @@ tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
 
+tasks.register("testAll") {
+	group = "verification"
+	dependsOn 'test', 'integration', 'cucumber'
+	finalizedBy 'jacocoTestReport'
+}
+
 
 group = 'nz.ac.canterbury.seng302'
 version = '0.0.1-SNAPSHOT'

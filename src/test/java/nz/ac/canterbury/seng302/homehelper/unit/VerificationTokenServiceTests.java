@@ -149,7 +149,6 @@ public class VerificationTokenServiceTests {
                 savedToken.getExpiryDate().isBefore(expectedExpiryDate.plusSeconds(1)));
     }
 
-
     /* verifyUserByToken() */
     @Test
     void testVerifyUserByToken_TokenUnused_ShouldReturnFalse() {

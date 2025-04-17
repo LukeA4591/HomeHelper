@@ -513,4 +513,28 @@ public class RenovationController {
         return "redirect:/login";
     }
 
+    @GetMapping("myRenovations/{id}/editRenovation")
+    public String editRenovation(@PathVariable(name = "id") long id,
+                                 Model model, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();;
+        if (userPrincipal != null) {
+            long userId = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(userId);
+            List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+            if (renovations.isEmpty()) {
+                return "redirect:/notFound";
+            }
+            Renovation renovation = renovations.get(0);
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("renovationName", renovation.getName());
+            model.addAttribute("renovationDescription", renovation.getDescription());
+            List<String> roomNames = new ArrayList<>();
+            roomNames.add("");
+            roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+            model.addAttribute("roomNames", roomNames);
+            model.addAttribute("isNewRenovation", false);
+            return "renovationForm";
+        }
+        return "redirect:/login";
+    }
 }

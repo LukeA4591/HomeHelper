@@ -71,6 +71,7 @@ public class VerificationTokenService {
         user.setActivated(true);
         userService.saveUser(user);
         verificationToken.setUser(user);
+        verificationTokenRepository.delete(verificationToken);
         return true;
     }
 

@@ -98,19 +98,8 @@ public class RenovationController {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
                 renovationService.addRenovation(renovation);
-                List<String> roomErrorMessages = new ArrayList<>();
-                //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
-                roomErrorMessages.add("");
-                for (int i = 1; i < roomNames.size(); i++) {
-                    roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
-                }
-                if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
-                    renovationService.removeRenovation(renovation);
-                    model.addAttribute("invalidRenovationRecordDetails", true);
-                    model.addAttribute("roomNames", roomNames);
-                    model.addAttribute("roomErrorMessages", roomErrorMessages);
-                    model.addAttribute("renovationName", renovationName.trim());
-                    model.addAttribute("renovationDescription", renovationDescription.trim());
+                for (String room : roomNames) {
+                    renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
@@ -505,19 +494,8 @@ public class RenovationController {
             model.addAttribute("renovationDescription", renovation.getDescription());
             model.addAttribute("tasks", renovation.getTasks());
             renovationService.clearRoomsFromRenovation(renovation);
-            List<String> roomErrorMessages = new ArrayList<>();
-            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
-            roomErrorMessages.add("");
-            for (int i = 1; i < roomNames.size(); i++) {
-                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
-            }
-            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
-                renovationService.removeRenovation(renovation);
-                model.addAttribute("invalidRenovationRecordDetails", true);
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("roomErrorMessages", roomErrorMessages);
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
+            for (String room : roomNames) {
+                renovationService.addRoomToRenovation(renovation.getId(), room);
             }
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);

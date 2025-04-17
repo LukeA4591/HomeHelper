@@ -76,26 +76,6 @@ public class VerificationTokenService {
     }
 
     /**
-     * Checks if the user's inputted code is the same as the one sent to the email
-     * @param userEnteredCode The code the user inputs on the verification page
-     * @param user The user being verified
-     * @return If the code sent to the user matches the inputted code
-     */
-    public boolean verifyVerificationCode(String userEnteredCode, User user) {
-        Optional<VerificationToken> repoToken = verificationTokenRepository.findByUser(user);
-        if (repoToken.isEmpty()) {
-            return false;
-        }
-
-        VerificationToken verificationToken = repoToken.get();
-        if (verificationToken.isTokenExpired()) {
-            verificationTokenRepository.delete(verificationToken);
-            return false;
-        }
-        return verificationToken.getToken().equals(userEnteredCode);
-    }
-
-    /**
      * Deletes any expired tokens every 10 seconds
      */
     @Scheduled(fixedRate = 10000)

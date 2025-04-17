@@ -13,9 +13,7 @@
             <div class="d-flex justify-content-between">
                 <div th:replace="~{fragments/breadcrumbsFragment :: breadcrumbs(text='My Renovations', link='/myRenovations')}"></div>
                 <div class="d-flex gap-3 justify-content-end">
-                    <button class="button button-outline-primary" data-bs-toggle="modal" data-bs-target="#renovationForm">
-                        Edit
-                    </button>
+                    <a class="button button-outline-primary" th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
                     <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" th:data-bs-target="'#deleteModal' + ${renovation.id}">
                         Delete
                     </button>

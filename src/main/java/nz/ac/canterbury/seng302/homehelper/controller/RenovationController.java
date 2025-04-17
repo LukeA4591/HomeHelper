@@ -221,36 +221,6 @@ public class RenovationController {
         return "fragments/renovationTasksFragment :: tasksContainer";
     }
 
-
-
-    /**
-     * A controller to reload the page as it currently is when there is an error with the input
-     *
-     * @param e                     the exception to the edited details
-     * @param renovationName        the name of the renovation
-     * @param renovationDescription the description of the renovation
-     * @param roomNames             a list of the names of the rooms
-     * @param tasks                 the tasks that belong to the renovation
-     * @param model                 the model to of the renovation to show
-     */
-    private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, List<Task> tasks, Model model) {
-        model.addAttribute("invalidRenovationRecordDetails", true);
-        model.addAttribute("roomNames", roomNames); //to reload room names
-        model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
-        if (!e.getNameErrorMessage().isEmpty()) {
-            logger.warn("Form submission error: {}", e.getNameErrorMessage());
-            model.addAttribute("nameErrorMessage", e.getNameErrorMessage());
-        }
-        if (!e.getDescriptionErrorMessage().isEmpty()) {
-            logger.warn("Form submission error: {}", e.getDescriptionErrorMessage());
-            model.addAttribute("descriptionErrorMessage", e.getDescriptionErrorMessage());
-        }
-        model.addAttribute("renovationName", renovationName.trim());
-        model.addAttribute("renovationDescription", renovationDescription.trim());
-        model.addAttribute("tasks", tasks);
-    }
-
-
     /**
      * A post mapping to delete a renovation
      *
@@ -508,6 +478,16 @@ public class RenovationController {
         return "redirect:/login";
     }
 
+    /**
+     * Posts a renovation form from editing
+     *
+     * @param id the id of the renovation that has been edited
+     * @param renovationName the new name for the renovation
+     * @param renovationDescription the new description for the renovation
+     * @param roomNames a new list of room names for the renovation
+     * @param model the model give the html if updating renovation is not successful
+     * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
+     */
     @PostMapping("myRenovations/{id}/editRenovation")
     public String submitEditRenovation(@PathVariable(name = "id") long id,
                                        @RequestParam(name = "renovationName") String renovationName,

@@ -23,12 +23,10 @@ public class VerificationController {
 
     Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
-    private final UserService userService;
     private final VerificationTokenService verificationTokenService;
 
     @Autowired
-    public VerificationController(UserService userService, VerificationTokenService verificationTokenService) {
-        this.userService = userService;
+    public VerificationController(VerificationTokenService verificationTokenService) {
         this.verificationTokenService = verificationTokenService;
     }
 
@@ -53,24 +51,12 @@ public class VerificationController {
     @PostMapping("/verification")
     public String submitVerification(@RequestParam("verificationCode") String verificationCode, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
         logger.info("POST /verification");
-
-        HttpSession session = request.getSession(true);
-        String email = session.getAttribute("userEmail").toString();
-        User user = userService.findUserByEmail(email);
-
-        if (verificationTokenService.verifyVerificationCode(verificationCode, user)) {
-            user.setActivated(true);
-            userService.saveUser(user);
-
-            // Deletes token after user activation
-            verificationTokenService.deleteTokenByUser(user);
-
+        if (verificationTokenService.verifyUserByToken(verificationCode)) {
             redirectAttributes.addFlashAttribute("successMessage", "Your account has been activated, please log in");
             return "redirect:/login";
-        } else {
-            model.addAttribute("verificationError", "Signup code invalid");
-            model.addAttribute("email", email);
-            return "verificationPage";
         }
+
+        model.addAttribute("verificationError", "Signup code invalid");
+        return "verificationPage";
     }
 }

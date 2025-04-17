@@ -55,6 +55,25 @@ public class VerificationTokenService {
         emailService.sendRegistrationVerificationMail(user, verificationToken);
     }
 
+    public boolean verifyUserByToken(String token) {
+        Optional<VerificationToken> optionalVerificationToken = verificationTokenRepository.findByToken(token);
+        if (optionalVerificationToken.isEmpty()) {
+            return false;
+        }
+
+        VerificationToken verificationToken = optionalVerificationToken.get();
+        if (verificationToken.isTokenExpired()) {
+            verificationTokenRepository.delete(verificationToken);
+            return false;
+        }
+
+        User user = verificationToken.getUser();
+        user.setActivated(true);
+        userService.saveUser(user);
+        verificationToken.setUser(user);
+        return true;
+    }
+
     /**
      * Checks if the user's inputted code is the same as the one sent to the email
      * @param userEnteredCode The code the user inputs on the verification page
@@ -73,14 +92,6 @@ public class VerificationTokenService {
             return false;
         }
         return verificationToken.getToken().equals(userEnteredCode);
-    }
-
-    /**
-     * Deletes a token based on the user it related to
-     * @param user the user the token relates to
-     */
-    public void deleteTokenByUser(User user) {
-        verificationTokenRepository.deleteByUser(user);
     }
 
     /**

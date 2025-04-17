@@ -118,13 +118,22 @@ public class VerificationTokenService {
     /**
      * Generates a random 6-digit number that is not associated with an existing token.
      *
-     * @return a 6-digit code (e.g. 012345)
+     * @return a unique 6-digit code (e.g. 012345) formatted as a string
      */
     public String generateVerificationEmailCode() {
         String code;
         do {
-            code = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
+            code = generateCode();
         } while (verificationTokenRepository.findByToken(code).isPresent());
         return code;
+    }
+
+    /**
+     * Generates a random 6-digit number formatted to a string of 6 characters long.
+     *
+     * @return a 6-digit code (e.g. 012345) formatted as a string
+     */
+    public String generateCode() {
+        return String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
     }
 }

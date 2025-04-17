@@ -3,7 +3,10 @@ let renovationForm,
     roomNameInput,
     errorMessageLabel,
     errorMessageText,
-    addedRoomsContainer;
+    addedRoomsContainer,
+    confirmModal,
+    confirmModalCreateButton,
+    theRenovationForm;
 
 document.addEventListener("DOMContentLoaded", () => {
     renovationForm = document.getElementById("renovationForm");
@@ -18,7 +21,12 @@ document.addEventListener("DOMContentLoaded", () => {
             event.preventDefault();
             addRoomButton.click();
         }
-    })
+    });
+    confirmModal = new bootstrap.Modal(document.getElementById('confirmSubmit'));
+    confirmModalCreateButton = document.getElementById("confirmRenovationSubmission");
+    confirmModalCreateButton.addEventListener("click", () => submitRenovation());
+    theRenovationForm = document.getElementById("renovation-form");
+    theRenovationForm.addEventListener("submit", e => checkSubmit(e));
     init();
 })
 
@@ -30,7 +38,7 @@ const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
     for (let i = 1; i < roomNames.length; i++) {
-        addRoomElement(roomNames[i], roomErrorMessages[i])
+        addRoomElement(roomNames[i], "")
     }
 
     if (invalidRenovationRecordDetails) {
@@ -161,18 +169,17 @@ const resetForm = () => {
     }
 }
 
-document.getElementById("renovation-form").addEventListener("submit", e => {
+const submitRenovation = () => {
+    theRenovationForm.submit();
+}
+
+const checkSubmit = (e) => {
     e.preventDefault();
-    const roomName = roomNameInput.value;
-    const errorMessage = getRoomNameErrors(roomName);
-    if(errorMessage) {
-        setError(errorMessage);
+    const roomName = roomNameInput.value.trim();
+    if (roomName !== "") {
+        confirmModal.show();
     } else {
-        addRoom();
-        document.getElementById("renovation-form").submit();
+        submitRenovation();
     }
-
-
-
-})
+}
 

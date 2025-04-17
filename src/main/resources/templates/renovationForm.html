@@ -69,6 +69,11 @@
     </div>
 
     <th:block th:insert="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+    <div th:replace="~{fragments/submitRenovationConfirmation :: submitRenovationConfirmation}"></div>
+
+    <script th:inline="javascript">
+        const roomNames = /*[[${roomNames}]]*/ [];
+    </script>
 
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:src="@{/javascript/addRoom.js}"></script>

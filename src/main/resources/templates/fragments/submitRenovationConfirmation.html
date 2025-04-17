@@ -1,0 +1,18 @@
+<div th:fragment="submitRenovationConfirmation" class="modal fade" id="confirmSubmit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="submitRenovationFormLongTitle">Confirm Renovation Creation</h5>
+            </div>
+            <div class="modal-body">
+                <p>It looks like you've typed in a room name, but you haven't submitted it.<br>
+                    If you continue the room will not be added to the renovation.<br>
+                    Are you sure you want to create the renovation?</p>
+            </div>
+            <div class="modal-footer px-0">
+                <button type="button" class="button button-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="button button-primary submit-button" id="confirmRenovationSubmission">Create</button>
+            </div>
+        </div>
+    </div>
+</div>

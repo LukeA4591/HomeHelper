@@ -40,20 +40,22 @@ public class RenovationController {
     @Autowired
     public RenovationController(RenovationService renovationService, UserService userService) {
         this.renovationService = renovationService;
-    this.userService = userService;}
+        this.userService = userService;
+    }
 
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
-     * @param renovationName previous name entered into form to be displayed
+     *
+     * @param renovationName        previous name entered into form to be displayed
      * @param renovationDescription previous description entered into form to be displayed
-     * @param model (map-like) representation of name, description for use in thymeleaf
+     * @param model                 (map-like) representation of name, description for use in thymeleaf
      * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
-    public String getTemplate( @RequestParam(name = "renovationName", defaultValue = "") String renovationName,
-                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
-                               Model model, HttpServletRequest request) {
+    public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
+                              @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
+                              Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
         logger.info("userPrincipal: " + userPrincipal);
@@ -75,17 +77,18 @@ public class RenovationController {
 
     /**
      * Posts a form response with name and description of renovation
-     * @param renovationName name of Renovation
+     *
+     * @param renovationName        name of Renovation
      * @param renovationDescription Renovation Description
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
-     *              with values being set to relevant parameters provided
+     * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
+     *                              with values being set to relevant parameters provided
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations/newRenovation")
-    public String submitRenovation( @RequestParam(name = "renovationName") String renovationName,
-                                    @RequestParam(name = "renovationDescription") String renovationDescription,
-                                    @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
-                                    Model model, HttpServletRequest request) {
+    public String submitRenovation(@RequestParam(name = "renovationName") String renovationName,
+                                   @RequestParam(name = "renovationDescription") String renovationDescription,
+                                   @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                   Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
@@ -101,7 +104,6 @@ public class RenovationController {
                 for (int i = 1; i < roomNames.size(); i++) {
                     roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
                 }
-                logger.info("room errors" + roomErrorMessages);
                 if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
                     renovationService.removeRenovation(renovation);
                     model.addAttribute("invalidRenovationRecordDetails", true);
@@ -132,11 +134,12 @@ public class RenovationController {
 
     /**
      * Gets an individual renovation to be shown if the user owns the renovation
-     * @param id the id of the renovation
-     * @param model the representation of the renovation
+     *
+     * @param id      the id of the renovation
+     * @param model   the representation of the renovation
      * @param request the request sent to the server
      * @return , there are three different returns, one to return to the not found page if a user doesn't own the renovation or said renovation doesn't exist,
-     *           the individual renovation page if the user owns the renovation, and it exists, a redirect to the login page if the user isn't logged in
+     * the individual renovation page if the user owns the renovation, and it exists, a redirect to the login page if the user isn't logged in
      */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
@@ -168,11 +171,12 @@ public class RenovationController {
 
     /**
      * creates task container and number of tasks to display on screen.
-     * @param id renovation id
-     * @param page page number
-     * @param size page size
+     *
+     * @param id       renovation id
+     * @param page     page number
+     * @param size     page size
      * @param gotoPage go to page
-     * @param model model
+     * @param model    model
      * @return renovation task fragment
      */
     @GetMapping("/myRenovations/{id}/tasks")
@@ -217,69 +221,17 @@ public class RenovationController {
         return "fragments/renovationTasksFragment :: tasksContainer";
     }
 
-    /**
-     * A post mapping of an individual renovation after it has been edited
-     * @param id the id of the renovation
-     * @param renovationName the name of the renovation from the edited version
-     * @param renovationDescription the description of the renovation from the edited version
-     * @param roomNames a list of the name of the rooms of the renovation from the edited version
-     * @param model the model of the renovation to show
-     * @return the individual renovation
-     */
-    @PostMapping("/myRenovations/{id}")
-    public String submitRenovationEdits(@PathVariable(name = "id") long id,
-                                        @RequestParam(name="renovationName") String renovationName,
-                                        @RequestParam(name = "renovationDescription") String renovationDescription,
-                                        @RequestParam(name = "roomName[]", required = false ) List<String> roomNames,
-                                        Model model) {
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
-        try {
-            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim());
-            model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationId", id);
-            model.addAttribute("renovationName", renovation.getName());
-            model.addAttribute("renovationDescription", renovation.getDescription());
-            model.addAttribute("tasks", renovation.getTasks());
 
-            renovationService.clearRoomsFromRenovation(renovation);
-            List<String> roomErrorMessages = new ArrayList<>();
-            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
-            roomErrorMessages.add("");
-            for (int i = 1; i < roomNames.size(); i++) {
-                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
-            }
-            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
-                renovation.clearRooms();
-                model.addAttribute("invalidRenovationRecordDetails", true);
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("roomErrorMessages", roomErrorMessages);
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
-            } else {
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("roomErrorMessages", roomErrorMessages);
-
-            }
-
-        } catch (RenovationDetailsException e) {
-            reloadOnError(e, renovationName, renovationDescription, roomNames, renovation.getTasks(), model);
-            model.addAttribute("renovation", renovation);
-        }
-
-        return "redirect:/myRenovations/"+id;
-
-    }
 
     /**
      * A controller to reload the page as it currently is when there is an error with the input
-     * @param e the exception to the edited details
-     * @param renovationName the name of the renovation
+     *
+     * @param e                     the exception to the edited details
+     * @param renovationName        the name of the renovation
      * @param renovationDescription the description of the renovation
-     * @param roomNames a list of the names of the rooms
-     * @param tasks the tasks that belong to the renovation
-     * @param model the model to of the renovation to show
+     * @param roomNames             a list of the names of the rooms
+     * @param tasks                 the tasks that belong to the renovation
+     * @param model                 the model to of the renovation to show
      */
     private void reloadOnError(RenovationDetailsException e, String renovationName, String renovationDescription, List<String> roomNames, List<Task> tasks, Model model) {
         model.addAttribute("invalidRenovationRecordDetails", true);
@@ -301,12 +253,13 @@ public class RenovationController {
 
     /**
      * A post mapping to delete a renovation
-     * @param id the id of the renovation to delete
+     *
+     * @param id    the id of the renovation to delete
      * @param model the model only has which link to show as active
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")
-    public String deleteRenovation(@RequestParam(name="renovationInstance") String id, Model model) {
+    public String deleteRenovation(@RequestParam(name = "renovationInstance") String id, Model model) {
         Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
         if (renovation.isPresent()) {
             Renovation r = renovation.get();
@@ -321,6 +274,7 @@ public class RenovationController {
 
     /**
      * Gets form to be displayed
+     *
      * @return thymeleaf taskForm
      */
     @GetMapping("/myRenovations/{id}/newTask")
@@ -328,41 +282,42 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-                model.addAttribute("renovation", renovation);
-                model.addAttribute("isNewTask", true);
-                model.addAttribute("formTitle", "Add Task");
-                model.addAttribute("buttonName", "Create");
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("isNewTask", true);
+        model.addAttribute("formTitle", "Add Task");
+        model.addAttribute("buttonName", "Create");
 
         return "taskForm";
     }
 
     /**
      * Gets fields from form to save task to renovation
-     * @param id the id of the renovation
-     * @param name the name of the task
+     *
+     * @param id          the id of the renovation
+     * @param name        the name of the task
      * @param description the description of the task
-     * @param dueDate the due date of the task
-     * @param roomIds the ids of the rooms the task is associated with
-     * @param model a model of the renovation to return as well as the task
+     * @param dueDate     the due date of the task
+     * @param roomIds     the ids of the rooms the task is associated with
+     * @param model       a model of the renovation to return as well as the task
      * @return a redirection to the individual renovation the task is associated with if creation is successful, or the task form with the errors on the task form visiable
      */
     @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
-                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
-                            Model model) {
+                                 @RequestParam(name = "taskDueDate", required = false) LocalDate dueDate,
+                                 @RequestParam(name = "roomId", required = false) List<Long> roomIds,
+                                 Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
-            Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
+            Task task = new Task(renovation, name.trim(), description.trim(), "house.png");
             if (dueDate != null) {
                 task.setDueDate(dueDate);
             }
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
-            if(roomIds != null) {
+            if (roomIds != null) {
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
@@ -390,14 +345,15 @@ public class RenovationController {
 
     /**
      * Gets the submitted icon change and redirects back to the renovation view
+     *
      * @return thymeleaf individual renovation
      */
     @PostMapping("/myRenovations/{id}/saveIcon")
     public String submitTaskIcon(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskId") long taskId,
-                                 @RequestParam(name="selectedIcon") String imageFilename) {
+                                 @RequestParam(name = "selectedIcon") String imageFilename) {
         Task task = renovationService.getTask(taskId);
-        if(imageFilename != null) {
+        if (imageFilename != null) {
             task.setIconFileName(imageFilename);
             renovationService.saveTask(id, task);
         }
@@ -407,6 +363,7 @@ public class RenovationController {
 
     /**
      * When a renovation is not found a user is redirected to this page
+     *
      * @return the not found page
      */
     @GetMapping("/notFound")
@@ -418,9 +375,10 @@ public class RenovationController {
 
     /**
      * Gets task form to display, inserts into to model task details
+     *
      * @param renovationId the id of the renovation this task is associated with
-     * @param taskId the id of the task that is being edited
-     * @param model the model of what to display on the edit form
+     * @param taskId       the id of the task that is being edited
+     * @param model        the model of what to display on the edit form
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -434,7 +392,7 @@ public class RenovationController {
         Task task = renovationService.getTask(taskId);
         model.addAttribute("task", task);
         model.addAttribute("taskName", task.getName().trim());
-        model.addAttribute("taskDescription",task.getDescription().trim());
+        model.addAttribute("taskDescription", task.getDescription().trim());
         model.addAttribute("taskDueDate", task.getDueDate());
         model.addAttribute("isNewTask", false);
         return "taskForm";
@@ -442,13 +400,14 @@ public class RenovationController {
 
     /**
      * Posts details from task form, edits a task.
-     * @param id the id of the renovation
-     * @param taskId the id of the task
-     * @param name the name of the task from the edited form
+     *
+     * @param id          the id of the renovation
+     * @param taskId      the id of the task
+     * @param name        the name of the task from the edited form
      * @param description the description of the task from the edited form
-     * @param dueDate the due date of the task from the edited form
-     * @param roomIds a list of the ids of the rooms that are associated with the task
-     * @param model the model of the task information to display if there is an error in the form
+     * @param dueDate     the due date of the task from the edited form
+     * @param roomIds     a list of the ids of the rooms that are associated with the task
+     * @param model       the model of the task information to display if there is an error in the form
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -456,8 +415,8 @@ public class RenovationController {
                                      @PathVariable(name = "taskId") long taskId,
                                      @RequestParam(name = "taskName") String name,
                                      @RequestParam(name = "taskDescription") String description,
-                                     @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
-                                     @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                     @RequestParam(name = "taskDueDate", required = false) LocalDate dueDate,
+                                     @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
@@ -468,7 +427,7 @@ public class RenovationController {
             task.setDueDate(dueDate);
             task.setName(name);
             task.setDescription(description);
-            if(roomIds != null) {
+            if (roomIds != null) {
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));
@@ -498,7 +457,8 @@ public class RenovationController {
 
     /**
      * Gets a new renovation form
-     * @param model the model of if this is a new renovation to adjust elements in the html
+     *
+     * @param model   the model of if this is a new renovation to adjust elements in the html
      * @param request the request that is made to the server to find if a user is currently authenticated
      * @return the renovation form for a new renovation, or a redirect to login if a user is not currently authenticated
      */
@@ -513,10 +473,20 @@ public class RenovationController {
         return "redirect:/login";
     }
 
+    /**
+     * Gets a renovation form for editing a renovation
+     *
+     * @param id      the id of the renovation to be edited
+     * @param model   the of the renovation with the prefilled information
+     * @param request the request that is made to the server to find if a user is currently authenticated
+     * @return the renovation form to edit a renovation, or a redirect to login if a user is not currently authenticated
+     * or a redirect to the not found page if the renovation doesn't exit or doesn't belong to the user currently logged in
+     */
     @GetMapping("myRenovations/{id}/editRenovation")
     public String editRenovation(@PathVariable(name = "id") long id,
                                  Model model, HttpServletRequest request) {
-        Principal userPrincipal = request.getUserPrincipal();;
+        Principal userPrincipal = request.getUserPrincipal();
+        ;
         if (userPrincipal != null) {
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
@@ -536,5 +506,53 @@ public class RenovationController {
             return "renovationForm";
         }
         return "redirect:/login";
+    }
+
+    @PostMapping("myRenovations/{id}/editRenovation")
+    public String submitEditRenovation(@PathVariable(name = "id") long id,
+                                       @RequestParam(name = "renovationName") String renovationName,
+                                       @RequestParam(name = "renovationDescription") String renovationDescription,
+                                       @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                       Model model) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found"));
+        try {
+            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim());
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("renovationId", id);
+            model.addAttribute("renovationName", renovation.getName());
+            model.addAttribute("renovationDescription", renovation.getDescription());
+            model.addAttribute("tasks", renovation.getTasks());
+            renovationService.clearRoomsFromRenovation(renovation);
+            List<String> roomErrorMessages = new ArrayList<>();
+            //Add placeholder for the input both with the add button (i.e. the unsubmitted room)
+            roomErrorMessages.add("");
+            for (int i = 1; i < roomNames.size(); i++) {
+                roomErrorMessages.add(renovationService.addRoomToRenovation(renovation.getId(), roomNames.get(i)));
+            }
+            if (!roomErrorMessages.stream().allMatch(String::isEmpty)) {
+                renovationService.removeRenovation(renovation);
+                model.addAttribute("invalidRenovationRecordDetails", true);
+                model.addAttribute("roomNames", roomNames);
+                model.addAttribute("roomErrorMessages", roomErrorMessages);
+                model.addAttribute("renovationName", renovationName.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+            }
+        } catch (RenovationDetailsException e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("renovationName", renovationName.trim());
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("roomNames", roomNames);
+            if (!e.getNameErrorMessage().isEmpty()) {
+                model.addAttribute("renovationNameError", e.getNameErrorMessage());
+            }
+            if (!e.getDescriptionErrorMessage().isEmpty()) {
+                model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
+            }
+            model.addAttribute("isNewRenovation", false);
+            return "renovationForm";
+        }
+        return "redirect:/myRenovations/" + id;
     }
 }

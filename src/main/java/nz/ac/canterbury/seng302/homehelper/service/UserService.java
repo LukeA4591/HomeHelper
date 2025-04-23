@@ -55,9 +55,9 @@ public class UserService {
      * Adds a user to the database if the user details are valid and throws an exception if they're not
      * @param user to be added to the database
      * @return the user that is added to the database
-     * @throws IllegalArgumentException thrown if user details are incorrect
+     * @throws UserDetailsInvalidException thrown if user details are incorrect
      */
-    public User addUser(User user) throws IllegalArgumentException {
+    public User addUser(User user) throws UserDetailsInvalidException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
         UserDetailsInvalidException exception = new UserDetailsInvalidException();
         Boolean valid = true;
@@ -109,6 +109,7 @@ public class UserService {
      * Validates that the user is able to be logged in
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
+     * @throws UserActivationException thrown if the user cannot be activated
      */
     public void validateUserForSignIn(User user) throws IllegalArgumentException, UserActivationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());

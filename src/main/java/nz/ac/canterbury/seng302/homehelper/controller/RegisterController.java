@@ -44,6 +44,7 @@ public class RegisterController {
 
     /**
      * GETs initial register page
+     * @param model representation of the user and the activeLink in thymeleaf
      * @return register page
      */
     @GetMapping("/register")
@@ -65,6 +66,7 @@ public class RegisterController {
      * Submits inputted user data into database after calling validation
      * @param user    User to add to database
      * @param model   Representation of registerError for use in thymeleaf
+     * @param request HttpServletRequest used to get the session
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")

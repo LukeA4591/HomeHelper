@@ -240,6 +240,45 @@ public class RegisterIntegrationTests {
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
     }
 
+    @Test
+    void testSubmitRegisterForm_WhenThereAreMultipleErrors_ThenShowRegisterWithErrors1() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fname", "")
+                        .param("lname", "Doe<3")
+                        .param("email", "test@test.")
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "!!321cbA"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_EMPTY))
+                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_INVALID_CHARACTERS))
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT))
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+        verify(userRepository, never()).save(any());
+        verify(verificationTokenRepository, never()).save(any());
+        verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
+    }
+
+    @Test
+    void testSubmitRegisterForm_WhenThereAreMultipleErrors_ThenShowRegisterWithErrors2() throws Exception {
+        User user = userRepository.save(new User("John", "Doe", "test@test.com", "password", "password"));
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fname", "Jane@")
+                        .param("lname", "ThisIsAReallyReallyLongNameThatExceedsSixtyFourCharactersForTesting")
+                        .param("email", "test@test.com")
+                        .param("password", "Abc1")
+                        .param("retypePassword", "!!321cbA"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_INVALID_CHARACTERS))
+                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_TOO_LONG))
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_IN_USE))
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_LOW_STRENGTH));
+        verify(userRepository, times(1)).save(any());
+        verify(verificationTokenRepository, never()).save(any());
+        verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
+    }
+
     static Stream<String> invalidNames() {
         return Stream.of(
                 "John123",

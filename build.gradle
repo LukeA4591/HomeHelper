@@ -130,6 +130,12 @@ tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
 
+tasks.register("testAll") {
+	group = "verification"
+	dependsOn 'test', 'integration', 'cucumber'
+	finalizedBy 'jacocoTestReport'
+}
+
 
 group = 'nz.ac.canterbury.seng302'
 version = '0.0.1-SNAPSHOT'
@@ -164,9 +170,5 @@ dependencies {
 	testImplementation 'io.cucumber:cucumber-spring:7.15.0'
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
-}
-
-tasks.named('test') {
-	useJUnitPlatform()
 }
 

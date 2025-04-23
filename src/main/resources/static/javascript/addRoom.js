@@ -1,5 +1,4 @@
-let renovationForm,
-    addRoomButton,
+let addRoomButton,
     roomNameInput,
     errorMessageLabel,
     errorMessageText,
@@ -9,7 +8,6 @@ let renovationForm,
     theRenovationForm;
 
 document.addEventListener("DOMContentLoaded", () => {
-    renovationForm = document.getElementById("renovationForm");
     addRoomButton = document.getElementById("add-room-button");
     roomNameInput = document.getElementById("room-name-input");
     errorMessageLabel = document.getElementById("room-error-message-label");
@@ -40,19 +38,6 @@ const init = () => {
     for (let i = 1; i < roomNames.length; i++) {
         addRoomElement(roomNames[i], "")
     }
-
-    if (invalidRenovationRecordDetails) {
-        const modalElement = document.getElementById('renovationForm');
-        modalElement.classList.remove('fade');
-
-        const modal = new bootstrap.Modal(modalElement);
-        modal.show();
-        // add the "fade" class back after the modal has opened so it animates when closed
-        setTimeout(() => modalElement.classList.add('fade'), 10);
-    }
-
-    // clear the form when the renovation modal is closed
-    renovationForm.addEventListener('hidden.bs.modal', () => resetForm());
 }
 
 /**
@@ -147,26 +132,6 @@ const getRoomNameErrors = (roomName) => {
         return "Renovation record room names must be 64 characters or less";
     }
     return null;
-}
-
-/**
- * Resets the form by clearing all the error messages, input values, and the character counter.
- */
-const resetForm = () => {
-    if (isIndividualRenovationView) {
-        location.replace(location.href);
-    } else {
-        renovationForm.querySelectorAll('.alert-danger')
-            .forEach((error) => error.style.display = 'none');
-        renovationForm.querySelectorAll("input, textarea")
-            .forEach((input) => input.value = '')
-        renovationForm.querySelector(".char-counter-label").textContent = '0/512';
-        renovationForm.getElementById('room-name-input').reset();
-
-        while (addedRoomsContainer.lastElementChild) {
-            addedRoomsContainer.removeChild(addedRoomsContainer.lastElementChild);
-        }
-    }
 }
 
 const submitRenovation = () => {

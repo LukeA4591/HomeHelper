@@ -1,5 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.exceptions;
 
+/**
+ * Exception to be thrown when user details are invalid on registering, signing in or updating
+ * user details
+ */
 public class UserDetailsInvalidException extends IllegalArgumentException {
     private String firstNameError;
     private String lastNameError;

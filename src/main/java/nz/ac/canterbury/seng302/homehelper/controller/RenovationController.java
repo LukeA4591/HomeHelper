@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -50,6 +49,7 @@ public class RenovationController {
      * @param renovationName        previous name entered into form to be displayed
      * @param renovationDescription previous description entered into form to be displayed
      * @param model                 (map-like) representation of name, description for use in thymeleaf
+     * @param request               the request sent by the browser to get the authenticated user from
      * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
@@ -82,6 +82,7 @@ public class RenovationController {
      * @param renovationDescription Renovation Description
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
+     * @param request               the request sent by the browser to get the authenticated user from
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations/newRenovation")
@@ -97,7 +98,7 @@ public class RenovationController {
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
-                renovationService.addRenovation(renovation);
+                renovationService.addRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
@@ -475,6 +476,7 @@ public class RenovationController {
      * @param renovationDescription the new description for the renovation
      * @param roomNames a new list of room names for the renovation
      * @param model the model give the html if updating renovation is not successful
+     * @param request               the request sent by the browser to get the authenticated user from
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -482,12 +484,15 @@ public class RenovationController {
                                        @RequestParam(name = "renovationName") String renovationName,
                                        @RequestParam(name = "renovationDescription") String renovationDescription,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
-                                       Model model) {
+                                       Model model, HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                 "Renovation with the provided ID was not found"));
         try {
-            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim());
+            Principal userPrincipal = request.getUserPrincipal();
+            long userId = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(userId);
+            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim(), user);
             model.addAttribute("renovation", renovation);
             model.addAttribute("renovationId", id);
             model.addAttribute("renovationName", renovation.getName());

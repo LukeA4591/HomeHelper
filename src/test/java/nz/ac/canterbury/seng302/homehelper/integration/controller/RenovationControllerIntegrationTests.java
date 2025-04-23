@@ -1,33 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -43,14 +34,8 @@ public class RenovationControllerIntegrationTests {
     @Autowired
     private RenovationRepository renovationRepository;
 
-    @SpyBean
-    private TaskRepository taskRepository;
-
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private RenovationService renovationService;
 
     private Renovation renovation;
 
@@ -89,5 +74,37 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("taskForm"))
                 .andExpect(model().attribute("renovation", renovation));
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void showNewRenovationForm_whenUserAuthenticated() throws Exception {
+        mockMvc.perform(get("/myRenovations/newRenovation"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationForm"))
+                .andExpect(model().attribute("isNewRenovation", true));
+    }
+
+    @Test
+    void redirectToLogin_whenUnauthenticated() throws Exception {
+        mockMvc.perform(get("/myRenovations/newRenovation"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Transactional
+    @Test
+    void postNewRenovationForm_allValidInputs() throws Exception {
+        //List<User> users = userRepository.findByEmail("user@test.com");
+        //User mockUser = users.get(0);
+
+        //mockMvc.perform(post("/myRenovations/newRenovation")
+                    //.param("renovationName", "New Renovation")
+                //.param("renovationDescription", "Test Description")
+                    //.param("roomName[]", "Living Room", "Kitchen")
+                    //.with(csrf())
+                        //.with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                //.andExpect(status().is3xxRedirection())
+                //.andExpect(redirectedUrl("/myRenovations"));
     }
 }

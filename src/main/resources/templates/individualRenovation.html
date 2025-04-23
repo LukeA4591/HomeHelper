@@ -120,7 +120,6 @@
         </div>
 
 
-        <div th:replace="~{fragments/createRenovationFormFragment :: createRenovationForm(existingRenovation=${renovation}, invalidRenovationRecordDetails=${invalidRenovationRecordDetails}, renovationName=${renovationName}, renovationDescription=${renovationDescription}, roomNames=${roomNames})}"></div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
         <script th:inline="javascript">
             const id = /*[[${renovation.id}]]*/ 0;

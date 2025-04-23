@@ -166,7 +166,7 @@ public class UserServiceTests {
 
     /* Test addUser */
     @Test
-    void addUser_EmptyFirstName_ThrowsIllegalArgumentException() {
+    void addUser_EmptyFirstName_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("First" + UserValidation.NAME_EMPTY);
@@ -186,7 +186,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_FirstNameSpecialCharacters_ThrowsIllegalArgumentException() {
+    void addUser_FirstNameSpecialCharacters_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("First" + UserValidation.NAME_INVALID_CHARACTERS);
@@ -206,7 +206,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_LastNameSpecialCharacters_ThrowsIllegalArgumentException() {
+    void addUser_LastNameSpecialCharacters_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -226,7 +226,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_EmailFormatInvalid_ThrowsIllegalArgumentException() {
+    void addUser_EmailFormatInvalid_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -246,7 +246,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_EmailInUse_ThrowsIllegalArgumentException() {
+    void addUser_EmailInUse_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -266,7 +266,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_PasswordWeak_ThrowsIllegalArgumentException() {
+    void addUser_PasswordWeak_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -286,7 +286,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void addUser_PasswordRetypeNoMatch_ThrowsIllegalArgumentException() {
+    void addUser_PasswordRetypeNoMatch_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");

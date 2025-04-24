@@ -37,7 +37,6 @@ public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
     private final UserService userService;
-    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Autowired
     public RenovationController(RenovationService renovationService, UserService userService) {
@@ -393,7 +392,11 @@ public class RenovationController {
         Task task = renovationService.getTask(taskId);
         if(imageFilename != null) {
             task.setIconFileName(imageFilename);
-            String dueDateString = task.getDueDate().format(dateTimeFormatter);
+            LocalDate dueDate = task.getDueDate();
+            String dueDateString = null;
+            if (dueDate != null) {
+                dueDateString = dueDate.toString();
+            }
             renovationService.saveTask(id, task, dueDateString);
         }
         return "redirect:/myRenovations/" + id;

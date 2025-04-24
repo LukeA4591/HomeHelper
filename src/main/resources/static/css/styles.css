@@ -279,13 +279,15 @@ h1, h2, h3, h4, h5 {
 }
 
 #roomDropdown {
-    background-color: #1447e6;
+    background-color: var(--color-primary);
     font-family: 'Inter', sans-serif;
+    border-width: 0;
+    width: 100%;
 }
 
 .form-check-input {
     transform: scale(1.5);
-    margin: 10px
+    margin-left: 10px;
 }
 
 .form-check-label {

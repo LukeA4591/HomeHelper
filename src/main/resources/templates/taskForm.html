@@ -46,26 +46,23 @@
                         </div>
 
                         <div class="form-group mb-3">
-                            <div class="col-10">
                                 <label class="form-label">Add Rooms</label>
                                 <div class="dropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
+                                    <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="roomDropdown">
                                         Select rooms
                                     </button>
-                                    <ul class="dropdown-menu">
-                                        <li th:each="room : ${renovation.rooms}">
+                                    <ul class="dropdown-menu w-100 p-1">
+                                        <li th:each="room : ${renovation.rooms}" class="d-flex align-items-center">
+                                            <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
                                             <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
-                                                   th:id="${room.getId()}" style="margin-left: 10px">
-                                                <label class="form-check-label" th:for="'room' + ${room.getId()}">
-                                                    <span th:text="${room.getName()}">
+                                                   th:id="${room.getId()}">
+                                            </label>
+                                            <span th:text="${room.getName()}" class="text-break">
                                                         Room Name
-                                                    </span>
-                                                </label>
-                                            </input>
+                                            </span>
                                         </li>
                                     </ul>
                                 </div>
-                            </div>
                         </div>
 
                         <input type="hidden" name="pageNumber" th:value="${pageNumber}">

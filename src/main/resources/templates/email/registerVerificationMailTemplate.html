@@ -72,7 +72,8 @@
                         <tr>
                             <td class="content">
                                 <p class="title">Verify your Account</p>
-                                <p>Your verification code is:</p>
+                                <p><a th:href="${verifyLink}">Click here</a> to verify your account.
+                                    <br>Your verification code is:</p>
                                 <p class="button" th:text="${verificationCode}"></p>
                             </td>
                         </tr>

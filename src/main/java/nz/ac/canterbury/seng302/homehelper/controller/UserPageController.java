@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import java.security.Principal;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,30 +52,32 @@ public class UserPageController {
 
     /**
      * The post mapping for editing a user
-     * @param firstNameInput the first name from the edit user form
-     * @param lastNameInput the last name from the edit user form
-     * @param emailInput the email from the edit user form
+     * @param fname the first name from the edit user form
+     * @param lname the last name from the edit user form
+     * @param email the email from the edit user form
      * @param model a model of the user to return
      * @param request the request made to the server
      * @return if editing is successful redirect to the user page, if unsuccessful the edit user page with errors preventing submission shown.
      */
     @PostMapping("/userPage")
-    public String submitEditUserForm(@RequestParam String firstNameInput,
-                                     @RequestParam String lastNameInput,
-                                     @RequestParam String emailInput,
+    public String submitEditUserForm(@RequestParam String fname,
+                                     @RequestParam String lname,
+                                     @RequestParam String email,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
         long id = Long.parseLong(userPrincipal.getName());
         User user = userService.findUserById(id);
         try {
-            userService.updateUser(user, firstNameInput, lastNameInput, emailInput);
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("editError", e.getMessage());
+            userService.updateUser(user, fname, lname, email);
+        } catch (UserDetailsInvalidException e) {
             //Send inputs back to the model so the user can see their invalid changes
-            model.addAttribute("firstName", firstNameInput.trim());
-            model.addAttribute("lastName", lastNameInput.trim());
-            model.addAttribute("email", emailInput.trim());
+//            model.addAttribute("firstName", fname.trim());
+//            model.addAttribute("lastName", lname.trim());
+//            model.addAttribute("email", email.trim());
+            model.addAttribute("firstNameError", e.getFirstNameError());
+            model.addAttribute("lastNameError", e.getLastNameError());
+            model.addAttribute("emailError", e.getEmailError());
             return "editUserPage";
         }
         return "redirect:/userPage";

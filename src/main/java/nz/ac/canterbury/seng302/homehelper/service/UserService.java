@@ -142,27 +142,31 @@ public class UserService {
      * @throws IllegalArgumentException thrown if any of the inputs are invalid
      */
     public void updateUser(User user, String updatedFirstName, String updatedLastName, String updatedEmail) throws IllegalArgumentException {
-        if (!user.getFname().equals(updatedFirstName)) {
-            String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
-            if (!fNameCheck.isEmpty()) {
-                throw new IllegalArgumentException(fNameCheck);
-            }
+        String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
+        UserDetailsInvalidException exception = new UserDetailsInvalidException();
+        Boolean valid = true;
+        if (!fNameCheck.isEmpty()) {
+            exception.setFirstNameError(fNameCheck);
+            valid = false;
         }
-        if (!user.getLname().equals(updatedLastName)) {
-            String lNameCheck = UserValidation.validateName(updatedLastName, "Last");
-            if (!lNameCheck.isEmpty()) {
-                throw new IllegalArgumentException(lNameCheck);
-            }
+
+        String lNameCheck = UserValidation.validateName(updatedLastName, "Last");
+        if (!lNameCheck.isEmpty()) {
+            exception.setLastNameError(lNameCheck);
+            valid = false;
         }
-        if (!user.getEmail().equals(updatedEmail)) {
-            String emailFormatCheck = UserValidation.validateEmailFormat(updatedEmail);
-            String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, updatedEmail);
-            if (!emailFormatCheck.isEmpty()) {
-                throw new IllegalArgumentException(emailFormatCheck);
-            }
-            if (!emailExistenceCheck.isEmpty()) {
-                throw new IllegalArgumentException(emailExistenceCheck);
-            }
+        String emailFormatCheck = UserValidation.validateEmailFormat(updatedEmail);
+        String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, updatedEmail);
+        if (!emailFormatCheck.isEmpty()) {
+            exception.setEmailError(emailFormatCheck);
+            valid = false;
+        }
+        else if (!emailExistenceCheck.isEmpty()) {
+            exception.setEmailError(emailExistenceCheck);
+            valid = false;
+        }
+        if (!valid) {
+            throw exception;
         }
         // only apply changes once all validation has passed, else the object provided by user advice will be modified
         // until reloaded when urls change

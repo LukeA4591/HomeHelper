@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
 
 /**
@@ -36,6 +39,8 @@ public class RenovationValidation {
     public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
     public static  final String TASK_DUE_DATE_IN_PAST_MESSAGE= "Due date must be in the future";
     public static final String TASK_NAME_TOO_LONG_MESSAGE = "Task name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
+    public static final String TASK_DUE_DATE_WRONG_FORM = "Date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_DUE_DATE_INVALID = "Date Invalid";
 
     /**
      * Returns an error message if the room name is not valid.
@@ -75,14 +80,15 @@ public class RenovationValidation {
      * @param renovationName the renovation name to be validated
      * @param renovationId the id of the renovation to be validated so we can check if there is a renovation with the same name,
      *                     other than the renovation it is already associated with
+     * @param user the user who owns the renovation being checked
      * @return a string containing the error message
      */
-    public static String validateRenovationName(RenovationRepository renovationRepository, String renovationName, long renovationId) {
+    public static String validateRenovationName(RenovationRepository renovationRepository, String renovationName, long renovationId, User user) {
         if (renovationName == null || renovationName.trim().isEmpty())  {
             return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
             return RENOVATION_NAME_INVALID_MESSAGE;
-        } else if (renovationRepository.findByName(renovationName.trim().replaceAll("\s\s+", " "))
+        } else if (renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user)
                 .filter(r -> r.getId() != renovationId).isPresent()) {
             return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         } else if (renovationName.length() > RENOVATION_TITLES_CHAR_LIMIT) {
@@ -124,10 +130,18 @@ public class RenovationValidation {
      *
      * @param taskDueDate the task due date to be validated
      */
-    public static String validateTaskDueDate(LocalDate taskDueDate) {
-        if (taskDueDate.isBefore(LocalDate.now())) {
+    public static String validateTaskDueDate(String taskDueDate) {
+        if (taskDueDate.equals("Date Invalid")) {
+            return TASK_DUE_DATE_INVALID;
+        }
+        if (!isDateValid(taskDueDate)) {
+            return TASK_DUE_DATE_WRONG_FORM;
+        }
+        LocalDate taskLocalDate = LocalDate.parse(taskDueDate);
+        if (taskLocalDate.isBefore(LocalDate.now())) {
             return TASK_DUE_DATE_IN_PAST_MESSAGE;
         }
+
         return "";
     }
 

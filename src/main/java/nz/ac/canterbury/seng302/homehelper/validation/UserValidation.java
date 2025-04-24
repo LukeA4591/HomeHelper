@@ -21,6 +21,10 @@ public class UserValidation {
      */
     public static Pattern EMAIL_PATTERN = Pattern.compile("^\\w+([-+.']\\w+)*@\\w+([-.]\\w+)*\\.([A-Za-z]{2,})$");
 
+    /**
+     * Found using chat gpt
+     * This regex accepts empty string because it needs to accept empty last names
+     */
     public static Pattern NAME_PATTERN = Pattern.compile("^$|^[\\p{L}\\s'-]*\\p{L}[\\p{L}\\s'-]*$");
 
     /* Name error messages as per the acceptance criteria */

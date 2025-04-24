@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.util.ArrayList;
@@ -19,8 +20,8 @@ public class RenovationValidation {
     public static int RENOVATION_TITLES_CHAR_LIMIT = 64;
 
     /* Renovation validation and messages as per acceptance criteria */
-    public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
-    public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record room name is not unique";
+    public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record name cannot be empty";
+    public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record name is not unique";
     public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     public static final String RENOVATION_NAME_TOO_LONG_MESSAGE = "Renovation record name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
     public static final String RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE = "Renovation record description must be " + RENOVATION_DESCRIPTION_CHAR_LIMIT + " characters or less";
@@ -75,14 +76,15 @@ public class RenovationValidation {
      * @param renovationName the renovation name to be validated
      * @param renovationId the id of the renovation to be validated so we can check if there is a renovation with the same name,
      *                     other than the renovation it is already associated with
+     * @param user the user who owns the renovation being checked
      * @return a string containing the error message
      */
-    public static String validateRenovationName(RenovationRepository renovationRepository, String renovationName, long renovationId) {
+    public static String validateRenovationName(RenovationRepository renovationRepository, String renovationName, long renovationId, User user) {
         if (renovationName == null || renovationName.trim().isEmpty())  {
             return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
             return RENOVATION_NAME_INVALID_MESSAGE;
-        } else if (renovationRepository.findByName(renovationName.trim().replaceAll("\s\s+", " "))
+        } else if (renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user)
                 .filter(r -> r.getId() != renovationId).isPresent()) {
             return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         } else if (renovationName.length() > RENOVATION_TITLES_CHAR_LIMIT) {

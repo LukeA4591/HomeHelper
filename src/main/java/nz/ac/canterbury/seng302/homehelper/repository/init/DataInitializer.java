@@ -126,7 +126,7 @@ public class DataInitializer implements CommandLineRunner {
         renovation.addTask(task5);
 
         Task task6 = new Task(renovation, "Add a large vanity with dual sinks",
-                "Install a large vanity with dual sinks to provide ample storage and counter space.", "furniture.png");
+                "Install a large vanity with dual sinks to provide ample storage and counter space.", "house.png");
         renovation.addTask(task6);
 
         Task task7 = new Task(renovation, "Install a large mirror above the vanity",
@@ -194,7 +194,7 @@ public class DataInitializer implements CommandLineRunner {
         renovation.addTask(task22);
 
         Task task23 = new Task(renovation, "Install grab bars",
-                "Install grab bars in the shower and near the toilet for safety and accessibility.", "accessibility.png");
+                "Install grab bars in the shower and near the toilet for safety and accessibility.", "house.png");
         renovation.addTask(task23);
 
         Task task24 = new Task(renovation, "Seal grout",
@@ -202,7 +202,7 @@ public class DataInitializer implements CommandLineRunner {
         renovation.addTask(task24);
 
         Task task25 = new Task(renovation, "Install a medicine cabinet",
-                "Install a new medicine cabinet for additional storage.", "furniture.png");
+                "Install a new medicine cabinet for additional storage.", "house.png");
         renovation.addTask(task25);
 
         Task task26 = new Task(renovation, "Replace light switches and outlets",

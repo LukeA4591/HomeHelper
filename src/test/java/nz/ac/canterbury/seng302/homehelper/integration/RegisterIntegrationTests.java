@@ -232,7 +232,14 @@ public class RegisterIntegrationTests {
                 "John@Doe!",
                 "John#Doe",
                 "John_Doe",
-                "John!Doe"
+                "John!Doe",
+                "-",
+                "'",
+                "--",
+                "''",
+                "-'-",
+                "😊",
+                "Anna😊"
         );
     }
 

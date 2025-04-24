@@ -14,6 +14,7 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.mockito.Mockito.when;
 
@@ -21,47 +22,66 @@ import static org.mockito.Mockito.when;
  * Unit tests for the UserValidation class
  */
 public class UserValidationTests {
+    static Stream<String> validNames() {
+        return Stream.of(
+                "Dominic",
+                "José",
+                "O'Connor",
+                "Nguyễn Thị",
+                "Mary-Sophia",
+                "Mary Sophia",
+                "Mary-",
+                "Dominic'",
+                "'Mary",
+                "-Dominic",
+                "Mary--Sophia",
+                "O''Malley",
+                "Léa-Marie"
+        );
+    }
 
-    /*Tests for validateName, specifically for first name*/
-    @Test
-    public void validateName_ValidFirstName_ReturnsEmptyString() {
-        String firstName = "Dominic";
+    static Stream<String> invalidNames() {
+        return Stream.of(
+                "%Hugo**",
+                "Mary_Sophia",
+                "Hugo15",
+                "$",
+                "-",
+                "'",
+                "--",
+                "''",
+                "-'-",
+                "😊",
+                "Anna😊"
+        );
+    }
+
+    static Stream<String> emptyNames() {
+        return Stream.of(
+                "",
+                " ",
+                "       ",
+                "\t",
+                "\n"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource( "validNames" )
+    public void validateName_ValidFirstName_ReturnsEmptyString(String firstName) {
         Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
     }
 
-    @Test
-    void validateName_ValidNonEnglishFirstName_ReturnsEmptyString() {
-        String firstName = "José";
-        Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
-    }
-
-    @Test
-    void validateName_FirstNameWithHyphen_ReturnsEmptyString() {
-        String firstName = "Mary-Sophia";
-        Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
-    }
-
-    @Test
-    void validateName_FirstNameWithApostrophe_ReturnsEmptyString() {
-        String firstName = "O'Malley";
-        Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
-    }
-
-    @Test
-    void validateName_FirstNameWithSpace_ReturnsEmptyString() {
-        String firstName = "Mary Sophia";
-        Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
-    }
-
-    @Test
-    void validateName_EmptyFirstName_ReturnsErrorMessage() {
-        String firstName = "";
+    @ParameterizedTest
+    @MethodSource("emptyNames")
+    void validateName_EmptyFirstName_ReturnsErrorMessage(String firstName) {
         Assertions.assertEquals("First" + UserValidation.NAME_EMPTY, UserValidation.validateName(firstName, "First"));
     }
 
-    @Test
-    void validateName_FirstNameContainsSpecialCharacters_ReturnsErrorMessage() {
-        String firstName = "%Hugo**";
+
+    @ParameterizedTest
+    @MethodSource( "invalidNames" )
+    void validateName_InvalidFirstName_ReturnsErrorMessage(String firstName) {
         Assertions.assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(firstName, "First"));
     }
 
@@ -72,58 +92,22 @@ public class UserValidationTests {
 
     }
 
-    @Test
-    void validateName_FirstNameWithUnderscore_ReturnsErrorMessage() {
-        String lastName = "Mary_Sophia";
-        Assertions.assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(lastName, "First"));
-    }
-
-    @Test
-    void validateName_FirstNameWithNumber_ReturnsErrorMessage() {
-        String lastName = "Hugo15";
-        Assertions.assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(lastName, "First"));
-    }
-
     /* Tests for validateName, specifically for last names  */
-    @Test
-    public void validateName_ValidLastName_ReturnsEmptyString() {
-        String lastName = "Smith";
+    @ParameterizedTest
+    @MethodSource("validNames")
+    public void validateName_ValidLastName_ReturnsEmptyString(String lastName) {
         Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
     }
 
-    @Test
-    void validateName_ValidNonEnglishLastName_ReturnsEmptyString() {
-        String lastName = "François";
+    @ParameterizedTest
+    @MethodSource("emptyNames")
+    void validateName_EmptyLastName_ReturnsEmptyString(String lastName) {
         Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
     }
 
-    @Test
-    void validateName_LastNameWithHyphen_ReturnsEmptyString() {
-        String lastName = "Grimshaw-Jones";
-        Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
-    }
-
-    @Test
-    void validateName_LastNameWithApostrophe_ReturnsEmptyString() {
-        String lastName = "O'Brien";
-        Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
-    }
-
-    @Test
-    void validateName_LastNameWithSpace_ReturnsEmptyString() {
-        String lastName = "Gilliam Cairns";
-        Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
-    }
-
-    @Test
-    void validateName_EmptyLastName_ReturnsEmptyString() {
-        String lastName = "";
-        Assertions.assertEquals("", UserValidation.validateName(lastName, "Last"));
-    }
-
-    @Test
-    void validateName_LastNameContainsSpecialCharacters_ReturnsErrorMessage() {
-        String lastName = "#Smith$$";
+    @ParameterizedTest
+    @MethodSource("invalidNames")
+    void validateName_InvalidLastNames_ReturnsErrorMessage(String lastName) {
         Assertions.assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(lastName, "Last"));
     }
 
@@ -131,19 +115,6 @@ public class UserValidationTests {
     void validateName_LastNameOver64Characters_ReturnsErrorMessage() {
         String lastName = "Hubertson-Vanderberg-Steinmeier-Fitzgerald-McLaughlington-Devereaux-Sinclair";
         Assertions.assertEquals("Last" + UserValidation.NAME_TOO_LONG, UserValidation.validateName(lastName, "Last"));
-
-    }
-
-    @Test
-    void validateName_LastNameWithUnderscore_ReturnsErrorMessage() {
-        String lastName = "Gilliam_Cairns";
-        Assertions.assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(lastName, "Last"));
-    }
-
-    @Test
-    void validateName_LastNameWithNumber_ReturnsErrorMessage() {
-        String lastName = "Sm1th";
-        Assertions.assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(lastName, "Last"));
     }
 
     /* Tests for validateEmailFormat */

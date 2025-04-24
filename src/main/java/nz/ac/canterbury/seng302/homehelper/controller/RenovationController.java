@@ -24,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -36,6 +37,7 @@ public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
     private final UserService userService;
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Autowired
     public RenovationController(RenovationService renovationService, UserService userService) {
@@ -344,7 +346,7 @@ public class RenovationController {
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
+                                 @RequestParam(name = "taskDueDate", required = false ) String dueDate,
                                  @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
                             Model model) {
         Renovation renovation = renovationService.getRenovation(id)
@@ -352,9 +354,6 @@ public class RenovationController {
                         "Renovation with the provided ID was not found"));
         try {
             Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
-            if (dueDate != null) {
-                task.setDueDate(dueDate);
-            }
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
             if(roomIds != null) {
                 for (long roomId : roomIds) {
@@ -363,7 +362,7 @@ public class RenovationController {
                     task.addRoom(room);
                 }
             }
-            renovationService.saveTask(id, task);
+            renovationService.saveTask(id, task, dueDate);
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
@@ -393,7 +392,8 @@ public class RenovationController {
         Task task = renovationService.getTask(taskId);
         if(imageFilename != null) {
             task.setIconFileName(imageFilename);
-            renovationService.saveTask(id, task);
+            String dueDateString = task.getDueDate().format(dateTimeFormatter);
+            renovationService.saveTask(id, task, dueDateString);
         }
         return "redirect:/myRenovations/" + id;
 
@@ -450,7 +450,7 @@ public class RenovationController {
                                      @PathVariable(name = "taskId") long taskId,
                                      @RequestParam(name = "taskName") String name,
                                      @RequestParam(name = "taskDescription") String description,
-                                     @RequestParam(name = "taskDueDate", required = false ) LocalDate dueDate,
+                                     @RequestParam(name = "taskDueDate", required = false ) String dueDate,
                                      @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
                                      Model model) {
 
@@ -459,7 +459,6 @@ public class RenovationController {
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
         try {
-            task.setDueDate(dueDate);
             task.setName(name);
             task.setDescription(description);
             if(roomIds != null) {
@@ -471,7 +470,7 @@ public class RenovationController {
             } else {
                 task.setRooms(null);
             }
-            renovationService.saveTask(id, task);
+            renovationService.saveTask(id, task, dueDate);
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);

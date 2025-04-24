@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.List;
 
@@ -192,13 +193,16 @@ public class RenovationService {
      * @param task The task to be saved.
      */
     @Transactional
-    public void saveTask(long renovationId, Task task){
+    public void saveTask(long renovationId, Task task, String dueDate){
         String nameErrors = validateTaskName(task.getName());
         String descriptionErrors = validateTaskDescription(task.getDescription());
         String dueDateErrors = "";
-        if (task.getDueDate() != null) { dueDateErrors = validateTaskDueDate(task.getDueDate());}
+        if (dueDate != null) { dueDateErrors = validateTaskDueDate(dueDate);}
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors.isEmpty()) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
+            if(dueDate != null) {
+                task.setDueDate(LocalDate.parse(dueDate));
+            }
             renovation.addTask(task);
             renovationRepository.save(renovation);}
         else {

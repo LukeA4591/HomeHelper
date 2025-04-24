@@ -49,7 +49,7 @@ class RenovationServiceTest {
     @Test
     void testSaveTask() {
         Task task = new Task(renovation, "Task Name", "Description", "image");
-        renovationService.saveTask(1L, task);
+        renovationService.saveTask(1L, task, null);
         verify(renovationRepository, times(1)).save(renovation);
     }
 
@@ -57,7 +57,7 @@ class RenovationServiceTest {
     void testSaveTaskWithRoom() {
         Task task = new Task(renovation, "Task Name", "Description", "image");
         task.addRoom(room);
-        renovationService.saveTask(1L, task);
+        renovationService.saveTask(1L, task, null);
         verify(renovationRepository, times(1)).save(renovation);
 
     }

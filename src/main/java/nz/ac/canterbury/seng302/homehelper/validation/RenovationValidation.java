@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
 
 /**
@@ -36,6 +38,7 @@ public class RenovationValidation {
     public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
     public static  final String TASK_DUE_DATE_IN_PAST_MESSAGE= "Due date must be in the future";
     public static final String TASK_NAME_TOO_LONG_MESSAGE = "Task name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
+    public static final String TASK_DUE_DATE_WRONG_FORM = "Date is not in valid format, DD/MM/YYYY";
 
     /**
      * Returns an error message if the room name is not valid.
@@ -124,10 +127,16 @@ public class RenovationValidation {
      *
      * @param taskDueDate the task due date to be validated
      */
-    public static String validateTaskDueDate(LocalDate taskDueDate) {
-        if (taskDueDate.isBefore(LocalDate.now())) {
+    public static String validateTaskDueDate(String taskDueDate) {
+
+        if (!isDateValid(taskDueDate)) {
+            return TASK_DUE_DATE_WRONG_FORM;
+        }
+        LocalDate taskLocalDate = LocalDate.parse(taskDueDate);
+        if (taskLocalDate.isBefore(LocalDate.now())) {
             return TASK_DUE_DATE_IN_PAST_MESSAGE;
         }
+
         return "";
     }
 

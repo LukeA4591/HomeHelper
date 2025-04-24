@@ -444,6 +444,7 @@ input.error:focus {
     border-width: 1px;
     border-color: var(--color-primary);
     transition: transform 100ms ease-in-out;
+    font-weight: 500;
 }
 
 .pagination-item:hover {

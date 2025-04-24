@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.List;
 
@@ -70,10 +71,11 @@ public class RenovationService {
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      * @param renovation The renovation to be added.
+     * @param user The user that owns the renovation being added
      */
-    public void addRenovation(Renovation renovation) throws RenovationDetailsException {
+    public void addRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
-        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId());
+        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
 
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
@@ -102,10 +104,10 @@ public class RenovationService {
      * @throws RenovationDetailsException throws exception if the updated details are invalid
      */
     @Transactional
-    public void updateRenovation(Renovation renovation, String newName, String newDescription) throws RenovationDetailsException {
+    public void updateRenovation(Renovation renovation, String newName, String newDescription, User user) throws RenovationDetailsException {
 
         if (!renovation.getName().equals(newName) || !renovation.getDescription().equals(newDescription)) {
-            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId());
+            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId(), user);
             String descriptionErrors = validateRenovationDescription(newDescription);
 
             if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
@@ -189,16 +191,20 @@ public class RenovationService {
     /**
      * Saves a task
      * @param renovationId The ID of the renovation to which the task should be saved.
+     * @param dueDate the string of the dueDate
      * @param task The task to be saved.
      */
     @Transactional
-    public void saveTask(long renovationId, Task task){
+    public void saveTask(long renovationId, Task task, String dueDate){
         String nameErrors = validateTaskName(task.getName());
         String descriptionErrors = validateTaskDescription(task.getDescription());
         String dueDateErrors = "";
-        if (task.getDueDate() != null) { dueDateErrors = validateTaskDueDate(task.getDueDate());}
+        if (dueDate != null && !dueDate.isEmpty()) { dueDateErrors = validateTaskDueDate(dueDate);}
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors.isEmpty()) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
+            if(dueDate != null && !dueDate.isEmpty()) {
+                task.setDueDate(LocalDate.parse(dueDate));
+            }
             renovation.addTask(task);
             renovationRepository.save(renovation);}
         else {
@@ -207,10 +213,9 @@ public class RenovationService {
     }
 
     /**
-     * TODO
-     * @param renoId
-     * @param pageable
-     * @return
+     * @param renoId the id of the renovation
+     * @param pageable the amount you want on a page
+     * @return the tasks which will fit on the page
      */
     public Page<Task> getTaskList(long renoId, Pageable pageable) {
         return taskRepository.findByRenovationId(renoId, pageable);

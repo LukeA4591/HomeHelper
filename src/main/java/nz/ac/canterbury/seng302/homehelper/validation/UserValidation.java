@@ -16,6 +16,17 @@ public class UserValidation {
     /* Maximum allowed length for a first or last name. */
     public static final int NAME_MAX_LENGTH = 64;
 
+    /**
+     * Modified from https://stackoverflow.com/a/201336
+     */
+    public static Pattern EMAIL_PATTERN = Pattern.compile("^\\w+([-+.']\\w+)*@\\w+([-.]\\w+)*\\.([A-Za-z]{2,})$");
+
+    /**
+     * Found using chat gpt
+     * This regex accepts empty string because it needs to accept empty last names
+     */
+    public static Pattern NAME_PATTERN = Pattern.compile("^$|^[\\p{L}\\s'-]*\\p{L}[\\p{L}\\s'-]*$");
+
     /* Name error messages as per the acceptance criteria */
     public static final String NAME_TOO_LONG = " name must be 64 characters long or less";
     public static final String NAME_EMPTY = " name cannot be empty";
@@ -50,11 +61,9 @@ public class UserValidation {
             return position + NAME_EMPTY;
         }
         // Check for invalid characters (anything not an alphabet character or whitespace)
-        for (int i=0; i < name.length(); i++) {
-            if (!Character.isLetter(name.charAt(i)) && !Character.isWhitespace(name.charAt(i))
-                    && name.charAt(i) != '-' && name.charAt(i) != '\'') {
-                return position + NAME_INVALID_CHARACTERS;
-            }
+        Matcher matcher = NAME_PATTERN.matcher(name);
+        if (!matcher.matches()) {
+            return position + NAME_INVALID_CHARACTERS;
         }
         // return empty error message if all checks pass
         return "";
@@ -66,9 +75,7 @@ public class UserValidation {
      * @return          Boolean result of evaluation
      */
     public static String validateEmailFormat(String email) {
-        Pattern regex = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9-]+(\\.[A-Z0-9-]+)*\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = regex.
-                matcher(email);
+        Matcher matcher = EMAIL_PATTERN.matcher(email);
         if (!matcher.matches()) {
             return EMAIL_INVALID_FORMAT;
         }

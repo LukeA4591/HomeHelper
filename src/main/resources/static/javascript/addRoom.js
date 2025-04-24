@@ -1,14 +1,17 @@
-let renovationForm,
-    addRoomButton,
+let addRoomButton,
     roomNameInput,
     errorMessageLabel,
-    addedRoomsContainer;
+    errorMessageText,
+    addedRoomsContainer,
+    confirmModal,
+    confirmModalCreateButton,
+    theRenovationForm;
 
 document.addEventListener("DOMContentLoaded", () => {
-    renovationForm = document.getElementById("renovationForm");
     addRoomButton = document.getElementById("add-room-button");
     roomNameInput = document.getElementById("room-name-input");
     errorMessageLabel = document.getElementById("room-error-message-label");
+    errorMessageText = document.getElementById("room-error-text");
     addedRoomsContainer = document.getElementById("added-rooms-container");
     addRoomButton.addEventListener("click", () => addRoom())
     roomNameInput.addEventListener("keydown", (event) => {
@@ -16,7 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
             event.preventDefault();
             addRoomButton.click();
         }
-    })
+    });
+    confirmModal = new bootstrap.Modal(document.getElementById('confirmSubmit'));
+    confirmModalCreateButton = document.getElementById("confirmRenovationSubmission");
+    confirmModalCreateButton.addEventListener("click", () => submitRenovation());
+    theRenovationForm = document.getElementById("renovation-form");
+    theRenovationForm.addEventListener("submit", e => checkSubmit(e));
     init();
 })
 
@@ -28,21 +36,8 @@ const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
     for (let i = 1; i < roomNames.length; i++) {
-        addRoomElement(roomNames[i], roomErrorMessages[i])
+        addRoomElement(roomNames[i], "")
     }
-
-    if (invalidRenovationRecordDetails) {
-        const modalElement = document.getElementById('renovationForm');
-        modalElement.classList.remove('fade');
-
-        const modal = new bootstrap.Modal(modalElement);
-        modal.show();
-        // add the "fade" class back after the modal has opened so it animates when closed
-        setTimeout(() => modalElement.classList.add('fade'), 10);
-    }
-
-    // clear the form when the renovation modal is closed
-    renovationForm.addEventListener('hidden.bs.modal', () => resetForm());
 }
 
 /**
@@ -104,7 +99,7 @@ const removeRoom = (button) => {
  * @param message - The error message to display.
  */
 const setError = (message) => {
-    errorMessageLabel.textContent = message;
+    errorMessageText.textContent = message;
     errorMessageLabel.style.display = "block";
 }
 
@@ -112,7 +107,7 @@ const setError = (message) => {
  * Clears the error message from the display.
  */
 const clearError = () => {
-    errorMessageLabel.textContent = "";
+    errorMessageText.textContent = "";
     errorMessageLabel.style.display = "none";
 }
 
@@ -121,37 +116,35 @@ const clearError = () => {
  * @returns An error message if validation fails, otherwise an empty string.
  */
 const getRoomNameErrors = (roomName) => {
-    const regex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
-    const existingRooms = Array.from(addedRoomsContainer.querySelectorAll('.room-input'));
+    const regex = /^[A-Za-z0-9 .'-]+$/
 
     // trim the room name and make it lower case so we don't distinguish between extra whitespace or
     // different capitalization's
     roomName = roomName.trim().toLowerCase();
+
+    if (roomNameInput.value === "") {
+        return "Renovation record room name cannot be empty";
+    }
     if (!regex.test(roomNameInput.value)) {
         return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     }
     if (roomName.length > 64) {
         return "Renovation record room names must be 64 characters or less";
     }
+    return null;
 }
 
-/**
- * Resets the form by clearing all the error messages, input values, and the character counter.
- */
-const resetForm = () => {
-    if (isIndividualRenovationView) {
-        location.replace(location.href);
-    } else {
-        renovationForm.querySelectorAll('.alert-danger')
-            .forEach((error) => error.style.display = 'none');
-        renovationForm.querySelectorAll("input, textarea")
-            .forEach((input) => input.value = '')
-        renovationForm.querySelector(".char-counter-label").textContent = '0/512';
-        renovationForm.getElementById('room-name-input').reset();
+const submitRenovation = () => {
+    theRenovationForm.submit();
+}
 
-        while (addedRoomsContainer.lastElementChild) {
-            addedRoomsContainer.removeChild(addedRoomsContainer.lastElementChild);
-        }
+const checkSubmit = (e) => {
+    e.preventDefault();
+    const roomName = roomNameInput.value.trim();
+    if (roomName !== "") {
+        confirmModal.show();
+    } else {
+        submitRenovation();
     }
 }
 

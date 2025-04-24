@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 /**
@@ -13,6 +15,8 @@ public class Validation {
      */
     private static final Pattern NAME_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
 
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
+
     /**
      * Validates a given name.
      *
@@ -21,5 +25,19 @@ public class Validation {
      */
     public static boolean isNameValid(String name) {
         return NAME_VALIDATION_PATTERN.matcher(name).matches();
+    }
+
+    /**
+     * Validates a given date to have a year with only 4 digits
+     * @param date a string of the date to validate
+     * @return true if the string was valid, false otherwise
+     */
+    public static boolean isDateValid(String date) {
+        try {
+            LocalDate localDate = LocalDate.parse(date, DATE_FORMATTER);
+            return localDate.getYear() < 10000 && localDate.getYear() > 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

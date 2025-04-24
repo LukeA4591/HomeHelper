@@ -158,7 +158,7 @@ public class UserValidationTests {
     }
 
     @Test
-    void checkRegisterEmail_EmailAvailable_ReturnsErrorMessage() {
+    void checkRegisterEmail_EmailAvailable_ReturnsEmptyString() {
         UserRepository userRepository = Mockito.mock(UserRepository.class);
         when(userRepository.findByEmail(Mockito.anyString()))
                 .thenReturn(new ArrayList<>());
@@ -170,35 +170,19 @@ public class UserValidationTests {
         String password = "Abc123!!";
         Assertions.assertEquals("", UserValidation.validatePasswordStrength(password));
     }
-    @Test
-    void validatePasswordStrength_PasswordTooShort_ReturnsErrorMessage() {
-        String password = "Ab13!";
+    @ParameterizedTest
+    @ValueSource( strings = {
+            "Ab13!",
+            "abc123!!",
+            "ABC123!!",
+            "Abcd1234",
+            "Abc@#$%^",
+
+    })
+    void validatePasswordStrength_PasswordWeak_ReturnsErrorMessage(String password) {
         Assertions.assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, UserValidation.validatePasswordStrength(password));
     }
 
-    @Test
-    void validatePasswordStrength_PasswordNoUpperCase_ReturnsErrorMessage() {
-        String password = "abc123!!";
-        Assertions.assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, UserValidation.validatePasswordStrength(password));
-
-    }
-    @Test
-    void validatePasswordStrength_PasswordNoLowerCase_ReturnsErrorMessage() {
-        String password = "ABC123!!";
-        Assertions.assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, UserValidation.validatePasswordStrength(password));
-    }
-
-    @Test
-    void validatePasswordStrength_PasswordNoSpecialCharacters_ReturnsErrorMessage() {
-        String password = "Abcd1234";
-        Assertions.assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, UserValidation.validatePasswordStrength(password));
-    }
-
-    @Test
-    void validatePasswordStrength_PasswordNoNumbers_ReturnsErrorMessage() {
-        String password = "Abc@#$%^";
-        Assertions.assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, UserValidation.validatePasswordStrength(password));
-    }
 
     /* Test for validatePasswordMatch */
     @Test

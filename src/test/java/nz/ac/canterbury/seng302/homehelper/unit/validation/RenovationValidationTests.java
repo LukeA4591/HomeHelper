@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -340,21 +341,35 @@ public class RenovationValidationTests {
     @Test
     void testValid_taskDueDate_correct() {
         LocalDate today = LocalDate.now(); // Get today's date
-        LocalDate dueDate = today.plusDays(1); // Add one day to today
-        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        LocalDate dueDate = today.plusDays(1);
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String formattedDate = dueDate.format(dateTimeFormatter);// Add one day to today
+        String error = RenovationValidation.validateTaskDueDate(formattedDate);
         assertEquals("", error);
         }
     @Test
     void testValid_taskDueDate_today() {
-        LocalDate dueDate = LocalDate.now(); // Get today's date
-        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        LocalDate dueDate = LocalDate.now();
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String formattedDate = dueDate.format(dateTimeFormatter);
+        System.out.println(formattedDate);// Get today's date
+        String error = RenovationValidation.validateTaskDueDate(formattedDate);
         assertEquals("", error);
     }
     @Test
     void testValid_taskDueDate_past() {
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.minusDays(1);
-        String error = RenovationValidation.validateTaskDueDate(dueDate);
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String formattedDate = dueDate.format(dateTimeFormatter);
+        String error = RenovationValidation.validateTaskDueDate(formattedDate);
         assertEquals(RenovationValidation.TASK_DUE_DATE_IN_PAST_MESSAGE, error);
+    }
+
+    @Test
+    void testValid_taskDueDate_yearHasFiveDigits() {
+        String date = "10000-01-01";
+        String error = RenovationValidation.validateTaskDueDate(date);
+        assertEquals(RenovationValidation.TASK_DUE_DATE_WRONG_FORM, error);
     }
 }

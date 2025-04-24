@@ -190,6 +190,7 @@ public class RenovationService {
     /**
      * Saves a task
      * @param renovationId The ID of the renovation to which the task should be saved.
+     * @param dueDate the string of the dueDate
      * @param task The task to be saved.
      */
     @Transactional
@@ -197,10 +198,10 @@ public class RenovationService {
         String nameErrors = validateTaskName(task.getName());
         String descriptionErrors = validateTaskDescription(task.getDescription());
         String dueDateErrors = "";
-        if (dueDate != null) { dueDateErrors = validateTaskDueDate(dueDate);}
+        if (dueDate != null && !dueDate.isEmpty()) { dueDateErrors = validateTaskDueDate(dueDate);}
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors.isEmpty()) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
-            if(dueDate != null) {
+            if(dueDate != null && !dueDate.isEmpty()) {
                 task.setDueDate(LocalDate.parse(dueDate));
             }
             renovation.addTask(task);
@@ -211,10 +212,9 @@ public class RenovationService {
     }
 
     /**
-     * TODO
-     * @param renoId
-     * @param pageable
-     * @return
+     * @param renoId the id of the renovation
+     * @param pageable the amount you want on a page
+     * @return the tasks which will fit on the page
      */
     public Page<Task> getTaskList(long renoId, Pageable pageable) {
         return taskRepository.findByRenovationId(renoId, pageable);

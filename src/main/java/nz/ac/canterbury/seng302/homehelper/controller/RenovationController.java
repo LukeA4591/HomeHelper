@@ -338,6 +338,7 @@ public class RenovationController {
      * @param description the description of the task
      * @param dueDate the due date of the task
      * @param roomIds the ids of the rooms the task is associated with
+     * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model a model of the renovation to return as well as the task
      * @return a redirection to the individual renovation the task is associated with if creation is successful, or the task form with the errors on the task form visiable
      */
@@ -347,7 +348,8 @@ public class RenovationController {
                                  @RequestParam(name = "taskDescription") String description,
                                  @RequestParam(name = "taskDueDate", required = false ) String dueDate,
                                  @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
-                            Model model) {
+                                @RequestParam(name = "dateInvalid") String dateInvalid,
+                                Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -361,7 +363,12 @@ public class RenovationController {
                     task.addRoom(room);
                 }
             }
-            renovationService.saveTask(id, task, dueDate);
+            if (!dateInvalid.isEmpty()) {
+                renovationService.saveTask(id, task, dateInvalid);
+            }
+            else {
+                renovationService.saveTask(id, task, dueDate);
+            }
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
@@ -448,6 +455,7 @@ public class RenovationController {
      * @param description the description of the task from the edited form
      * @param dueDate the due date of the task from the edited form
      * @param roomIds a list of the ids of the rooms that are associated with the task
+     * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model the model of the task information to display if there is an error in the form
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
@@ -458,6 +466,7 @@ public class RenovationController {
                                      @RequestParam(name = "taskDescription") String description,
                                      @RequestParam(name = "taskDueDate", required = false ) String dueDate,
                                      @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                     @RequestParam(name = "dateInvalid") String dateInvalid,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
@@ -476,7 +485,12 @@ public class RenovationController {
             } else {
                 task.setRooms(null);
             }
-            renovationService.saveTask(id, task, dueDate);
+            if (!dateInvalid.isEmpty()) {
+                renovationService.saveTask(id, task, dateInvalid);
+            }
+            else {
+                renovationService.saveTask(id, task, dueDate);
+            }
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);

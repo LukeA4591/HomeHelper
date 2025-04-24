@@ -39,6 +39,7 @@ public class RenovationValidation {
     public static  final String TASK_DUE_DATE_IN_PAST_MESSAGE= "Due date must be in the future";
     public static final String TASK_NAME_TOO_LONG_MESSAGE = "Task name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
     public static final String TASK_DUE_DATE_WRONG_FORM = "Date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_DUE_DATE_INVALID = "Date Invalid";
 
     /**
      * Returns an error message if the room name is not valid.
@@ -128,7 +129,9 @@ public class RenovationValidation {
      * @param taskDueDate the task due date to be validated
      */
     public static String validateTaskDueDate(String taskDueDate) {
-
+        if (taskDueDate.equals("Date Invalid")) {
+            return TASK_DUE_DATE_INVALID;
+        }
         if (!isDateValid(taskDueDate)) {
             return TASK_DUE_DATE_WRONG_FORM;
         }

@@ -12,7 +12,8 @@
         <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
             <div class="container position-relative">
                 <h3 class="m-0 text-center" th:text="${isNewTask ? 'Add Task' : 'Edit Task'}">Sign in</h3>
-                <form method="post" th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" th:object="${user}" class="renovation-card">
+                <form method="post" th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" th:object="${user}"
+                      class="renovation-card" id="taskForm">
                     <div class="w-100">
                         <div class="form-group mb-3">
                             <label for="nameInput" class="form-label">
@@ -37,9 +38,10 @@
                             </div>
                         </div>
 
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-3" id="dateContainer">
                             <label for="dateInput" class="form-label text-decoration-none">Select Date</label>
-                            <input type="date" id="dateInput" name="taskDueDate" class="form-control" th:value="${taskDueDate}">
+                            <input type="date" id="dateInput" name="taskDueDate" class="form-control" th:value="${taskDueDate}" oninvalid="">
+                            <input type="hidden" name="dateInvalid" id="dateInvalid">
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                         </div>
 
@@ -76,5 +78,6 @@
         </div>
 
         <script th:src="@{/javascript/charCounter.js}"></script>
+     <script th:src="@{/javascript/submitTaskForm.js}" ></script>
     </body>
 </html>

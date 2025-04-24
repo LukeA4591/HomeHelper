@@ -19,7 +19,7 @@
                                 Name
                                 <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                             </label>
-                            <input name="taskName" type="text" class="form-control" id="nameInput" th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name">
+                            <input name="taskName" type="text" class="form-control" id="nameInput" th:value="${taskName}" autocomplete="off" placeholder="Enter Task Name" th:classappend="${taskNameError} != null ? ' error' : ''">
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskNameError})}"/>
                         </div>
 
@@ -29,7 +29,7 @@
                                 <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                             </label>
                             <div class="char-counter-wrapper">
-                                <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your Task description" data-char-max="512" th:text="${taskDescription}"></textarea>
+                                <textarea name="taskDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter your Task description" data-char-max="512" th:text="${taskDescription}" th:classappend="${taskDescriptionError} != null ? ' error' : ''"></textarea>
                                 <div class="d-flex">
                                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDescriptionError})}"/>
                                     <p class="char-counter-label ms-auto"></p>
@@ -39,7 +39,7 @@
 
                         <div class="form-group mb-3">
                             <label for="dateInput" class="form-label text-decoration-none">Select Date</label>
-                            <input type="date" id="dateInput" name="taskDueDate" class="form-control" th:value="${taskDueDate}">
+                            <input type="date" id="dateInput" name="taskDueDate" class="form-control" th:value="${taskDueDate}" th:classappend="${taskDueDateError} != null ? ' error' : ''">
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                         </div>
 

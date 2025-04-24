@@ -33,6 +33,14 @@ public interface VerificationTokenRepository extends CrudRepository<Verification
     Optional<VerificationToken> findByUser(@Param("user") User user);
 
     /**
+     * Finds a verification token by the token
+     * @param token the token
+     * @return an optional containing the verification token if found
+     */
+    @Query("SELECT vt FROM VerificationToken vt WHERE vt.token = :token")
+    Optional<VerificationToken> findByToken(String token);
+
+    /**
      * Deletes a token given a user
      * @param user the user linked to the token
      */

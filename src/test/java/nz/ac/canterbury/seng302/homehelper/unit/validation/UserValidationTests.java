@@ -1,10 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
+import nz.ac.canterbury.seng302.homehelper.data.EmailTestData;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -142,82 +147,19 @@ public class UserValidationTests {
     }
 
     /* Tests for validateEmailFormat */
+    @ParameterizedTest
+    @MethodSource("nz.ac.canterbury.seng302.homehelper.data.EmailTestData#invalidEmails")
+    void validateEmailFormat_invalidEmail_ReturnErrorMessage(String email) {
+        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
+    }
 
-    @Test
-    void validateEmailFormat_validEmailOneDot_ReturnsEmptyString() {
-        String email = "email@email.com";
+    @ParameterizedTest
+    @MethodSource("nz.ac.canterbury.seng302.homehelper.data.EmailTestData#validEmails")
+    void validateEmailFormat_validEmail_ReturnsEmptyString(String email) {
         Assertions.assertEquals("", UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_validEmailTwoDots_ReturnsEmptyString() {
-        String email = "email@email.email.com";
-        Assertions.assertEquals("", UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emailWithoutAtSymbol_ReturnsErrorMessage() {
-        String email = "email.com";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emailWithNoSymbols_ReturnsErrorMessage() {
-        String email = "email";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emailWithSpaces_ReturnsErrorMessage() {
-        String email = "email @email.com";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emailWithUnderscore_ReturnsEmptyString() {
-        String email = "email_email@email.com";
-        Assertions.assertEquals("", UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emailWithNumber_ReturnsEmptyString() {
-        String email = "email123@email.com";
-        Assertions.assertEquals("", UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_emptyEmail_ReturnsErrorMessage() {
-        String email = "";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_whiteSpaceEmail_ReturnsEmptyString() {
-        String email = "    \n";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-
-    @Test
-    void validateEmailFormat_nothingAfterAtSymbol_ReturnsErrorMessage() {
-        String email = "email@";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_NoDot_ReturnsErrorMessage() {
-        String email = "email@email";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
-    }
-
-    @Test
-    void validateEmailFormat_NothingAfterDot_ReturnsErrorMessage() {
-        String email = "email@email.";
-        Assertions.assertEquals(UserValidation.EMAIL_INVALID_FORMAT, UserValidation.validateEmailFormat(email));
     }
 
     /* Tests for checkLoginEmail */
-
     @Test
     void checkLoginEmail_EmailExists_ReturnsEmptyString() {
         UserRepository userRepository = Mockito.mock(UserRepository.class);

@@ -106,7 +106,7 @@ public class RenovationValidationTests {
         when(renovationRepository.findByName(Mockito.anyString())).thenReturn(Optional.empty());
 
         String errors = RenovationValidation.validateRenovationName(renovationRepository, ". ,-'", -1);
-        assertEquals("", errors);
+        assertEquals(RenovationValidation.RENOVATION_NAME_INVALID_MESSAGE, errors);
     }
 
     @Test

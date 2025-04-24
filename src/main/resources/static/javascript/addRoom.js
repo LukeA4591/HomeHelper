@@ -121,7 +121,7 @@ const clearError = () => {
  * @returns An error message if validation fails, otherwise an empty string.
  */
 const getRoomNameErrors = (roomName) => {
-    const regex = /^(?=.*[A-Za-z0-9])[A-Za-z0-9 .'-]+$/
+    const regex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
     const existingRooms = Array.from(addedRoomsContainer.querySelectorAll('.room-input'));
 
     // trim the room name and make it lower case so we don't distinguish between extra whitespace or

@@ -1,7 +1,7 @@
 <!-- This fragment is modified from a version found on chat gpt -->
 <th:block th:fragment="formInput(label, required, fieldName, type, placeholder, smallMessage, error, showErrorMessage)">
     <div class="form-group mb-3 mt-3">
-        <label th:for="${fieldName}">
+        <label th:for="${fieldName}" class="form-label">
             <span th:text="${label}">Label</span>
             <th:block th:if="${required}" th:insert="~{fragments/requiredInputFragment.html :: requiredInput}" />
         </label>

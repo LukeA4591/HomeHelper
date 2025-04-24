@@ -27,8 +27,7 @@ const submitPageForm = () => {
 }
 
 const requestTasks = () => {
-    const screenHeight = window.innerHeight
-    const itemsToShow = Math.max(1, Math.floor((screenHeight - 400) / 150))
+    const itemsToShow = 3
     fetch(`/myRenovations/${id}/tasks?page=${page}&size=${itemsToShow}`)
         .then(response => response.text())
         .then(html => tasksContainer.innerHTML = html)

@@ -337,24 +337,36 @@ public class RenovationController {
      * Gets task form to display, inserts into to model task details
      *
      * @param renovationId the id of the renovation this task is associated with
-     * @param taskId       the id of the task that is being edited
-     * @param model        the model of what to display on the edit form
+     * @param taskId the id of the task that is being edited
+     * @param model the model of what to display on the edit form
+     * @param pageReferer the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
                                   @PathVariable(name = "taskId") long taskId,
+                                  @RequestHeader(value = "Referer", required = false) String pageReferer,
                                   Model model) {
         Renovation renovation = renovationService.getRenovation(renovationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         model.addAttribute("renovation", renovation);
         Task task = renovationService.getTask(taskId);
+        // ChatGPT was used to understand a referer
+        int page = 1;
+        if (pageReferer != null && pageReferer.contains("page=")) {
+            try {
+                page = Integer.parseInt(pageReferer.replaceAll(".*page=(\\d+).*", "$1"));
+            } catch (NumberFormatException e) {
+                // Leave page as 1
+            }
+        }
         model.addAttribute("task", task);
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription", task.getDescription().trim());
         model.addAttribute("taskDueDate", task.getDueDate());
         model.addAttribute("isNewTask", false);
+        model.addAttribute("pageNumber", page);
         return "taskForm";
     }
 
@@ -365,9 +377,10 @@ public class RenovationController {
      * @param taskId      the id of the task
      * @param name        the name of the task from the edited form
      * @param description the description of the task from the edited form
-     * @param dueDate     the due date of the task from the edited form
-     * @param roomIds     a list of the ids of the rooms that are associated with the task
-     * @param model       the model of the task information to display if there is an error in the form
+     * @param dueDate the due date of the task from the edited form
+     * @param roomIds a list of the ids of the rooms that are associated with the task
+     * @param pageNumber the page number the task the user edited was on
+     * @param model the model of the task information to display if there is an error in the form
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -377,6 +390,7 @@ public class RenovationController {
                                      @RequestParam(name = "taskDescription") String description,
                                      @RequestParam(name = "taskDueDate", required = false) LocalDate dueDate,
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
+                                     @RequestParam(name = "pageNumber") int pageNumber,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
@@ -397,13 +411,14 @@ public class RenovationController {
                 task.setRooms(null);
             }
             renovationService.saveTask(id, task);
-            return "redirect:/myRenovations/{id}";
+            return "redirect:/myRenovations/" + id +"?page=" + pageNumber;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("task", task);
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("pageNumber", pageNumber);
             if (!e.getNameErrorMessage().isEmpty())
                 model.addAttribute("taskNameError", e.getNameErrorMessage());
             if (!e.getDescriptionErrorMessage().isEmpty())

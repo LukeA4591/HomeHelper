@@ -85,7 +85,11 @@ public class EmailServiceTests {
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendRegistrationVerificationMail(testUser, testVerificationToken);
 
-        Map<String, Object> model = Map.of("verificationCode", testVerificationToken.getToken());
+        String verifyLink = "http://localhost:8080/verification";
+        Map<String, Object> model = Map.of(
+                "verificationCode", testVerificationToken.getToken(),
+                "verifyLink", verifyLink
+        );
         verify(spyEmailService, times(1)).sendHtmlTemplateEmail(
                 eq("email/registerVerificationMailTemplate.html"),
                 eq(testUser.getEmail()),

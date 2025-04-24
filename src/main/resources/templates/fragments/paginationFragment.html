@@ -2,7 +2,7 @@
     <nav>
         <ul class="pagination justify-content-center">
             <!-- First Page - when there are more than 10 pages -->
-            <li class="page-item" th:if="${numberOfPages > 9}">
+            <li class="page-item" th:if="${numberOfPages > 9}" th:classappend="${hasPreviousPage} ? '' : 'disabled'">
                 <a th:href="@{${'/myRenovations/'}+${renovation.getId()}}" class="page-link">« First</a>
             </li>
 
@@ -27,12 +27,11 @@
             </li>
 
             <!-- Last Page - when there are more than 10 pages -->
-            <li class="page-item" th:if="${numberOfPages > 9}">
+            <li class="page-item" th:if="${numberOfPages > 9}" th:classappend="${hasNextPage} ? '' : 'disabled'">
                 <a th:href="@{${'/myRenovations/'}+${renovation.getId()} +'?page='+ ${numberOfPages}}" class="page-link">Last »</a>
             </li>
         </ul>
-        <form id="pageForm"
-              class="d-flex justify-content-center mt-2" style="gap: 0.5rem;">
+        <form id="pageForm" class="d-flex justify-content-center mt-2" style="gap: 0.5rem;" th:if="${numberOfPages > 9}">
             <input type="text" id="pageInput" required
                    class="form-control" style="width: 80px;"
                    th:value="${page}" placeholder="Page #">

@@ -37,8 +37,6 @@ public class VerificationTokenTest {
     private User user;
     private User otherUser;
 
-
-
     @BeforeEach
     public void setUp() {
         now = LocalDateTime.now();

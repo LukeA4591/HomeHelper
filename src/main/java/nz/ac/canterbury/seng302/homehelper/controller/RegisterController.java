@@ -5,6 +5,7 @@ import java.security.spec.InvalidKeySpecException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
@@ -44,6 +45,7 @@ public class RegisterController {
 
     /**
      * GETs initial register page
+     * @param model representation of the user and the activeLink in thymeleaf
      * @return register page
      */
     @GetMapping("/register")
@@ -65,23 +67,27 @@ public class RegisterController {
      * Submits inputted user data into database after calling validation
      * @param user    User to add to database
      * @param model   Representation of registerError for use in thymeleaf
+     * @param request HttpServletRequest used to get the session
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
     public String submitRegisterForm(@ModelAttribute User user, Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
-
         try {
             user.setActivated(false);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
-        } catch (IllegalArgumentException | MailException e) {
-            model.addAttribute("registerError", e.getMessage());
+        } catch (UserDetailsInvalidException e) {
+            model.addAttribute("firstNameError", e.getFirstNameError());
+            model.addAttribute("lastNameError", e.getLastNameError());
+            model.addAttribute("emailError", e.getEmailError());
+            model.addAttribute("passwordError", e.getPasswordError());
             return "register";
         } catch ( MessagingException e) {
             throw new RuntimeException(e);
         }
     }
+
 }

@@ -21,6 +21,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
 
@@ -161,7 +162,7 @@ public class UserService {
             exception.setEmailError(emailFormatCheck);
             valid = false;
         }
-        else if (!emailExistenceCheck.isEmpty()) {
+        else if (!emailExistenceCheck.isEmpty() && !Objects.equals(user.getEmail(), updatedEmail)) {
             exception.setEmailError(emailExistenceCheck);
             valid = false;
         }

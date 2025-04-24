@@ -12,6 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import jakarta.transaction.Transactional;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
 import java.util.Optional;
@@ -103,16 +105,17 @@ public class RenovationControllerIntegrationTests {
 
         assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
 
-        mockMvc.perform(post("/myRenovations/newRenovation")
-                    .param("renovationName", renovationName)
-                    .param("renovationDescription", "Test Description")
-                    .param("roomName[]", "Living Room", "Kitchen")
-                    .with(csrf())
+        MvcResult mvcResult = mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", renovationName)
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Living Room", "Kitchen")
+                        .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
-        assertFalse(renovationRepository.findByName(renovationName).isEmpty());
+        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get();
+        assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
     @Test

@@ -1,23 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import jakarta.mail.MessagingException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -34,7 +29,8 @@ public class RegisterController {
 
     /**
      * Constructs an {@code LoginController} with the required service
-     * @param userService the user service
+     *
+     * @param userService              the user service
      * @param verificationTokenService the verification token service
      */
     @Autowired
@@ -45,6 +41,7 @@ public class RegisterController {
 
     /**
      * GETs initial register page
+     *
      * @param model representation of the user and the activeLink in thymeleaf
      * @return register page
      */
@@ -64,10 +61,11 @@ public class RegisterController {
     }
 
     /**
-     * Submits inputted user data into database after calling validation
-     * @param user    User to add to database
-     * @param model   Representation of registerError for use in thymeleaf
-     * @param request HttpServletRequest used to get the session
+     * Handles the submission of the user registration form.
+     *
+     * @param user               the user data to add to database
+     * @param model              the model thymeleaf model containing error message attributes
+     * @param redirectAttributes the redirect attributes for setting flash attributes during redirection.
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
@@ -85,7 +83,7 @@ public class RegisterController {
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("passwordError", e.getPasswordError());
             return "register";
-        } catch ( MessagingException e) {
+        } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
     }

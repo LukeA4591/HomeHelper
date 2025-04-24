@@ -55,6 +55,13 @@ public class VerificationTokenService {
         emailService.sendRegistrationVerificationMail(user, verificationToken);
     }
 
+    /**
+     * Verifies a user based on the provided verification token. It retrieves the verification token associated with
+     * the given token, if the token is valid the associated user if marked as activated.
+     *
+     * @param token the verification token used to verify the user
+     * @return true if the user was successfully verified and activated, false is the token was invalid or expired.
+     */
     public boolean verifyUserByToken(String token) {
         Optional<VerificationToken> optionalVerificationToken = verificationTokenRepository.findByToken(token);
         if (optionalVerificationToken.isEmpty()) {

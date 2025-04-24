@@ -369,6 +369,7 @@ public class RenovationController {
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("roomIds", roomIds);
             if (!e.getNameErrorMessage().isEmpty())
                 model.addAttribute("taskNameError", e.getNameErrorMessage());
             if (!e.getDescriptionErrorMessage().isEmpty())
@@ -430,6 +431,8 @@ public class RenovationController {
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription",task.getDescription().trim());
         model.addAttribute("taskDueDate", task.getDueDate());
+        List<Long> roomIds = task.getRooms().stream().map(Room::getId).toList();
+        model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         return "taskForm";
     }
@@ -478,6 +481,7 @@ public class RenovationController {
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("roomIds", roomIds);
             if (!e.getNameErrorMessage().isEmpty())
                 model.addAttribute("taskNameError", e.getNameErrorMessage());
             if (!e.getDescriptionErrorMessage().isEmpty())

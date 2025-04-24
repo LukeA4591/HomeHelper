@@ -71,10 +71,11 @@ public class RenovationService {
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      * @param renovation The renovation to be added.
+     * @param user The user that owns the renovation being added
      */
-    public void addRenovation(Renovation renovation) throws RenovationDetailsException {
+    public void addRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
-        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId());
+        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
 
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
@@ -103,10 +104,10 @@ public class RenovationService {
      * @throws RenovationDetailsException throws exception if the updated details are invalid
      */
     @Transactional
-    public void updateRenovation(Renovation renovation, String newName, String newDescription) throws RenovationDetailsException {
+    public void updateRenovation(Renovation renovation, String newName, String newDescription, User user) throws RenovationDetailsException {
 
         if (!renovation.getName().equals(newName) || !renovation.getDescription().equals(newDescription)) {
-            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId());
+            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId(), user);
             String descriptionErrors = validateRenovationDescription(newDescription);
 
             if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {

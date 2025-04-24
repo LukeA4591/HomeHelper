@@ -411,3 +411,14 @@ h1, h2, h3, h4, h5 {
     display: block;
 
 }
+
+/* Error highlighting styling found using chat gpt */
+input.error {
+    border: 1px solid var(--color-danger);
+    background-color: #ffebee;
+}
+
+input.error:focus {
+    border: 1px solid var(--color-danger);
+    box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
+}

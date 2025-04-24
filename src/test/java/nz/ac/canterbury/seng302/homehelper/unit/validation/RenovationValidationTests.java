@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.Test;
@@ -24,8 +25,8 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_EMPTY_MESSAGE, errors);
     }
 
@@ -35,8 +36,8 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "     ", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "     ", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_EMPTY_MESSAGE, errors);
     }
 
@@ -46,8 +47,8 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "Invalid@Name!", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "Invalid@Name!", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_INVALID_MESSAGE, errors);
     }
 
@@ -55,11 +56,11 @@ public class RenovationValidationTests {
     void testInvalid_renovationName_matchingExistingRenovation() {
         // make the renovation repository return a renovation to simulate a renovation with the same name existing
         String renovationName = "My Renovation";
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByName(Mockito.anyString()))
+        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(Optional.of(new Renovation(renovationName, "Description")));
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName, -1);
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName, -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
     }
 
@@ -67,11 +68,11 @@ public class RenovationValidationTests {
     void testInvalid_renovationName_matchingExistingRenovationWithLeadingWhitespace() {
         // make the renovation repository return a renovation to simulate a renovation with the same name existing
         String renovationName = "My Renovation";
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByName(Mockito.anyString()))
+        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(Optional.of(new Renovation(renovationName, "Description")));
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "   " + renovationName, -1);
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "   " + renovationName, -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
     }
 
@@ -79,11 +80,11 @@ public class RenovationValidationTests {
     void testInvalid_renovationName_matchingExistingRenovationWithTrailingWhitespace() {
         // make the renovation repository return a renovation to simulate a renovation with the same name existing
         String renovationName = "My Renovation";
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByName(Mockito.anyString()))
+        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(Optional.of(new Renovation(renovationName, "Description")));
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName + "   ", -1);
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName + "   ", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
     }
 
@@ -93,9 +94,9 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         // Cool Reno 😎
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "Cool Reno \uD83D\uDE0E", -1);
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "Cool Reno \uD83D\uDE0E", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_INVALID_MESSAGE, errors);
     }
 
@@ -105,8 +106,8 @@ public class RenovationValidationTests {
         // make the renovation repository return null to simulate a renovation with the same name not existing
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString())).thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, ". ,-'", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, ". ,-'", -1, user);
         assertEquals("", errors);
     }
 
@@ -116,8 +117,8 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "My Renovation 2", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "My Renovation 2", -1, user);
         assertEquals("", errors);
     }
 
@@ -127,8 +128,8 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByName(Mockito.anyString()))
                 .thenReturn(Optional.empty());
-
-        String errors = RenovationValidation.validateRenovationName(renovationRepository, "my renovation.2-0", -1);
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        String errors = RenovationValidation.validateRenovationName(renovationRepository, "my renovation.2-0", -1, user);
         assertEquals("", errors);
     }
 

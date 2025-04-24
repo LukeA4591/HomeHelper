@@ -69,7 +69,7 @@ public class VerificationEmailServiceTest {
         VerificationToken validToken = new VerificationToken(validCode, user, validTime);
         verificationTokenRepository.save(validToken);
 
-        assertTrue(verificationTokenService.verifyVerificationCode(validCode, user));
+        assertTrue(verificationTokenService.verifyUserByToken(validCode));
     }
 
     @Test
@@ -81,7 +81,7 @@ public class VerificationEmailServiceTest {
         verificationTokenRepository.save(validToken);
 
         // The "000000" is an incorrect code that is entered by the user and doesn't match the validCode
-        assertFalse(verificationTokenService.verifyVerificationCode("000000", user));
+        assertFalse(verificationTokenService.verifyUserByToken("000000"));
     }
 
     @Test
@@ -91,7 +91,7 @@ public class VerificationEmailServiceTest {
         VerificationToken expiredToken = new VerificationToken(expiredCode, user, expiredTime);
         verificationTokenRepository.save(expiredToken);
 
-        assertFalse(verificationTokenService.verifyVerificationCode(expiredCode, user));
+        assertFalse(verificationTokenService.verifyUserByToken(expiredCode));
 
         // Checks if the token is removed from the repository
         Optional<VerificationToken> foundExpiredToken = verificationTokenRepository.findByUser(user);
@@ -100,6 +100,6 @@ public class VerificationEmailServiceTest {
 
     @Test
     public void verifyVerificationCode_noTokenExists_returnFalse() {
-        assertFalse(verificationTokenService.verifyVerificationCode("012345", user));
+        assertFalse(verificationTokenService.verifyUserByToken("012345"));
     }
 }

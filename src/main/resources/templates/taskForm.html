@@ -68,8 +68,10 @@
                             </div>
                         </div>
 
+                        <input type="hidden" name="pageNumber" th:value="${pageNumber}">
+
                         <div class="d-flex justify-content-end align-items-center gap-2">
-                            <a th:href="@{/myRenovations/{id}(id=${renovation.id})}" class="button button-secondary">Cancel</a>
+                            <a th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}" class="button button-secondary">Cancel</a>
                             <button id="submitButton" type="submit" class="button button-primary submit-button" autofocus th:text="${isNewTask ? 'Create' : 'Submit'}"></button>
                         </div>
                     </div>

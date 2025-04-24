@@ -19,7 +19,7 @@
                             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errorMessage})}"/>
                         </div>
                         <div class="form-group mb-3">
-                            <label for="InputEmail">
+                            <label for="InputEmail" class="form-label">
                                 Email address
                                 <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                             </label>
@@ -28,7 +28,7 @@
                             <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
                         </div>
                         <div class="form-group mb-3">
-                            <label for="InputPassword">
+                            <label for="InputPassword" class="form-label">
                                 Password
                                 <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                             </label>
@@ -43,7 +43,7 @@
                             <p class="flex-grow-1 m-0">
                                 Not registered? <a href="/register">Create an account</a>
                             </p>
-                            <a th:href="@{/userPage}" class="button button-secondary">Cancel</a>
+                            <a th:href="@{/}" class="button button-secondary">Cancel</a>
                             <button type="submit" class="button button-primary">Sign in</button>
                         </div>
                     </div>

@@ -126,7 +126,7 @@ public class DataInitializer implements CommandLineRunner {
         renovation.addTask(task5);
 
         Task task6 = new Task(renovation, "Add a large vanity with dual sinks",
-                "Install a large vanity with dual sinks to provide ample storage and counter space.", "furniture.png");
+                "Install a large vanity with dual sinks to provide ample storage and counter space.", "house.png");
         renovation.addTask(task6);
 
         Task task7 = new Task(renovation, "Install a large mirror above the vanity",
@@ -185,6 +185,50 @@ public class DataInitializer implements CommandLineRunner {
                 "Paint the bathroom walls with a special waterproof paint to prevent mold and mildew.", "house.png");
         renovation.addTask(task20);
 
+        Task task21 = new Task(renovation, "Install a bidet",
+                "Install a new bidet to improve hygiene.", "plumbing.png");
+        renovation.addTask(task21);
+
+        Task task22 = new Task(renovation, "Replace shower drain",
+                "Replace the old, possibly clogged, shower drain with a new one.", "plumbing.png");
+        renovation.addTask(task22);
+
+        Task task23 = new Task(renovation, "Install grab bars",
+                "Install grab bars in the shower and near the toilet for safety and accessibility.", "house.png");
+        renovation.addTask(task23);
+
+        Task task24 = new Task(renovation, "Seal grout",
+                "Seal all tile grout to prevent water damage and mold growth.", "house.png");
+        renovation.addTask(task24);
+
+        Task task25 = new Task(renovation, "Install a medicine cabinet",
+                "Install a new medicine cabinet for additional storage.", "house.png");
+        renovation.addTask(task25);
+
+        Task task26 = new Task(renovation, "Replace light switches and outlets",
+                "Replace old light switches and outlets with new, updated ones.", "electrical.png");
+        renovation.addTask(task26);
+
+        Task task27 = new Task(renovation, "Install a skylight",
+                "Install a skylight to bring more natural light into the bathroom.", "window.png");
+        renovation.addTask(task27);
+
+        Task task28 = new Task(renovation, "Add a linen closet or shelving",
+                "Add a linen closet or shelving unit to increase storage space for towels and toiletries.", "carpentry.png");
+        renovation.addTask(task28);
+
+        Task task29 = new Task(renovation, "Install a ventilation fan timer",
+                "Install a timer for the ventilation fan to ensure it runs long enough to remove moisture.", "electrical.png");
+        renovation.addTask(task29);
+
+        Task task30 = new Task(renovation, "Apply a mold-resistant sealant",
+                "Apply a mold-resistant sealant around the tub, shower, and sink.", "house.png");
+        renovation.addTask(task30);
+
+        Task task31 = new Task(renovation, "Think of more tasks",
+                "Come up with cool funny tasks that demo audiences will love.", "house.png");
+        renovation.addTask(task31);
+
         // Add tasks to the renovation and rooms
         task1.getRooms().add(bathroom);
         task2.getRooms().add(bathroom);
@@ -206,6 +250,17 @@ public class DataInitializer implements CommandLineRunner {
         task18.getRooms().add(bathroom);
         task19.getRooms().add(bathroom);
         task20.getRooms().add(bathroom);
+        task21.getRooms().add(bathroom);
+        task22.getRooms().add(bathroom);
+        task23.getRooms().add(bathroom);
+        task24.getRooms().add(bathroom);
+        task25.getRooms().add(bathroom);
+        task26.getRooms().add(bathroom);
+        task27.getRooms().add(bathroom);
+        task28.getRooms().add(bathroom);
+        task29.getRooms().add(bathroom);
+        task30.getRooms().add(bathroom);
+        task31.getRooms().add(bathroom);
 
         renovation.addTask(task1);
         renovation.addTask(task2);
@@ -227,6 +282,17 @@ public class DataInitializer implements CommandLineRunner {
         renovation.addTask(task18);
         renovation.addTask(task19);
         renovation.addTask(task20);
+        renovation.addTask(task21);
+        renovation.addTask(task22);
+        renovation.addTask(task23);
+        renovation.addTask(task24);
+        renovation.addTask(task25);
+        renovation.addTask(task26);
+        renovation.addTask(task27);
+        renovation.addTask(task28);
+        renovation.addTask(task29);
+        renovation.addTask(task30);
+        renovation.addTask(task31);
 
         renovationRepository.save(renovation);
     }

@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -256,26 +257,25 @@ public class RenovationController {
      * @param id          the id of the renovation
      * @param name        the name of the task
      * @param description the description of the task
-     * @param dueDate     the due date of the task
-     * @param roomIds     the ids of the rooms the task is associated with
-     * @param model       a model of the renovation to return as well as the task
+     * @param dueDate the due date of the task
+     * @param roomIds the ids of the rooms the task is associated with
+     * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
+     * @param model a model of the renovation to return as well as the task
      * @return a redirection to the individual renovation the task is associated with if creation is successful, or the task form with the errors on the task form visiable
      */
     @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false) LocalDate dueDate,
-                                 @RequestParam(name = "roomId", required = false) List<Long> roomIds,
-                                 Model model) {
+                                 @RequestParam(name = "taskDueDate", required = false ) String dueDate,
+                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                @RequestParam(name = "dateInvalid") String dateInvalid,
+                                Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
-            Task task = new Task(renovation, name.trim(), description.trim(), "house.png");
-            if (dueDate != null) {
-                task.setDueDate(dueDate);
-            }
+            Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
             if (roomIds != null) {
                 for (long roomId : roomIds) {
@@ -284,13 +284,19 @@ public class RenovationController {
                     task.addRoom(room);
                 }
             }
-            renovationService.saveTask(id, task);
+            if (!dateInvalid.isEmpty()) {
+                renovationService.saveTask(id, task, dateInvalid);
+            }
+            else {
+                renovationService.saveTask(id, task, dueDate);
+            }
             return "redirect:/myRenovations/{id}";
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("roomIds", roomIds);
             if (!e.getNameErrorMessage().isEmpty())
                 model.addAttribute("taskNameError", e.getNameErrorMessage());
             if (!e.getDescriptionErrorMessage().isEmpty())
@@ -315,7 +321,12 @@ public class RenovationController {
         Task task = renovationService.getTask(taskId);
         if (imageFilename != null) {
             task.setIconFileName(imageFilename);
-            renovationService.saveTask(id, task);
+            LocalDate dueDate = task.getDueDate();
+            String dueDateString = null;
+            if (dueDate != null) {
+                dueDateString = dueDate.toString();
+            }
+            renovationService.saveTask(id, task, dueDateString);
         }
         return "redirect:/myRenovations/" + id;
 
@@ -365,6 +376,8 @@ public class RenovationController {
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription", task.getDescription().trim());
         model.addAttribute("taskDueDate", task.getDueDate());
+        List<Long> roomIds = task.getRooms().stream().map(Room::getId).toList();
+        model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         model.addAttribute("pageNumber", page);
         return "taskForm";
@@ -380,6 +393,7 @@ public class RenovationController {
      * @param dueDate the due date of the task from the edited form
      * @param roomIds a list of the ids of the rooms that are associated with the task
      * @param pageNumber the page number the task the user edited was on
+     * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model the model of the task information to display if there is an error in the form
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
@@ -388,9 +402,10 @@ public class RenovationController {
                                      @PathVariable(name = "taskId") long taskId,
                                      @RequestParam(name = "taskName") String name,
                                      @RequestParam(name = "taskDescription") String description,
-                                     @RequestParam(name = "taskDueDate", required = false) LocalDate dueDate,
-                                     @RequestParam(name = "roomId", required = false) List<Long> roomIds,
+                                     @RequestParam(name = "taskDueDate", required = false ) String dueDate,
+                                     @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
+                                     @RequestParam(name = "dateInvalid") String dateInvalid,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
@@ -398,7 +413,6 @@ public class RenovationController {
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
         try {
-            task.setDueDate(dueDate);
             task.setName(name);
             task.setDescription(description);
             if (roomIds != null) {
@@ -410,7 +424,12 @@ public class RenovationController {
             } else {
                 task.setRooms(null);
             }
-            renovationService.saveTask(id, task);
+            if (!dateInvalid.isEmpty()) {
+                renovationService.saveTask(id, task, dateInvalid);
+            }
+            else {
+                renovationService.saveTask(id, task, dueDate);
+            }
             return "redirect:/myRenovations/" + id +"?page=" + pageNumber;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
@@ -418,6 +437,7 @@ public class RenovationController {
             model.addAttribute("taskName", name.trim());
             model.addAttribute("taskDescription", description.trim());
             model.addAttribute("taskDueDate", dueDate);
+            model.addAttribute("roomIds", roomIds);
             model.addAttribute("pageNumber", pageNumber);
             if (!e.getNameErrorMessage().isEmpty())
                 model.addAttribute("taskNameError", e.getNameErrorMessage());

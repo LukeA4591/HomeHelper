@@ -2,8 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserValidationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -164,39 +165,67 @@ public class UserServiceTests {
 
     /* Test addUser */
     @Test
-    void addUser_EmptyFirstName_ThrowsIllegalArgumentException() {
+    void addUser_EmptyFirstName_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("First" + UserValidation.NAME_EMPTY);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals("First" + UserValidation.NAME_EMPTY, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals("First" + UserValidation.NAME_EMPTY, exception.getFirstNameError());
         }
     }
 
     @Test
-    void addUser_FirstNameSpecialCharacters_ThrowsIllegalArgumentException() {
+    void addUser_FirstNameSpecialCharacters_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("First" + UserValidation.NAME_INVALID_CHARACTERS);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, exception.getFirstNameError());
         }
     }
 
     @Test
-    void addUser_LastNameSpecialCharacters_ThrowsIllegalArgumentException() {
+    void addUser_LastNameSpecialCharacters_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
                     .thenReturn("Last" + UserValidation.NAME_INVALID_CHARACTERS);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals("Last" + UserValidation.NAME_INVALID_CHARACTERS, exception.getLastNameError());
         }
     }
 
     @Test
-    void addUser_EmailFormatInvalid_ThrowsIllegalArgumentException() {
+    void addUser_EmailFormatInvalid_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -204,13 +233,19 @@ public class UserServiceTests {
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
                     .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getEmailError());
         }
     }
 
     @Test
-    void addUser_EmailInUse_ThrowsIllegalArgumentException() {
+    void addUser_EmailInUse_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -220,13 +255,17 @@ public class UserServiceTests {
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
                     .thenReturn(UserValidation.EMAIL_IN_USE);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals(UserValidation.EMAIL_IN_USE, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals(UserValidation.EMAIL_IN_USE, exception.getEmailError());
         }
     }
 
     @Test
-    void addUser_PasswordWeak_ThrowsIllegalArgumentException() {
+    void addUser_PasswordWeak_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -238,13 +277,15 @@ public class UserServiceTests {
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
                     .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, exception.getMessage());
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, exception.getPasswordError());
         }
     }
 
     @Test
-    void addUser_PasswordRetypeNoMatch_ThrowsIllegalArgumentException() {
+    void addUser_PasswordRetypeNoMatch_ThrowsUserDetailsInvalidException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
                     .thenReturn("");
@@ -258,10 +299,54 @@ public class UserServiceTests {
                     .thenReturn("");
             mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
                     .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.addUser(user));
-            assertEquals(UserValidation.PASSWORD_RETYPE_NO_MATCH, exception.getMessage());
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals(UserValidation.PASSWORD_RETYPE_NO_MATCH, exception.getPasswordError());
         }
     }
+
+    @Test
+    void addUser_PasswordRetypeNoMatchAndPasswordWeak_ThrowsUserDetailsInvalidException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, exception.getPasswordError());
+        }
+    }
+
+    @Test
+    void addUser_MultipleErrors_ThrowsUserDetailsInvalidException() {
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("First")))
+                    .thenReturn("First" + UserValidation.NAME_EMPTY);
+            mockedUserValidation.when(() -> UserValidation.validateName(any(), eq("Last")))
+                    .thenReturn("Last" + UserValidation.NAME_TOO_LONG);
+            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.checkRegisterEmail(any(), any()))
+                    .thenReturn(UserValidation.EMAIL_IN_USE);
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn("");
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
+            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.addUser(user));
+            assertEquals("First" + UserValidation.NAME_EMPTY, exception.getFirstNameError());
+            assertEquals("Last" + UserValidation.NAME_TOO_LONG, exception.getLastNameError());
+            assertEquals(UserValidation.EMAIL_IN_USE, exception.getEmailError());
+            assertEquals(UserValidation.PASSWORD_RETYPE_NO_MATCH, exception.getPasswordError());
+        }
+    }
+
 
     @Test
     void addUser_SuccessfulRegister() {
@@ -295,6 +380,7 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getMessage());
+
         }
     }
 
@@ -334,7 +420,7 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.USER_NOT_ACTIVATED);
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
             when(userService.verifyPassword(any(),any())).thenReturn(true);
-            UserValidationException exception = assertThrows(UserValidationException.class, () -> userService.validateUserForSignIn(user));
+            UserActivationException exception = assertThrows(UserActivationException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.USER_NOT_ACTIVATED, exception.getMessage());
         }
     }

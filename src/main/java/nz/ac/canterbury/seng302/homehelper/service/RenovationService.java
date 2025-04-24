@@ -162,9 +162,9 @@ public class RenovationService {
     public String addRoomToRenovation(long renovationId, String roomName) {
 
         Renovation renovation = renovationRepository.findById( renovationId ).orElseThrow();
-        String errors = validateRoomName(roomName, renovation);
+        String errors = validateRoomName(roomName.trim());
         if (errors.isEmpty()) {
-            Room room = new Room(renovation, roomName);
+            Room room = new Room(renovation, roomName.trim());
             //This cascades to add the room to the room table as required so we do not need manual entry
             renovation.addRoom(room);
         }

@@ -41,9 +41,8 @@ public class RenovationValidation {
      * Returns an error message if the room name is not valid.
      *
      * @param roomName name of the room
-     * @param renovation renovation that the room is being added to.
      */
-    public static String validateRoomName(String roomName, Renovation renovation) {
+    public static String validateRoomName(String roomName) {
         if (roomName.isEmpty()) {
             return ROOM_NAME_EMPTY_MESSAGE;
         }

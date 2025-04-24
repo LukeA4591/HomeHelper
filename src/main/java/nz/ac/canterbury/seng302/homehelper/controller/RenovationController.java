@@ -93,6 +93,7 @@ public class RenovationController {
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
+        long renovationId;
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
@@ -103,6 +104,7 @@ public class RenovationController {
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
+                renovationId = renovation.getId();
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
@@ -118,7 +120,7 @@ public class RenovationController {
             }
             model.addAttribute("renovations", renovationService.getUserRenovations(user));
             model.addAttribute("activeLink", "My Renovations");
-            return "redirect:/myRenovations";
+            return "redirect:/myRenovations/" + renovationId;
         }
         return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
     }

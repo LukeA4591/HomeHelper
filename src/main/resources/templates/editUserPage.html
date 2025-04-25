@@ -50,7 +50,7 @@
                         Update Password
                     </a>
                 </div>
-                <form th:action="@{/userPage}" method="post" th:object="${user}" class="renovation-card">
+                <form th:action="@{/userPage}" method="post" th:object="${editedUser}" class="renovation-card">
                     <div class="w-100">
                         <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'First Name',

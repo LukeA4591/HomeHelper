@@ -4,6 +4,7 @@ import jakarta.servlet.ServletException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -84,9 +85,12 @@ public class LoginController {
             session.setAttribute("userEmail", user.getEmail());
             session.setAttribute("userMessage", e.getMessage());
             return "redirect:/verification";
-        }  catch (Exception e) {
-            model.addAttribute("loginMessage", e.getMessage());
+        }  catch (UserDetailsInvalidException e) {
+            model.addAttribute("emailError", e.getEmailError());
+            model.addAttribute("passwordError", e.getPasswordError());
             return "login";
+        } catch (Exception e) {
+            throw new RuntimeException();
         }
         return "redirect:/home";
     }

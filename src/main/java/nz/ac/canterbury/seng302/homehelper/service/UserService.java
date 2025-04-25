@@ -112,20 +112,27 @@ public class UserService {
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
      * @throws UserActivationException thrown if the user cannot be activated
      */
-    public void validateUserForSignIn(User user) throws IllegalArgumentException, UserActivationException {
+    public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserActivationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
+        UserDetailsInvalidException exception = new UserDetailsInvalidException();
+        boolean valid = true;
         if (!emailFormatCheck.isEmpty()) {
-            throw new IllegalArgumentException(emailFormatCheck);
+            exception.setEmailError(emailFormatCheck);
+            throw exception;
         }
 
         String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
         if (!emailExistenceCheck.isEmpty()) {
-            throw new IllegalArgumentException(emailExistenceCheck);
+            exception.setEmailError(emailExistenceCheck);
+            exception.setPasswordError(emailExistenceCheck);
+            throw exception;
         }
 
         User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
         if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
-            throw new IllegalArgumentException(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+            exception.setEmailError(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+            exception.setPasswordError(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+            throw exception;
         }
 
         String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);

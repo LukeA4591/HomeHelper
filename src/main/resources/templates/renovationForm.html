@@ -40,6 +40,7 @@
                         <div class="row input-row">
                             <div class="col-md-8 mb-3">
                                 <input id="room-name-input" name="roomName[]" type="text" class="form-control" placeholder="Enter a Room Name">
+                                <input name="roomIds[]" type="hidden" class="room-input-id" value="-1">
                             </div>
                             <div class="col-md-4 mb-3 d-grid">
                                 <button id="add-room-button" type="button" class="button button-green">Add Room</button>
@@ -73,6 +74,7 @@
 
     <script th:inline="javascript">
         const roomNames = /*[[${roomNames}]]*/ [];
+        const roomIds = /*[[${roomIds}]]*/ [];
     </script>
 
     <script th:src="@{/javascript/charCounter.js}"></script>

@@ -177,12 +177,12 @@ public class RenovationService {
     /**
      * Removes a room from a specified renovation.
      * @param renovationId The ID of the renovation from which the room should be removed.
-     * @param roomName The name of the room to be removed.
+     * @param roomId The id of the room to be removed.
      */
     @Transactional
-    public void removeRoomFromRenovation(long renovationId, String roomName) {
+    public void removeRoomFromRenovation(long renovationId, long roomId) {
         Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
-        Room room = roomRepository.findByNameAndRenovation(roomName, renovationId).orElseThrow();
+        Room room = roomRepository.findById(roomId).orElseThrow();
 
         renovation.removeRoom(room);
         roomRepository.delete(room);

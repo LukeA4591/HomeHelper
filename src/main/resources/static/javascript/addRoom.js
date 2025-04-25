@@ -1,5 +1,6 @@
 let addRoomButton,
     roomNameInput,
+    roomIdInput,
     errorMessageLabel,
     errorMessageText,
     addedRoomsContainer,
@@ -10,6 +11,7 @@ let addRoomButton,
 document.addEventListener("DOMContentLoaded", () => {
     addRoomButton = document.getElementById("add-room-button");
     roomNameInput = document.getElementById("room-name-input");
+    roomIdInput = document.getElementById("room-id");
     errorMessageLabel = document.getElementById("room-error-message-label");
     errorMessageText = document.getElementById("room-error-text");
     addedRoomsContainer = document.getElementById("added-rooms-container");
@@ -36,7 +38,7 @@ const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
     for (let i = 1; i < roomNames.length; i++) {
-        addRoomElement(roomNames[i], "")
+        addRoomElement(roomNames[i], roomIds[i], "")
     }
 }
 
@@ -54,24 +56,27 @@ const addRoom = () => {
     }
     clearError(); // clear the error in case previously there was an error
     roomNameInput.value = ""; // clear the room name input
-    addRoomElement(roomName, undefined);
+    addRoomElement(roomName, -1, undefined);
 }
 
 /**
  * Handles adding a room element to the form. The add room template is cloned and the name and error
  * messages are displayed. The cloned room template is added to the room's container.
  * @param roomName - The room name to be added.
+ * @param roomId - the id of the room if it already exists, if it doesn't exist it is null
  * @param errorMessage - The validation error message for a room name.
  */
-const addRoomElement = (roomName, errorMessage) => {
+const addRoomElement = (roomName,roomId, errorMessage) => {
     // find the template (defined in /templates/fragments/addedRenovationRoomFragment.html) then clone it
     const template = document.getElementById("addedRoomTemplate");
     const container = template.content.cloneNode(true);
     const roomInput = container.querySelector(".room-input");
+    const roomInputId = container.querySelector(".room-input-id");
     const roomErrorMessageLabel = container.querySelector(".room-error-message");
 
     // set the room name and add an event to remove the room when the delete button is pressed
     roomInput.value = roomName;
+    roomInputId.value = roomId;
     container.querySelector(".room-delete-button").addEventListener("click",
         (event) => removeRoom(event.target));
 

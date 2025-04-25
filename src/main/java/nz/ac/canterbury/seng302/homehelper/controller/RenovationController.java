@@ -497,7 +497,11 @@ public class RenovationController {
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+            List<Long> roomIds = new ArrayList<>();
+            roomIds.add(-1L);
+            roomIds.addAll(renovation.getRooms().stream().map(Room::getId).toList());
             model.addAttribute("roomNames", roomNames);
+            model.addAttribute("roomIds", roomIds);
             model.addAttribute("isNewRenovation", false);
             return "renovationForm";
         }
@@ -511,6 +515,7 @@ public class RenovationController {
      * @param renovationName the new name for the renovation
      * @param renovationDescription the new description for the renovation
      * @param roomNames a new list of room names for the renovation
+     * @param roomIds a list of roomIds with -1 if the room is a new room
      * @param model the model give the html if updating renovation is not successful
      * @param request               the request sent by the browser to get the authenticated user from
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
@@ -520,6 +525,7 @@ public class RenovationController {
                                        @RequestParam(name = "renovationName") String renovationName,
                                        @RequestParam(name = "renovationDescription") String renovationDescription,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                       @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
                                        Model model, HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -534,15 +540,31 @@ public class RenovationController {
             model.addAttribute("renovationName", renovation.getName());
             model.addAttribute("renovationDescription", renovation.getDescription());
             model.addAttribute("tasks", renovation.getTasks());
-            renovationService.clearRoomsFromRenovation(renovation);
-            for (String room : roomNames) {
-                renovationService.addRoomToRenovation(renovation.getId(), room);
+            List<Room> rooms = renovation.getRooms();
+            if (roomIds != null) {
+                List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
+                List<Long> roomsToRemove = rooms.stream()
+                        .map(Room::getId)
+                        .filter(roomId -> !roomIdLongs.contains(roomId))
+                        .toList();
+                for (Long roomId : roomsToRemove) {
+                    renovationService.removeRoomFromRenovation(id, roomId);
+                }
+                if (!roomNames.isEmpty()) {
+                    for (int i = 0; i < roomIdLongs.size(); i++) {
+                        if (roomIdLongs.get(i) == -1L) {
+                            String roomName = roomNames.get(i);
+                            renovationService.addRoomToRenovation(id, roomName);
+                        }
+                    }
+                }
             }
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("renovationName", renovationName.trim());
             model.addAttribute("renovationDescription", renovationDescription.trim());
             model.addAttribute("roomNames", roomNames);
+            model.addAttribute("roomIds", roomIds);
             if (!e.getNameErrorMessage().isEmpty()) {
                 model.addAttribute("renovationNameError", e.getNameErrorMessage());
             }

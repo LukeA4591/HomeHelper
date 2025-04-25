@@ -52,7 +52,7 @@ public class SecurityConfiguration {
      *
      * @param http the HttpSecurity configuration object.
      * @return an AuthenticationManager configured with the custom authentication provider.
-     * @throws Exception if there is an error building the {AuthenticationManager.
+     * @throws Exception if there is an error building the AuthenticationManager.
      */
     @Bean
     public AuthenticationManager authManager(HttpSecurity http) throws Exception {

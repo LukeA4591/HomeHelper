@@ -13,7 +13,9 @@
         <h3 class="m-0 text-center" th:text="${isNewRenovation ? 'New Renovation' : 'Edit Renovation'}"></h3>
         <form class="renovation-card"
               id="renovation-form"
-              method="post" th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'" th:object="${user}">
+              method="post"
+              th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'"
+              th:object="${user}">
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">
@@ -21,7 +23,8 @@
                         <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                     </label>
                     <input autocomplete="off" class="form-control" id="nameInput" name="renovationName"
-                           placeholder="Enter Renovation Name" th:classappend="${renovationNameError} != null ? ' error' : ''" th:value="${renovationName}"
+                           placeholder="Enter Renovation Name"
+                           th:classappend="${renovationNameError} != null ? ' error' : ''" th:value="${renovationName}"
                            type="text">
                     <th:block
                             th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationNameError})}"/>
@@ -48,7 +51,8 @@
                     <label class="form-label" for="room-name-input">Rooms</label>
                     <div class="row input-row">
                         <div class="col-md-8 mb-3">
-                            <input class="form-control" id="room-name-input" name="roomName[]" placeholder="Enter a Room Name"
+                            <input class="form-control" id="room-name-input" name="roomName[]"
+                                   placeholder="Enter a Room Name"
                                    type="text">
                             <input class="room-input-id" name="roomIds[]" type="hidden" value="-1">
                         </div>
@@ -58,7 +62,8 @@
                     </div>
                     <span class="error-message" id="room-error-message-label" style="display: none;">
                             <svg fill="none" stroke="currentColor" stroke-linecap="round"
-                                 stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                 stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"
+                                 xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="12" cy="12" r="10"/>
                                 <line x1="12" x2="12" y1="8" y2="12"/>
                                 <line x1="12" x2="12.01" y1="16" y2="16"/>
@@ -73,7 +78,8 @@
 
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <a class="button button-secondary" th:href="@{/myRenovations}">Cancel</a>
-                    <button autofocus class="button button-primary submit-button" id="submitButton" th:text="${isNewRenovation ? 'Create' : 'Submit'}"
+                    <button autofocus class="button button-primary submit-button" id="submitButton"
+                            th:text="${isNewRenovation ? 'Create' : 'Submit'}"
                             type="submit"></button>
                 </div>
             </div>

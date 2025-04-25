@@ -15,14 +15,16 @@
         <form class="renovation-card"
               id="taskForm"
               method="post"
-              th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}" th:object="${user}">
+              th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}"
+              th:object="${user}">
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">
                         Name
                         <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                     </label>
-                    <input autocomplete="off" class="form-control" id="nameInput" name="taskName" placeholder="Enter Task Name"
+                    <input autocomplete="off" class="form-control" id="nameInput" name="taskName"
+                           placeholder="Enter Task Name"
                            th:classappend="${taskNameError} != null ? ' error' : ''" th:value="${taskName}"
                            type="text">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskNameError})}"/>
@@ -48,7 +50,8 @@
 
                 <div class="form-group mb-3" id="dateContainer">
                     <label class="form-label text-decoration-none" for="dateInput">Select Date</label>
-                    <input class="form-control" id="dateInput" name="taskDueDate" oninvalid="" th:classappend="${taskDueDateError} != null ? ' error' : ''"
+                    <input class="form-control" id="dateInput" name="taskDueDate" oninvalid=""
+                           th:classappend="${taskDueDateError} != null ? ' error' : ''"
                            th:value="${taskDueDate}" type="date">
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
@@ -57,14 +60,16 @@
                 <div class="form-group mb-3">
                     <label class="form-label">Add Rooms</label>
                     <div class="dropdown">
-                        <button aria-expanded="false" class="btn btn-primary dropdown-toggle" data-bs-auto-close="outside"
+                        <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
+                                data-bs-auto-close="outside"
                                 data-bs-toggle="dropdown" id="roomDropdown" type="button">
                             Select rooms
                         </button>
                         <ul class="dropdown-menu w-100 p-1">
                             <li class="d-flex align-items-center" th:each="room : ${renovation.rooms}">
                                 <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
-                                    <input class="form-check-input" name="roomId" th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
+                                    <input class="form-check-input" name="roomId"
+                                           th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
                                            th:data-room-name="${room.getName()}"
                                            th:id="${room.getId()}"
                                            th:value="${room.getId()}" type="checkbox">
@@ -84,7 +89,8 @@
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <a class="button button-secondary"
                        th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">Cancel</a>
-                    <button autofocus class="button button-primary submit-button" id="submitButton" th:text="${isNewTask ? 'Create' : 'Submit'}"
+                    <button autofocus class="button button-primary submit-button" id="submitButton"
+                            th:text="${isNewTask ? 'Create' : 'Submit'}"
                             type="submit"></button>
                 </div>
             </div>

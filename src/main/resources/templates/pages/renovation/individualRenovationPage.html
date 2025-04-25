@@ -15,7 +15,8 @@
         <div class="d-flex gap-3 justify-content-end">
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
-            <button class="btn btn-outline-danger" data-bs-toggle="modal" th:data-bs-target="'#deleteModal' + ${renovation.id}"
+            <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    th:data-bs-target="'#deleteModal' + ${renovation.id}"
                     type="button">
                 Delete
             </button>
@@ -81,7 +82,8 @@
                                          th:src="@{/images/task_icons/demolition.png}" width="30">
                                 </button>
                                 <button class="task-icon-button" data-icon="door.png" type="button">
-                                    <img alt="Door Icon" height="30" style="margin: 5px" th:src="@{/images/task_icons/door.png}"
+                                    <img alt="Door Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/door.png}"
                                          width="30">
                                 </button>
                                 <button class="task-icon-button" data-icon="electrical.png" type="button">
@@ -97,7 +99,8 @@
                                          th:src="@{/images/task_icons/flooring.png}" width="30">
                                 </button>
                                 <button class="task-icon-button" data-icon="hvac.png" type="button">
-                                    <img alt="HVAC Icon" height="30" style="margin: 5px" th:src="@{/images/task_icons/hvac.png}"
+                                    <img alt="HVAC Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/hvac.png}"
                                          width="30">
                                 </button>
                                 <button class="task-icon-button" data-icon="insulation.png" type="button">

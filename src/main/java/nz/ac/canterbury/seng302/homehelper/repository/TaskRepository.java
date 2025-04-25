@@ -25,8 +25,9 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
 
     /**
      * Retrieves a paginated list of Task entities associated with a given renovation id.
+     *
      * @param renovationId the id of the renovation
-     * @param pageable the pagination and sorting information
+     * @param pageable     the pagination and sorting information
      * @return a Page containing the tasks associated with the specified renovation id.
      */
     Page<Task> findByRenovationId(Long renovationId, Pageable pageable);

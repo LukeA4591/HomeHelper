@@ -33,7 +33,8 @@
                 <a class="button button-transparent-primary" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
                     View
                 </a>
-                <button class="btn btn-outline-danger" data-bs-toggle="modal" th:data-bs-target="'#deleteModal' + ${renovation.id}"
+                <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                        th:data-bs-target="'#deleteModal' + ${renovation.id}"
                         type="button">
                     Delete
                 </button>

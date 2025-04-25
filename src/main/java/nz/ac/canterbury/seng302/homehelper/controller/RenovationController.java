@@ -59,7 +59,6 @@ public class RenovationController {
                               Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
-        logger.info("userPrincipal: " + userPrincipal);
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);

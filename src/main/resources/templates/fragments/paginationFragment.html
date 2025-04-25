@@ -16,7 +16,8 @@
             <!-- Previous (max 2), current, next (max 2) -->
             <th:block
                     th:with="start=${T(java.lang.Math).max(page - 3, 0)}, end=${T(java.lang.Math).min(page + 1, numberOfPages - 1)}">
-                <li class="pagination-item pagination-number" th:classappend="${i + 1 == page ? 'pagination-current' : ''}"
+                <li class="pagination-item pagination-number"
+                    th:classappend="${i + 1 == page ? 'pagination-current' : ''}"
                     th:each="i : ${#numbers.sequence(start, end)}">
                     <a class="page-link"
                        th:classappend="${i + 1 == page ? 'disabled' : ''}"

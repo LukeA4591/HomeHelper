@@ -15,7 +15,8 @@
                     </a>
                 </li>
                 <li th:class="nav-item">
-                    <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
+                    <a class="nav-link"
+                       th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
                        th:href="@{/myRenovations}">
                         My Renovations
                     </a>
@@ -37,7 +38,8 @@
                     <span th:text="${user.lname}"></span> &nbsp;
                     <a style="text-decoration:none" th:href="@{/userPage}">
                         <img alt="User Icon" class="d-inline-block align-top" height="40"
-                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';" style="border-radius: 50%"
+                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
+                             style="border-radius: 50%"
                              th:src="@{${'/' + user.image}}" width="40">
                     </a>
                 </div>

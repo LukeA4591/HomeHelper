@@ -54,7 +54,7 @@ public class LoginIntegrationTests {
     void testLoginPage_WhenAccessedByAnonymousUser_ThenShowsLoginView() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login"));
+                .andExpect(view().name("pages/auth/loginPage"));
     }
 
     @Test

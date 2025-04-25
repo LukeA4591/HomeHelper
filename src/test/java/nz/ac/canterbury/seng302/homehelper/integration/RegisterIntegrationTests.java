@@ -58,7 +58,7 @@ public class RegisterIntegrationTests {
     void testRegisterPage_WhenAccessedByAnonymousUser_ThenShowsRegisterView() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("register"));
+                .andExpect(view().name("pages/auth/registerPage"));
     }
 
     @Test

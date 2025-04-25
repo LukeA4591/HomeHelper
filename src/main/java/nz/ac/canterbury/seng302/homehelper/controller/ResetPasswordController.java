@@ -38,7 +38,7 @@ public class ResetPasswordController {
     public String getForgottenPassword(Model model) {
         logger.info("/GET /forgotten-password");
         model.addAttribute("email", "");
-        return "auth/forgottenPasswordTemplate";
+        return "pages/auth/forgottenPasswordPage";
     }
 
     /**

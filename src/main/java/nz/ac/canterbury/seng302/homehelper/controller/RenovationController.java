@@ -117,7 +117,7 @@ public class RenovationController {
                     model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
                 }
                 model.addAttribute("isNewRenovation", true);
-                return "pages/renovation/myRenovationsPage";
+                return "pages/renovation/createEditRenovationPage";
             }
         }
         return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in

@@ -55,7 +55,7 @@ public class ResetPasswordIntegrationTests {
     public void testForgottenPassword_WhenRequested_ThenShowsForgottenPasswordView() throws Exception {
         mockMvc.perform(get("/forgotten-password"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("auth/forgottenPasswordTemplate"))
+                .andExpect(view().name("pages/auth/forgottenPasswordPage"))
                 .andExpect(model().attribute("email", ""));
     }
 
@@ -74,7 +74,7 @@ public class ResetPasswordIntegrationTests {
                         .with(csrf())
                         .param("email", input))
                 .andExpect(status().isOk())
-                .andExpect(view().name("auth/forgottenPasswordTemplate"))
+                .andExpect(view().name("pages/auth/forgottenPasswordPage"))
                 .andExpect(model().attribute("emailErrorMessage", UserValidation.EMAIL_INVALID_FORMAT));
     }
 
@@ -83,7 +83,7 @@ public class ResetPasswordIntegrationTests {
         // setup user
         userService.addUser(new User("John", "Smith", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD));
         mockMvc.perform(post("/forgotten-password").with(csrf()).param("email", VALID_EMAIL))
-                .andExpect(view().name("auth/forgottenPasswordTemplate"))
+                .andExpect(view().name("pages/auth/forgottenPasswordPage"))
                 .andExpect(model().attribute("emailSentMessage", "An email was sent to the address if it was recognised"));
     }
 
@@ -92,7 +92,7 @@ public class ResetPasswordIntegrationTests {
         // assert a user with this email does not exist
         assertNull(userService.findUserByEmail(VALID_EMAIL));
         mockMvc.perform(post("/forgotten-password").with(csrf()).param("email", VALID_EMAIL))
-                .andExpect(view().name("auth/forgottenPasswordTemplate"))
+                .andExpect(view().name("pages/auth/forgottenPasswordPage"))
                 .andExpect(model().attribute("emailSentMessage", "An email was sent to the address if it was recognised"));
     }
 
@@ -145,7 +145,7 @@ public class ResetPasswordIntegrationTests {
         mockMvc.perform(get("/reset-password")
                         .param("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(view().name("pages/auth/resetPasswordPage"))
                 .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attributeDoesNotExist("newPassword"))
                 .andExpect(model().attributeDoesNotExist("confirmedNewPassword"));
@@ -172,7 +172,7 @@ public class ResetPasswordIntegrationTests {
                         .param("newPassword", input)
                         .param("confirmedNewPassword", input))
                 .andExpect(status().isOk())
-                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(view().name("pages/auth/resetPasswordPage"))
                 .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attribute("newPasswordError", UserValidation.PASSWORD_LOW_STRENGTH));
     }
@@ -190,7 +190,7 @@ public class ResetPasswordIntegrationTests {
                         .param("newPassword", "NewPassword123!!")
                         .param("confirmedNewPassword", "NotTheSamePassword123!!"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("auth/resetPasswordTemplate"))
+                .andExpect(view().name("pages/auth/resetPasswordPage"))
                 .andExpect(model().attribute("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(model().attribute("confirmedNewPasswordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
     }

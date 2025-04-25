@@ -79,7 +79,7 @@ const addRoomElement = (roomName, errorMessage) => {
     if (errorMessage && errorMessage.trim() !== "") {
         roomErrorMessageLabel.innerText = errorMessage;
     } else {
-        roomErrorMessageLabel.style.display = 'none'
+        roomErrorMessageLabel.style.display = 'none';
     }
 
     addedRoomsContainer.appendChild(container);
@@ -101,6 +101,7 @@ const removeRoom = (button) => {
 const setError = (message) => {
     errorMessageText.textContent = message;
     errorMessageLabel.style.display = "block";
+    roomNameInput.classList.add("error");
 }
 
 /**
@@ -109,6 +110,7 @@ const setError = (message) => {
 const clearError = () => {
     errorMessageText.textContent = "";
     errorMessageLabel.style.display = "none";
+    roomNameInput.classList.remove("error");
 }
 
 /**

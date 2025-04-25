@@ -18,7 +18,7 @@
                             Name
                             <th:block th:insert="~{fragments/requiredInputFragment.html :: requiredInput}"/>
                         </label>
-                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name">
+                        <input name="renovationName" type="text" class="form-control" id="nameInput" th:value="${renovationName}" autocomplete="off" placeholder="Enter Renovation Name" th:classappend="${renovationNameError} != null ? ' error' : ''">
                         <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationNameError})}"/>
                     </div>
 
@@ -27,7 +27,7 @@
                             Description
                         </label>
                         <div class="char-counter-wrapper">
-                            <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter Your Renovations Description" data-char-max="512" th:text="${renovationDescription}"></textarea>
+                            <textarea name="renovationDescription" class="char-counter form-control" id="descriptionInput" rows="5" placeholder="Enter Your Renovations Description" data-char-max="512" th:text="${renovationDescription}" th:classappend="${renovationDescriptionError} != null ? ' error' : ''"></textarea>
                             <div class="d-flex">
                                 <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationDescriptionError})}"/>
                                 <p class="char-counter-label ms-auto"></p>

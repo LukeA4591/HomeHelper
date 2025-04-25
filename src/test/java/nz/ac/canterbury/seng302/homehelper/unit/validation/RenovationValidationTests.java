@@ -108,7 +108,7 @@ public class RenovationValidationTests {
         when(renovationRepository.findByName(Mockito.anyString())).thenReturn(Optional.empty());
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         String errors = RenovationValidation.validateRenovationName(renovationRepository, ". ,-'", -1, user);
-        assertEquals("", errors);
+        assertEquals(RenovationValidation.RENOVATION_NAME_INVALID_MESSAGE, errors);
     }
 
     @Test
@@ -140,7 +140,7 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("", renovation);
+        String errors = RenovationValidation.validateRoomName("");
         assertEquals(RenovationValidation.ROOM_NAME_EMPTY_MESSAGE, errors);
     }
 
@@ -150,7 +150,7 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("", renovation);
+        String errors = RenovationValidation.validateRoomName("");
         assertEquals(RenovationValidation.ROOM_NAME_EMPTY_MESSAGE, errors);
     }
 
@@ -160,7 +160,7 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("Invalid@Name!", renovation);
+        String errors = RenovationValidation.validateRoomName("Invalid@Name!");
         assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
     }
 
@@ -171,7 +171,7 @@ public class RenovationValidationTests {
         when(renovation.getRooms()).thenReturn(List.of());
 
         // Cool Room 😎
-        String errors = RenovationValidation.validateRoomName("Cool Room \uD83D\uDE0E", renovation);
+        String errors = RenovationValidation.validateRoomName("Cool Room \uD83D\uDE0E");
         assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
     }
 
@@ -182,8 +182,8 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName(". ,-'", renovation);
-        assertEquals("", errors);
+        String errors = RenovationValidation.validateRoomName(". ,-'");
+        assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
     }
 
     @Test
@@ -192,7 +192,7 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("My Room 2", renovation);
+        String errors = RenovationValidation.validateRoomName("My Room 2");
         assertEquals("", errors);
     }
 
@@ -202,7 +202,7 @@ public class RenovationValidationTests {
         Renovation renovation = Mockito.mock(Renovation.class);
         when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("my renovation.2-0", renovation);
+        String errors = RenovationValidation.validateRoomName("my renovation.2-0");
         assertEquals("", errors);
     }
 
@@ -213,7 +213,7 @@ public class RenovationValidationTests {
                 new Room(renovation, "Room 1"),
                 new Room(renovation, "Room 2")));
 
-        String errors = RenovationValidation.validateRoomName("Room 3", renovation);
+        String errors = RenovationValidation.validateRoomName("Room 3");
         assertEquals("", errors);
     }
 

@@ -13,7 +13,7 @@ public class Validation {
      * \p{L} - matches any Unicode letter - supports all languages.
      * \p{N} - matches any Unicode number
      */
-    private static final Pattern NAME_VALIDATION_PATTERN = Pattern.compile("^[\\p{L}\\p{N} .,'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern NAME_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
 

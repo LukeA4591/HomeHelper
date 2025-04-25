@@ -541,14 +541,22 @@ public class RenovationController {
             model.addAttribute("renovationDescription", renovation.getDescription());
             model.addAttribute("tasks", renovation.getTasks());
             List<Room> rooms = renovation.getRooms();
-            List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
-            rooms.stream()
-                    .filter(room -> !roomIdLongs.contains(room.getId()))
-                    .forEach(room -> renovationService.removeRoomFromRenovation(id, room.getId()));
-            for (int i = 0; i < roomIdLongs.size(); i++) {
-                if (roomIdLongs.get(i) == -1L) {
-                    String roomName = roomNames.get(i);
-                    renovationService.addRoomToRenovation(id, roomName);
+            if (roomIds != null) {
+                List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
+                List<Long> roomsToRemove = rooms.stream()
+                        .map(Room::getId)
+                        .filter(roomId -> !roomIdLongs.contains(roomId))
+                        .toList();
+                for (Long roomId : roomsToRemove) {
+                    renovationService.removeRoomFromRenovation(id, roomId);
+                }
+                if (!roomNames.isEmpty()) {
+                    for (int i = 0; i < roomIdLongs.size(); i++) {
+                        if (roomIdLongs.get(i) == -1L) {
+                            String roomName = roomNames.get(i);
+                            renovationService.addRoomToRenovation(id, roomName);
+                        }
+                    }
                 }
             }
         } catch (RenovationDetailsException e) {

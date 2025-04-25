@@ -60,7 +60,7 @@ public class UserService {
     public User addUser(User user) throws UserDetailsInvalidException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
         UserDetailsInvalidException exception = new UserDetailsInvalidException();
-        Boolean valid = true;
+        boolean valid = true;
         if (!fNameCheck.isEmpty()) {
             exception.setFirstNameError(fNameCheck);
             valid = false;
@@ -151,7 +151,7 @@ public class UserService {
     public void updateUser(User user, String updatedFirstName, String updatedLastName, String updatedEmail) throws IllegalArgumentException {
         String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
         UserDetailsInvalidException exception = new UserDetailsInvalidException();
-        Boolean valid = true;
+        boolean valid = true;
         if (!fNameCheck.isEmpty()) {
             exception.setFirstNameError(fNameCheck);
             valid = false;

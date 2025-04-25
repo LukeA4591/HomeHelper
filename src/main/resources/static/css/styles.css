@@ -37,6 +37,10 @@ body {
     --color-danger: oklch(0.637 0.237 25.331)
 }
 
+.disabled {
+    cursor: not-allowed;
+}
+
 .background-primary {
     background-color: var(--color-primary);
 }
@@ -423,6 +427,56 @@ input.error {
 input.error:focus {
     border: 1px solid var(--color-danger);
     box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
+}
+
+.pagination-container {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    list-style: none;
+}
+
+.pagination-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 2rem;
+    border-style: solid;
+    border-radius: 1rem;
+    border-width: 1px;
+    border-color: var(--color-primary);
+    transition: transform 100ms ease-in-out;
+    font-weight: 500;
+}
+
+.pagination-item:hover {
+    transform: scale(1.1);
+}
+
+.pagination-jump {
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-primary);
+}
+
+.pagination-button {
+    padding: 4px 8px;
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.pagination-button.disabled {
+    background-color: var(--color-gray-light);
+    border-color: var(--color-gray-light);
+    transform: none;
+}
+
+.pagination-number {
+    aspect-ratio: 1 / 1;
+}
+
+.pagination-current {
+    background-color: var(--color-primary);
+    color: white;
 }
 
 textarea.error {

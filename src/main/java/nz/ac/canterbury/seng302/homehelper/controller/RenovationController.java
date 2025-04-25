@@ -515,6 +515,7 @@ public class RenovationController {
      * @param renovationName the new name for the renovation
      * @param renovationDescription the new description for the renovation
      * @param roomNames a new list of room names for the renovation
+     * @param roomIds a list of roomIds with -1 if the room is a new room
      * @param model the model give the html if updating renovation is not successful
      * @param request               the request sent by the browser to get the authenticated user from
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
@@ -540,7 +541,7 @@ public class RenovationController {
             model.addAttribute("renovationDescription", renovation.getDescription());
             model.addAttribute("tasks", renovation.getTasks());
             List<Room> rooms = renovation.getRooms();
-            List<Long> roomIdLongs = roomIds.stream().peek(System.out::println).map(Long::parseLong).toList();
+            List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
             rooms.stream()
                     .filter(room -> !roomIdLongs.contains(room.getId()))
                     .forEach(room -> renovationService.removeRoomFromRenovation(id, room.getId()));

@@ -46,8 +46,12 @@ public class UserPageController {
      * @return the edit user page
      */
     @GetMapping("/userPage/edit")
-    public String editUserPage(Model model) {
+    public String editUserPage(Model model, HttpServletRequest request) {
         logger.info("GET /userPage/edit");
+        Principal userPrincipal = request.getUserPrincipal();
+        long id = Long.parseLong(userPrincipal.getName());
+        User authUser = userService.findUserById(id);
+        model.addAttribute("editedUser", authUser);
         return "editUserPage";
     }
 
@@ -59,7 +63,7 @@ public class UserPageController {
      * @return if editing is successful redirect to the user page, if unsuccessful the edit user page with errors preventing submission shown.
      */
     @PostMapping("/userPage")
-    public String submitEditUserForm(@ModelAttribute User user,
+    public String submitEditUserForm(@ModelAttribute("editedUser") User user,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -74,6 +78,7 @@ public class UserPageController {
             model.addAttribute("firstNameError", e.getFirstNameError());
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
+            model.addAttribute("editedUser", user);
             return "editUserPage";
         }
         return "redirect:/userPage";

@@ -55,7 +55,7 @@
                                         <li th:each="room : ${renovation.rooms}" class="d-flex align-items-center">
                                             <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
                                             <input class="form-check-input" type="checkbox" name="roomId" th:value="${room.getId()}" th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
-                                                   th:id="${room.getId()}">
+                                                   th:id="${room.getId()}" th:data-room-name="${room.getName()}" >
                                             </label>
                                             <span th:text="${room.getName()}" class="text-break">
                                                         Room Name
@@ -64,7 +64,9 @@
                                     </ul>
                                 </div>
                         </div>
+                        <div class="renovation-rooms" id="addedRooms">
 
+                        </div>
                         <input type="hidden" name="pageNumber" th:value="${pageNumber}">
 
                         <div class="d-flex justify-content-end align-items-center gap-2">
@@ -77,6 +79,7 @@
         </div>
 
         <script th:src="@{/javascript/charCounter.js}"></script>
-     <script th:src="@{/javascript/submitTaskForm.js}" ></script>
+        <script th:src="@{/javascript/submitTaskForm.js}" ></script>
+        <script th:src="@{/javascript/taskRoomBadges.js}"></script>
     </body>
 </html>

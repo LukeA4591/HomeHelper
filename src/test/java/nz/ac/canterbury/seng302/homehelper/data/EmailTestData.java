@@ -67,7 +67,23 @@ public class EmailTestData {
                 // tld
                 "jane@example.c",
                 "jane@example.123",
-                "jane@example.c-om"
+                "jane@example.c-om",
+
+                //no @ symbol
+                "example",
+
+                //no leading chars before @ symbol
+                "@example.com",
+
+                //illegal dash for email
+                "-@example.com",
+
+                //Illegal comma
+                "jane@example,com",
+
+                //Illegal numbers
+                "jane@example.123.212",
+                "jane@example.123"
         );
     }
 }

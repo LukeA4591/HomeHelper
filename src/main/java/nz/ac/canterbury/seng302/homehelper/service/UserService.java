@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -17,8 +17,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -33,17 +31,17 @@ import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordE
 @Service
 public class UserService {
 
-    Logger logger = LoggerFactory.getLogger(UserService.class);
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    Logger logger = LoggerFactory.getLogger(UserService.class);
 
     /**
      * Constructs a {@code UserService} with the user repository
-     * @param userRepository the repository for handling users
+     *
+     * @param userRepository  the repository for handling users
      * @param passwordEncoder the password encoder for encoding passwords
-     * @param emailService the email service for handling sending emails
+     * @param emailService    the email service for handling sending emails
      */
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
@@ -54,6 +52,7 @@ public class UserService {
 
     /**
      * Adds a user to the database if the user details are valid and throws an exception if they're not
+     *
      * @param user to be added to the database
      * @return the user that is added to the database
      * @throws UserDetailsInvalidException thrown if user details are incorrect
@@ -61,7 +60,7 @@ public class UserService {
     public User addUser(User user) throws UserDetailsInvalidException {
         String fNameCheck = UserValidation.validateName(user.getFname(), "First");
         UserDetailsInvalidException exception = new UserDetailsInvalidException();
-        Boolean valid = true;
+        boolean valid = true;
         if (!fNameCheck.isEmpty()) {
             exception.setFirstNameError(fNameCheck);
             valid = false;
@@ -76,10 +75,9 @@ public class UserService {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         String emailExistenceCheck = UserValidation.checkRegisterEmail(userRepository, user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
-           exception.setEmailError(emailFormatCheck);
+            exception.setEmailError(emailFormatCheck);
             valid = false;
-        }
-         else if (!emailExistenceCheck.isEmpty()) {
+        } else if (!emailExistenceCheck.isEmpty()) {
             exception.setEmailError(emailExistenceCheck);
             valid = false;
         }
@@ -89,8 +87,7 @@ public class UserService {
         if (!passwordStrengthCheck.isEmpty()) {
             exception.setPasswordError(passwordStrengthCheck);
             valid = false;
-        }
-        else if (!passwordMatchCheck.isEmpty()) {
+        } else if (!passwordMatchCheck.isEmpty()) {
             exception.setPasswordError(passwordMatchCheck);
             valid = false;
         }
@@ -108,9 +105,10 @@ public class UserService {
 
     /**
      * Validates that the user is able to be logged in
+     *
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws UserActivationException thrown if the user cannot be activated
+     * @throws UserActivationException  thrown if the user cannot be activated
      */
     public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserActivationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
@@ -143,16 +141,17 @@ public class UserService {
 
     /**
      * Updates user information including first name, last name and email. Throws illegal argument exception if updates are invalid
-     * @param user user to update
+     *
+     * @param user             user to update
      * @param updatedFirstName the updated first name
-     * @param updatedLastName the updated last name
-     * @param updatedEmail the updated email address
+     * @param updatedLastName  the updated last name
+     * @param updatedEmail     the updated email address
      * @throws IllegalArgumentException thrown if any of the inputs are invalid
      */
     public void updateUser(User user, String updatedFirstName, String updatedLastName, String updatedEmail) throws IllegalArgumentException {
         String fNameCheck = UserValidation.validateName(updatedFirstName, "First");
         UserDetailsInvalidException exception = new UserDetailsInvalidException();
-        Boolean valid = true;
+        boolean valid = true;
         if (!fNameCheck.isEmpty()) {
             exception.setFirstNameError(fNameCheck);
             valid = false;
@@ -168,8 +167,7 @@ public class UserService {
         if (!emailFormatCheck.isEmpty()) {
             exception.setEmailError(emailFormatCheck);
             valid = false;
-        }
-        else if (!emailExistenceCheck.isEmpty() && !Objects.equals(user.getEmail(), updatedEmail)) {
+        } else if (!emailExistenceCheck.isEmpty() && !Objects.equals(user.getEmail(), updatedEmail)) {
             exception.setEmailError(emailExistenceCheck);
             valid = false;
         }
@@ -187,26 +185,29 @@ public class UserService {
 
     /**
      * Finds the user by email
+     *
      * @param email the email of the user
      * @return the user that has been found in the database
      */
     public User findUserByEmail(String email) {
-        List<User> users =  userRepository.findByEmail(email);
+        List<User> users = userRepository.findByEmail(email);
         return users.isEmpty() ? null : users.get(0);
     }
 
     /**
      * Finds the user by id
+     *
      * @param id the id of the user
      * @return the user that has been found in the database
      */
     public User findUserById(long id) {
-        List<User> users =  userRepository.findUserById(id);
+        List<User> users = userRepository.findUserById(id);
         return users.isEmpty() ? null : users.get(0);
     }
 
     /**
      * Saves changes made to a user
+     *
      * @param user the user which is being saved
      */
     public void saveUser(User user) {
@@ -215,6 +216,7 @@ public class UserService {
 
     /**
      * Deletes a user from the repository
+     *
      * @param user the user being deleted from the repository
      */
     public void deleteUser(User user) {
@@ -225,10 +227,10 @@ public class UserService {
      * Updates the password for the specified user after validating the old password, the strength of the new password,
      * and checking that the new password matches the retyped new password.
      *
-     * @param user The user whose password is to be updated.
+     * @param user           The user whose password is to be updated.
      * @param passwordUpdate An object containing the old password, new password, and retyped new password.
      * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
-     * requirements or the new passwords do not match.
+     *                                     requirements or the new passwords do not match.
      */
     public void updateUserPassword(User user, UserPasswordUpdate passwordUpdate) throws UserUpdatePasswordException {
         // check if the old password matches their current password
@@ -242,8 +244,8 @@ public class UserService {
     /**
      * Updates the user's password after validating its strength and ensuring it matches the confirmation.
      *
-     * @param user the user whose password is being reset
-     * @param newPassword the new password to be set
+     * @param user                 the user whose password is being reset
+     * @param newPassword          the new password to be set
      * @param confirmedNewPassword the retyped new password for confirmation
      * @throws UserUpdatePasswordException if the password does not meet strength requirements or does not match
      */
@@ -255,7 +257,7 @@ public class UserService {
         String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
 
         //throw correct errors
-        if(!passwordStrengthCheck.isEmpty() && !passwordMatchCheck.isEmpty()) {
+        if (!passwordStrengthCheck.isEmpty() && !passwordMatchCheck.isEmpty()) {
             throw createNewPasswordAndRetypedPasswordError(passwordStrengthCheck, passwordMatchCheck);
         }
 
@@ -287,11 +289,12 @@ public class UserService {
 
     /**
      * Save the user's file to machine (automatically overwrites old file if it exists) and upload file path in database
-     * @param file                  File to save
-     * @param fileNameAndPath       File path to save to
-     * @param id                    User's ID number
-     * @return                      Boolean success or failure
-     * @throws IOException          Something went wrong
+     *
+     * @param file            File to save
+     * @param fileNameAndPath File path to save to
+     * @param id              User's ID number
+     * @return Boolean success or failure
+     * @throws IOException Something went wrong
      */
     public boolean saveFile(MultipartFile file, Path fileNameAndPath, String id) throws IOException {
         try {

@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
-import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.ForgottenPasswordService;
 import org.slf4j.Logger;
@@ -10,7 +10,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -19,9 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class ResetPasswordController {
 
-    Logger logger = LoggerFactory.getLogger(RenovationController.class);
-
     private final ForgottenPasswordService forgottenPasswordService;
+    Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
     public ResetPasswordController(ForgottenPasswordService forgottenPasswordService) {
@@ -38,7 +39,7 @@ public class ResetPasswordController {
     public String getForgottenPassword(Model model) {
         logger.info("/GET /forgotten-password");
         model.addAttribute("email", "");
-        return "auth/forgottenPasswordTemplate";
+        return "pages/auth/forgottenPasswordPage";
     }
 
     /**
@@ -53,9 +54,9 @@ public class ResetPasswordController {
         logger.info("/GET /reset-password - token: {}", token);
 
         try {
-            ForgottenPasswordToken forgottenPasswordToken =  forgottenPasswordService.findForgottenPasswordToken(token);
+            ForgottenPasswordToken forgottenPasswordToken = forgottenPasswordService.findForgottenPasswordToken(token);
             model.addAttribute("token", forgottenPasswordToken.getId().toString());
-            return "auth/resetPasswordTemplate";
+            return "pages/auth/resetPasswordPage";
         } catch (TokenInvalidException | TokenExpiredException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/login";
@@ -78,23 +79,23 @@ public class ResetPasswordController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("emailErrorMessage", e.getMessage());
         }
-        return "auth/forgottenPasswordTemplate";
+        return "pages/auth/forgottenPasswordPage";
     }
 
     /**
      * Handles POST requests for submitting a password reset.
      *
-     * @param newPassword the new password chosen by the user.
+     * @param newPassword          the new password chosen by the user.
      * @param confirmedNewPassword the confirmed password chosen by the user.
-     * @param model the model to populate attributes for the view.
+     * @param model                the model to populate attributes for the view.
      * @return the name of the reset password page template.
      */
     @PostMapping("reset-password")
     public String postResetPassword(@RequestParam String token,
-                                            @RequestParam String newPassword,
-                                            @RequestParam String confirmedNewPassword,
-                                            Model model,
-                                            RedirectAttributes redirectAttributes) {
+                                    @RequestParam String newPassword,
+                                    @RequestParam String confirmedNewPassword,
+                                    Model model,
+                                    RedirectAttributes redirectAttributes) {
         logger.info("/POST /reset-password");
 
         try {
@@ -108,7 +109,7 @@ public class ResetPasswordController {
             model.addAttribute("token", token);
             model.addAttribute("newPasswordError", e.getNewPasswordError());
             model.addAttribute("confirmedNewPasswordError", e.getRetypedNewPasswordError());
-            return "auth/resetPasswordTemplate";
+            return "pages/auth/resetPasswordPage";
         }
     }
 }

@@ -22,10 +22,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  */
 @Controller
 public class RegisterController {
-    Logger logger = LoggerFactory.getLogger(RegisterController.class);
-
     private final UserService userService;
     private final VerificationTokenService verificationTokenService;
+    Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     /**
      * Constructs an {@code LoginController} with the required service
@@ -57,7 +56,7 @@ public class RegisterController {
 
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "register");
-        return "register";
+        return "pages/auth/registerPage";
     }
 
     /**
@@ -82,7 +81,7 @@ public class RegisterController {
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("passwordError", e.getPasswordError());
-            return "register";
+            return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }

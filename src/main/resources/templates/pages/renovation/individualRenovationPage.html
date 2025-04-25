@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${renovation.name}"></title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+           </th:block> /*/-->
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex justify-content-between">
+        <div th:replace="~{fragments/breadcrumbsFragment :: breadcrumbs(text='My Renovations', link='/myRenovations')}"></div>
+        <div class="d-flex gap-3 justify-content-end">
+            <a class="button button-outline-primary"
+               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
+            <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    th:data-bs-target="'#deleteModal' + ${renovation.id}"
+                    type="button">
+                Delete
+            </button>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column gap-5 mt-3">
+        <!-- title card -->
+        <div class="renovation-card">
+            <div class="renovation-content">
+                <h1 th:text="${renovation.name}"></h1>
+                <p class="renovation-description" th:text="${renovation.description}"></p>
+                <div class="renovation-rooms">
+                    <span class="room-badge" th:each="room : ${renovation.rooms}"><span
+                            th:text="${room.name}">Room Name</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex align-content-center justify-content-between">
+        <h3 class="m-0">Tasks</h3>
+        <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
+    </div>
+    <div class="d-flex flex-column gap-2 mt-3">
+        <div id="tasks-container"></div>
+    </div>
+
+    <div aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="taskIconModalLabel">Pick an Icon</h1>
+                    <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            type="button"></button>
+                </div>
+                <form id="iconForm" method="post" th:action="'/myRenovations/' + ${renovation.id} + '/saveIcon'">
+                    <input id=selectedIcon name="selectedIcon" type="hidden" value="">
+                    <input id="taskId" name="taskId" type="hidden" value="">
+                    <div class="modal-body">
+                        <button class="btn btn-outline-danger" data-icon="house.png" id="resetDefaultIcon"
+                                type="button">
+                            Reset to default
+                        </button>
+                        <div class="outlined-div">
+                            <div id="taskIconDiv"
+                                 style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
+                                <button class="task-icon-button" data-icon="house.png" id="defaultButton" type="button">
+                                    <img alt="House Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/house.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="carpentry.png" type="button">
+                                    <img alt="Carpentry Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/carpentry.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="clean_up.png" type="button">
+                                    <img alt="Clean up Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/clean_up.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="demolition.png" type="button">
+                                    <img alt="Demolition Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/demolition.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="door.png" type="button">
+                                    <img alt="Door Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/door.png}"
+                                         width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="electrical.png" type="button">
+                                    <img alt="Electrical Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/electrical.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="finishing_touches.png" type="button">
+                                    <img alt="Finishing touches Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/finishing_touches.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="flooring.png" type="button">
+                                    <img alt="Flooring Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/flooring.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="hvac.png" type="button">
+                                    <img alt="HVAC Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/hvac.png}"
+                                         width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="insulation.png" type="button">
+                                    <img alt="Insulation Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/insulation.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="landscaping.png" type="button">
+                                    <img alt="Landscaping Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/landscaping.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="painting.png" type="button">
+                                    <img alt="Painting Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/painting.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="plumbing.png" type="button">
+                                    <img alt="Plumbing Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/plumbing.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="roofing.png" type="button">
+                                    <img alt="Roofing Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/roofing.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="structural.png" type="button">
+                                    <img alt="Structural Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/structural.png}" width="30">
+                                </button>
+                                <button class="task-icon-button" data-icon="window.png" type="button">
+                                    <img alt="Windows Icon" height="30" style="margin: 5px"
+                                         th:src="@{/images/task_icons/window.png}" width="30">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Close</button>
+                        <button class="button button-primary submit-button" type="submit">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+<script th:inline="javascript">
+    const id = /*[[${renovation.id}]]*/ 0;
+    const page = /*[[${page}]]*/ "0";
+    console.log("id");
+    console.log(id);
+    console.log("page");
+    console.log(page);
+</script>
+<script th:src="@{/javascript/taskPagination.js}"></script>
+<script th:src="@{/javascript/charCounter.js}"></script>
+<script th:src="@{/javascript/submitFocus.js}"></script>
+<script th:src="@{/javascript/activateTaskIcon.js}"></script>
+</body>
+</html>

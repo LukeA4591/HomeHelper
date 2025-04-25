@@ -1,15 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
-import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,9 +18,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class VerificationController {
 
-    Logger logger = LoggerFactory.getLogger(VerificationController.class);
-
     private final VerificationTokenService verificationTokenService;
+    Logger logger = LoggerFactory.getLogger(VerificationController.class);
 
     @Autowired
     public VerificationController(VerificationTokenService verificationTokenService) {
@@ -32,20 +28,22 @@ public class VerificationController {
 
     /**
      * GETs verification code input page
+     *
      * @return verification page
      */
     @GetMapping("/verification")
     public String verificationPage() {
         logger.info("GET /verification");
-        return "verificationPage";
+        return "pages/auth/verificationPage";
     }
 
     /**
      * Submits the verification code to be checked and activates the user if successful
-     * @param verificationCode the verification code inputted by the user
-     * @param model map-like representation of user email and error message
+     *
+     * @param verificationCode   the verification code inputted by the user
+     * @param model              map-like representation of user email and error message
      * @param redirectAttributes sends a success message to the sign-in page
-     * @param request the request which we get the session from to carry over the user email from register page
+     * @param request            the request which we get the session from to carry over the user email from register page
      * @return sign-in page if successful, otherwise stay on this page
      */
     @PostMapping("/verification")
@@ -57,6 +55,6 @@ public class VerificationController {
         }
 
         model.addAttribute("verificationError", "Signup code invalid");
-        return "verificationPage";
+        return "pages/auth/verificationPage";
     }
 }

@@ -13,41 +13,14 @@ public class UserUpdatePasswordException extends RuntimeException {
      * Constructs a new UserUpdatePasswordException with the specified error messages
      * for the old password, new password, and retyped new password.
      *
-     * @param oldPasswordError The error message related to the old password.
-     * @param newPasswordError The error message related to the new password.
+     * @param oldPasswordError        The error message related to the old password.
+     * @param newPasswordError        The error message related to the new password.
      * @param retypedNewPasswordError The error message related to the retyped new password.
      */
     public UserUpdatePasswordException(String oldPasswordError, String newPasswordError, String retypedNewPasswordError) {
         this.oldPasswordError = oldPasswordError;
         this.newPasswordError = newPasswordError;
         this.retypedNewPasswordError = retypedNewPasswordError;
-    }
-
-    /**
-     * Returns the error message for the old password.
-     *
-     * @return The error message related to the old password.
-     */
-    public String getOldPasswordError() {
-        return oldPasswordError;
-    }
-
-    /**
-     * Returns the error message for the new password.
-     *
-     * @return The error message related to the new password.
-     */
-    public String getNewPasswordError() {
-        return newPasswordError;
-    }
-
-    /**
-     * Returns the error message for the retyped new password.
-     *
-     * @return The error message related to the retyped new password.
-     */
-    public String getRetypedNewPasswordError() {
-        return retypedNewPasswordError;
     }
 
     /**
@@ -83,11 +56,38 @@ public class UserUpdatePasswordException extends RuntimeException {
     /**
      * Creates a UserUpdatePasswordException instance for a new password and a retyped new password
      *
-     * @param newPasswordError The error message for the new password.
+     * @param newPasswordError        The error message for the new password.
      * @param retypedNewPasswordError The error message for the retyped new password.
      * @return A new UserUpdatePasswordException instance with the new password error and the retyped new password error.
      */
     public static UserUpdatePasswordException createNewPasswordAndRetypedPasswordError(String newPasswordError, String retypedNewPasswordError) {
         return new UserUpdatePasswordException(null, newPasswordError, retypedNewPasswordError);
+    }
+
+    /**
+     * Returns the error message for the old password.
+     *
+     * @return The error message related to the old password.
+     */
+    public String getOldPasswordError() {
+        return oldPasswordError;
+    }
+
+    /**
+     * Returns the error message for the new password.
+     *
+     * @return The error message related to the new password.
+     */
+    public String getNewPasswordError() {
+        return newPasswordError;
+    }
+
+    /**
+     * Returns the error message for the retyped new password.
+     *
+     * @return The error message related to the retyped new password.
+     */
+    public String getRetypedNewPasswordError() {
+        return retypedNewPasswordError;
     }
 }

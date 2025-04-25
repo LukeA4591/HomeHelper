@@ -283,6 +283,7 @@ public class RenovationValidationTests {
         String error = RenovationValidation.validateTaskName(taskName);
         assertEquals("", error);
     }
+
     @Test
     void testValid_taskName_hasInvalidEmoji() {
         String taskName = "Cool Task";
@@ -304,6 +305,7 @@ public class RenovationValidationTests {
         String error = RenovationValidation.validateTaskName(taskName);
         assertEquals("", error);
     }
+
     @Test
     void testValid_taskDescription_correct() {
         String taskDescription = "Cool Description";
@@ -317,12 +319,14 @@ public class RenovationValidationTests {
         String error = RenovationValidation.validateTaskDescription(taskDescription);
         assertEquals(RenovationValidation.TASK_DESCRIPTION_TOO_LONG_MESSAGE, error);
     }
+
     @Test
     void testValid_taskDescription_exactCharCount() {
         String taskDescription = "A".repeat(RenovationValidation.RENOVATION_DESCRIPTION_CHAR_LIMIT);
         String error = RenovationValidation.validateTaskDescription(taskDescription);
         assertEquals("", error);
     }
+
     @Test
     void testValid_taskDescription_empty() {
         String taskDescription = "";
@@ -332,7 +336,7 @@ public class RenovationValidationTests {
 
     @Test
     void testValid_taskDescription_hasEmoji() {
-        String taskDescription = "Cool Description" ;
+        String taskDescription = "Cool Description";
         taskDescription += new String(Character.toChars(0x1F349));
         String error = RenovationValidation.validateTaskDescription(taskDescription);
         assertEquals("", error);
@@ -346,7 +350,8 @@ public class RenovationValidationTests {
         String formattedDate = dueDate.format(dateTimeFormatter);// Add one day to today
         String error = RenovationValidation.validateTaskDueDate(formattedDate);
         assertEquals("", error);
-        }
+    }
+
     @Test
     void testValid_taskDueDate_today() {
         LocalDate dueDate = LocalDate.now();
@@ -356,6 +361,7 @@ public class RenovationValidationTests {
         String error = RenovationValidation.validateTaskDueDate(formattedDate);
         assertEquals("", error);
     }
+
     @Test
     void testValid_taskDueDate_past() {
         LocalDate today = LocalDate.now();

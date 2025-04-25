@@ -1,6 +1,6 @@
 let tasksContainer;
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
     tasksContainer = document.getElementById("tasks-container")
     requestTasks();
 });
@@ -14,7 +14,7 @@ const submitPageForm = () => {
         .then(response => response.text())
         .then(html => tasksContainer.innerHTML = html)
         .then(() => {
-            document.getElementById("pageForm").addEventListener("submit",  (event) => {
+            document.getElementById("pageForm").addEventListener("submit", (event) => {
                 event.preventDefault();
                 submitPageForm();
             })
@@ -32,7 +32,7 @@ const requestTasks = () => {
         .then(response => response.text())
         .then(html => tasksContainer.innerHTML = html)
         .then(() => {
-            document.getElementById("pageForm").addEventListener("submit",  (event) => {
+            document.getElementById("pageForm").addEventListener("submit", (event) => {
                 event.preventDefault();
                 submitPageForm();
             })

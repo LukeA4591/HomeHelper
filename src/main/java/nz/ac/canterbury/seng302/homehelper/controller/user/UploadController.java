@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
+
 import nz.ac.canterbury.seng302.homehelper.controller.advice.UserAdvice;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,13 +13,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
-import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 
 /**
  * Controller for file uploads
@@ -26,23 +25,22 @@ import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 @Controller
 public class UploadController {
 
-    Logger logger = LoggerFactory.getLogger(UserAdvice.class);
-
+    public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(UserAdvice.class);
 
     @Autowired
     public UploadController(UserService userService) {
         this.userService = userService;
     }
 
-    public static String UPLOAD_DIRECTORY = Paths.get("static", "images").toString();
-
     /**
      * Endpoint for uploading user profile images
-     * @param model          Model (for saving error messages)
-     * @param file           File to be uploaded
-     * @return               Redirect to userPage
-     * @throws IOException   Something went wrong
+     *
+     * @param model Model (for saving error messages)
+     * @param file  File to be uploaded
+     * @return Redirect to userPage
+     * @throws IOException Something went wrong
      */
     @PostMapping("/iconUpload")
     public String uploadImage(Model model, @RequestParam("image") MultipartFile file) throws IOException {
@@ -51,19 +49,19 @@ public class UploadController {
         // Check if the user hit upload without selecting a file
         if (!ImageValidation.checkFileExists(file)) {
             model.addAttribute("uploadError", "Please select a file to upload.");
-            return "editUserPage";
-        } 
-    
+            return "pages/user/editUserPage";
+        }
+
         // Check if file is too large
         if (!ImageValidation.checkFileSize(file)) {
             model.addAttribute("uploadError", "Image must be less than 10MB.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Check if file format is allowed (png, jpg, svg)
         if (!ImageValidation.checkFileExtension(file)) {
             model.addAttribute("uploadError", "Image must be of type png, jpg, or svg.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Get the user's id from the security context
@@ -81,7 +79,7 @@ public class UploadController {
         if (!result) {
             // Update failed for some reason
             model.addAttribute("uploadError", "There was an error adding your image to the database.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Redirect to make sure image is updated on the page immediately

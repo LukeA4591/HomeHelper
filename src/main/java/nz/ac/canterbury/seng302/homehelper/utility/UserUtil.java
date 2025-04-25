@@ -30,8 +30,9 @@ public class UserUtil {
 
     /**
      * Reformats date to a more readable form
-     * @param date          Date string in form YYYY-MM-DD
-     * @return              Date string in form DD/MM/YYYY
+     *
+     * @param date Date string in form YYYY-MM-DD
+     * @return Date string in form DD/MM/YYYY
      */
     public static String formatDate(String date) {
         String[] dateArray = date.split("-");

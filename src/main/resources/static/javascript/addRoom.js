@@ -66,7 +66,7 @@ const addRoom = () => {
  * @param roomId - the id of the room if it already exists, if it doesn't exist it is null
  * @param errorMessage - The validation error message for a room name.
  */
-const addRoomElement = (roomName,roomId, errorMessage) => {
+const addRoomElement = (roomName, roomId, errorMessage) => {
     // find the template (defined in /templates/fragments/addedRenovationRoomFragment.html) then clone it
     const template = document.getElementById("addedRoomTemplate");
     const container = template.content.cloneNode(true);

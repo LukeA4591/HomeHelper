@@ -2,41 +2,49 @@
     <nav>
         <ul class="pagination-container">
             <!-- First Page - when there are more than 10 pages -->
-            <li class="pagination-item pagination-button" th:if="${numberOfPages > 9}" th:classappend="${hasPreviousPage} ? '' : 'disabled'">
-                <a th:href="@{${'/myRenovations/'}+${renovation.getId()}}" class="page-link">« First</a>
+            <li class="pagination-item pagination-button" th:classappend="${hasPreviousPage} ? '' : 'disabled'"
+                th:if="${numberOfPages > 9}">
+                <a class="page-link" th:href="@{${'/myRenovations/'}+${renovation.getId()}}">« First</a>
             </li>
 
             <!-- Previous -->
             <li class="pagination-item pagination-button" th:classappend="${hasPreviousPage} ? '' : 'disabled'">
-                <a th:href="@{'/myRenovations/' + ${renovation.getId()} + ${page == 1 ? '' : '?page=' + (page - 1)}}" class="page-link">Prev</a>
+                <a class="page-link"
+                   th:href="@{'/myRenovations/' + ${renovation.getId()} + ${page == 1 ? '' : '?page=' + (page - 1)}}">Prev</a>
             </li>
 
             <!-- Previous (max 2), current, next (max 2) -->
-            <th:block th:with="start=${T(java.lang.Math).max(page - 3, 0)}, end=${T(java.lang.Math).min(page + 1, numberOfPages - 1)}">
-                <li th:each="i : ${#numbers.sequence(start, end)}" class="pagination-item pagination-number" th:classappend="${i + 1 == page ? 'pagination-current' : ''}">
-                    <a th:href="@{'/myRenovations/' + ${renovation.getId()} + ${i == 0 ? '' : '?page=' + (i + 1)}}"
-                       th:text="${i + 1}"
+            <th:block
+                    th:with="start=${T(java.lang.Math).max(page - 3, 0)}, end=${T(java.lang.Math).min(page + 1, numberOfPages - 1)}">
+                <li class="pagination-item pagination-number"
+                    th:classappend="${i + 1 == page ? 'pagination-current' : ''}"
+                    th:each="i : ${#numbers.sequence(start, end)}">
+                    <a class="page-link"
                        th:classappend="${i + 1 == page ? 'disabled' : ''}"
-                       class="page-link"></a>
+                       th:href="@{'/myRenovations/' + ${renovation.getId()} + ${i == 0 ? '' : '?page=' + (i + 1)}}"
+                       th:text="${i + 1}"></a>
                 </li>
             </th:block>
 
             <!-- Next -->
             <li class="pagination-item pagination-button" th:classappend="${hasNextPage} ? '' : 'disabled'">
-                <a th:href="@{${'/myRenovations/'}+${renovation.id}+'?page='+${page + 1}}" class="page-link">Next</a>
+                <a class="page-link" th:href="@{${'/myRenovations/'}+${renovation.id}+'?page='+${page + 1}}">Next</a>
             </li>
 
             <!-- Last Page - when there are more than 10 pages -->
-            <li class="pagination-item pagination-button" th:if="${numberOfPages > 9}" th:classappend="${hasNextPage} ? '' : 'disabled'">
-                <a th:href="@{${'/myRenovations/'}+${renovation.getId()} +'?page='+ ${numberOfPages}}" class="page-link">Last »</a>
+            <li class="pagination-item pagination-button" th:classappend="${hasNextPage} ? '' : 'disabled'"
+                th:if="${numberOfPages > 9}">
+                <a class="page-link"
+                   th:href="@{${'/myRenovations/'}+${renovation.getId()} +'?page='+ ${numberOfPages}}">Last »</a>
             </li>
         </ul>
-        <form id="pageForm" class="d-flex justify-content-center mt-2" style="gap: 0.5rem;" th:if="${numberOfPages > 9}">
-            <input type="text" id="pageInput" required
-                   class="form-control" style="width: 80px;"
-                   th:value="${page}" placeholder="Page #">
+        <form class="d-flex justify-content-center mt-2" id="pageForm" style="gap: 0.5rem;"
+              th:if="${numberOfPages > 9}">
+            <input class="form-control" id="pageInput" placeholder="Page #"
+                   required style="width: 80px;"
+                   th:value="${page}" type="text">
             <span class="align-self-center">of <span th:text="${numberOfPages}">1</span></span>
-            <button type="button" onclick="submitPageForm()" class="button button-primary btn-sm">Go</button>
+            <button class="button button-primary btn-sm" onclick="submitPageForm()" type="button">Go</button>
         </form>
         <div class="d-flex justify-content-center">
             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${pageError})}"/>

@@ -13,7 +13,8 @@ public interface RoomRepository extends CrudRepository<Room, Long> {
 
     /**
      * Finds a room by its exact name (case-insensitive) and its renovation id.
-     * @param name The name of the room.
+     *
+     * @param name         The name of the room.
      * @param renovationId The id of the renovation.
      * @return An optional containing the room if found, otherwise empty.
      */
@@ -22,6 +23,7 @@ public interface RoomRepository extends CrudRepository<Room, Long> {
 
     /**
      * Finds a room by its id
+     *
      * @param id The id of the room
      * @return An option containing the room if found, otherwise empty.
      */

@@ -4,8 +4,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 /**
  * Home Helper web app entry-point
@@ -17,12 +15,13 @@ import java.time.format.DateTimeFormatter;
 @SpringBootApplication
 public class HomeHelperApplication {
 
-	/**
-	 * Main entry point, runs the Spring application
-	 * @param args command line arguments
-	 */
-	public static void main(String[] args) {
-		SpringApplication.run(HomeHelperApplication.class, args);
-	}
+    /**
+     * Main entry point, runs the Spring application
+     *
+     * @param args command line arguments
+     */
+    public static void main(String[] args) {
+        SpringApplication.run(HomeHelperApplication.class, args);
+    }
 
 }

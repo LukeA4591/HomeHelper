@@ -17,7 +17,7 @@ public class Renovation {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 600 )
+    @Column(nullable = false, length = 600)
     private String description;
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
@@ -27,17 +27,19 @@ public class Renovation {
     private List<Task> tasks = new ArrayList<>();
 
     @ManyToOne
-    @JoinColumn(name="user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     /**
      * JPA required no-args constructor
      */
-    protected Renovation() {}
+    protected Renovation() {
+    }
 
     /**
      * Creates a new Renovation object.
-     * @param name The name of the renovation.
+     *
+     * @param name        The name of the renovation.
      * @param description The description of the renovation.
      */
     public Renovation(String name, String description) {
@@ -47,14 +49,20 @@ public class Renovation {
 
     /**
      * Gets the ID of the renovation.
+     *
      * @return The renovation ID.
      */
     public long getId() {
         return id;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
+
     /**
      * Gets the name of the renovation.
+     *
      * @return The renovation name.
      */
     public String getName() {
@@ -63,16 +71,16 @@ public class Renovation {
 
     /**
      * Gets the name of the renovation.
+     *
      * @param name The renovation name.
      */
     public void setName(String name) {
         this.name = name;
     }
 
-    public void setId(long id) {this.id = id;}
-
     /**
      * Gets the description of the renovation.
+     *
      * @return The renovation description.
      */
     public String getDescription() {
@@ -81,6 +89,7 @@ public class Renovation {
 
     /**
      * Sets the description of the renovation
+     *
      * @param description The renovation description.
      */
     public void setDescription(String description) {
@@ -89,6 +98,7 @@ public class Renovation {
 
     /**
      * Gets the rooms included in this renovation.
+     *
      * @return A list of rooms.
      */
     public List<Room> getRooms() {
@@ -96,7 +106,7 @@ public class Renovation {
     }
 
     public void clearRooms() {
-        for(Room room : rooms) {
+        for (Room room : rooms) {
             room.setRenovation(null);
         }
         rooms.clear();
@@ -104,6 +114,7 @@ public class Renovation {
 
     /**
      * Adds a new room to this renovation.
+     *
      * @param room The room to add.
      */
     public void addRoom(Room room) {
@@ -115,6 +126,7 @@ public class Renovation {
 
     /**
      * Removes a room from this renovation.
+     *
      * @param room The room to remove.
      */
     public void removeRoom(Room room) {
@@ -126,12 +138,16 @@ public class Renovation {
 
     /**
      * Gets the tasks included in this renovation.
+     *
      * @return A list of tasks
      */
-    public List<Task> getTasks() {return tasks;}
+    public List<Task> getTasks() {
+        return tasks;
+    }
 
     /**
      * Adds a new task to this renovation
+     *
      * @param task the task to add.
      */
     public void addTask(Task task) {
@@ -143,12 +159,16 @@ public class Renovation {
 
     /**
      * Gets the user that this renovation belongs to
+     *
      * @return the user
      */
-    public User getUser() {return user;}
+    public User getUser() {
+        return user;
+    }
 
     /**
      * Sets the user that this renovation is for
+     *
      * @param user the user
      */
     public void setUser(User user) {

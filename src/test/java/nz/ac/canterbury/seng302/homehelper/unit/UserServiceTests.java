@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -436,12 +435,13 @@ public class UserServiceTests {
             mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
                     .thenReturn("");
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
-            when(userService.verifyPassword(any(),any())).thenReturn(false);
+            when(userService.verifyPassword(any(), any())).thenReturn(false);
             UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getEmailError());
             assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getPasswordError());
         }
     }
+
     @Test
     void validateUserForSignIn_UserNotActivated_ThrowsUserValidationException() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
@@ -452,7 +452,7 @@ public class UserServiceTests {
             mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
                     .thenReturn(UserValidation.USER_NOT_ACTIVATED);
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
-            when(userService.verifyPassword(any(),any())).thenReturn(true);
+            when(userService.verifyPassword(any(), any())).thenReturn(true);
             UserActivationException exception = assertThrows(UserActivationException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.USER_NOT_ACTIVATED, exception.getMessage());
         }
@@ -468,8 +468,8 @@ public class UserServiceTests {
             mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
                     .thenReturn("");
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
-            when(userService.verifyPassword(any(),any())).thenReturn(true);
-            assertDoesNotThrow( () -> userService.validateUserForSignIn(user));
+            when(userService.verifyPassword(any(), any())).thenReturn(true);
+            assertDoesNotThrow(() -> userService.validateUserForSignIn(user));
         }
     }
 
@@ -614,6 +614,7 @@ public class UserServiceTests {
         when(userRepository.findByEmail(any())).thenReturn(List.of(user));
         assertEquals(user.getId(), userService.findUserByEmail("email@email.com").getId());
     }
+
     /* Test findUserById */
     @Test
     void findUserById_UserDoesNotExist_ReturnsNull() {

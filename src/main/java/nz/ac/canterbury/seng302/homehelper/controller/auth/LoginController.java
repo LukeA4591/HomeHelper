@@ -1,40 +1,38 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class LoginController {
 
+    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(LoginController.class);
 
-    private final UserService userService;
-
     @Autowired
-    public LoginController(UserService userService)  {
+    public LoginController(UserService userService) {
         this.userService = userService;
     }
 
     /**
      * GETs initial login page
-     * @return  Login page
+     *
+     * @return Login page
      */
     @GetMapping("/login")
     public String loginPage(Model model) {
@@ -48,11 +46,12 @@ public class LoginController {
 
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
-        return "login";
+        return "pages/auth/loginPage";
     }
 
     /**
      * Controller to log a user out
+     *
      * @param request the request sent to the server
      * @return a redirect to the login page
      */
@@ -68,10 +67,11 @@ public class LoginController {
 
     /**
      * Log in and authenticate the user OR reject login if credentials are invalid
-     * @param user           User object
-     * @param model          Model
-     * @param request        HTTP request object
-     * @return               Either remain on login page or redirect to main page
+     *
+     * @param user    User object
+     * @param model   Model
+     * @param request HTTP request object
+     * @return Either remain on login page or redirect to main page
      */
     @PostMapping("/do_login")
     public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
@@ -85,10 +85,10 @@ public class LoginController {
             session.setAttribute("userEmail", user.getEmail());
             session.setAttribute("userMessage", e.getMessage());
             return "redirect:/verification";
-        }  catch (UserDetailsInvalidException e) {
+        } catch (UserDetailsInvalidException e) {
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("passwordError", e.getPasswordError());
-            return "login";
+            return "pages/auth/loginPage";
         } catch (Exception e) {
             throw new RuntimeException();
         }

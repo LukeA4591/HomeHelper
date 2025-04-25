@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 // To here
 
-    /** Unhighlights all buttons, then highlights the button just clicked and sets the return value for the image file name to the corresponding selected image **/
+    /** Un-highlights all buttons, then highlights the button just clicked and sets the return value for the image file name to the corresponding selected image **/
     const taskIconButtons = document.querySelectorAll(".task-icon-button");
 
     taskIconButtons.forEach((btn) => {
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    /** Unhighlights all buttons, then highlights the default image button and sets the return value to the default image name **/
+    /** Un-highlights all buttons, then highlights the default image button and sets the return value to the default image name **/
     const resetDefaultBtn = document.getElementById('resetDefaultIcon');
     resetDefaultBtn.addEventListener('click', function () {
         taskIconButtons.forEach(f => f.classList.remove('active'));

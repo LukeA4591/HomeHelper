@@ -32,6 +32,7 @@ public class UserPasswordUpdate {
 
     /**
      * Gets the current password of the user.
+     *
      * @return the old password.
      */
     public String getOldPassword() {
@@ -40,6 +41,7 @@ public class UserPasswordUpdate {
 
     /**
      * Sets the current password of the user.
+     *
      * @param oldPassword the old password.
      */
     public void setOldPassword(String oldPassword) {
@@ -48,6 +50,7 @@ public class UserPasswordUpdate {
 
     /**
      * Gets the new password that the user wants to set.
+     *
      * @return the new password.
      */
     public String getNewPassword() {
@@ -65,6 +68,7 @@ public class UserPasswordUpdate {
 
     /**
      * Gets the retyped new password to confirm the user's input.
+     *
      * @return the retyped new password.
      */
     public String getRetypedNewPassword() {
@@ -73,6 +77,7 @@ public class UserPasswordUpdate {
 
     /**
      * Sets the retyped new password to confirm the user's input.
+     *
      * @param retypedNewPassword the retyped new password.
      */
     public void setRetypedNewPassword(String retypedNewPassword) {

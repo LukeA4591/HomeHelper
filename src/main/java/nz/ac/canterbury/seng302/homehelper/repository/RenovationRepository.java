@@ -17,6 +17,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds a renovation by its exact name (case-insensitive).
+     *
      * @param name The name of the renovation.
      * @return An Optional containing the renovation if found, otherwise empty.
      */
@@ -26,6 +27,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds renovations whose names contain the given string (case-insensitive) .
+     *
      * @param name The partial name to search for.
      * @return A list of renovations that match the search criteria.
      */
@@ -34,6 +36,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds a renovation by its id
+     *
      * @param id the id of the renovation
      * @return an optional of the renovation
      */
@@ -42,6 +45,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds a task by its id
+     *
      * @param id the id of the task
      * @return An optional containing the task if found, otherwise empty.
      */
@@ -50,6 +54,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds all renovations that match a user
+     *
      * @param user the user
      * @return a list of renovations that belong to the given user
      */
@@ -58,7 +63,8 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds renovation by id and the user
-     * @param user the user
+     *
+     * @param user         the user
      * @param renovationId the renovations id
      * @return a renovation or null
      */
@@ -67,6 +73,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds the renovation by name and the user
+     *
      * @param name name of the renovation
      * @param user the user who owns the renovation
      * @return an optional of renovations which have the requested name and user

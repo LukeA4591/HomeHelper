@@ -13,6 +13,7 @@ public class TaskDetailsExceptions extends RuntimeException {
 
     /**
      * Gets the name of the error message
+     *
      * @return the name of the error message
      */
     public String getNameErrorMessage() {
@@ -21,6 +22,7 @@ public class TaskDetailsExceptions extends RuntimeException {
 
     /**
      * Gets the description of the error message
+     *
      * @return the description of the error message
      */
     public String getDescriptionErrorMessage() {
@@ -29,6 +31,7 @@ public class TaskDetailsExceptions extends RuntimeException {
 
     /**
      * Gets the due date error message
+     *
      * @return the due date error message
      */
     public String getDueDateErrorMessage() {

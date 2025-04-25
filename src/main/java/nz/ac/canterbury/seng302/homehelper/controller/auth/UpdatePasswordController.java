@@ -37,7 +37,7 @@ public class UpdatePasswordController {
     /**
      * Handles GET requests to display the password update page.
      *
-     * @param model the model object used to pass attributes to the view.
+     * @param model   the model object used to pass attributes to the view.
      * @param request the object representing the client request.
      * @return the name of the view template.
      */
@@ -45,15 +45,15 @@ public class UpdatePasswordController {
     public String updatePasswordPage(Model model, HttpServletRequest request) {
         model.addAttribute("passwordUpdate", new UserPasswordUpdate());
         model.addAttribute("activeLink", "updatePassword");
-        return "updatePassword";
+        return "pages/auth/updatePasswordPage";
     }
 
     /**
      * Handles POST requests to process the password update form submission.
      *
      * @param passwordUpdate the user password update object containing the submitted password data.
-     * @param model the model object used to pass attributes to the view.
-     * @param request the object representing the client request.
+     * @param model          the model object used to pass attributes to the view.
+     * @param request        the object representing the client request.
      * @return a redirection to the user page if successful, or the password update page with error messages if unsuccessful.
      */
     @PostMapping("/update-password")
@@ -69,6 +69,6 @@ public class UpdatePasswordController {
         }
         logger.info(passwordUpdate.toString());
         model.addAttribute("passwordUpdate", passwordUpdate);
-        return "updatePassword";
+        return "pages/auth/updatePasswordPage";
     }
 }

@@ -31,8 +31,9 @@ public class VerificationToken {
 
     /**
      * General setter for a verification token
-     * @param token the token to set
-     * @param user the user to set the token for
+     *
+     * @param token      the token to set
+     * @param user       the user to set the token for
      * @param expiryDate the expiry date for the token
      */
     public VerificationToken(String token, User user, LocalDateTime expiryDate) {
@@ -43,6 +44,7 @@ public class VerificationToken {
 
     /**
      * Gets the verification token id
+     *
      * @return the verification token id
      */
     public long getId() {
@@ -51,6 +53,7 @@ public class VerificationToken {
 
     /**
      * Sets the id of the verification token
+     *
      * @param id the id to set for the verification token
      */
     public void setId(long id) {
@@ -59,6 +62,7 @@ public class VerificationToken {
 
     /**
      * Gets the token string
+     *
      * @return the string of the token
      */
     public String getToken() {
@@ -67,6 +71,7 @@ public class VerificationToken {
 
     /**
      * Sets the token string for the verification token
+     *
      * @param token the string to set the token to
      */
     public void setToken(String token) {
@@ -75,6 +80,7 @@ public class VerificationToken {
 
     /**
      * Gets the user this verification token is associated with
+     *
      * @return the user
      */
     public User getUser() {
@@ -83,6 +89,7 @@ public class VerificationToken {
 
     /**
      * Sets the user this verification token is for
+     *
      * @param user the user the verification token is for
      */
     public void setUser(User user) {
@@ -91,6 +98,7 @@ public class VerificationToken {
 
     /**
      * Gets the expiry date of the token
+     *
      * @return the expiry date of the token
      */
     public LocalDateTime getExpiryDate() {
@@ -99,6 +107,7 @@ public class VerificationToken {
 
     /**
      * Sets the expiry date for the token
+     *
      * @param expiryDate the expiry date to set the token to
      */
     public void setExpiryDate(LocalDateTime expiryDate) {
@@ -107,6 +116,7 @@ public class VerificationToken {
 
     /**
      * Checks if the token is expired
+     *
      * @return a boolean value of if the expiry date is before the current time
      */
     public boolean isTokenExpired() {

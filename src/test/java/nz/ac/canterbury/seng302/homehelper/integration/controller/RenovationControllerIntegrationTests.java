@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -11,12 +12,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import jakarta.transaction.Transactional;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -31,7 +29,7 @@ public class RenovationControllerIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
-    
+
     @Autowired
     private RenovationRepository renovationRepository;
 
@@ -57,7 +55,7 @@ public class RenovationControllerIntegrationTests {
     void getAllUserRenovations_UserAccessOnlyTheirRenovations_HasNoRenovations() throws Exception {
         mockMvc.perform(get("/myRenovations"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("myRenovations"))
+                .andExpect(view().name("pages/renovation/myRenovationsPage"))
                 .andExpect(model().attribute("renovations", List.of()));
     }
 
@@ -75,7 +73,7 @@ public class RenovationControllerIntegrationTests {
     void testGetTaskForm_DefaultValues() throws Exception {
         mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("taskForm"))
+                .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("renovation", renovation));
     }
 
@@ -84,7 +82,7 @@ public class RenovationControllerIntegrationTests {
     void showNewRenovationForm_whenUserAuthenticated_whenAccessingNewRenovationForm() throws Exception {
         mockMvc.perform(get("/myRenovations/newRenovation"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("isNewRenovation", true));
     }
 
@@ -139,7 +137,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationDescriptionError", "Renovation record description must be 512 characters or less"));
     }
 
@@ -157,7 +155,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name cannot be empty"));
     }
 
@@ -176,7 +174,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name is not unique"));
     }
 
@@ -194,7 +192,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name must be 64 characters or less"));
     }
 
@@ -211,10 +209,10 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                .with(csrf())
-                .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("isNewRenovation", false))
                 .andExpect(model().attribute("renovation", testRenovation))
                 .andExpect(model().attribute("renovationName", testRenovation.getName()))
@@ -314,7 +312,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationDescriptionError", "Renovation record description must be 512 characters or less"));
     }
 
@@ -337,7 +335,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name cannot be empty"));
     }
 
@@ -364,7 +362,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name is not unique"));
     }
 
@@ -387,7 +385,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("renovationForm"))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name must be 64 characters or less"));
     }
 }

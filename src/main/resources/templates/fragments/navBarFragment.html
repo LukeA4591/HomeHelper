@@ -1,19 +1,23 @@
-<nav th:fragment="navBar(activeLink)" class="navbar fixed-top navbar-expand-lg navbar-dark background-primary">
+<nav class="navbar fixed-top navbar-expand-lg navbar-dark background-primary" th:fragment="navBar(activeLink)">
     <div class="container-fluid d-flex justify-content-between align-items-center gap-2" style="max-width: 80rem;">
         <a class="navbar-brand d-flex align-items-center" th:href="@{/home}">
-            <img th:src="@{/images/hammerIcon.png}" width="40" height="40" class="d-inline-block align-top" alt="Hammer Icon">
+            <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
+                 width="40">
             <span class="ms-2 fs-4 fw-bold text-white">Home Helper</span>
         </a>
 
         <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/home}" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''">
+                    <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''"
+                       th:href="@{/home}">
                         Home
                     </a>
                 </li>
                 <li th:class="nav-item">
-                    <a class="nav-link" th:href="@{/myRenovations}" th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''">
+                    <a class="nav-link"
+                       th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
+                       th:href="@{/myRenovations}">
                         My Renovations
                     </a>
                 </li>
@@ -25,17 +29,18 @@
             <div th:switch="${isAuthenticated}">
                 <div th:case="false">
                     <!-- Displays when user is logged out -->
-                    <a th:href="@{/login}" class="button button-primary">Sign In</a>
-                    <a th:href="@{/register}" class="button button-white">Register</a>
+                    <a class="button button-primary" th:href="@{/login}">Sign In</a>
+                    <a class="button button-white" th:href="@{/register}">Register</a>
                 </div>
-                <div th:case="true" class="ms-2 fs-4 fw-bold text-white">
+                <div class="ms-2 fs-4 fw-bold text-white" th:case="true">
                     <!-- Displays when user is logged in -->
-                    <span th:text="${user.fname}"></span> 
+                    <span th:text="${user.fname}"></span>
                     <span th:text="${user.lname}"></span> &nbsp;
-                    <a th:href="@{/userPage}" style="text-decoration:none">
-                        <img th:src="@{${'/' + user.image}}" width="40" height="40"
-                             class="d-inline-block align-top" style="border-radius: 50%"
-                             alt="User Icon" onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';">
+                    <a style="text-decoration:none" th:href="@{/userPage}">
+                        <img alt="User Icon" class="d-inline-block align-top" height="40"
+                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
+                             style="border-radius: 50%"
+                             th:src="@{${'/' + user.image}}" width="40">
                     </a>
                 </div>
             </div>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="fragments/generalHeadersFragment.html :: headers">
+    </th:block>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
+<h1 class="welcome-message">User Profile</h1>
+
+<div class="container mt-5">
+
+    <!-- Profile Picture -->
+
+    <div class="jumbotron text-center">
+
+        <img alt="User Icon" height="100" onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
+             style="border-radius: 50%"
+             th:src="@{${'/' + user.image}}" width="100">
+        <div id="profilePictureDiv">
+            <form enctype="multipart/form-data" method="post" th:action="@{/iconUpload}">
+                <div class="profile-pic-form-group">
+                    <label class="button button-primary" for="fileInput">Edit profile picture</label>
+                    <input accept="image/*" class="file-input" id="fileInput" name="image" onchange="displayFileName()"
+                           type="file">
+                    <div class="horizontal-content-container" id="uploadDiv" style="display: none;">
+                        <span id="fileName" style="margin-right: 20px;"></span>
+                        <button class="button button-primary" id="uploadButton" type="submit">Upload</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <br/>
+        <div class="mb-3 text-center"
+             style="display:flex; flex-direction:column; align-items:center; justify-content:center"
+             th:if="${uploadError != null}">
+            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${uploadError})}"/>
+        </div>
+    </div>
+
+    <!-- --- -->
+
+    <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+        <div class="container">
+            <div class="container position-relative text-center mb-2">
+                <h3 class="m-0">Edit User Profile</h3>
+                <!-- button shows when screen is large -->
+                <a class="button button-outline-primary position-absolute top-50 end-0 translate-middle-y d-none d-md-inline"
+                   th:href="@{/update-password}">
+                    Update Password
+                </a>
+                <!-- button shows when screen is small so it doesn't overlap with title -->
+                <a class="button button-outline-primary mt-2 d-md-none" th:href="@{/update-password}">
+                    Update Password
+                </a>
+            </div>
+            <form class="renovation-card" method="post" th:action="@{/userPage}" th:object="${editedUser}">
+                <div class="w-100">
+                    <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+                            'First Name',
+                            true,
+                            'fname',
+                            'text',
+                            'Enter your first name',
+                            '',
+                            ${firstNameError},
+                            true
+                        )}"/>
+
+                    <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+                            'Last Name',
+                            false,
+                            'lname',
+                            'text',
+                            'Enter your last name',
+                            '',
+                            ${lastNameError},
+                            true
+                        )}"/>
+
+                    <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+                            'Email',
+                            true,
+                            'email',
+                            'text',
+                            'Enter email',
+                            'We\'ll never share your email with anyone else.',
+                            ${emailError},
+                            true
+                        )}"/>
+                    <div class="d-flex justify-content-end align-items-center gap-2">
+                        <a class="button button-secondary" th:href="@{/userPage}">Cancel</a>
+                        <button class="button button-primary" type="submit">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+<script>
+    /* Displays the file name that has just been added by the file picker and the upload button to upload the file*/
+    function displayFileName() {
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileName');
+        const uploadDiv = document.getElementById('uploadDiv');
+        const uploadErrorMessage = document.getElementById('uploadError')
+        if (fileInput.files.length > 0) {
+            fileNameDisplay.textContent = `Selected file: ${fileInput.files[0].name}`;
+            uploadDiv.style.display = 'block';  // Show the submit button when a file is selected
+            uploadErrorMessage.textContent = "";
+        } else {
+            uploadDiv.style.display = 'none';  // Hide the submit button when no file is selected
+        }
+    }
+</script>

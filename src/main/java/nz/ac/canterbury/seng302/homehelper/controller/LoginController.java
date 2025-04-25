@@ -48,7 +48,7 @@ public class LoginController {
 
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
-        return "login";
+        return "pages/auth/loginPage";
     }
 
     /**
@@ -88,7 +88,7 @@ public class LoginController {
         }  catch (UserDetailsInvalidException e) {
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("passwordError", e.getPasswordError());
-            return "login";
+            return "pages/auth/loginPage";
         } catch (Exception e) {
             throw new RuntimeException();
         }

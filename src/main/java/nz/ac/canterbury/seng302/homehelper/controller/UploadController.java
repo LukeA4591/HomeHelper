@@ -51,19 +51,19 @@ public class UploadController {
         // Check if the user hit upload without selecting a file
         if (!ImageValidation.checkFileExists(file)) {
             model.addAttribute("uploadError", "Please select a file to upload.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         } 
     
         // Check if file is too large
         if (!ImageValidation.checkFileSize(file)) {
             model.addAttribute("uploadError", "Image must be less than 10MB.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Check if file format is allowed (png, jpg, svg)
         if (!ImageValidation.checkFileExtension(file)) {
             model.addAttribute("uploadError", "Image must be of type png, jpg, or svg.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Get the user's id from the security context
@@ -81,7 +81,7 @@ public class UploadController {
         if (!result) {
             // Update failed for some reason
             model.addAttribute("uploadError", "There was an error adding your image to the database.");
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
 
         // Redirect to make sure image is updated on the page immediately

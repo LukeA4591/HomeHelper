@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
@@ -37,7 +36,7 @@ public class UserPageController {
     @GetMapping("/userPage")
     public String userPage(Model model) {
         logger.info("GET /userPage");
-        return "userPage";
+        return "pages/user/userPage";
     }
 
     /**
@@ -52,7 +51,7 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
-        return "editUserPage";
+        return "pages/user/editUserPage";
     }
 
     /**
@@ -79,7 +78,7 @@ public class UserPageController {
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("editedUser", user);
-            return "editUserPage";
+            return "pages/user/editUserPage";
         }
         return "redirect:/userPage";
     }

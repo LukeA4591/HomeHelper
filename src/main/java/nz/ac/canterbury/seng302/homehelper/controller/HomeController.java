@@ -34,6 +34,6 @@ public class HomeController {
     public String getTemplate(Model model) {
         logger.info("GET /home");
         model.addAttribute("activeLink", "Home");
-        return "home";
+        return "pages/homePage";
     }
 }

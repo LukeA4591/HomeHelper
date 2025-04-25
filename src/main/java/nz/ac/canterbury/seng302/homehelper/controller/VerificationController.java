@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.springframework.ui.Model;
 import org.slf4j.Logger;
@@ -37,7 +34,7 @@ public class VerificationController {
     @GetMapping("/verification")
     public String verificationPage() {
         logger.info("GET /verification");
-        return "verificationPage";
+        return "pages/auth/verificationPage";
     }
 
     /**
@@ -57,6 +54,6 @@ public class VerificationController {
         }
 
         model.addAttribute("verificationError", "Signup code invalid");
-        return "verificationPage";
+        return "pages/auth/verificationPage";
     }
 }

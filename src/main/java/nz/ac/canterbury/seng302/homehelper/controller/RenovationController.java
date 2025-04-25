@@ -23,7 +23,6 @@ import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -70,7 +69,7 @@ public class RenovationController {
             model.addAttribute("renovations", renovationService.getUserRenovations(user));
             model.addAttribute("roomNames", new ArrayList<>());
             model.addAttribute("renovationId", null);
-            return "myRenovations";
+            return "pages/renovation/myRenovationsPage";
         }
         return "redirect:/login";
     }
@@ -118,7 +117,7 @@ public class RenovationController {
                     model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
                 }
                 model.addAttribute("isNewRenovation", true);
-                return "renovationForm";
+                return "pages/renovation/myRenovationsPage";
             }
         }
         return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
@@ -156,7 +155,7 @@ public class RenovationController {
             model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
             model.addAttribute("page", page);
             model.addAttribute("tasks", renovation.getTasks());
-            return "individualRenovation";
+            return "pages/renovation/individualRenovationPage";
         }
         return "redirect:/login";
     }
@@ -249,7 +248,7 @@ public class RenovationController {
         model.addAttribute("formTitle", "Add Task");
         model.addAttribute("buttonName", "Create");
 
-        return "taskForm";
+        return "pages/renovation/createEditTaskPage";
     }
 
     /**
@@ -305,7 +304,7 @@ public class RenovationController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
-            return "taskForm";
+            return "pages/renovation/createEditTaskPage";
         }
 
     }
@@ -341,8 +340,7 @@ public class RenovationController {
     @GetMapping("/notFound")
     public String notFound() {
         logger.info("GET /notFound");
-
-        return "notFoundPage";
+        return "pages/notFoundPage";
     }
 
     /**
@@ -381,7 +379,7 @@ public class RenovationController {
         model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         model.addAttribute("pageNumber", page);
-        return "taskForm";
+        return "pages/renovation/createEditTaskPage";
     }
 
     /**
@@ -447,7 +445,7 @@ public class RenovationController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
-            return "taskForm";
+            return "pages/renovation/createEditTaskPage";
         }
     }
 
@@ -464,7 +462,7 @@ public class RenovationController {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
-            return "renovationForm";
+            return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
     }
@@ -503,7 +501,7 @@ public class RenovationController {
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("isNewRenovation", false);
-            return "renovationForm";
+            return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
     }
@@ -572,7 +570,7 @@ public class RenovationController {
                 model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
             }
             model.addAttribute("isNewRenovation", false);
-            return "renovationForm";
+            return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/myRenovations/" + id;
     }

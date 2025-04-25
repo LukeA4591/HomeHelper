@@ -45,7 +45,7 @@ public class UpdatePasswordController {
     public String updatePasswordPage(Model model, HttpServletRequest request) {
         model.addAttribute("passwordUpdate", new UserPasswordUpdate());
         model.addAttribute("activeLink", "updatePassword");
-        return "updatePassword";
+        return "pages/auth/updatePasswordPage";
     }
 
     /**
@@ -69,6 +69,6 @@ public class UpdatePasswordController {
         }
         logger.info(passwordUpdate.toString());
         model.addAttribute("passwordUpdate", passwordUpdate);
-        return "updatePassword";
+        return "pages/auth/updatePasswordPage";
     }
 }

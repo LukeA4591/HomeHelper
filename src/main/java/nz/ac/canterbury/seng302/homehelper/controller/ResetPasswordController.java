@@ -55,7 +55,7 @@ public class ResetPasswordController {
         try {
             ForgottenPasswordToken forgottenPasswordToken =  forgottenPasswordService.findForgottenPasswordToken(token);
             model.addAttribute("token", forgottenPasswordToken.getId().toString());
-            return "auth/resetPasswordTemplate";
+            return "pages/auth/resetPasswordPage";
         } catch (TokenInvalidException | TokenExpiredException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/login";
@@ -78,7 +78,7 @@ public class ResetPasswordController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("emailErrorMessage", e.getMessage());
         }
-        return "auth/forgottenPasswordTemplate";
+        return "pages/auth/forgottenPasswordPage";
     }
 
     /**
@@ -108,7 +108,7 @@ public class ResetPasswordController {
             model.addAttribute("token", token);
             model.addAttribute("newPasswordError", e.getNewPasswordError());
             model.addAttribute("confirmedNewPasswordError", e.getRetypedNewPasswordError());
-            return "auth/resetPasswordTemplate";
+            return "pages/auth/resetPasswordPage";
         }
     }
 }

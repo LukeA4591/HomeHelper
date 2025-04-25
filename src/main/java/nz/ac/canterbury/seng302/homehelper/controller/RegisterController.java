@@ -57,7 +57,7 @@ public class RegisterController {
 
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "register");
-        return "register";
+        return "pages/auth/registerPage";
     }
 
     /**
@@ -82,7 +82,7 @@ public class RegisterController {
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("passwordError", e.getPasswordError());
-            return "register";
+            return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }

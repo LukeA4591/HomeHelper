@@ -22,10 +22,10 @@ public class Task {
     private String description;
 
     @Column
-    private LocalDate due_date;
+    private LocalDate dueDate;
 
     @Column(nullable = false)
-    private String icon_file_name;
+    private String iconFileName;
 
     @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
@@ -51,11 +51,11 @@ public class Task {
      * @param name        The name of the task
      * @param description The description of the task
      */
-    public Task(Renovation renovation, String name, String description, String icon_file_name) {
+    public Task(Renovation renovation, String name, String description, String iconFileName) {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
-        this.icon_file_name = icon_file_name;
+        this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
     }
 
@@ -119,7 +119,7 @@ public class Task {
      * @return The due date of the task
      */
     public LocalDate getDueDate() {
-        return due_date;
+        return dueDate;
     }
 
     /**
@@ -128,7 +128,7 @@ public class Task {
      * @param dueDate the due date to set for the task
      */
     public void setDueDate(LocalDate dueDate) {
-        this.due_date = dueDate;
+        this.dueDate = dueDate;
     }
 
     /**
@@ -158,16 +158,16 @@ public class Task {
      * @return The icon file name of the task
      */
     public String getIconFileName() {
-        return icon_file_name;
+        return iconFileName;
     }
 
     /**
      * Sets the icon file name for this task
      *
-     * @param icon_file_name the image file name to set to
+     * @param iconFileName the image file name to set to
      */
-    public void setIconFileName(String icon_file_name) {
-        this.icon_file_name = icon_file_name;
+    public void setIconFileName(String iconFileName) {
+        this.iconFileName = iconFileName;
     }
 
     /**
@@ -208,7 +208,7 @@ public class Task {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
-                ", due date='" + due_date + '\'' +
+                ", dueDate='" + dueDate + '\'' +
                 ", renovation=" + renovation.getId() + '}';
     }
 }

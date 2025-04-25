@@ -1,6 +1,7 @@
 # Merge Review Policy
 
 # Checklist
+
 - [ ] Does the code meet the DOD expectations?
 - [ ] Does the code follow our coding architecture and conventions?
 - [ ] Does the code not contain todo comments, commented code, and print statements?

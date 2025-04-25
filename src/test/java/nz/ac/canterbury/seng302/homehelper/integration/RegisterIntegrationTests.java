@@ -53,6 +53,28 @@ public class RegisterIntegrationTests {
     @MockBean // prevent the email actually sending
     private EmailService emailService;
 
+    static Stream<String> invalidNames() {
+        return Stream.of(
+                "John123",
+                "John@Doe",
+                "John@Doe!",
+                "John#Doe",
+                "John_Doe",
+                "John!Doe",
+                "-",
+                "'",
+                "--",
+                "''",
+                "-'-",
+                "😊",
+                "Anna😊"
+        );
+    }
+
+    static Stream<String> invalidNamesEmpty() {
+        return Stream.of("", "   ", "\t", "\n");
+    }
+
     /* GET /register */
     @Test
     void testRegisterPage_WhenAccessedByAnonymousUser_ThenShowsRegisterView() throws Exception {
@@ -277,27 +299,5 @@ public class RegisterIntegrationTests {
         verify(userRepository, times(1)).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
-    }
-
-    static Stream<String> invalidNames() {
-        return Stream.of(
-                "John123",
-                "John@Doe",
-                "John@Doe!",
-                "John#Doe",
-                "John_Doe",
-                "John!Doe",
-                "-",
-                "'",
-                "--",
-                "''",
-                "-'-",
-                "😊",
-                "Anna😊"
-        );
-    }
-
-    static Stream<String> invalidNamesEmpty() {
-        return Stream.of("", "   ", "\t", "\n");
     }
 }

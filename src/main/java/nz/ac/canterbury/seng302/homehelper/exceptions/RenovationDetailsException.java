@@ -12,6 +12,7 @@ public class RenovationDetailsException extends Exception {
 
     /**
      * Gets the name of the error message
+     *
      * @return the name of the error message
      */
     public String getNameErrorMessage() {
@@ -20,6 +21,7 @@ public class RenovationDetailsException extends Exception {
 
     /**
      * Gets the description of the error message
+     *
      * @return the description of the error message
      */
     public String getDescriptionErrorMessage() {

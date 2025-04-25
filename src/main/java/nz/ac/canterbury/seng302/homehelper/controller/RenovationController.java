@@ -14,27 +14,28 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
 import java.time.LocalDate;
-import java.util.*;
-
-import static java.lang.Integer.parseInt;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Controller for renovation form
  */
 @Controller
 public class RenovationController {
-    Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
     public RenovationController(RenovationService renovationService, UserService userService) {
@@ -257,25 +258,25 @@ public class RenovationController {
      * @param id          the id of the renovation
      * @param name        the name of the task
      * @param description the description of the task
-     * @param dueDate the due date of the task
-     * @param roomIds the ids of the rooms the task is associated with
+     * @param dueDate     the due date of the task
+     * @param roomIds     the ids of the rooms the task is associated with
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
-     * @param model a model of the renovation to return as well as the task
+     * @param model       a model of the renovation to return as well as the task
      * @return a redirection to the individual renovation the task is associated with if creation is successful, or the task form with the errors on the task form visiable
      */
     @PostMapping("/myRenovations/{id}/newTask")
     public String submitTaskForm(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskName") String name,
                                  @RequestParam(name = "taskDescription") String description,
-                                 @RequestParam(name = "taskDueDate", required = false ) String dueDate,
-                                 @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
-                                @RequestParam(name = "dateInvalid") String dateInvalid,
-                                Model model) {
+                                 @RequestParam(name = "taskDueDate", required = false) String dueDate,
+                                 @RequestParam(name = "roomId", required = false) List<Long> roomIds,
+                                 @RequestParam(name = "dateInvalid") String dateInvalid,
+                                 Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
-            Task task = new Task(renovation, name.trim(), description.trim(),"house.png");
+            Task task = new Task(renovation, name.trim(), description.trim(), "house.png");
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
             if (roomIds != null) {
                 for (long roomId : roomIds) {
@@ -286,8 +287,7 @@ public class RenovationController {
             }
             if (!dateInvalid.isEmpty()) {
                 renovationService.saveTask(id, task, dateInvalid);
-            }
-            else {
+            } else {
                 renovationService.saveTask(id, task, dueDate);
             }
             return "redirect:/myRenovations/{id}";
@@ -347,9 +347,9 @@ public class RenovationController {
      * Gets task form to display, inserts into to model task details
      *
      * @param renovationId the id of the renovation this task is associated with
-     * @param taskId the id of the task that is being edited
-     * @param model the model of what to display on the edit form
-     * @param pageReferer the referer which contains the page number the task to be edited was on
+     * @param taskId       the id of the task that is being edited
+     * @param model        the model of what to display on the edit form
+     * @param pageReferer  the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -389,11 +389,11 @@ public class RenovationController {
      * @param taskId      the id of the task
      * @param name        the name of the task from the edited form
      * @param description the description of the task from the edited form
-     * @param dueDate the due date of the task from the edited form
-     * @param roomIds a list of the ids of the rooms that are associated with the task
-     * @param pageNumber the page number the task the user edited was on
+     * @param dueDate     the due date of the task from the edited form
+     * @param roomIds     a list of the ids of the rooms that are associated with the task
+     * @param pageNumber  the page number the task the user edited was on
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
-     * @param model the model of the task information to display if there is an error in the form
+     * @param model       the model of the task information to display if there is an error in the form
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -401,8 +401,8 @@ public class RenovationController {
                                      @PathVariable(name = "taskId") long taskId,
                                      @RequestParam(name = "taskName") String name,
                                      @RequestParam(name = "taskDescription") String description,
-                                     @RequestParam(name = "taskDueDate", required = false ) String dueDate,
-                                     @RequestParam(name = "roomId", required = false ) List<Long> roomIds,
+                                     @RequestParam(name = "taskDueDate", required = false) String dueDate,
+                                     @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
                                      Model model) {
@@ -425,11 +425,10 @@ public class RenovationController {
             }
             if (!dateInvalid.isEmpty()) {
                 renovationService.saveTask(id, task, dateInvalid);
-            }
-            else {
+            } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-            return "redirect:/myRenovations/" + id +"?page=" + pageNumber;
+            return "redirect:/myRenovations/" + id + "?page=" + pageNumber;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("task", task);
@@ -509,12 +508,12 @@ public class RenovationController {
     /**
      * Posts a renovation form from editing
      *
-     * @param id the id of the renovation that has been edited
-     * @param renovationName the new name for the renovation
+     * @param id                    the id of the renovation that has been edited
+     * @param renovationName        the new name for the renovation
      * @param renovationDescription the new description for the renovation
-     * @param roomNames a new list of room names for the renovation
-     * @param roomIds a list of roomIds with -1 if the room is a new room
-     * @param model the model give the html if updating renovation is not successful
+     * @param roomNames             a new list of room names for the renovation
+     * @param roomIds               a list of roomIds with -1 if the room is a new room
+     * @param model                 the model give the html if updating renovation is not successful
      * @param request               the request sent by the browser to get the authenticated user from
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
@@ -527,7 +526,7 @@ public class RenovationController {
                                        Model model, HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                "Renovation with the provided ID was not found"));
+                        "Renovation with the provided ID was not found"));
         try {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());

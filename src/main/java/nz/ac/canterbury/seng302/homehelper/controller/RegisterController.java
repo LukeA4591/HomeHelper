@@ -22,10 +22,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  */
 @Controller
 public class RegisterController {
-    Logger logger = LoggerFactory.getLogger(RegisterController.class);
-
     private final UserService userService;
     private final VerificationTokenService verificationTokenService;
+    Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
     /**
      * Constructs an {@code LoginController} with the required service

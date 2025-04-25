@@ -1,28 +1,27 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import java.security.Principal;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
-
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import java.security.Principal;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
  */
 @Controller
 public class UserPageController {
-    Logger logger = LoggerFactory.getLogger(UserPageController.class);
     private final UserService userService;
+    Logger logger = LoggerFactory.getLogger(UserPageController.class);
 
     @Autowired
     public UserPageController(UserService userService) {
@@ -31,6 +30,7 @@ public class UserPageController {
 
     /**
      * GET user profile page
+     *
      * @return the user page
      */
     @GetMapping("/userPage")
@@ -41,6 +41,7 @@ public class UserPageController {
 
     /**
      * The get for the edit user page
+     *
      * @param model unused model
      * @return the edit user page
      */
@@ -56,8 +57,9 @@ public class UserPageController {
 
     /**
      * The post mapping for editing a user
-     * @param user the user data
-     * @param model a model of the user to return
+     *
+     * @param user    the user data
+     * @param model   a model of the user to return
      * @param request the request made to the server
      * @return if editing is successful redirect to the user page, if unsuccessful the edit user page with errors preventing submission shown.
      */

@@ -29,6 +29,7 @@ public class Validation {
 
     /**
      * Validates a given date to have a year with only 4 digits
+     *
      * @param date a string of the date to validate
      * @return true if the string was valid, false otherwise
      */

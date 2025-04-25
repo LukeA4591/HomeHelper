@@ -55,7 +55,7 @@ public class SecurityConfiguration {
      * @throws Exception if there is an error building the {AuthenticationManager.
      */
     @Bean
-    public AuthenticationManager authManager(HttpSecurity http) throws Exception{
+    public AuthenticationManager authManager(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
         authenticationManagerBuilder.authenticationProvider(authProvider);
         return authenticationManagerBuilder.build();

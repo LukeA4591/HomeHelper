@@ -27,23 +27,19 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ForgottenPasswordServiceTests {
 
+    private final String tokenString = "f1942f97-dc04-45e3-9c2f-2bb452bd7021";
+    private final UUID token = UUID.fromString(tokenString);
     @Mock
     private EmailService emailService;
-
     @Mock
     private UserService userService;
-
     @Mock
     private ForgottenPasswordTokenRepository forgottenPasswordTokenRepository;
-
     @InjectMocks
     private ForgottenPasswordService forgottenPasswordService;
-
     private User testUser;
     private ForgottenPasswordToken validToken;
     private ForgottenPasswordToken expiredToken;
-    private final String tokenString = "f1942f97-dc04-45e3-9c2f-2bb452bd7021";
-    private final UUID token = UUID.fromString(tokenString);
 
     @BeforeEach
     void setUp() {

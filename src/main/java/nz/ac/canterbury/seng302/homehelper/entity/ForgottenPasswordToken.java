@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -41,7 +42,7 @@ public class ForgottenPasswordToken {
     /**
      * Constructs a ForgottenPasswordToken with a specified user and expiry date.
      *
-     * @param user The user associated with the token.
+     * @param user       The user associated with the token.
      * @param expiryDate The date and time when the token expires.
      */
     public ForgottenPasswordToken(User user, LocalDateTime expiryDate) {

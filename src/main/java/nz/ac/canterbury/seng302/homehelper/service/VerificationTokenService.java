@@ -29,8 +29,8 @@ public class VerificationTokenService {
      * Constructs a @code{VerificationTokenService} using verificationTokenRepository
      *
      * @param verificationTokenRepository the repository for handling verification tokens
-     * @param userService the service for handling users
-     * @param emailService the service handling email related operations
+     * @param userService                 the service for handling users
+     * @param emailService                the service handling email related operations
      */
     @Autowired
     public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService, EmailService emailService) {
@@ -41,6 +41,7 @@ public class VerificationTokenService {
 
     /**
      * Sends a generated 6-digit code to a user's email
+     *
      * @param user The user that the code is sent to
      */
     public void sendVerificationEmail(User user) throws MessagingException {

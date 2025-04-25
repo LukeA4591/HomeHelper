@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,7 @@ public class Task {
 
     @ManyToMany
     @JoinTable(
-            name="task_room",
+            name = "task_room",
             joinColumns = @JoinColumn(name = "task_id"),
             inverseJoinColumns = @JoinColumn(name = "room_id"))
     private List<Room> rooms;
@@ -40,12 +41,14 @@ public class Task {
     /**
      * JPA required no-args constructor
      */
-    protected Task() {}
+    protected Task() {
+    }
 
     /**
      * Creates a new Task object
-     * @param renovation The renovation this task belongs to.
-     * @param name The name of the task
+     *
+     * @param renovation  The renovation this task belongs to.
+     * @param name        The name of the task
      * @param description The description of the task
      */
     public Task(Renovation renovation, String name, String description, String icon_file_name) {
@@ -58,48 +61,88 @@ public class Task {
 
     /**
      * Gets the ID of the task.
+     *
      * @return The task ID.
      */
-    public long getId() {return id;}
-
-    /**
-     * Gets the name of the task.
-     * @return The name of the task.
-     */
-    public String getName() {return name;}
-
-    /**
-     * Gets the description of the task
-     * @return The description of the task
-     */
-    public String getDescription() {return description;}
-
-    /**
-     * Gets the due date of the task
-     * @return The due date of the task
-     */
-    public LocalDate getDueDate() {return due_date;}
-
-    /**
-     * Gets the renovation that this task is for.
-     * @return The renovation
-     */
-    public Renovation getRenovation() {return renovation;}
-
-    /**
-     * Gets the icon file name for this task
-     * @return The icon file name of the task
-     */
-    public String getIconFileName() {return icon_file_name;}
+    public long getId() {
+        return id;
+    }
 
     /**
      * Sets the tasks ID, used for tests
+     *
      * @param id The id for the task
      */
-    public void setId(long id) {this.id = id;}
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    /**
+     * Gets the name of the task.
+     *
+     * @return The name of the task.
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Sets the name of a task
+     *
+     * @param name the name to set the task to
+     */
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    /**
+     * Gets the description of the task
+     *
+     * @return The description of the task
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Sets the description for a task
+     *
+     * @param description the description to set for the task
+     */
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    /**
+     * Gets the due date of the task
+     *
+     * @return The due date of the task
+     */
+    public LocalDate getDueDate() {
+        return due_date;
+    }
+
+    /**
+     * Sets the due date for a task
+     *
+     * @param dueDate the due date to set for the task
+     */
+    public void setDueDate(LocalDate dueDate) {
+        this.due_date = dueDate;
+    }
+
+    /**
+     * Gets the renovation that this task is for.
+     *
+     * @return The renovation
+     */
+    public Renovation getRenovation() {
+        return renovation;
+    }
 
     /**
      * Sets the renovation that this task is for.
+     *
      * @param renovation The renovation the task is for
      */
     public void setRenovation(Renovation renovation) {
@@ -110,7 +153,17 @@ public class Task {
     }
 
     /**
+     * Gets the icon file name for this task
+     *
+     * @return The icon file name of the task
+     */
+    public String getIconFileName() {
+        return icon_file_name;
+    }
+
+    /**
      * Sets the icon file name for this task
+     *
      * @param icon_file_name the image file name to set to
      */
     public void setIconFileName(String icon_file_name) {
@@ -119,12 +172,25 @@ public class Task {
 
     /**
      * Gets the list of rooms for this task
+     *
      * @return the list of rooms
      */
-    public List<Room> getRooms() {return rooms;}
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    /**
+     * Sets the rooms for a task
+     *
+     * @param rooms a list of rooms to set for the task
+     */
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
 
     /**
      * Adds a new room to this task
+     *
      * @param room the room to add
      */
     public void addRoom(Room room) {
@@ -144,37 +210,5 @@ public class Task {
                 ", description='" + description + '\'' +
                 ", due date='" + due_date + '\'' +
                 ", renovation=" + renovation.getId() + '}';
-    }
-
-    /**
-     * Sets the due date for a task
-     * @param dueDate the due date to set for the task
-     */
-    public void setDueDate(LocalDate dueDate) {
-        this.due_date = dueDate;
-    }
-
-    /**
-     * Sets the description for a task
-     * @param description the description to set for the task
-     */
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    /**
-     * Sets the name of a task
-     * @param name the name to set the task to
-     */
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    /**
-     * Sets the rooms for a task
-     * @param rooms a list of rooms to set for the task
-     */
-    public void setRooms(List<Room> rooms) {
-        this.rooms = rooms;
     }
 }

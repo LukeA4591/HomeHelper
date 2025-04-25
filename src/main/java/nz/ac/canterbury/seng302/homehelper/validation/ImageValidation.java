@@ -14,8 +14,9 @@ public class ImageValidation {
 
     /**
      * Check if a file was actually uploaded or if the user preemptively pressed submit
-     * @param file      File to check
-     * @return          Boolean result of check
+     *
+     * @param file File to check
+     * @return Boolean result of check
      */
     public static boolean checkFileExists(MultipartFile file) {
         return !file.isEmpty();
@@ -23,8 +24,9 @@ public class ImageValidation {
 
     /**
      * Check uploaded file is less than 10MB
-     * @param file      File to check
-     * @return          Boolean result of check
+     *
+     * @param file File to check
+     * @return Boolean result of check
      */
     public static boolean checkFileSize(MultipartFile file) {
         return file.getSize() <= 10 * 1024 * 1024;
@@ -33,8 +35,9 @@ public class ImageValidation {
     /**
      * Check extension of uploaded file is allowed (i.e. png, jpg/jpeg, or svg)
      * Now uses Apache Tika for better type checking
-     * @param file      File to check
-     * @return          Boolean result of check
+     *
+     * @param file File to check
+     * @return Boolean result of check
      */
     public static boolean checkFileExtension(MultipartFile file) {
         // Get file type
@@ -55,9 +58,10 @@ public class ImageValidation {
     /**
      * Generates a unique file path for the user based on their ID number
      * Since IDs are unique, this ensures they will not overwrite another user's image
-     * @param file      User's uploaded file
-     * @param id        User's ID number
-     * @return          File path to save image to
+     *
+     * @param file User's uploaded file
+     * @param id   User's ID number
+     * @return File path to save image to
      */
     public static Path createFilePath(MultipartFile file, String id) throws IOException {
         // Get file extension

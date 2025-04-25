@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -11,12 +12,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import jakarta.transaction.Transactional;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -31,7 +29,7 @@ public class RenovationControllerIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
-    
+
     @Autowired
     private RenovationRepository renovationRepository;
 
@@ -211,8 +209,8 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                .with(csrf())
-                .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("isNewRenovation", false))

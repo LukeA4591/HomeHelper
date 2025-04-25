@@ -27,14 +27,11 @@ import java.util.concurrent.CompletableFuture;
 public class EmailService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
-
+    private final JavaMailSender mailSender;
+    private final SpringTemplateEngine templateEngine;
     // Gets From email from application.properties
     @Value("${spring.mail.username}")
     private String fromEmail;
-
-    private final JavaMailSender mailSender;
-
-    private final SpringTemplateEngine templateEngine;
 
     /**
      * Constructs a {@code EmailService}

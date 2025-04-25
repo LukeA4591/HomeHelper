@@ -23,7 +23,10 @@ public class ValidationTests {
     }
 
     @Test
-    void testValidNameWithPunctuationFollowedByCharacters() {assertTrue(Validation.isNameValid(".James' Room"));}
+    void testValidNameWithPunctuationFollowedByCharacters() {
+        assertTrue(Validation.isNameValid(".James' Room"));
+    }
+
     @Test
     void testValidNameWithAllAllowedPunctuation() {
         assertFalse(Validation.isNameValid(". ,-'"));

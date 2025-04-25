@@ -11,13 +11,13 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation.*;
 
@@ -31,11 +31,12 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+
     /**
      * Constructs a {@code RenovationService} with the given repositories.
      *
      * @param renovationRepository The repository for handling renovations.
-     * @param roomRepository The repository for handling rooms.
+     * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
     public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
@@ -46,6 +47,7 @@ public class RenovationService {
 
     /**
      * Get all renovations from persistence
+     *
      * @return all renovations currently saved in persistence
      */
     public List<Renovation> getAllRenovations() {
@@ -54,24 +56,31 @@ public class RenovationService {
 
     /**
      * Get all renovations that match a user
+     *
      * @param user the user to find the renovations that belong to it
      * @return list of renovations that match the user
      */
-    public List<Renovation> getUserRenovations(User user) {return renovationRepository.findByUserId(user);}
+    public List<Renovation> getUserRenovations(User user) {
+        return renovationRepository.findByUserId(user);
+    }
 
     /**
      * Gets a list renovation that matches a user and a renovation id
+     *
      * @param renovationId the renovation id to look for
-     * @param user the user to look for the renovation with
+     * @param user         the user to look for the renovation with
      * @return list renovation that matches the renovationId and the user
      */
-    public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {return renovationRepository.findByRenovationIdAndUser(renovationId, user);}
+    public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {
+        return renovationRepository.findByRenovationIdAndUser(renovationId, user);
+    }
 
     /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
+     *
      * @param renovation The renovation to be added.
-     * @param user The user that owns the renovation being added
+     * @param user       The user that owns the renovation being added
      */
     public void addRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
@@ -80,14 +89,14 @@ public class RenovationService {
 
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
             renovationRepository.save(renovation);
-        }
-        else {
+        } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }
 
     /**
      * Clears all rooms from renovation
+     *
      * @param renovation renovation to clear rooms from
      */
     @Transactional
@@ -98,8 +107,9 @@ public class RenovationService {
 
     /**
      * Updates renovation record name and description
-     * @param renovation the renovation to be updated
-     * @param newName updated renovation name
+     *
+     * @param renovation     the renovation to be updated
+     * @param newName        updated renovation name
      * @param newDescription updated renovation description
      * @throws RenovationDetailsException throws exception if the updated details are invalid
      */
@@ -136,10 +146,13 @@ public class RenovationService {
      * @param id ID of the room to be found
      * @return returns room else returns Optional.empty()
      */
-    public Optional<Room> findRoom(long id) { return roomRepository.findByRoomId(id); }
+    public Optional<Room> findRoom(long id) {
+        return roomRepository.findByRoomId(id);
+    }
 
     /**
      * Removes a renovation from the database.
+     *
      * @param renovation The renovation to be removed.
      */
     public void removeRenovation(Renovation renovation) {
@@ -148,6 +161,7 @@ public class RenovationService {
 
     /**
      * Gets a renovation by its id.
+     *
      * @param id The id of the renovation.
      */
     public Optional<Renovation> getRenovation(long id) {
@@ -157,13 +171,14 @@ public class RenovationService {
     /**
      * Adds a room to a specified renovation. If the room does not exist, it is created and saved before being added
      * to the renovation.
+     *
      * @param renovationId The ID of the renovation to which the room should be added.
-     * @param roomName The name of the room to be added.
+     * @param roomName     The name of the room to be added.
      */
     @Transactional
     public String addRoomToRenovation(long renovationId, String roomName) {
 
-        Renovation renovation = renovationRepository.findById( renovationId ).orElseThrow();
+        Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
         String errors = validateRoomName(roomName.trim());
         if (errors.isEmpty()) {
             Room room = new Room(renovation, roomName.trim());
@@ -176,8 +191,9 @@ public class RenovationService {
 
     /**
      * Removes a room from a specified renovation.
+     *
      * @param renovationId The ID of the renovation from which the room should be removed.
-     * @param roomId The id of the room to be removed.
+     * @param roomId       The id of the room to be removed.
      */
     @Transactional
     public void removeRoomFromRenovation(long renovationId, long roomId) {
@@ -190,30 +206,33 @@ public class RenovationService {
 
     /**
      * Saves a task
+     *
      * @param renovationId The ID of the renovation to which the task should be saved.
-     * @param dueDate the string of the dueDate
-     * @param task The task to be saved.
+     * @param dueDate      the string of the dueDate
+     * @param task         The task to be saved.
      */
     @Transactional
-    public void saveTask(long renovationId, Task task, String dueDate){
+    public void saveTask(long renovationId, Task task, String dueDate) {
         String nameErrors = validateTaskName(task.getName());
         String descriptionErrors = validateTaskDescription(task.getDescription());
         String dueDateErrors = "";
-        if (dueDate != null && !dueDate.isEmpty()) { dueDateErrors = validateTaskDueDate(dueDate);}
+        if (dueDate != null && !dueDate.isEmpty()) {
+            dueDateErrors = validateTaskDueDate(dueDate);
+        }
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty() && dueDateErrors.isEmpty()) {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
-            if(dueDate != null && !dueDate.isEmpty()) {
+            if (dueDate != null && !dueDate.isEmpty()) {
                 task.setDueDate(LocalDate.parse(dueDate));
             }
             renovation.addTask(task);
-            renovationRepository.save(renovation);}
-        else {
+            renovationRepository.save(renovation);
+        } else {
             throw new TaskDetailsExceptions(nameErrors, descriptionErrors, dueDateErrors);
         }
     }
 
     /**
-     * @param renoId the id of the renovation
+     * @param renoId   the id of the renovation
      * @param pageable the amount you want on a page
      * @return the tasks which will fit on the page
      */
@@ -223,6 +242,7 @@ public class RenovationService {
 
     /**
      * Gets a task
+     *
      * @param taskId to be found
      */
     public Task getTask(long taskId) {

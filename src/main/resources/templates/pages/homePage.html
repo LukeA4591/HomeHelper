@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title>Home</title>
-        <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
-        <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-               </th:block>
-    </head>
-    <body style="padding-top:70px">
-        <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"> </nav>
-        <h1 class="welcome-message">Welcome to Home Helper</h1>
-    </body>
+<head>
+    <title>Home</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
+<h1 class="welcome-message">Welcome to Home Helper</h1>
+</body>
 </html>

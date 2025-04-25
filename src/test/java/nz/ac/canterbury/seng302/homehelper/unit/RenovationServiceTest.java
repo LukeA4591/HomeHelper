@@ -37,7 +37,7 @@ class RenovationServiceTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
 
-        renovation = new Renovation("Kitchen Renovation","Renovating the kitchen");
+        renovation = new Renovation("Kitchen Renovation", "Renovating the kitchen");
         renovation.setId(1L);
         room = new Room(renovation, "Renovation Room");
         renovation.addRoom(room);

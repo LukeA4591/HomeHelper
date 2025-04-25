@@ -1,24 +1,24 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block> /*/-->
-        <title>Sign in</title>
-        <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
-    </head>
-    <body style="padding-top:70px">
+<head>
+    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block> /*/-->
+    <title>Sign in</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+</head>
+<body style="padding-top:70px">
 
-        <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
 
-        <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
-            <div class="container position-relative">
-                <h3 class="m-0 text-center">Sign in</h3>
-                <form method="post" th:action="@{/do_login}" th:object="${user}" class="renovation-card">
-                    <div class="w-100">
-                        <div th:if="${successMessage != null or errorMessage != null}" class="pb-2">
-                            <th:block th:insert="~{fragments/infoMessageFragment.html :: infoMessage(${successMessage})}"/>
-                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errorMessage})}"/>
-                        </div>
-                        <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
+    <div class="container position-relative">
+        <h3 class="m-0 text-center">Sign in</h3>
+        <form class="renovation-card" method="post" th:action="@{/do_login}" th:object="${user}">
+            <div class="w-100">
+                <div class="pb-2" th:if="${successMessage != null or errorMessage != null}">
+                    <th:block th:insert="~{fragments/infoMessageFragment.html :: infoMessage(${successMessage})}"/>
+                    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errorMessage})}"/>
+                </div>
+                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'Email address',
                             true,
                             'email',
@@ -29,7 +29,7 @@
                             ${passwordError == null}
                         )}"/>
 
-                        <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'Password',
                             true,
                             'password',
@@ -39,17 +39,18 @@
                             ${passwordError},
                             true
                         )}"/>
-                        <small class="form-text text-muted"><a th:href="@{/forgotten-password}">Forgot your password?</a></small>
-                        <div class="d-flex justify-content-between align-items-center gap-2">
-                            <p class="flex-grow-1 m-0">
-                                Not registered? <a href="/register">Create an account</a>
-                            </p>
-                            <a th:href="@{/}" class="button button-secondary">Cancel</a>
-                            <button type="submit" class="button button-primary">Sign in</button>
-                        </div>
-                    </div>
-                </form>
+                <small class="form-text text-muted"><a th:href="@{/forgotten-password}">Forgot your
+                    password?</a></small>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <p class="flex-grow-1 m-0">
+                        Not registered? <a href="/register">Create an account</a>
+                    </p>
+                    <a class="button button-secondary" th:href="@{/}">Cancel</a>
+                    <button class="button button-primary" type="submit">Sign in</button>
+                </div>
             </div>
-        </div>
-    </body>
+        </form>
+    </div>
+</div>
+</body>
 </html>

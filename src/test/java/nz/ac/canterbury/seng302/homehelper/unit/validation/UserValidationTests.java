@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import nz.ac.canterbury.seng302.homehelper.data.EmailTestData;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
@@ -67,7 +65,7 @@ public class UserValidationTests {
     }
 
     @ParameterizedTest
-    @MethodSource( "validNames" )
+    @MethodSource("validNames")
     public void validateName_ValidFirstName_ReturnsEmptyString(String firstName) {
         Assertions.assertEquals("", UserValidation.validateName(firstName, "First"));
     }
@@ -80,7 +78,7 @@ public class UserValidationTests {
 
 
     @ParameterizedTest
-    @MethodSource( "invalidNames" )
+    @MethodSource("invalidNames")
     void validateName_InvalidFirstName_ReturnsErrorMessage(String firstName) {
         Assertions.assertEquals("First" + UserValidation.NAME_INVALID_CHARACTERS, UserValidation.validateName(firstName, "First"));
     }
@@ -164,14 +162,16 @@ public class UserValidationTests {
                 .thenReturn(new ArrayList<>());
         Assertions.assertEquals("", UserValidation.checkRegisterEmail(userRepository, "email@email.com"));
     }
+
     /* Tests for validatePasswordStrength */
     @Test
     void validatePasswordStrength_PasswordStrong_ReturnsEmptyString() {
         String password = "Abc123!!";
         Assertions.assertEquals("", UserValidation.validatePasswordStrength(password));
     }
+
     @ParameterizedTest
-    @ValueSource( strings = {
+    @ValueSource(strings = {
             "Ab13!",
             "abc123!!",
             "ABC123!!",

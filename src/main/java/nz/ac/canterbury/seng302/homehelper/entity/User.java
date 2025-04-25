@@ -59,10 +59,11 @@ public class User {
 
     /**
      * Constructor for the user entity
-     * @param fname first name of user
-     * @param lname last name of user
-     * @param email emal of user
-     * @param password password of user (hashed if it comes from the DB)
+     *
+     * @param fname          first name of user
+     * @param lname          last name of user
+     * @param email          emal of user
+     * @param password       password of user (hashed if it comes from the DB)
      * @param retypePassword retyped password from user
      */
     public User(String fname, String lname, String email, String password, String retypePassword) {
@@ -85,6 +86,7 @@ public class User {
     /**
      * Grants a user a given authority
      * Copied from Spring Security Handout
+     *
      * @param authority the authority we want to give to a user
      */
     public void grantAuthority(String authority) {
@@ -97,6 +99,7 @@ public class User {
     /**
      * Gets a user's given authorities
      * Copied from Spring Security Handout
+     *
      * @return list of authorities to give
      */
     public List<GrantedAuthority> getAuthorities() {
@@ -108,61 +111,26 @@ public class User {
     }
 
     /**
-     * Sets the id of a user
-     * @param id the id to set for a user
-     */
-    public void setId(Long id) { this.id = id; }
-
-    /**
-     * Sets the users first name
-     * @param fname the first name to set for the user
-     */
-    public void setFname(String fname) {this.fname = fname;}
-
-    /**
-     * Sets the last name for the user
-     * @param lname the last name to set for the user
-     */
-    public void setLname(String lname) {this.lname = lname;}
-
-    /**
-     * Sets the email for the user
-     * @param email the email to set the user to
-     */
-    public void setEmail(String email) {this.email = email;}
-
-    /**
-     * Sets the password for the user
-     * @param password the password to set the user to
-     */
-    public void setPassword(String password) {this.password = password;}
-
-    /**
-     * Sets the created time stamp for the user
-     * @param createdTimestamp the created time stamp to set to
-     */
-    public void setCreatedTimestamp(LocalDateTime createdTimestamp) { this.createdTimestamp = createdTimestamp; }
-
-    /**
-     * Sets the retyped password for the user
-     * @param retypePassword the retyped password of the user to set
-     */
-    public void setRetypePassword(String retypePassword) {this.retypePassword = retypePassword;}
-
-    /**
-     * Sets the users profile image
-     * @param image the image filename to set for the user
-     */
-    public void setImage(String image) { this.image = image; }
-
-    /**
      * Gets the id of a user
+     *
      * @return the id of the user
      */
-    public Long getId() { return id;}
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * Sets the id of a user
+     *
+     * @param id the id to set for a user
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     /**
      * Gets the first name of the user
+     *
      * @return the users first name
      */
     public String getFname() {
@@ -170,7 +138,17 @@ public class User {
     }
 
     /**
+     * Sets the users first name
+     *
+     * @param fname the first name to set for the user
+     */
+    public void setFname(String fname) {
+        this.fname = fname;
+    }
+
+    /**
      * Gets the last name of a user
+     *
      * @return the last name of the user
      */
     public String getLname() {
@@ -178,7 +156,17 @@ public class User {
     }
 
     /**
+     * Sets the last name for the user
+     *
+     * @param lname the last name to set for the user
+     */
+    public void setLname(String lname) {
+        this.lname = lname;
+    }
+
+    /**
      * Gets the email of the user
+     *
      * @return the users email
      */
     public String getEmail() {
@@ -186,7 +174,17 @@ public class User {
     }
 
     /**
+     * Sets the email for the user
+     *
+     * @param email the email to set the user to
+     */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /**
      * Gets the password of the user
+     *
      * @return the password of the user
      */
     public String getPassword() {
@@ -194,13 +192,35 @@ public class User {
     }
 
     /**
+     * Sets the password for the user
+     *
+     * @param password the password to set the user to
+     */
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    /**
      * Gets the time the user was created
+     *
      * @return the time stamp of when the user was created
      */
-    public LocalDateTime getCreatedTimestamp() { return createdTimestamp; }
+    public LocalDateTime getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    /**
+     * Sets the created time stamp for the user
+     *
+     * @param createdTimestamp the created time stamp to set to
+     */
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
+    }
 
     /**
      * Gets the retype of the password of the user
+     *
      * @return the retype of the password of the user
      */
     public String getRetypePassword() {
@@ -208,19 +228,44 @@ public class User {
     }
 
     /**
+     * Sets the retyped password for the user
+     *
+     * @param retypePassword the retyped password of the user to set
+     */
+    public void setRetypePassword(String retypePassword) {
+        this.retypePassword = retypePassword;
+    }
+
+    /**
      * Gets the profile image filename of the user
+     *
      * @return the filename of the users profile image
      */
-    public String getImage() { return image; }
+    public String getImage() {
+        return image;
+    }
+
+    /**
+     * Sets the users profile image
+     *
+     * @param image the image filename to set for the user
+     */
+    public void setImage(String image) {
+        this.image = image;
+    }
 
     /**
      * Gets the renovations included with this user
+     *
      * @return A list of renovations
      */
-    public List<Renovation> getRenovations() {return renovations;}
+    public List<Renovation> getRenovations() {
+        return renovations;
+    }
 
     /**
      * Adds a new renovation to this user
+     *
      * @param renovation the renovation to add
      */
     public void addRenovation(Renovation renovation) {
@@ -231,14 +276,20 @@ public class User {
     }
 
     /**
-     * Sets the user to activated
-     * @param activated boolean to set the users activation status to
-     */
-    public void setActivated(boolean activated) { this.activated = activated; }
-
-    /**
      * Gets the users activation status
+     *
      * @return boolean of if the user is active
      */
-    public boolean isActivated() { return activated; }
+    public boolean isActivated() {
+        return activated;
+    }
+
+    /**
+     * Sets the user to activated
+     *
+     * @param activated boolean to set the users activation status to
+     */
+    public void setActivated(boolean activated) {
+        this.activated = activated;
+    }
 }

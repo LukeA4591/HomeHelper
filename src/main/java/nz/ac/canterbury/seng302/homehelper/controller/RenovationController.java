@@ -479,7 +479,7 @@ public class RenovationController {
     public String editRenovation(@PathVariable(name = "id") long id,
                                  Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
-        ;
+
         if (userPrincipal != null) {
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);

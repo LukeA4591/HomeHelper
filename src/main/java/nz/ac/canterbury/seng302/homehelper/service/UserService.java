@@ -250,12 +250,19 @@ public class UserService {
     public void updateUserPassword(User user, String newPassword, String confirmedNewPassword) {
         // check if the new password is of valid strength
         String passwordStrengthCheck = UserValidation.validatePasswordStrength(newPassword);
+
+        // check if the new password and the retyped new password matches
+        String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
+
+        //throw correct errors
+        if(!passwordStrengthCheck.isEmpty() && !passwordMatchCheck.isEmpty()) {
+            throw createNewPasswordAndRetypedPasswordError(passwordStrengthCheck, passwordMatchCheck);
+        }
+
         if (!passwordStrengthCheck.isEmpty()) {
             throw createNewPasswordError(passwordStrengthCheck);
         }
 
-        // check if the new password and the retyped new password matches
-        String passwordMatchCheck = UserValidation.validatePasswordMatch(newPassword, confirmedNewPassword);
         if (!passwordMatchCheck.isEmpty()) {
             throw createRetypedNewPasswordError(passwordMatchCheck);
         }

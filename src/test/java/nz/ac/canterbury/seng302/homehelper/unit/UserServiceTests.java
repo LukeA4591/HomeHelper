@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -49,7 +50,7 @@ public class UserServiceTests {
 
     @Test
     void testUpdatePassword_EmptyNewPassword_UserUpdatePasswordExceptionThrownWithNewPasswordError() {
-        UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "", "retyped new password");
+        UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "", "");
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             // mock the password encoder verifying the password matching
             when(passwordEncoder.matches(eq(user.getPassword()), eq(passwordUpdate.getOldPassword())))
@@ -57,6 +58,10 @@ public class UserServiceTests {
             // mock the user validation returning a low strength password error
             mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
                     .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
+
+            // mock the user validation returning a matched password case
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
 
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
@@ -109,9 +114,35 @@ public class UserServiceTests {
             mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
                     .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
 
+            // mock the user validation returning a matched password case
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn("");
+
             UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
                     () -> userService.updateUserPassword(user, passwordUpdate));
             assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, exception.getNewPasswordError());
+        }
+    }
+
+    @Test
+    void testUpdatePassword_LowStrengthNewPassword_AndPasswordsDontMatch_UserUpdatePasswordExceptionThrownWithNewPasswordError_AndWithRetypedNewPasswordError() {
+        UserPasswordUpdate passwordUpdate = new UserPasswordUpdate("password", "password", "p");
+        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
+            // mock the password encoder verifying the password matching
+            when(passwordEncoder.matches(eq(user.getPassword()), eq(passwordUpdate.getOldPassword())))
+                    .thenReturn(true);
+            // mock the user validation returning a low strength password error
+            mockedUserValidation.when(() -> UserValidation.validatePasswordStrength(any()))
+                    .thenReturn(UserValidation.PASSWORD_LOW_STRENGTH);
+
+            // mock the user validation returning a matched password case
+            mockedUserValidation.when(() -> UserValidation.validatePasswordMatch(any(), any()))
+                    .thenReturn(UserValidation.PASSWORD_RETYPE_NO_MATCH);
+
+            UserUpdatePasswordException exception = assertThrows(UserUpdatePasswordException.class,
+                    () -> userService.updateUserPassword(user, passwordUpdate));
+            assertEquals(UserValidation.PASSWORD_LOW_STRENGTH, exception.getNewPasswordError());
+            assertEquals(UserValidation.PASSWORD_RETYPE_NO_MATCH, exception.getRetypedNewPasswordError());
         }
     }
 

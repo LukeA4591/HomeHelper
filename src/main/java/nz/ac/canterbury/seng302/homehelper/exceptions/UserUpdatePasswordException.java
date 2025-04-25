@@ -79,4 +79,15 @@ public class UserUpdatePasswordException extends RuntimeException {
     public static UserUpdatePasswordException createRetypedNewPasswordError(String retypedNewPasswordError) {
         return new UserUpdatePasswordException(null, null, retypedNewPasswordError);
     }
+
+    /**
+     * Creates a UserUpdatePasswordException instance for a new password and a retyped new password
+     *
+     * @param newPasswordError The error message for the new password.
+     * @param retypedNewPasswordError The error message for the retyped new password.
+     * @return A new UserUpdatePasswordException instance with the new password error and the retyped new password error.
+     */
+    public static UserUpdatePasswordException createNewPasswordAndRetypedPasswordError(String newPasswordError, String retypedNewPasswordError) {
+        return new UserUpdatePasswordException(null, newPasswordError, retypedNewPasswordError);
+    }
 }

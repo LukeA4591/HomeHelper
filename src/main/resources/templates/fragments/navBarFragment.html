@@ -26,7 +26,7 @@
 
         <!-- Auth Buttons -->
         <div class="navbar-brand d-flex align-items-center">
-            <div th:switch="${isAuthenticated}">
+            <th:block th:switch="${isAuthenticated}">
                 <div th:case="false">
                     <!-- Displays when user is logged out -->
                     <a class="button button-primary" th:href="@{/login}">Sign In</a>
@@ -47,7 +47,7 @@
                         <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
                     </ul>
                 </div>
-            </div>
+            </th:block>
         </div>
     </div>
 </nav>

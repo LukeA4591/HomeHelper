@@ -97,6 +97,7 @@ public class LogoutIntegrationTests {
                             .session(authenticationSession))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login"));
+            assertTrue(authenticationSession.isInvalid());
         }
     }
 

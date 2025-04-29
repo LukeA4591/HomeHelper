@@ -32,16 +32,20 @@
                     <a class="button button-primary" th:href="@{/login}">Sign In</a>
                     <a class="button button-white" th:href="@{/register}">Register</a>
                 </div>
-                <div class="ms-2 fs-4 fw-bold text-white" th:case="true">
+                <div class="dropdown" th:case="true">
                     <!-- Displays when user is logged in -->
-                    <span th:text="${user.fname}"></span>
-                    <span th:text="${user.lname}"></span> &nbsp;
-                    <a style="text-decoration:none" th:href="@{/userPage}">
-                        <img alt="User Icon" class="d-inline-block align-top" height="40"
+                    <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                       href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="me-2" th:text="${user.fname + ' ' + user.lname}"></span>
+                        <img alt="User Icon" class="rounded-circle" height="40" width="40"
                              onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
-                             style="border-radius: 50%"
-                             th:src="@{${'/' + user.image}}" width="40">
+                             th:src="@{${'/' + user.image}}">
                     </a>
+                    <ul class="dropdown-menu dropdown-menu-end text-small top-100" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                    </ul>
                 </div>
             </div>
         </div>

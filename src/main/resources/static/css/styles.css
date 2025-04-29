@@ -21,6 +21,7 @@ body {
     --color-gray: oklch(0.556 0 0); /* neutral-500 */
     --color-gray-dark: color-mix(in oklch, var(--color-gray) 75%, black);
     --color-gray-light: color-mix(in oklch, var(--color-gray) 75%, white);
+    --color-gray-disabled: color-mix(in oklch, var(--color-gray) 25%, white);
 
     --color-red: oklch(0.505 0.213 27.518); /* red-700 */
     --color-red-dark: color-mix(in oklch, var(--color-red) 75%, black);

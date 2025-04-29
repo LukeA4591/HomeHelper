@@ -32,7 +32,7 @@
                     <a class="button button-primary" th:href="@{/login}">Sign In</a>
                     <a class="button button-white" th:href="@{/register}">Register</a>
                 </div>
-                <div class="dropdown" th:case="true">
+                <div id="profile-dropdown" class="dropdown" th:case="true">
                     <!-- Displays when user is logged in -->
                     <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                        href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -41,7 +41,7 @@
                              onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
                              th:src="@{${'/' + user.image}}">
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end text-small top-100" aria-labelledby="userDropdown">
+                    <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="userDropdown">
                         <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>

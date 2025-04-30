@@ -34,6 +34,8 @@ public class User {
     private String image = "images/PlaceholderIcon.png";
 
     @Column
+    private String location;
+    @Column
     private LocalDateTime createdTimestamp;
 
     @Column

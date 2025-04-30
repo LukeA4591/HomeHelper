@@ -25,6 +25,8 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
+    @Column
+    private String location;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)

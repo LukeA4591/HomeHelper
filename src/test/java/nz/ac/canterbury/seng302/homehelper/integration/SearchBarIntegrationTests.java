@@ -40,22 +40,22 @@ public class SearchBarIntegrationTests {
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         userRepository.save(user);
 
-        Renovation renovationOne = new Renovation("Kitchen", "Description");
+        Renovation renovationOne = new Renovation("Kitchen", "Floor");
         renovationOne.setUser(user);
         renovationRepository.save(renovationOne);
 
-        Renovation renovationTwo = new Renovation("Bedroom", "Description");
+        Renovation renovationTwo = new Renovation("Bedroom", "Ceiling");
         renovationTwo.setUser(user);
         renovationRepository.save(renovationTwo);
 
-        Renovation renovationThree = new Renovation("Bathroom", "Description");
+        Renovation renovationThree = new Renovation("Bathroom", "Tiles Floor");
         renovationThree.setUser(user);
         renovationRepository.save(renovationThree);
     }
 
     @WithMockUser(username = "1")
     @Test
-    void userHasMultipleRenovations_whenSearchExactWord_returnTheOnlyMatchedEntry() throws Exception {
+    void userHasMultipleRenovations_searchExactWordInName_returnTheOnlyMatchedEntry() throws Exception {
         mockMvc.perform(get("/myRenovations").param("search", "Kitchen"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
@@ -65,8 +65,8 @@ public class SearchBarIntegrationTests {
 
     @WithMockUser(username = "1")
     @Test
-    void userHasMultipleRenovations_whenSearchPartialWord_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "room"))
+    void userHasMultipleRenovations_searchPartialWord_returnEntriesContainingInput() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "Room"))
                 .andExpect(status().isOk())
                 // Get renovations "Bedroom" and "Bathroom"
                 .andExpect(model().attribute("renovations", hasSize(2)))
@@ -76,12 +76,38 @@ public class SearchBarIntegrationTests {
 
     @WithMockUser(username = "1")
     @Test
-    void userHasMultipleRenovations_whenSearchWordThatDoesNotExistInRenovations_returnNoEntriesAndShowErrorMessage() throws Exception {
+    void userHasMultipleRenovations_searchWordThatDoesNotExistInRenovations_returnNoEntriesAndShowErrorMessage() throws Exception {
         mockMvc.perform(get("/myRenovations").param("search", "garage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovationEmptySearchError", "No renovations match your search"));
     }
 
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_searchWordInDescription_returnEntriesContainingInput() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "Floor"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renovations[0].name", "Bathroom"))
+                .andExpect(model().attribute("renovations[1].name", "Kitchen"));
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_searchWordWithRandomCapitalization_returnEntriesContainingInputIgnoringCase() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "kItChEn"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renovations", hasSize(1)))
+                .andExpect(model().attribute("renovations[0].name", "Kitchen"));
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_searchWordWithBlankSpaceEitherSide_returnEntriesContainingInputIgnoringSpaces() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "       Kitchen     "))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renovations", hasSize(1)))
+                .andExpect(model().attribute("renovations[0].name", "Kitchen"));
+    }
 
 
 

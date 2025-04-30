@@ -19,6 +19,12 @@ public class Pagination<T> {
      */
     public static final int DEFAULT_PAGES_AROUND_CURRENT = 2;
 
+    /**
+     * The minimum number of total pages required to display jump controls in the pagination UI.
+     */
+    public static final int MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS = 10;
+
+
     private final int currentPage;
     private final int numberOfPages;
     private final boolean nextPage;
@@ -65,15 +71,6 @@ public class Pagination<T> {
     }
 
     /**
-     * Returns the total number of pages.
-     *
-     * @return the number of pages.
-     */
-    public int getNumberOfPages() {
-        return numberOfPages;
-    }
-
-    /**
      * Indicates whether there is a next page.
      *
      * @return true if there is a next page, false otherwise.
@@ -91,26 +88,6 @@ public class Pagination<T> {
         return previousPage;
     }
 
-    public String getFirstPageUrl() {
-        return urlSupplier.apply(1);
-    }
-
-    public String getLastPageUrl() {
-        return urlSupplier.apply(numberOfPages);
-    }
-
-    public String getNextPageUrl() {
-        return urlSupplier.apply(getCurrentPage() + 1);
-    }
-
-    public String getPreviousPageUrl() {
-        return urlSupplier.apply(getCurrentPage() - 1);
-    }
-
-    public boolean showJumpPageButtons() {
-        return numberOfPages > 10;
-    }
-
     /**
      * Returns the list of items on the current page.
      *
@@ -118,6 +95,51 @@ public class Pagination<T> {
      */
     public List<T> getItems() {
         return items;
+    }
+
+    /**
+     * Indicates whether the pagination UI should show jump controls.
+     *
+     * @return true if jump buttons should be displayed, false otherwise.
+     */
+    public boolean showJumpPageButtons() {
+        return numberOfPages > MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS;
+    }
+
+    /**
+     * Returns the URL for the first page.
+     *
+     * @return a URL string pointing to the first page.
+     */
+    public String getFirstPageUrl() {
+        return urlSupplier.apply(1);
+    }
+
+    /**
+     * Returns the URL for the last page.
+     *
+     * @return a URL string pointing to the last page.
+     */
+    public String getLastPageUrl() {
+        return urlSupplier.apply(numberOfPages);
+    }
+
+    /**
+     * Returns the URL for the next page relative to the current page.
+     *
+     * @return a URL string pointing to the next page.
+     */
+    public String getNextPageUrl() {
+        return urlSupplier.apply(getCurrentPage() + 1);
+    }
+
+    /**
+     * Returns the URL for the previous page relative to the current page.
+     *
+     * @return a URL string pointing to the previous page.
+     */
+    public String getPreviousPageUrl() {
+        return urlSupplier.apply(getCurrentPage() - 1);
     }
 
     /**

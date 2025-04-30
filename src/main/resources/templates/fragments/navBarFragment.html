@@ -26,6 +26,8 @@
 
         <!-- Auth Buttons -->
         <div class="d-flex align-items-center">
+            <img alt="Search Icon" class="d-inline-block align-top" height="40" th:src="@{/images/searchIcon.png}"
+                 width="40">
             <th:block th:switch="${isAuthenticated}">
                 <div th:case="false">
                     <!-- Displays when user is logged out -->

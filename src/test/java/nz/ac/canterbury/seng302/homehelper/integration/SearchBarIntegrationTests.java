@@ -1,0 +1,88 @@
+package nz.ac.canterbury.seng302.homehelper.integration;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class SearchBarIntegrationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private RenovationRepository renovationRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+
+
+    @BeforeEach
+    void setUp() {
+        renovationRepository.deleteAll();
+        userRepository.deleteAll();
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        userRepository.save(user);
+
+        Renovation renovationOne = new Renovation("Kitchen", "Description");
+        renovationOne.setUser(user);
+        renovationRepository.save(renovationOne);
+
+        Renovation renovationTwo = new Renovation("Bedroom", "Description");
+        renovationTwo.setUser(user);
+        renovationRepository.save(renovationTwo);
+
+        Renovation renovationThree = new Renovation("Bathroom", "Description");
+        renovationThree.setUser(user);
+        renovationRepository.save(renovationThree);
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_whenSearchExactWord_returnTheOnlyMatchedEntry() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "Kitchen"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renovations", hasSize(1)))
+                .andExpect(model().attribute("renovations[0].name", "Kitchen"));
+
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_whenSearchPartialWord_returnEntriesContainingInput() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "room"))
+                .andExpect(status().isOk())
+                // Get renovations "Bedroom" and "Bathroom"
+                .andExpect(model().attribute("renovations", hasSize(2)))
+                .andExpect(model().attribute("renovations[0].name", "Bathroom"))
+                .andExpect(model().attribute("renovations[1].name", "Bedroom"));
+    }
+
+    @WithMockUser(username = "1")
+    @Test
+    void userHasMultipleRenovations_whenSearchWordThatDoesNotExistInRenovations_returnNoEntriesAndShowErrorMessage() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("search", "garage"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renovationEmptySearchError", "No renovations match your search"));
+    }
+
+
+
+
+}

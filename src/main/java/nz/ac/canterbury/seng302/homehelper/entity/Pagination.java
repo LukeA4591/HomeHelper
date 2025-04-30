@@ -1,0 +1,126 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import org.springframework.data.domain.Page;
+
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * Generic pagination help class that wraps a Page object from Spring Data and provides pagination utilities for
+ * rendering the page navigation.
+ *
+ * @param <T> The type of items in the paginated page.
+ */
+public class Pagination<T> {
+    private final int currentPage;
+    private final int numberOfPages;
+    private final boolean nextPage;
+    private final boolean previousPage;
+    private final List<T> items;
+    private final Function<Integer, String> urlSupplier;
+
+    /**
+     * Constructs a Pagination object based on the provided Spring Data Page and the URL supplier function.
+     *
+     * @param page        the Page object containing pagination information and content.
+     * @param urlSupplier a function that takes a 1-based page number and returns the corresponding URL as a string.
+     */
+    public Pagination(Page<T> page, Function<Integer, String> urlSupplier) {
+        this.currentPage = page.getNumber();
+        this.numberOfPages = page.getTotalPages();
+        this.nextPage = page.hasNext();
+        this.previousPage = page.hasPrevious();
+        this.items = page.getContent();
+        this.urlSupplier = urlSupplier;
+    }
+
+    /**
+     * Returns the current page number (1-based indexing).
+     *
+     * @return the current page number.
+     */
+    public int getCurrentPage() {
+        return currentPage + 1;
+    }
+
+    /**
+     * Returns the total number of pages.
+     *
+     * @return the number of pages.
+     */
+    public int getNumberOfPages() {
+        return numberOfPages;
+    }
+
+    /**
+     * Indicates whether there is a next page.
+     *
+     * @return true if there is a next page, false otherwise.
+     */
+    public boolean hasNextPage() {
+        return nextPage;
+    }
+
+    /**
+     * Indicates whether there is a previous page.
+     *
+     * @return true if there is a previous page, false otherwise.
+     */
+    public boolean hasPreviousPage() {
+        return previousPage;
+    }
+
+    /**
+     * Returns the first page index (1-based).
+     *
+     * @return the first page number.
+     */
+    public int getFirstPage() {
+        return 1;
+    }
+
+    /**
+     * Returns the last page index (1-based).
+     *
+     * @return the last page number
+     */
+    public int getLastPage() {
+        return numberOfPages;
+    }
+
+    /**
+     * Returns the list of items on the current page.
+     *
+     * @return a list of items on the current page.
+     */
+    public List<T> getItems() {
+        return items;
+    }
+
+    /**
+     * Returns a list of PageLink objects representing visible page numbers (1-based indexing) and their URLs.
+     * Shows up to 5 pages: the current page, previous two, and next two, clamped to the valid page range.
+     *
+     * @return a list of PageLink objects where each contains the page number and the corresponding URL
+     */
+    public List<PageLink> getVisiblePageLinks() {
+        int minPage = Math.max(0, currentPage - 2);
+        int maxPage = Math.min(numberOfPages, currentPage + 2);
+
+        return IntStream.range(minPage, maxPage)
+                .mapToObj(i -> new PageLink(i + 1, urlSupplier.apply(i + 1))) // Create PageLink with 1-based index and URL
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * A record that represents a page in a paginated list, containing the page number and the corresponding URL for
+     * that page.
+     *
+     * @param pageNumber The 1-based index of the page.
+     * @param url The URL that corresponds to the page.
+     */
+    public record PageLink(int pageNumber, String url) {
+    }
+}

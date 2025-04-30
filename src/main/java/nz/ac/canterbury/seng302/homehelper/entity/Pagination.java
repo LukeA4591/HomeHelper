@@ -14,12 +14,29 @@ import java.util.stream.IntStream;
  * @param <T> The type of items in the paginated page.
  */
 public class Pagination<T> {
+    /**
+     * The number of pages to show before and after the current page in pagination.
+     */
+    public static final int DEFAULT_PAGES_AROUND_CURRENT = 2;
+
     private final int currentPage;
     private final int numberOfPages;
     private final boolean nextPage;
     private final boolean previousPage;
     private final List<T> items;
     private final Function<Integer, String> urlSupplier;
+    private final int pagesAroundCurrent;
+
+    // test use only
+    public Pagination(Page<T> page, Function<Integer, String> urlSupplier, int pagesAroundCurrent) {
+        this.currentPage = page.getNumber();
+        this.numberOfPages = page.getTotalPages();
+        this.nextPage = page.hasNext();
+        this.previousPage = page.hasPrevious();
+        this.items = page.getContent();
+        this.urlSupplier = urlSupplier;
+        this.pagesAroundCurrent = pagesAroundCurrent;
+    }
 
     /**
      * Constructs a Pagination object based on the provided Spring Data Page and the URL supplier function.
@@ -28,12 +45,7 @@ public class Pagination<T> {
      * @param urlSupplier a function that takes a 1-based page number and returns the corresponding URL as a string.
      */
     public Pagination(Page<T> page, Function<Integer, String> urlSupplier) {
-        this.currentPage = page.getNumber();
-        this.numberOfPages = page.getTotalPages();
-        this.nextPage = page.hasNext();
-        this.previousPage = page.hasPrevious();
-        this.items = page.getContent();
-        this.urlSupplier = urlSupplier;
+        this(page, urlSupplier, DEFAULT_PAGES_AROUND_CURRENT);
     }
 
     /**
@@ -106,11 +118,11 @@ public class Pagination<T> {
      * @return a list of PageLink objects where each contains the page number and the corresponding URL
      */
     public List<PageLink> getVisiblePageLinks() {
-        int minPage = Math.max(0, currentPage - 2);
-        int maxPage = Math.min(numberOfPages, currentPage + 2);
+        int minPage = Math.max(0, currentPage - pagesAroundCurrent);
+        int maxPage = Math.min(numberOfPages, currentPage + pagesAroundCurrent + 1);
 
         return IntStream.range(minPage, maxPage)
-                .mapToObj(i -> new PageLink(i + 1, urlSupplier.apply(i + 1))) // Create PageLink with 1-based index and URL
+                .mapToObj(i -> new PageLink(i + 1, urlSupplier.apply(i + 1))) // create PageLink with 1-based index and URL
                 .collect(Collectors.toList());
     }
 

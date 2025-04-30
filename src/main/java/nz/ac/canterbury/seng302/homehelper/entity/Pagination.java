@@ -91,22 +91,24 @@ public class Pagination<T> {
         return previousPage;
     }
 
-    /**
-     * Returns the first page index (1-based).
-     *
-     * @return the first page number.
-     */
-    public int getFirstPage() {
-        return 1;
+    public String getFirstPageUrl() {
+        return urlSupplier.apply(1);
     }
 
-    /**
-     * Returns the last page index (1-based).
-     *
-     * @return the last page number
-     */
-    public int getLastPage() {
-        return numberOfPages;
+    public String getLastPageUrl() {
+        return urlSupplier.apply(numberOfPages);
+    }
+
+    public String getNextPageUrl() {
+        return urlSupplier.apply(getCurrentPage() + 1);
+    }
+
+    public String getPreviousPageUrl() {
+        return urlSupplier.apply(getCurrentPage() - 1);
+    }
+
+    public boolean showJumpPageButtons() {
+        return numberOfPages > 10;
     }
 
     /**

@@ -1,6 +1,21 @@
 <div th:fragment="paginationbar(pagination)">
     <nav>
         <ul class="pagination-container">
+            <!-- First page -->
+            <li class="pagination-item pagination-button"
+                th:if="${pagination.showJumpPageButtons()}"
+                th:classappend="${pagination.hasPreviousPage()} ? '' : 'disabled'">
+                <a class="page-link"
+                   th:href="@{${pagination.getFirstPageUrl()}}">« First</a>
+            </li>
+
+            <!-- Previous page -->
+            <li class="pagination-item pagination-button"
+                th:classappend="${pagination.hasPreviousPage()} ? '' : 'disabled'">
+                <a class="page-link"
+                   th:href="@{${pagination.getPreviousPageUrl()}}">Prev</a>
+            </li>
+
             <!-- Page numbers -->
             <li class="pagination-item pagination-number"
                 th:each="pageLink : ${pagination.getVisiblePageLinks()}"
@@ -8,6 +23,21 @@
                 <a class="page-link"
                    th:href="@{${pageLink.url}}"
                    th:text="${pageLink.pageNumber}"></a>
+            </li>
+
+            <!-- Next page -->
+            <li class="pagination-item pagination-button"
+                th:classappend="${pagination.hasNextPage()} ? '' : 'disabled'">
+                <a class="page-link"
+                   th:href="@{${pagination.getNextPageUrl()}}">Next</a>
+            </li>
+
+            <!-- Last Page -->
+            <li class="pagination-item pagination-button"
+                th:if="${pagination.showJumpPageButtons()}"
+                th:classappend="${pagination.hasNextPage()} ? '' : 'disabled'">
+                <a class="page-link"
+                   th:href="@{${pagination.getLastPageUrl()}}">Last »</a>
             </li>
         </ul>
     </nav>

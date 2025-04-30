@@ -3,27 +3,27 @@
     <div class="row pt-2">
         <div class="col">
             <!--<label class="form-label" for="streetAddress">Street Address</label>-->
-            <input type="text"  class="form-control"  id="streetAddress" placeholder="Address">
+            <input type="text"  class="form-control"  id="streetAddress" name="streetAddress" th:value="${streetAddress}" placeholder="Address">
         </div>
     </div>
      <div class="row pt-4">
          <div class="col-md-6">
              <!--<label class="form-label" for="suburb">Suburb</label>-->
-            <input type="text"   class="form-control"  id="suburb" placeholder="Suburb">
+            <input type="text"   class="form-control"  id="suburb" name="suburb" th:value="${suburb}" placeholder="Suburb">
         </div>
         <div class="col-md-6">
             <!-- <label class="form-label" for="city">City</label>-->
-             <input type="text"   class="form-control"  id="city" placeholder="City">
+             <input type="text"   class="form-control"  id="city" name="city" th:value="${city}" placeholder="City">
          </div>
      </div>
      <div class="row pt-4">
          <div class="col-md-6">
              <!-- <label class="form-label" for="postcode">Postcode</label> -->
-             <input type="text"   class="form-control"  id="postcode" placeholder="Postal Code">
+             <input type="text"   class="form-control"  id="postcode" name="postcode" th:value="${postcode}" placeholder="Postal Code">
          </div>
          <div class="col-md-6">
              <!--<label class="form-label" for="country">Country</label> -->
-            <input type="text"   class="form-control"  id="country" placeholder="Country">
+            <input type="text"   class="form-control"  id="country" name="country" th:value="${country}" placeholder="Country">
         </div>
     </div>
 </div>

@@ -1,0 +1,14 @@
+<div th:fragment="paginationbar(pagination)">
+    <nav>
+        <ul class="pagination-container">
+            <!-- Page numbers -->
+            <li class="pagination-item pagination-number"
+                th:each="pageLink : ${pagination.getVisiblePageLinks()}"
+                th:classappend="${pageLink.pageNumber == pagination.currentPage} ? 'pagination-current'">>
+                <a class="page-link"
+                   th:href="@{pageLink.url}"
+                   th:text="${pageLink.pageNumber}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>

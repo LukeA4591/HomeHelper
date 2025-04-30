@@ -240,7 +240,10 @@ public class UserService {
 
         updateUserPassword(user, passwordUpdate.getNewPassword(), passwordUpdate.getRetypedNewPassword());
     }
-
+    public void setUserLocation(User user, String location) {
+        user.setLocation(location);
+        saveUser(user);
+    }
     /**
      * Updates the user's password after validating its strength and ensuring it matches the confirmation.
      *

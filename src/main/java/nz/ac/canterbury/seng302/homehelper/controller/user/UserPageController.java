@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
@@ -52,6 +53,7 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
+        model.addAttribute("streetAddress", authUser.getLocation());
         return "pages/user/editUserPage";
     }
 
@@ -65,6 +67,7 @@ public class UserPageController {
      */
     @PostMapping("/userPage")
     public String submitEditUserForm(@ModelAttribute("editedUser") User user,
+                                     @RequestParam(name = "streetAddress") String streetAddress,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -73,6 +76,7 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
+        userService.setUserLocation(authUser,streetAddress);
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {

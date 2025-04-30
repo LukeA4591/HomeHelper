@@ -294,4 +294,8 @@ public class User {
     public void setActivated(boolean activated) {
         this.activated = activated;
     }
+
+    public void setLocation(String location) {this.location = location;};
+
+    public String getLocation(){return location;}
 }

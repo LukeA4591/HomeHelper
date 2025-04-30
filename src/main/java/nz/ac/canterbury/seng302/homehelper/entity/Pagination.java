@@ -27,7 +27,14 @@ public class Pagination<T> {
     private final Function<Integer, String> urlSupplier;
     private final int pagesAroundCurrent;
 
-    // test use only
+    /**
+     * Constructs a Pagination object based on the provided Spring Data Page, the URL supplier function, and the pages
+     * around current page value.
+     *
+     * @param page               the Page object containing pagination information and content.
+     * @param urlSupplier        a function that takes a 1-based page number and returns the corresponding URL as a string.
+     * @param pagesAroundCurrent the amount of pages to show around the current page number.
+     */
     public Pagination(Page<T> page, Function<Integer, String> urlSupplier, int pagesAroundCurrent) {
         this.currentPage = page.getNumber();
         this.numberOfPages = page.getTotalPages();
@@ -131,7 +138,7 @@ public class Pagination<T> {
      * that page.
      *
      * @param pageNumber The 1-based index of the page.
-     * @param url The URL that corresponds to the page.
+     * @param url        The URL that corresponds to the page.
      */
     public record PageLink(int pageNumber, String url) {
     }

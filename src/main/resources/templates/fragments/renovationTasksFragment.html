@@ -1,8 +1,8 @@
-<th:block th:fragment="tasksContainer(renovation, tasks, page, numberOfPages)">
-    <div th:if="${tasks.empty}">
+<th:block th:fragment="tasksContainer(renovation, pagination)">
+    <div th:if="${pagination.items.empty}">
         <p style="font-size: 20px">No tasks have been made yet.</p>
     </div>
-    <div class="task-card" th:each="task : ${tasks}">
+    <div class="task-card" th:each="task : ${pagination.items}">
         <div class="task-content">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
@@ -37,11 +37,14 @@
             </a>
         </div>
     </div>
-    <div class="mt-4" th:if="${numberOfPages > 0}" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},
-                                                                                                                   page=${page},
-                                                                                                                   numberOfPages=${numberOfPages},
-                                                                                                                   hasNextPage=${(page) < numberOfPages},
-                                                                                                                   hasPreviousPage=${page > 1}
-                                                                                                      )}">
-    </div>
+    <!-- task/refactor-tasks-pagination start -->
+<!--    <div class="mt-4" th:if="${numberOfPages > 0}" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},-->
+<!--                                                                                                                   page=${page},-->
+<!--                                                                                                                   numberOfPages=${numberOfPages},-->
+<!--                                                                                                                   hasNextPage=${(page) < numberOfPages},-->
+<!--                                                                                                                   hasPreviousPage=${page > 1}-->
+<!--                                                                                                      )}">-->
+<!--    </div>-->
+    <div class="mt-4" th:insert="~{fragments/newPaginationFragment.html :: paginationbar(pagination=${pagination})}"></div>
+    <!-- task/refactor-tasks-pagination end -->
 </th:block>

@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -182,14 +179,18 @@ public class RenovationController {
         int zeroBasedPage = Math.max(0, page - 1);
         Pageable pageable = PageRequest.of(zeroBasedPage, size);
         Page<Task> tasks = renovationService.getTaskList(id, pageable);
-        if (tasks.getTotalPages() < page) {
-            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
-            model.addAttribute("page", tasks.getTotalPages());
-            pageable = PageRequest.of(zeroBasedTotalPage, size);
-            tasks = renovationService.getTaskList(id, pageable);
-        } else {
-            model.addAttribute("page", page);
-        }
+        /* task/refactor-tasks-pagination start */
+        Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
+        model.addAttribute("pagination", pagination);
+//        if (tasks.getTotalPages() < page) {
+//            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
+//            model.addAttribute("page", tasks.getTotalPages());
+//            pageable = PageRequest.of(zeroBasedTotalPage, size);
+//            tasks = renovationService.getTaskList(id, pageable);
+//        } else {
+//            model.addAttribute("page", page);
+//        }
+        /* task/refactor-tasks-pagination end */
 
         if (gotoPage != null) {
             try {
@@ -206,8 +207,6 @@ public class RenovationController {
             }
         }
 
-        model.addAttribute("tasks", tasks);
-        model.addAttribute("numberOfPages", tasks.getTotalPages());
         model.addAttribute("renovation", renovation);
         return "fragments/renovationTasksFragment :: tasksContainer";
     }

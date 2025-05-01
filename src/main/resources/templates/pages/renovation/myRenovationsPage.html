@@ -15,6 +15,13 @@
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation Record</a>
     </div>
 
+    <form th:action="@{/myRenovations/search}" method="get" class="d-flex mb-4">
+        <input type="text" name="search" class="form-control me-2" placeholder="Search by name or description..." th:value="${search}"/>
+        <button type="submit" class="button button-secondary">
+            Search
+        </button>
+    </form>
+
     <div class="d-flex flex-column gap-2 mt-3">
         <div th:if="${renovations.empty}">
             <p style="font-size: 20px;">No renovations have been made yet.</p>

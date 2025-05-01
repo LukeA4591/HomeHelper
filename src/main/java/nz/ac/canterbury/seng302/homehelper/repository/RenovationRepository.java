@@ -29,11 +29,15 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      * Finds renovations whose names contain the given string (case-insensitive) .
      *
      * @param search The partial keywords to search for.
+     *
      * @return A list of renovations that match the search criteria.
      */
-    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
-            "OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))")
-    List<Renovation> findBySearchKeywordsIgnoreCase(String search);
+    @Query("""
+        SELECT r FROM Renovation r WHERE r.user = :user AND (
+        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
+        )""")
+    List<Renovation> findBySearchKeywordsIgnoreCase(String search, User user);
 
     /**
      * Finds a renovation by its id

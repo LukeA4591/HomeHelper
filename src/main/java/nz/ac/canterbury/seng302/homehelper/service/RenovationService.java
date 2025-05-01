@@ -81,8 +81,8 @@ public class RenovationService {
      * @param search the string that the user is searching for
      * @return list renovation that has the string the user is searching for in its name or description
      */
-    public List<Renovation> getRenovationsBySearch(String search) {
-        return renovationRepository.findBySearchKeywordsIgnoreCase(search);
+    public List<Renovation> getRenovationsBySearch(String search, User user) {
+        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user);
     }
 
     /**

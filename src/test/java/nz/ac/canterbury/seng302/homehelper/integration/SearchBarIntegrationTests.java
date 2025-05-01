@@ -12,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,6 +37,7 @@ public class SearchBarIntegrationTests {
         renovationRepository.deleteAll();
         userRepository.deleteAll();
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        user.setId(1L);
         userRepository.save(user);
 
         Renovation renovationOne = new Renovation("Kitchen", "Floor");
@@ -56,17 +56,16 @@ public class SearchBarIntegrationTests {
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchExactWordInName_returnTheOnlyMatchedEntry() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "Kitchen"))
+        mockMvc.perform(get("/myRenovations/search").param("name", "Kitchen"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations[0].name", "Kitchen"));
-
     }
 
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchPartialWord_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "Room"))
+        mockMvc.perform(get("/myRenovations/search").param("search", "room"))
                 .andExpect(status().isOk())
                 // Get renovations "Bedroom" and "Bathroom"
                 .andExpect(model().attribute("renovations", hasSize(2)))
@@ -77,7 +76,7 @@ public class SearchBarIntegrationTests {
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchWordThatDoesNotExistInRenovations_returnNoEntriesAndShowErrorMessage() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "garage"))
+        mockMvc.perform(get("/myRenovations/search").param("search", "garage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovationEmptySearchError", "No renovations match your search"));
     }
@@ -85,16 +84,17 @@ public class SearchBarIntegrationTests {
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchWordInDescription_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "Floor"))
+        mockMvc.perform(get("/myRenovations/search").param("search", "Floor"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("renovations[0].name", "Bathroom"))
-                .andExpect(model().attribute("renovations[1].name", "Kitchen"));
+                .andExpect(model().attribute("renovations[1].name", "Kitchen"))
+                .andExpect(model().attribute("renovations[0].name", "Bathroom"));
+
     }
 
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchWordWithRandomCapitalization_returnEntriesContainingInputIgnoringCase() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "kItChEn"))
+        mockMvc.perform(get("/myRenovations/search").param("search", "kItChEn"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations[0].name", "Kitchen"));
@@ -103,7 +103,7 @@ public class SearchBarIntegrationTests {
     @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchWordWithBlankSpaceEitherSide_returnEntriesContainingInputIgnoringSpaces() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "       Kitchen     "))
+        mockMvc.perform(get("/myRenovations/search").param("search", "       Kitchen     "))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations[0].name", "Kitchen"));

@@ -41,7 +41,6 @@ public class DataInitializer implements CommandLineRunner {
 
         User user = createDefaultUser();
         user = userRepository.save(user);
-        System.out.println("Created new user: " + user);
         createKitchenRenovation(user);
         createBathroomRenovation(user);
     }

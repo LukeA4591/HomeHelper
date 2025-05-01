@@ -11,6 +11,7 @@
 
             <!-- Previous page -->
             <li class="pagination-item pagination-button"
+                th:if="${pagination.hasPages()}"
                 th:classappend="${pagination.hasPreviousPage()} ? '' : 'disabled'">
                 <a class="page-link"
                    th:href="@{${pagination.getPreviousPageUrl()}}">Prev</a>
@@ -27,6 +28,7 @@
 
             <!-- Next page -->
             <li class="pagination-item pagination-button"
+                th:if="${pagination.hasPages()}"
                 th:classappend="${pagination.hasNextPage()} ? '' : 'disabled'">
                 <a class="page-link"
                    th:href="@{${pagination.getNextPageUrl()}}">Next</a>

@@ -84,6 +84,15 @@ public class Pagination<T> {
     }
 
     /**
+     * Returns whether there are multiple pages.
+     *
+     * @return true if there are pages, false otherwise.
+     */
+    public boolean hasPages() {
+        return numberOfPages > 0;
+    }
+
+    /**
      * Indicates whether there is a next page.
      *
      * @return true if there is a next page, false otherwise.

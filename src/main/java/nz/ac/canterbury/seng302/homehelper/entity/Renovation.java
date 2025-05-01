@@ -185,6 +185,14 @@ public class Renovation {
         return tags;
     }
 
+    public void addTag(Tag tag) {
+        if (!tags.contains(tag)) {
+            tags.add(tag);
+            tag.setRenovation(this);
+        }
+    }
+
+
     @Override
     public String toString() {
         return "Renovation{" +

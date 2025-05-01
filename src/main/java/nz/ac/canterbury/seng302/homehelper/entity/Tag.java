@@ -23,9 +23,9 @@ public class Tag {
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
         // TODO: implement renovation.addTag
-//        if (renovation != null && !renovation.getTags().contains(this)) {
-//            renovation.addTag(this);
-//        }
+        if (renovation != null && !renovation.getTags().contains(this)) {
+            renovation.addTag(this);
+        }
     }
 
     public Renovation getRenovation() { return renovation; }

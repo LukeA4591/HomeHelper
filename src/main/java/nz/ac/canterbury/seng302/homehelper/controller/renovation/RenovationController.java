@@ -143,7 +143,21 @@ public class RenovationController {
             }
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
-            model.addAttribute("page", page);
+
+            if (page <= 0) {
+                return "redirect:/myRenovations/" + id;
+            }
+
+            Pageable pageable = PageRequest.of(page - 1, 3); // todo - change this to constant
+            Page<Task> tasks = renovationService.getTaskList(id, pageable);
+            // if the page doesn't exist and is not the first page, clamp the page number and redirect them
+            if (tasks.isEmpty() && page != 1) {
+                int clampedPage = Math.clamp(page, 0, tasks.getTotalPages());
+                return "redirect:/myRenovations/" + id + "?page=" + clampedPage;
+            }
+
+            Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
+            model.addAttribute("pagination", pagination);
             return "pages/renovation/individualRenovationPage";
         }
         return "redirect:/login";

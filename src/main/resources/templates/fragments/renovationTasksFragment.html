@@ -1,4 +1,4 @@
-<th:block th:fragment="tasksContainer(renovation, pagination)">
+<div class="tasks-container" th:fragment="tasksContainer(renovation, pagination)">
     <div th:if="${pagination.items.empty}">
         <p style="font-size: 20px">No tasks have been made yet.</p>
     </div>
@@ -38,4 +38,4 @@
         </div>
     </div>
     <div class="mt-4" th:insert="~{fragments/paginationFragment.html :: paginationbar(pagination=${pagination})}"></div>
-</th:block>
+</div>

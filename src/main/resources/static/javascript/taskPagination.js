@@ -1,9 +1,9 @@
 let tasksContainer;
 
-document.addEventListener("DOMContentLoaded", function () {
-    tasksContainer = document.getElementById("tasks-container")
-    requestTasks();
-});
+// document.addEventListener("DOMContentLoaded", function () {
+//     tasksContainer = document.getElementById("tasks-container")
+//     requestTasks();
+// });
 
 const submitPageForm = () => {
     const pageInput = document.getElementById("pageInput");

@@ -10,13 +10,24 @@ public class Tag {
     private String tag;
 
     @Id
-    private long renovationId;
+    @ManyToOne
+    @JoinColumn(name = "Renovation", nullable = false)
+    private Renovation renovation;
 
+    public Tag() {}
 
     public String getTag() { return tag; }
     public void setTag(String tag) { this.tag = tag; }
 
-    public long getRenovationId() { return renovationId; }
-    public void setRenovationId(long renovationId) { this.renovationId = renovationId; }
+
+    public void setRenovation(Renovation renovation) {
+        this.renovation = renovation;
+        // TODO: implement renovation.addTag
+//        if (renovation != null && !renovation.getTags().contains(this)) {
+//            renovation.addTag(this);
+//        }
+    }
+
+    public Renovation getRenovation() { return renovation; }
 
 }

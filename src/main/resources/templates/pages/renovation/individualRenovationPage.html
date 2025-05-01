@@ -30,8 +30,14 @@
                 <h1 th:text="${renovation.name}"></h1>
                 <p class="renovation-description" th:text="${renovation.description}"></p>
                 <div class="renovation-rooms">
+                    Rooms:
                     <span class="room-badge" th:each="room : ${renovation.rooms}"><span
                             th:text="${room.name}">Room Name</span></span>
+                </div>
+                <div class="renovation-rooms">
+                    Tags:
+                    <span class="room-badge" th:each="tag : ${renovation.tags}"><span
+                            th:text="${tag.tag}">Tag</span></span>
                 </div>
             </div>
         </div>

@@ -155,6 +155,7 @@ public class RenovationController {
             model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
             model.addAttribute("page", page);
             model.addAttribute("tasks", renovation.getTasks());
+            model.addAttribute("tags", renovation.getTags());
             return "pages/renovation/individualRenovationPage";
         }
         return "redirect:/login";

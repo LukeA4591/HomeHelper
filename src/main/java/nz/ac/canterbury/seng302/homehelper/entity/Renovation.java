@@ -26,6 +26,9 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Tag> tags = new ArrayList<>();
+
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -176,6 +179,10 @@ public class Renovation {
         if (user != null && !user.getRenovations().contains(this)) {
             user.addRenovation(this);
         }
+    }
+
+    public List<Tag> getTags() {
+        return tags;
     }
 
     @Override

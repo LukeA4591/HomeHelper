@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.PaginationUtil;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -133,48 +136,32 @@ public class RenovationController {
     public String getRenovation(@PathVariable(name = "id") long id,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                Model model, HttpServletRequest request) {
+                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
-        Principal userPrincipal = request.getUserPrincipal();
-        if (userPrincipal != null) {
-            long userId = Long.parseLong(userPrincipal.getName());
-            User user = userService.findUserById(userId);
-            List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
-            if (renovations.isEmpty()) {
-                return "redirect:/notFound";
-            }
-            Renovation renovation = renovations.get(0);
-            model.addAttribute("renovation", renovation);
-
-            int pageIndex = Math.max(0, page - 1);
-            Pageable pageable = PageRequest.of(pageIndex, 3); // todo - change this to constant
-            Page<Task> tasks = renovationService.getTaskList(id, pageable);
-            if (gotoPage != null) {
-                try {
-                    int goToPageInt = Integer.parseInt(gotoPage);
-                    if (goToPageInt > 0 && goToPageInt <= tasks.getTotalPages()) {
-                        return "redirect:/myRenovations/" + id + "?page=" + goToPageInt;
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-                model.addAttribute("pageError", "The page number is outside the range of available pages.");
-                model.addAttribute("gotoPage", gotoPage);
-            }
-            if (page <= 0) {
-                return "redirect:/myRenovations/" + id;
-            }
-
-            // if the page doesn't exist and is not the first page, clamp the page number and redirect them
-            if (tasks.isEmpty() && page != 1) {
-                int clampedPage = Math.clamp(page, 0, tasks.getTotalPages());
-                return "redirect:/myRenovations/" + id + "?page=" + clampedPage;
-            }
-
-            Pagination<Task> pagination = new Pagination<>(tasks, "/myRenovations/" + id);
-            model.addAttribute("pagination", pagination);
-            return "pages/renovation/individualRenovationPage";
+        User user;
+        try {
+            user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        } catch (RuntimeException e) {
+            return "redirect:/login";
         }
-        return "redirect:/login";
+
+        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+        if (renovations.isEmpty()) {
+            return "redirect:/notFound";
+        }
+        Renovation renovation = renovations.getFirst();
+        model.addAttribute("renovation", renovation);
+
+        String redirect = PaginationUtil.handlePagination(page,
+                gotoPage,
+                "/myRenovations/" + id,
+                (pageable) -> renovationService.getTaskList(renovation.getId(), pageable),
+                model,
+                redirectAttributes);
+        if (redirect != null) {
+            return redirect;
+        }
+        return "pages/renovation/individualRenovationPage";
     }
 
     /**

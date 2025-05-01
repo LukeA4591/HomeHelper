@@ -30,6 +30,7 @@ public class Pagination<T> {
     private final boolean nextPage;
     private final boolean previousPage;
     private final List<T> items;
+    private final String baseUrl;
     private final Function<Integer, String> urlSupplier;
     private final int pagesAroundCurrent;
 
@@ -38,16 +39,18 @@ public class Pagination<T> {
      * around current page value.
      *
      * @param page               the Page object containing pagination information and content.
-     * @param urlSupplier        a function that takes a 1-based page number and returns the corresponding URL as a string.
+     * @param baseUrl            the base URL which will have the page param appended.
      * @param pagesAroundCurrent the amount of pages to show around the current page number.
      */
-    public Pagination(Page<T> page, Function<Integer, String> urlSupplier, int pagesAroundCurrent) {
+    public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent) {
         this.currentPage = page.getNumber();
         this.numberOfPages = page.getTotalPages();
         this.nextPage = page.hasNext();
         this.previousPage = page.hasPrevious();
         this.items = page.getContent();
-        this.urlSupplier = urlSupplier;
+        this.baseUrl = baseUrl;
+        // may need to change this depending on if we need extra params to be considered
+        this.urlSupplier = pageNum -> baseUrl + "?page=" + pageNum;
         this.pagesAroundCurrent = pagesAroundCurrent;
     }
 
@@ -55,10 +58,11 @@ public class Pagination<T> {
      * Constructs a Pagination object based on the provided Spring Data Page and the URL supplier function.
      *
      * @param page        the Page object containing pagination information and content.
-     * @param urlSupplier a function that takes a 1-based page number and returns the corresponding URL as a string.
+     * @param baseUrl the base URL which will have the page param appended.
      */
-    public Pagination(Page<T> page, Function<Integer, String> urlSupplier) {
-        this(page, urlSupplier, DEFAULT_PAGES_AROUND_CURRENT);
+    public Pagination(Page<T> page, String baseUrl) {
+        //
+        this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
     }
 
     /**
@@ -104,6 +108,15 @@ public class Pagination<T> {
      */
     public List<T> getItems() {
         return items;
+    }
+
+    /**
+     * Returns the page URL of the page.
+     *
+     * @return the base URL.
+     */
+    public String getBaseUrl() {
+        return baseUrl;
     }
 
     /**

@@ -132,7 +132,9 @@ public class RenovationController {
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
+                                @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                 Model model, HttpServletRequest request) {
+        logger.info("GET /myRenovations/" + id + " - page {}", page);
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             long userId = Long.parseLong(userPrincipal.getName());
@@ -144,19 +146,31 @@ public class RenovationController {
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
 
+            int pageIndex = Math.max(0, page - 1);
+            Pageable pageable = PageRequest.of(pageIndex, 3); // todo - change this to constant
+            Page<Task> tasks = renovationService.getTaskList(id, pageable);
+            if (gotoPage != null) {
+                try {
+                    int goToPageInt = Integer.parseInt(gotoPage);
+                    if (goToPageInt > 0 && goToPageInt <= tasks.getTotalPages()) {
+                        return "redirect:/myRenovations/" + id + "?page=" + goToPageInt;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+                model.addAttribute("pageError", "The page number is outside the range of available pages.");
+                model.addAttribute("gotoPage", gotoPage);
+            }
             if (page <= 0) {
                 return "redirect:/myRenovations/" + id;
             }
 
-            Pageable pageable = PageRequest.of(page - 1, 3); // todo - change this to constant
-            Page<Task> tasks = renovationService.getTaskList(id, pageable);
             // if the page doesn't exist and is not the first page, clamp the page number and redirect them
             if (tasks.isEmpty() && page != 1) {
                 int clampedPage = Math.clamp(page, 0, tasks.getTotalPages());
                 return "redirect:/myRenovations/" + id + "?page=" + clampedPage;
             }
 
-            Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
+            Pagination<Task> pagination = new Pagination<>(tasks, "/myRenovations/" + id);
             model.addAttribute("pagination", pagination);
             return "pages/renovation/individualRenovationPage";
         }

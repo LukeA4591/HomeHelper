@@ -41,13 +41,19 @@
             </li>
         </ul>
         <form class="d-flex justify-content-center mt-2 gap-2" id="pageForm"
+              method="get"
+              th:action="@{${pagination.getBaseUrl()}}"
               th:if="${pagination.showJumpPageButtons()}">
-            <input class="form-control" id="pageInput" placeholder="Page #"
-                   required style="width: 80px;"
-                   th:value="${page}" type="text">
+            <input type="hidden" name="page" th:value="${pagination.getCurrentPage()}">
+            <input class="form-control" name="gotoPage" placeholder="Page #"
+                   style="width: 80px;"
+                   th:value="${gotoPage}" type="text">
             <span class="align-self-center">of <span th:text="${pagination.getNumberOfPages()}"></span></span>
-            <button class="button button-primary btn-sm" onclick="submitPageForm()" type="button">Go</button>
+            <button class="button button-primary btn-sm">Go</button>
         </form>
+        <div class="d-flex justify-content-center">
+            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${pageError})}"/>
+        </div>
 
     </nav>
 </div>

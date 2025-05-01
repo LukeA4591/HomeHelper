@@ -34,16 +34,19 @@
                     <span class="room-badge" th:each="room : ${renovation.rooms}"><span
                             th:text="${room.name}">Room Name</span></span>
                 </div>
+                <!-- Temporary tag display-->
                 <div class="renovation-rooms">
                     Tags:
                     <span class="room-badge" th:each="tag : ${renovation.tags}"><span
                             th:text="${tag.tag}">Tag</span></span>
 
-                    <form th:action="@{/myRenovations/{id}(id=${renovation.id})}" method="post">
+                    <form th:action="@{/myRenovations/{id}(id=${renovation.id})}" method="post"
+                          th:classappend="${numberOfTags > 4} ? '' : 'disabled'">
                         <input autocomplete="off" placeholder="Enter New Tag" th:value="${tagName}" name="tagName" type="text">
                         <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add</button>
                     </form>
                 </div>
+                <!-- --- -->
             </div>
         </div>
     </div>

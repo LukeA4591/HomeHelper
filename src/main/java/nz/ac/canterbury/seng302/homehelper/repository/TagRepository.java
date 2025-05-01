@@ -8,6 +8,9 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Tag Repository accessor; extends CrudRepository
+ */
 public interface TagRepository extends CrudRepository<Tag, TagKey> {
 
     /**
@@ -15,7 +18,15 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      * @param id        ID of renovation
      * @return          List of matching tags
      */
-    @Query("SELECT t FROM Task t WHERE t.renovation = :id")
+    @Query("SELECT t FROM Tag t WHERE t.renovation = :id")
     List<Tag> findByRenovation(long id);
+
+    /**
+     * Find renovations that match the supplied tag text
+     * @param tag       Tag text string
+     * @return          List of matching renovations
+     */
+    @Query("SELECT t FROM Tag t WHERE t.tag = :tag")
+    List<Tag> findbyTag(String tag);
 
 }

@@ -159,6 +159,7 @@ public class RenovationController {
             model.addAttribute("page", page);
             model.addAttribute("tasks", renovation.getTasks());
             model.addAttribute("tags", renovation.getTags());
+            model.addAttribute("numberOfTags", renovation.getTags().size());
             return "pages/renovation/individualRenovationPage";
         }
         return "redirect:/login";
@@ -594,7 +595,7 @@ public class RenovationController {
                         "Renovation with the provided ID was not found"));
         Tag newTag = new Tag(tagName, renovation);
         tagRepository.save(newTag);
-        logger.info("Added tag: " + newTag.getTag());
+        logger.info("Added tag '" + newTag.getTag() + "' to renovation " + newTag.getRenovation().getId());
         // TODO: error handling
         return "redirect:/myRenovations/" + id;
     }

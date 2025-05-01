@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
+ * Composite key class for Tag table
  * For reference: https://www.baeldung.com/jpa-composite-primary-keys
  */
 public class TagKey implements Serializable {
@@ -28,12 +29,30 @@ public class TagKey implements Serializable {
         this.renovation = renovation;
     }
 
+    //Getters and Setters:
+
     /**
-     * Getters and Setters
+     * Get tag text
+     * @return      Tag text string
      */
     public String getTag() { return tag; }
+
+    /**
+     * Set tag text
+     * @param tag   Tag text string
+     */
     public void setTag(String tag) { this.tag = tag; }
+
+    /**
+     * Get renovation associated with tag
+     * @return      Renovation object
+     */
     public Renovation getRenovation() { return renovation; }
+
+    /**
+     * Set renovation associated with tag
+     * @param renovation    Renovation object
+     */
     public void setRenovation(Renovation renovation) { this.renovation = renovation; }
 
     // Below: ChatGPT

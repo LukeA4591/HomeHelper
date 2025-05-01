@@ -6,18 +6,39 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
+/**
+ * Service class for Tags; currently unused(?) but keeping for future proofing
+ */
 @Service
 public class TagService {
 
     public final TagRepository tagRepository;
 
+    /**
+     * Constructor; requires a TagRepository
+     * @param tagRepository     Tag Repository accessor
+     */
     @Autowired
     public TagService(TagRepository tagRepository) {
         this.tagRepository = tagRepository;
     }
 
+    /**
+     * Find tags that match the supplied renovation ID
+     * @param id        ID of renovation
+     * @return          List of matching tags
+     */
     public List<Tag> getByRenovationID (long id) {
         return tagRepository.findByRenovation(id);
+    }
+
+    /**
+     * Find renovations that match the supplied tag text
+     * @param tag       Tag text string
+     * @return          List of matching renovations
+     */
+    public List<Tag> getByTag (String tag) {
+        return tagRepository.findbyTag(tag);
     }
 
 }

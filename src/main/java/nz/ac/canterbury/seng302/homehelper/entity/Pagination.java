@@ -22,7 +22,7 @@ public class Pagination<T> {
     /**
      * The minimum number of total pages required to display jump controls in the pagination UI.
      */
-    public static final int MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS = 10;
+    public static final int MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS = 11;
 
 
     private final int currentPage;
@@ -71,6 +71,15 @@ public class Pagination<T> {
     }
 
     /**
+     * Returns the total number of pages.
+     *
+     * @return the number of pages.
+     */
+    public int getNumberOfPages() {
+        return numberOfPages;
+    }
+
+    /**
      * Indicates whether there is a next page.
      *
      * @return true if there is a next page, false otherwise.
@@ -103,7 +112,7 @@ public class Pagination<T> {
      * @return true if jump buttons should be displayed, false otherwise.
      */
     public boolean showJumpPageButtons() {
-        return numberOfPages > MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS;
+        return numberOfPages >= MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS;
     }
 
     /**

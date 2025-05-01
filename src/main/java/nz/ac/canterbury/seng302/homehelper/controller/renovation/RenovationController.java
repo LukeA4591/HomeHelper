@@ -179,35 +179,27 @@ public class RenovationController {
         int zeroBasedPage = Math.max(0, page - 1);
         Pageable pageable = PageRequest.of(zeroBasedPage, size);
         Page<Task> tasks = renovationService.getTaskList(id, pageable);
-        /* task/refactor-tasks-pagination start */
-        Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
-        model.addAttribute("pagination", pagination);
-//        if (tasks.getTotalPages() < page) {
-//            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
-//            model.addAttribute("page", tasks.getTotalPages());
-//            pageable = PageRequest.of(zeroBasedTotalPage, size);
-//            tasks = renovationService.getTaskList(id, pageable);
-//        } else {
-//            model.addAttribute("page", page);
-//        }
-        /* task/refactor-tasks-pagination end */
 
         if (gotoPage != null) {
             try {
                 int newPageNumber = Integer.parseInt(gotoPage);
                 if (newPageNumber < 1 || newPageNumber > tasks.getTotalPages()) {
                     model.addAttribute("pageError", "The page number is outside the range of available pages.");
-                } else {
-                    pageable = PageRequest.of(newPageNumber - 1, size);
-                    tasks = renovationService.getTaskList(id, pageable);
-                    model.addAttribute("page", newPageNumber);
                 }
             } catch (NumberFormatException e) {
                 model.addAttribute("pageError", "The page number is outside the range of available pages.");
             }
         }
 
+        if (tasks.getTotalPages() < page) {
+            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
+            pageable = PageRequest.of(zeroBasedTotalPage, size);
+            tasks = renovationService.getTaskList(id, pageable);
+        }
+
+        Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
         model.addAttribute("renovation", renovation);
+        model.addAttribute("pagination", pagination);
         return "fragments/renovationTasksFragment :: tasksContainer";
     }
 

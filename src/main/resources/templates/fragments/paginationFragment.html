@@ -40,5 +40,14 @@
                    th:href="@{${pagination.getLastPageUrl()}}">Last »</a>
             </li>
         </ul>
+        <form class="d-flex justify-content-center mt-2 gap-2" id="pageForm"
+              th:if="${pagination.showJumpPageButtons()}">
+            <input class="form-control" id="pageInput" placeholder="Page #"
+                   required style="width: 80px;"
+                   th:value="${page}" type="text">
+            <span class="align-self-center">of <span th:text="${pagination.getNumberOfPages()}"></span></span>
+            <button class="button button-primary btn-sm" onclick="submitPageForm()" type="button">Go</button>
+        </form>
+
     </nav>
 </div>

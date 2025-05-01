@@ -20,15 +20,15 @@ public class PaginationTest {
     @Mock
     private Page<String> mockPage;
 
-    private final String urlPrefix = "/items?page=";
-    private final Function<Integer, String> urlSupplier = page -> urlPrefix + page;
+    private final String baseUrl = "/items";
+    private final String urlPrefix = baseUrl + "?page=";
 
     @Test
     void testGetVisiblePageLinks_WhenOnFirstPage_ThenPagesClampedToStart() {
         when(mockPage.getNumber()).thenReturn(0); // first page (0-based)
         when(mockPage.getTotalPages()).thenReturn(5); // 5 pages total
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier, 2);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl, 2);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -42,7 +42,7 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(4); // last page (0-based)
         when(mockPage.getTotalPages()).thenReturn(5); // 5 pages total
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -56,7 +56,7 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(2); // middle page (0-based)
         when(mockPage.getTotalPages()).thenReturn(5); // 5 pages total
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -70,7 +70,7 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(24); // middle page (0-based)
         when(mockPage.getTotalPages()).thenReturn(50); // 50 pages total
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -84,7 +84,7 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(0); // first page (0-based)
         when(mockPage.getTotalPages()).thenReturn(1); // 1 total
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -98,7 +98,7 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(1); // page 2 (0-based)
         when(mockPage.getTotalPages()).thenReturn(3); // total 3 pages
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier, 5);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl, 5);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         List<Integer> pageNumbers = extractPageNumbers(visiblePageLinks);
         List<String> pageUrls = extractPageUrls(visiblePageLinks);
@@ -111,14 +111,14 @@ public class PaginationTest {
         when(mockPage.getNumber()).thenReturn(0);
         when(mockPage.getTotalPages()).thenReturn(0);
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         List<Pagination.PageLink> visiblePageLinks = pagination.getVisiblePageLinks();
         assertEquals(0, visiblePageLinks.size());
     }
 
     @Test
     void testGetFirstPageUrl_WhenOnAnyPage_ThenReturnsCorrectUrlWithFirstPage() {
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         assertEquals(urlPrefix + "1", pagination.getFirstPageUrl());
     }
 
@@ -127,7 +127,7 @@ public class PaginationTest {
     void testGetLastPageUrl_WhenOnAnyPage_ThenReturnsCorrectUrlWithLastPage(int numberOfPages) {
         when(mockPage.getTotalPages()).thenReturn(numberOfPages);
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         assertEquals(urlPrefix + numberOfPages, pagination.getLastPageUrl());
     }
 
@@ -137,7 +137,7 @@ public class PaginationTest {
         when(mockPage.getTotalPages()).thenReturn(50);
         when(mockPage.getNumber()).thenReturn(currentPage - 1); // 1-based to 0-based
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         assertEquals(urlPrefix + (currentPage + 1), pagination.getNextPageUrl());
     }
 
@@ -147,7 +147,7 @@ public class PaginationTest {
         when(mockPage.getTotalPages()).thenReturn(50);
         when(mockPage.getNumber()).thenReturn(currentPage - 1); // 1-based to 0-based
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl);
         assertEquals(urlPrefix + (currentPage - 1), pagination.getPreviousPageUrl());
     }
 
@@ -155,7 +155,7 @@ public class PaginationTest {
     void testShowJumpPageControls_WhenLessThanRequiredPages_ReturnFalse() {
         when(mockPage.getTotalPages()).thenReturn(Pagination.MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS - 1);
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier, 2);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl, 2);
         assertFalse(pagination.showJumpPageButtons());
     }
 
@@ -163,7 +163,7 @@ public class PaginationTest {
     void testShowJumpPageControls_WhenEqualToRequiredPages_ReturnTrue() {
         when(mockPage.getTotalPages()).thenReturn(Pagination.MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS);
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier, 2);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl, 2);
         assertTrue(pagination.showJumpPageButtons());
     }
 
@@ -171,7 +171,7 @@ public class PaginationTest {
     void testShowJumpPageControls_WhenMoreThanRequiredPages_ReturnTrue() {
         when(mockPage.getTotalPages()).thenReturn(Pagination.MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS + 1);
 
-        Pagination<String> pagination = new Pagination<>(mockPage, urlSupplier, 2);
+        Pagination<String> pagination = new Pagination<>(mockPage, baseUrl, 2);
         assertTrue(pagination.showJumpPageButtons());
     }
 

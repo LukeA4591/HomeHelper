@@ -6,14 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.utility.PaginationUtil;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -152,7 +147,7 @@ public class RenovationController {
         Renovation renovation = renovations.getFirst();
         model.addAttribute("renovation", renovation);
 
-        String redirect = PaginationUtil.handlePagination(page,
+        String redirect = Pagination.handlePagination(page,
                 gotoPage,
                 "/myRenovations/" + id,
                 (pageable) -> renovationService.getTaskList(renovation.getId(), pageable),

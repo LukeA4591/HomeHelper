@@ -37,14 +37,5 @@
             </a>
         </div>
     </div>
-    <!-- task/refactor-tasks-pagination start -->
-<!--    <div class="mt-4" th:if="${numberOfPages > 0}" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},-->
-<!--                                                                                                                   page=${page},-->
-<!--                                                                                                                   numberOfPages=${numberOfPages},-->
-<!--                                                                                                                   hasNextPage=${(page) < numberOfPages},-->
-<!--                                                                                                                   hasPreviousPage=${page > 1}-->
-<!--                                                                                                      )}">-->
-<!--    </div>-->
     <div class="mt-4" th:insert="~{fragments/paginationFragment.html :: paginationbar(pagination=${pagination})}"></div>
-    <!-- task/refactor-tasks-pagination end -->
 </th:block>

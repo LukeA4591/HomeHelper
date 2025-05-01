@@ -164,52 +164,6 @@ public class RenovationController {
     }
 
     /**
-     * creates task container and number of tasks to display on screen.
-     *
-     * @param id       renovation id
-     * @param page     page number
-     * @param size     page size
-     * @param gotoPage go to page
-     * @param model    model
-     * @return renovation task fragment
-     */
-    @GetMapping("/myRenovations/{id}/tasks")
-    public String getRenovationTasks(@PathVariable(name = "id") long id,
-                                     @RequestParam(defaultValue = "1") int page,
-                                     @RequestParam(defaultValue = "10") int size,
-                                     @RequestParam(required = false) String gotoPage,
-                                     Model model) {
-        logger.info("GET /myRenovations/{id}/tasks {} {} {} {} ", id, page, size, gotoPage);
-
-        Renovation renovation = renovationService.getRenovation(id).orElseThrow();
-        int zeroBasedPage = Math.max(0, page - 1);
-        Pageable pageable = PageRequest.of(zeroBasedPage, size);
-        Page<Task> tasks = renovationService.getTaskList(id, pageable);
-
-        if (gotoPage != null) {
-            try {
-                int newPageNumber = Integer.parseInt(gotoPage);
-                if (newPageNumber < 1 || newPageNumber > tasks.getTotalPages()) {
-                    model.addAttribute("pageError", "The page number is outside the range of available pages.");
-                }
-            } catch (NumberFormatException e) {
-                model.addAttribute("pageError", "The page number is outside the range of available pages.");
-            }
-        }
-
-        if (tasks.getTotalPages() < page) {
-            int zeroBasedTotalPage = Math.max(0, tasks.getTotalPages() - 1);
-            pageable = PageRequest.of(zeroBasedTotalPage, size);
-            tasks = renovationService.getTaskList(id, pageable);
-        }
-
-        Pagination<Task> pagination = new Pagination<>(tasks, pageNum -> "/myRenovations/" + id + "?page=" + pageNum);
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("pagination", pagination);
-        return "fragments/renovationTasksFragment :: tasksContainer";
-    }
-
-    /**
      * A post mapping to delete a renovation
      *
      * @param id    the id of the renovation to delete

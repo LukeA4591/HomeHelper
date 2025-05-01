@@ -143,15 +143,7 @@ public class RenovationController {
             }
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationName", renovation.getName());
-            model.addAttribute("renovationDescription", renovation.getDescription());
-            List<String> roomNames = new ArrayList<>();
-            roomNames.add("");
-            roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
-            model.addAttribute("roomNames", roomNames);
-            model.addAttribute("roomErrorMessages", new ArrayList<>(Collections.nCopies(roomNames.size(), "")));
             model.addAttribute("page", page);
-            model.addAttribute("tasks", renovation.getTasks());
             return "pages/renovation/individualRenovationPage";
         }
         return "redirect:/login";

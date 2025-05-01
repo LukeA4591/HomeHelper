@@ -14,20 +14,30 @@ public class Tag {
     @JoinColumn(name = "Renovation", nullable = false)
     private Renovation renovation;
 
+    /**
+     * Empty JPA constructor
+     */
     public Tag() {}
+
+    /**
+     * Constructor with parameters
+     * @param tag           Tag string
+     * @param renovation    Renovation to attach to
+     */
+    public Tag(String tag, Renovation renovation) {
+        this.tag = tag;
+        this.renovation = renovation;
+    }
 
     public String getTag() { return tag; }
     public void setTag(String tag) { this.tag = tag; }
 
-
+    public Renovation getRenovation() { return renovation; }
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
-        // TODO: implement renovation.addTag
         if (renovation != null && !renovation.getTags().contains(this)) {
             renovation.addTag(this);
         }
     }
-
-    public Renovation getRenovation() { return renovation; }
 
 }

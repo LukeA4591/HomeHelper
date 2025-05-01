@@ -3,18 +3,53 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.Objects;
 
-@Embeddable
+/**
+ * For reference: https://www.baeldung.com/jpa-composite-primary-keys
+ */
 public class TagKey implements Serializable {
 
-    @Column(name = "Tag", nullable = false)
     private String tag;
-
-    @Id
-    @ManyToOne
-    @JoinColumn(name = "Renovation", nullable = false)
     private Renovation renovation;
 
+    /**
+     * Empty JPA constructor
+     */
     public TagKey() {}
+
+    /**
+     * Constructor with parameters
+     * @param tag           Tag string
+     * @param renovation    Renovation to attach to
+     */
+    public TagKey(String tag, Renovation renovation) {
+        this.tag = tag;
+        this.renovation = renovation;
+    }
+
+    /**
+     * Getters and Setters
+     */
+    public String getTag() { return tag; }
+    public void setTag(String tag) { this.tag = tag; }
+    public Renovation getRenovation() { return renovation; }
+    public void setRenovation(Renovation renovation) { this.renovation = renovation; }
+
+    // Below: ChatGPT
+    // Apparently these are necessary; TODO: investigate
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        TagKey tagKey = (TagKey) obj;
+        return tag.equals(tagKey.tag) && renovation.equals(tagKey.renovation);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tag, renovation);
+    }
 
 }

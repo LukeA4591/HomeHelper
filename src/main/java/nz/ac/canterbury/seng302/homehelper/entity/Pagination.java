@@ -89,7 +89,7 @@ public class Pagination<T> {
      * @return true if there are pages, false otherwise.
      */
     public boolean hasPages() {
-        return numberOfPages > 0;
+        return numberOfPages > 1;
     }
 
     /**

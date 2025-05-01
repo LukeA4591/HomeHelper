@@ -40,7 +40,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
 
         User user = createDefaultUser();
-        userRepository.save(user);
+        user = userRepository.save(user);
         createKitchenRenovation(user);
         createBathroomRenovation(user);
     }

@@ -25,6 +25,8 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
+    @Column
+    private String location;
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Tag> tags = new ArrayList<>();
@@ -179,6 +181,14 @@ public class Renovation {
         if (user != null && !user.getRenovations().contains(this)) {
             user.addRenovation(this);
         }
+    }
+
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+    public String getLocation() {
+        return location;
     }
 
     public List<Tag> getTags() {

@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
@@ -81,8 +83,8 @@ public class RenovationValidation {
             return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
             return RENOVATION_NAME_INVALID_MESSAGE;
-        } else if (renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user)
-                .filter(r -> r.getId() != renovationId).isPresent()) {
+        } else if (!renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user).stream()
+                .filter(r -> r.getId() != renovationId).toList().isEmpty()) {
             return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         } else if (renovationName.length() > RENOVATION_TITLES_CHAR_LIMIT) {
             return RENOVATION_NAME_TOO_LONG_MESSAGE;

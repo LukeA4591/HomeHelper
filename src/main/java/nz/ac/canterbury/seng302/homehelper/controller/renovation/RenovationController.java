@@ -3,10 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,15 +37,15 @@ public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
     private final TaskRepository taskRepository;
-    private final TagRepository tagRepository;
+    private final TagService tagService;
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagRepository tagRepository) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
-        this.tagRepository = tagRepository;
+        this.tagService = tagService;
     }
 
 
@@ -594,9 +596,12 @@ public class RenovationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Tag newTag = new Tag(tagName, renovation);
-        tagRepository.save(newTag);
-        logger.info("Added tag '" + newTag.getTag() + "' to renovation " + newTag.getRenovation().getId());
-        // TODO: error handling
+        try {
+            tagService.save(newTag);
+            logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
+        } catch (TagException e) {
+            logger.info(e.getMessage());
+        }
         return "redirect:/myRenovations/" + id;
     }
 }

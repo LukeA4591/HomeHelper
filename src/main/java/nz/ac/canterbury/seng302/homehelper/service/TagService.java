@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,4 +42,11 @@ public class TagService {
         return tagRepository.findbyTag(tag);
     }
 
+    public void save(Tag newTag) throws TagException {
+        if (newTag.getRenovation().getTags().size() >= 5) {
+            throw new TagException("Renovations can't have more than 5 tags.");
+        }
+        // Do other error checking
+        tagRepository.save(newTag);
+    }
 }

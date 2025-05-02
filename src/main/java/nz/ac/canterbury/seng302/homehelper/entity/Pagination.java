@@ -1,0 +1,262 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * Generic pagination help class that wraps a Page object from Spring Data and provides pagination utilities for
+ * rendering the page navigation.
+ *
+ * @param <T> The type of items in the paginated page.
+ */
+public class Pagination<T> {
+    /**
+     * The number of pages to show before and after the current page in pagination.
+     */
+    public static final int DEFAULT_PAGES_AROUND_CURRENT = 2;
+
+    /**
+     * The minimum number of total pages required to display jump controls in the pagination UI.
+     */
+    public static final int MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS = 11;
+
+    /**
+     * Default number of items to display per page.
+     */
+    public static final int DEFAULT_PAGE_SIZE = 3;
+
+
+    private final int currentPage;
+    private final int numberOfPages;
+    private final boolean nextPage;
+    private final boolean previousPage;
+    private final List<T> items;
+    private final String baseUrl;
+    private final Function<Integer, String> urlSupplier;
+    private final int pagesAroundCurrent;
+
+    /**
+     * Constructs a Pagination object based on the provided Spring Data Page, the URL supplier function, and the pages
+     * around current page value.
+     *
+     * @param page               the Page object containing pagination information and content.
+     * @param baseUrl            the base URL which will have the page param appended.
+     * @param pagesAroundCurrent the amount of pages to show around the current page number.
+     */
+    public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent) {
+        this.currentPage = page.getNumber();
+        this.numberOfPages = page.getTotalPages();
+        this.nextPage = page.hasNext();
+        this.previousPage = page.hasPrevious();
+        this.items = page.getContent();
+        this.baseUrl = baseUrl;
+        // may need to change this depending on if we need extra params to be considered
+        this.urlSupplier = pageNum -> baseUrl + "?page=" + pageNum;
+        this.pagesAroundCurrent = pagesAroundCurrent;
+    }
+
+    /**
+     * Constructs a Pagination object based on the provided Spring Data Page and the URL supplier function.
+     *
+     * @param page        the Page object containing pagination information and content.
+     * @param baseUrl the base URL which will have the page param appended.
+     */
+    public Pagination(Page<T> page, String baseUrl) {
+        //
+        this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
+    }
+
+    /**
+     * Returns the current page number (1-based indexing).
+     *
+     * @return the current page number.
+     */
+    public int getCurrentPage() {
+        return currentPage + 1;
+    }
+
+    /**
+     * Returns the total number of pages.
+     *
+     * @return the number of pages.
+     */
+    public int getNumberOfPages() {
+        return numberOfPages;
+    }
+
+    /**
+     * Returns whether there are multiple pages.
+     *
+     * @return true if there are pages, false otherwise.
+     */
+    public boolean hasPages() {
+        return numberOfPages > 1;
+    }
+
+    /**
+     * Indicates whether there is a next page.
+     *
+     * @return true if there is a next page, false otherwise.
+     */
+    public boolean hasNextPage() {
+        return nextPage;
+    }
+
+    /**
+     * Indicates whether there is a previous page.
+     *
+     * @return true if there is a previous page, false otherwise.
+     */
+    public boolean hasPreviousPage() {
+        return previousPage;
+    }
+
+    /**
+     * Returns the list of items on the current page.
+     *
+     * @return a list of items on the current page.
+     */
+    public List<T> getItems() {
+        return items;
+    }
+
+    /**
+     * Returns the page URL of the page.
+     *
+     * @return the base URL.
+     */
+    public String getBaseUrl() {
+        return baseUrl;
+    }
+
+    /**
+     * Indicates whether the pagination UI should show jump controls.
+     *
+     * @return true if jump buttons should be displayed, false otherwise.
+     */
+    public boolean showJumpPageButtons() {
+        return numberOfPages >= MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS;
+    }
+
+    /**
+     * Returns the URL for the first page.
+     *
+     * @return a URL string pointing to the first page.
+     */
+    public String getFirstPageUrl() {
+        return urlSupplier.apply(1);
+    }
+
+    /**
+     * Returns the URL for the last page.
+     *
+     * @return a URL string pointing to the last page.
+     */
+    public String getLastPageUrl() {
+        return urlSupplier.apply(numberOfPages);
+    }
+
+    /**
+     * Returns the URL for the next page relative to the current page.
+     *
+     * @return a URL string pointing to the next page.
+     */
+    public String getNextPageUrl() {
+        return urlSupplier.apply(getCurrentPage() + 1);
+    }
+
+    /**
+     * Returns the URL for the previous page relative to the current page.
+     *
+     * @return a URL string pointing to the previous page.
+     */
+    public String getPreviousPageUrl() {
+        return urlSupplier.apply(getCurrentPage() - 1);
+    }
+
+    /**
+     * Returns a list of PageLink objects representing visible page numbers (1-based indexing) and their URLs.
+     * Shows up to 5 pages: the current page, previous two, and next two, clamped to the valid page range.
+     *
+     * @return a list of PageLink objects where each contains the page number and the corresponding URL
+     */
+    public List<PageLink> getVisiblePageLinks() {
+        int minPage = Math.max(0, currentPage - pagesAroundCurrent);
+        int maxPage = Math.min(numberOfPages, currentPage + pagesAroundCurrent + 1);
+
+        return IntStream.range(minPage, maxPage)
+                .mapToObj(i -> new PageLink(i + 1, urlSupplier.apply(i + 1))) // create PageLink with 1-based index and URL
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * A record that represents a page in a paginated list, containing the page number and the corresponding URL for
+     * that page.
+     *
+     * @param pageNumber The 1-based index of the page.
+     * @param url        The URL that corresponds to the page.
+     */
+    public record PageLink(int pageNumber, String url) {
+    }
+
+    /**
+     * Handles all common pagination logic including page validation, redirects, and model population. This method
+     * processes "go to page" requests with validation, handles page index conversion, validates page boundaries, and
+     * adds pagination information to the model.
+     *
+     * @param <T>                The type of items in the paginated page
+     * @param page               The current page number (1-based)
+     * @param gotoPage           The requested page number as String (can be null)
+     * @param baseUrl            The base URL for pagination links (without query parameters)
+     * @param pageSupplier       Function that provides the Page given a Pageable
+     * @param model              The Spring Model to add pagination attributes
+     * @param redirectAttributes RedirectAttributes for flash messages
+     * @return A redirect string if page adjustment is needed, or null if processing can continue
+     * @throws IllegalArgumentException if page is less than 1 (after validation)
+     */
+    public static <T> String handlePagination(int page,
+                                              String gotoPage,
+                                              String baseUrl,
+                                              Function<Pageable, Page<T>> pageSupplier,
+                                              Model model,
+                                              RedirectAttributes redirectAttributes) {
+        // handle go to page request
+        if (gotoPage != null) {
+            try {
+                Page<T> tempPage = pageSupplier.apply(PageRequest.of(0, DEFAULT_PAGE_SIZE));
+                int goToPageInt = Integer.parseInt(gotoPage);
+                if (goToPageInt > 0 && goToPageInt <= tempPage.getTotalPages()) {
+                    return "redirect:" + baseUrl + "?page=" + goToPageInt;
+                }
+                redirectAttributes.addFlashAttribute("pageError",
+                        "The page number is outside the range of available pages.");
+                redirectAttributes.addFlashAttribute("gotoPage", gotoPage);
+            } catch (NumberFormatException ignored) {
+                redirectAttributes.addFlashAttribute("pageError",
+                        "The page number is invalid.");
+                redirectAttributes.addFlashAttribute("gotoPage", gotoPage);
+            }
+            return "redirect:" + baseUrl + "?page=" + page;
+        }
+
+        int pageIndex = Math.max(0, page - 1); // 1-based to 0-based indexing
+        Pageable pageable = PageRequest.of(pageIndex, DEFAULT_PAGE_SIZE);
+        Page<T> resultPage = pageSupplier.apply(pageable);
+
+        if (resultPage.isEmpty() && page != 1) {
+            int clampedPage = Math.max(1, Math.min(page, resultPage.getTotalPages()));
+            return "redirect:" + baseUrl + "?page=" + clampedPage;
+        }
+
+        model.addAttribute("pagination", new Pagination<>(resultPage, baseUrl));
+        return null; // No redirect needed
+    }
+}

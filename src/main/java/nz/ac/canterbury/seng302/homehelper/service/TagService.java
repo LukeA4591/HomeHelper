@@ -42,6 +42,11 @@ public class TagService {
         return tagRepository.findbyTag(tag);
     }
 
+    /**
+     * Save new tag to the database
+     * @param newTag            Tag object to save
+     * @throws TagException     Exception thrown if tag cannot be saved
+     */
     public void save(Tag newTag) throws TagException {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");

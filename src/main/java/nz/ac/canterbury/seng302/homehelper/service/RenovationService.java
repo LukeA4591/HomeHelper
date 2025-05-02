@@ -249,18 +249,7 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
-    /**
-     * Saves location to renovation
-     *
-     * @param renovationId The ID of the renovation to which the task should be saved.
-     * @param location The location to save to the renovation
-     */
-    @Transactional
-    public void saveLocation(long renovationId, String location) {
-        Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
-        renovation.setLocation(location);
-        renovationRepository.save(renovation);
-    }
+
 
 
 }

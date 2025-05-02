@@ -69,13 +69,13 @@ public class RegisterController {
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, @RequestParam(name = "streetAddress") String streetAddress,
+    public String submitRegisterForm(@ModelAttribute User user, @RequestParam(name = "streetAddress",required = false) String streetAddress,
                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
         try {
             user.setActivated(false);
+            user.setLocation(streetAddress);
             userService.addUser(user);
-            userService.setUserLocation(user,streetAddress);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";

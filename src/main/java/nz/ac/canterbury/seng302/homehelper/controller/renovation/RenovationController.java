@@ -109,11 +109,11 @@ public class RenovationController {
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
+                renovation.setLocation(streetAddress);
                 renovationService.addRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
-                renovationService.saveLocation(renovation.getId(), streetAddress);
                 model.addAttribute("renovations", renovationService.getUserRenovations(user));
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
@@ -573,7 +573,6 @@ public class RenovationController {
                     }
                 }
             }
-            renovationService.saveLocation(renovation.getId(),streetAddress);
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("renovationName", renovationName.trim());

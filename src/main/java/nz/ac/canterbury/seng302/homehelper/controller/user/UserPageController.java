@@ -67,7 +67,7 @@ public class UserPageController {
      */
     @PostMapping("/userPage")
     public String submitEditUserForm(@ModelAttribute("editedUser") User user,
-                                     @RequestParam(name = "streetAddress") String streetAddress,
+                                     @RequestParam(name = "streetAddress",required = false) String streetAddress,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -76,7 +76,7 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
-        userService.setUserLocation(authUser,streetAddress);
+        user.setLocation(streetAddress);
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {

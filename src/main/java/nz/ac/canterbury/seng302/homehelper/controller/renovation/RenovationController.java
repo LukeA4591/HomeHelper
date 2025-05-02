@@ -110,7 +110,7 @@ public class RenovationController {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
                 renovation.setLocation(streetAddress);
-                renovationService.addRenovation(renovation, user);
+                renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
@@ -553,7 +553,10 @@ public class RenovationController {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim(), user);
+            renovation.setLocation(streetAddress);
+            renovation.setName(renovationName.trim());
+            renovation.setDescription(renovationDescription.trim());
+            renovationService.saveRenovation(renovation, user);
             List<Room> rooms = renovation.getRooms();
             if (roomIds != null) {
                 List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();

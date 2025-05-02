@@ -82,7 +82,7 @@ public class RenovationService {
      * @param renovation The renovation to be added.
      * @param user       The user that owns the renovation being added
      */
-    public void addRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+    public void saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
@@ -105,30 +105,7 @@ public class RenovationService {
         renovationRepository.save(renovation);
     }
 
-    /**
-     * Updates renovation record name and description
-     *
-     * @param renovation     the renovation to be updated
-     * @param newName        updated renovation name
-     * @param newDescription updated renovation description
-     * @throws RenovationDetailsException throws exception if the updated details are invalid
-     */
-    @Transactional
-    public void updateRenovation(Renovation renovation, String newName, String newDescription, User user) throws RenovationDetailsException {
 
-        if (!renovation.getName().equals(newName) || !renovation.getDescription().equals(newDescription)) {
-            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId(), user);
-            String descriptionErrors = validateRenovationDescription(newDescription);
-
-            if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
-                renovation.setName(newName);
-                renovation.setDescription(newDescription);
-                renovationRepository.save(renovation);
-            } else {
-                throw new RenovationDetailsException(nameErrors, descriptionErrors);
-            }
-        }
-    }
 
     /**
      * Returns Renovation by id

@@ -10,6 +10,7 @@ const months = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+// Creates the calendar and displays the current month with the correct amount of days
 function renderCalendar(month, year) {
     calendarDates.innerHTML = '';
     monthYear.textContent = `${months[month]} ${year}`;

@@ -492,14 +492,15 @@ textarea.error:focus {
 }
 
 .calendar {
-    width: 350px;
     background-color: #fff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-top: 10px;
+    border-radius: 8px;
 }
 
 .calendar-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 10px;
 }
@@ -515,7 +516,6 @@ textarea.error:focus {
 }
 
 .calendar-weekdays div, .calendar-dates div {
-    text-align: center;
     padding: 10px;
 }
 
@@ -525,11 +525,13 @@ textarea.error:focus {
 
 .calendar-weekdays div {
     font-weight: bold;
+    text-align: center;
 }
 
 .calendar-dates div {
     border-bottom: 1px solid #eaeef3;
-    cursor: pointer;
+    border-right: 1px solid #eaeef3;
+    height: 13vh;
 }
 
 .calendar-dates div:hover {

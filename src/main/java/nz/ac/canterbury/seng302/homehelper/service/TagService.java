@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,14 +16,18 @@ import java.util.List;
 public class TagService {
 
     public final TagRepository tagRepository;
+    private final RenovationService renovationService;
+    private final RenovationRepository renovationRepository;
 
     /**
      * Constructor; requires a TagRepository
      * @param tagRepository     Tag Repository accessor
      */
     @Autowired
-    public TagService(TagRepository tagRepository) {
+    public TagService(TagRepository tagRepository, RenovationService renovationService, RenovationRepository renovationRepository) {
         this.tagRepository = tagRepository;
+        this.renovationService = renovationService;
+        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -52,7 +58,11 @@ public class TagService {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
         // Do other error checking
-        tagRepository.save(newTag);
+        Renovation reno = newTag.getRenovation();
+        if (reno != null && !reno.getTags().contains(newTag)) {
+            reno.addTag(newTag);
+            renovationRepository.save(reno);
+        }
     }
 
     public void remove (Tag tag) {

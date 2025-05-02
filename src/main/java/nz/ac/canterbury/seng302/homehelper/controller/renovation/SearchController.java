@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -25,7 +24,7 @@ public class SearchController {
 
     private final RenovationService renovationService;
     private final UserService userService;
-    Logger logger = LoggerFactory.getLogger(RenovationController.class);
+    Logger logger = LoggerFactory.getLogger(SearchController.class);
 
     @Autowired
     public SearchController(RenovationService renovationService, UserService userService) {
@@ -42,7 +41,7 @@ public class SearchController {
      * @return redirect to login page if the user isn't logged in, not found if no renovations found, and the renovations
      * page if there are one or more
      */
-    @GetMapping("/myRenovations/search")
+    @GetMapping("/search")
     public String getRenovationsBySearch(@RequestParam(name = "search", defaultValue = "") String search,
                                          Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
@@ -54,6 +53,7 @@ public class SearchController {
 
         long userId = Long.parseLong(userPrincipal.getName());
         User user = userService.findUserById(userId);
+
         List<Renovation> renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
 
         if (renovations.isEmpty())

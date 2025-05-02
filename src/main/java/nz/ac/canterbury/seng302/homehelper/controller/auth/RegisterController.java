@@ -74,7 +74,7 @@ public class RegisterController {
         logger.info("POST /register");
         try {
             user.setActivated(false);
-            user.setLocation(streetAddress);
+            user.setAddress(streetAddress);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());

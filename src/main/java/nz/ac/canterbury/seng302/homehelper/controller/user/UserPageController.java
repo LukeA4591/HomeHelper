@@ -53,7 +53,7 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
-        model.addAttribute("streetAddress", authUser.getLocation());
+        model.addAttribute("streetAddress", authUser.getAddress());
         return "pages/user/editUserPage";
     }
 
@@ -76,7 +76,7 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
-        user.setLocation(streetAddress);
+        user.setAddress(streetAddress);
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {

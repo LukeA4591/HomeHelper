@@ -32,9 +32,8 @@ public class User {
 
     @Column //(nullable = false)
     private String image = "images/PlaceholderIcon.png";
-
     @Column
-    private String location;
+    private String address;
     @Column
     private LocalDateTime createdTimestamp;
 
@@ -295,7 +294,8 @@ public class User {
         this.activated = activated;
     }
 
-    public void setLocation(String location) {this.location = location;};
+    public void setAddress(String address) {this.address = address;};
 
-    public String getLocation(){return location;}
+    public String getAddress(){return this.address;}
 }
+

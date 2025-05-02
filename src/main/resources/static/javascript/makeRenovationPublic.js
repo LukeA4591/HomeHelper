@@ -1,8 +1,13 @@
 const publicRenovationCheck = document.getElementById('publicRenovation')
+const confirmationModalElement = document.getElementById('makePublicModal')
+confirmationModal = new bootstrap.Modal(confirmationModalElement)
 
 publicRenovationCheck.addEventListener('change', function (event) {
     if (event.target.checked) {
-        const confirmationModal = new bootstrap.Modal(document.getElementById('makePublicModal'));
         confirmationModal.show();
     }
+})
+
+confirmationModalElement.addEventListener('hidden.bs.modal', function (e) {
+    publicRenovationCheck.checked=false;
 })

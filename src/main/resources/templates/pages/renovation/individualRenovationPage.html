@@ -40,8 +40,8 @@
                     <span class="room-badge" th:each="tag : ${renovation.tags}"><span
                             th:text="${tag.tag}">Tag</span></span>
 
-                    <form th:action="@{/myRenovations/{id}(id=${renovation.id})}" method="post"
-                          th:classappend="${numberOfTags > 4} ? '' : 'disabled'">
+                    <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}" method="post"
+                          th:if="${numberOfTags < 5}">
                         <input autocomplete="off" placeholder="Enter New Tag" th:value="${tagName}" name="tagName" type="text">
                         <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add</button>
                     </form>

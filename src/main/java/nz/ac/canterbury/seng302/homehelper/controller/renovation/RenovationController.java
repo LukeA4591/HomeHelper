@@ -183,11 +183,16 @@ public class RenovationController {
         User user = userService.findUserById(userId);
         List<Renovation> renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
 
-        // TODO: deal with empty renovation message
+        if (renovations.isEmpty())
+        {
+            model.addAttribute("searchError", "No renovations match your search");
+        } else {
+            model.addAttribute("searchError", null);
+        }
 
         model.addAttribute("activeLink", "My Renovations");
         model.addAttribute("renovations", renovations);
-        model.addAttribute("search", search);
+        model.addAttribute("search", search.trim());
 
         return "pages/renovation/myRenovationsPage";
     }

@@ -1,12 +1,15 @@
 <nav class="navbar fixed-top navbar-expand-lg navbar-dark background-primary" th:fragment="navBar(activeLink)">
     <div class="container-fluid d-flex justify-content-between align-items-center gap-2" style="max-width: 80rem;">
-        <a class="navbar-brand d-flex align-items-center" th:href="@{/home}">
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand position-absolute start-50 translate-middle-x d-flex align-items-center" th:href="@{/home}">
             <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
                  width="40">
-            <span class="ms-2 fs-4 fw-bold text-white">Home Helper</span>
+            <span class="ms-2 fs-4 fw-bold text-white d-none d-sm-inline">Home Helper</span>
         </a>
 
-        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+        <div class="collapse navbar-collapse justify-content">
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''"
@@ -22,6 +25,30 @@
                     </a>
                 </li>
             </ul>
+        </div>
+        <!-- ChatGPT helped figure out I need a repeat of this, so I can have different colour text when it's in the offcanvas form -->
+        <div class="offcanvas offcanvas-start justify-content-start d-inline d-lg-none" id="navbarSupportedContent">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title" id="offcanvasNavbarLabel">Menu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+                <ul class="navbar-nav justify-content-start flex-grow-1 pe-3">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'text-black active' : 'text-muted'"
+                           th:href="@{/home}">
+                            Home
+                        </a>
+                    </li>
+                    <li th:class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'text-black active' : 'text-muted'"
+                           th:href="@{/myRenovations}">
+                            My Renovations
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <!-- Auth Buttons -->

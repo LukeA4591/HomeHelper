@@ -1,61 +1,137 @@
+<!--<nav class="navbar fixed-top navbar-expand-lg navbar-dark background-primary" th:fragment="navBar(activeLink)">-->
+<!--    <div class="container-fluid d-flex justify-content-between align-items-center gap-2" style="max-width: 80rem;">-->
+<!--        <a class="navbar-brand d-flex align-items-center" th:href="@{/home}">-->
+<!--            <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"-->
+<!--                 width="40">-->
+<!--            <span class="ms-2 fs-4 fw-bold text-white">Home Helper</span>-->
+<!--        </a>-->
+
+<!--        <div class="justify-content-center" id="navbarNav">-->
+<!--            <ul class="navbar-nav">-->
+<!--                <li class="nav-item">-->
+<!--                    <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''"-->
+<!--                       th:href="@{/home}">-->
+<!--                        Home-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--                <li th:class="nav-item">-->
+<!--                    <a class="nav-link"-->
+<!--                       th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"-->
+<!--                       th:href="@{/myRenovations}">-->
+<!--                        My Renovations-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--            </ul>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Auth Buttons &ndash;&gt;-->
+<!--        <div class="d-flex align-items-center">-->
+<!--            <div class="search-bar me-3">-->
+<!--                <input type="text" class="search-input"-->
+<!--                       placeholder="Search Renovations... ">-->
+<!--                <button class="search-submit">-->
+<!--                    <img alt="Search Icon" class="d-inline-block align-top" height="35" th:src="@{/images/searchIcon.png}"-->
+<!--                         width="35">-->
+<!--                </button>-->
+<!--            </div>-->
+<!--            <th:block th:switch="${isAuthenticated}">-->
+<!--                <div th:case="false">-->
+<!--                    &lt;!&ndash; Displays when user is logged out &ndash;&gt;-->
+<!--                    <a class="button button-primary" th:href="@{/login}">Sign In</a>-->
+<!--                    <a class="button button-white" th:href="@{/register}">Register</a>-->
+<!--                </div>-->
+<!--                <div id="profile-dropdown" class="dropdown" th:case="true">-->
+<!--                    &lt;!&ndash; Displays when user is logged in &ndash;&gt;-->
+<!--                    <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"-->
+<!--                       href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">-->
+<!--                        <span class="me-2" th:text="${user.fname + ' ' + user.lname}"></span>-->
+<!--                        <img alt="User Icon" class="rounded-circle" height="40" width="40"-->
+<!--                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"-->
+<!--                             th:src="@{${'/' + user.image}}">-->
+<!--                    </a>-->
+<!--                    <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="userDropdown">-->
+<!--                        <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>-->
+<!--                        <li><hr class="dropdown-divider"></li>-->
+<!--                        <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+<!--            </th:block>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</nav>-->
+
 <nav class="navbar fixed-top navbar-expand-lg navbar-dark background-primary" th:fragment="navBar(activeLink)">
-    <div class="container-fluid d-flex justify-content-between align-items-center gap-2" style="max-width: 80rem;">
+    <div class="container-fluid">
         <a class="navbar-brand d-flex align-items-center" th:href="@{/home}">
             <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
                  width="40">
-            <span class="ms-2 fs-4 fw-bold text-white">Home Helper</span>
+            <div class="collapse navbar-collapse justify-content-between">
+                <span class="ms-2 fs-4 fw-bold text-white">Home Helper</span>
+            </div>
         </a>
+        <div class="dropdown d-lg-none ms-auto">
+            <button class="btn btn-primary dropdown-toggle background-primary" type="button" id="mobileMenuButton"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''"
-                       th:href="@{/home}">
-                        Home
-                    </a>
-                </li>
-                <li th:class="nav-item">
-                    <a class="nav-link"
-                       th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
-                       th:href="@{/myRenovations}">
-                        My Renovations
-                    </a>
-                </li>
+            <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="mobileMenuButton">
+                <li><a class="dropdown-item" th:href="@{/home}">Home</a></li>
+                <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
             </ul>
         </div>
 
-        <!-- Auth Buttons -->
-        <div class="d-flex align-items-center">
-            <div class="search-bar me-3">
-                <input type="text" class="search-input"
-                       placeholder="Search Renovations... ">
-                <button class="search-submit">
-                    <img alt="Search Icon" class="d-inline-block align-top" height="30" th:src="@{/images/searchIcon.png}"
-                         width="30">
-                </button>
+        <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+            <div class="d-flex justify-content-center flex-grow-1">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'active' : ''"
+                           th:href="@{/home}">
+                            Home
+                        </a>
+                    </li>
+                    <li th:class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
+                           th:href="@{/myRenovations}">
+                            My Renovations
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <th:block th:switch="${isAuthenticated}">
-                <div th:case="false">
-                    <!-- Displays when user is logged out -->
-                    <a class="button button-primary" th:href="@{/login}">Sign In</a>
-                    <a class="button button-white" th:href="@{/register}">Register</a>
-                </div>
-                <div id="profile-dropdown" class="dropdown" th:case="true">
-                    <!-- Displays when user is logged in -->
-                    <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-                       href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="me-2" th:text="${user.fname + ' ' + user.lname}"></span>
-                        <img alt="User Icon" class="rounded-circle" height="40" width="40"
-                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
-                             th:src="@{${'/' + user.image}}">
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
-                    </ul>
-                </div>
-            </th:block>
         </div>
+        <div class="search-bar me-3">
+            <input type="text" class="search-input"
+                   placeholder="Search Renovations... ">
+            <button class="search-submit">
+                <img alt="Search Icon" class="d-inline-block align-top" height="35" th:src="@{/images/searchIcon.png}"
+                     width="35">
+            </button>
+        </div>
+
+        <th:block th:switch="${isAuthenticated}">
+            <div th:case="false">
+                <!-- Displays when user is logged out -->
+                <a class="button button-primary" th:href="@{/login}">Sign In</a>
+                <a class="button button-white" th:href="@{/register}">Register</a>
+            </div>
+            <div id="profile-dropdown" class="dropdown" th:case="true">
+                <!-- Displays when user is logged in -->
+                <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                   href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="collapse navbar-collapse justify-content-between">
+                        <span class="me-2" th:text="${user.fname + ' ' + user.lname}"></span>
+                    </div>
+                    <img alt="User Icon" class="rounded-circle" height="40" width="40"
+                         onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
+                         th:src="@{${'/' + user.image}}">
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="userDropdown">
+                    <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                </ul>
+            </div>
+        </th:block>
     </div>
 </nav>

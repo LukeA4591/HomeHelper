@@ -55,13 +55,12 @@
 .search-bar {
     --size: 50px;
     --padding: 4px;
-    --expanded-width: 300px;
+    --expanded-width: 350px;
 
     display: flex;
     justify-content: flex-end;
     background-color: #fff;
     border-radius: 100px;
-    outline: 1px solid transparent;
     overflow: hidden;
 
     padding: var(--padding);
@@ -69,12 +68,11 @@
     width: var(--size);
     height: var(--size);
     max-width: 100%;
-    transition: width 0.5s, outline 0.5s;
+    transition: width 0.5s;
 }
 
 .search-bar:focus-within {
     width: var(--expanded-width);
-    outline: 1px solid #2e2e2e;
 }
 
 .search-input {
@@ -100,11 +98,10 @@
     justify-content: center;
     align-items: center;
     font-size: 18px;
-    color: #fff;
     background-color: oklch(0.424 0.199 265.638);
     border-radius: 50%;
     border: none;
-    width: calc(var(--size)- var(--padding) - var(--padding));
+    width: calc(var(--size) - var(--padding) - var(--padding));
     aspect-ratio: 1;
     cursor: pointer;
 }

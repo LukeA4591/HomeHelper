@@ -121,11 +121,13 @@ public class RenovationController {
     /**
      * Gets an individual renovation to be shown if the user owns the renovation
      *
-     * @param id      the id of the renovation
-     * @param model   the representation of the renovation
-     * @param request the request sent to the server
-     * @return , there are three different returns, one to return to the not found page if a user doesn't own the renovation or said renovation doesn't exist,
-     * the individual renovation page if the user owns the renovation, and it exists, a redirect to the login page if the user isn't logged in
+     * @param id                 the id of the renovation.
+     * @param page               the current page of tasks to be shown.
+     * @param gotoPage           the page requested to go to entered on the form.
+     * @param model              map-like representation of user email and error message
+     * @param request            the request which we get the session from to carry over the user email from register page
+     * @param redirectAttributes sends a success message to the sign-in page
+     * @return thymeleaf template/redirection to be shown
      */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,

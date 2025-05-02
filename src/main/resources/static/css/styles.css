@@ -237,6 +237,17 @@ body {
     display: inline-block;
 }
 
+.tag-remove {
+    padding: 0;
+    border: 0;
+    margin-left: 10px;
+    margin-right: 5px;
+}
+
+.tag-input {
+    width: 88%;
+}
+
 .date-badge {
     border-radius: 9999px;
     background-color: var(--color-card-border);

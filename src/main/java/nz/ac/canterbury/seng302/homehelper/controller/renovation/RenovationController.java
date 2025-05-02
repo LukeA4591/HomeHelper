@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -38,14 +39,16 @@ public class RenovationController {
     private final UserService userService;
     private final TaskRepository taskRepository;
     private final TagService tagService;
+    private final RenovationRepository renovationRepository;
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
+        this.renovationRepository = renovationRepository;
     }
 
 
@@ -605,12 +608,20 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
     }
 
-    @PostMapping("myRenovation/{id}/deleteTag/{tag}")
+    @PostMapping("myRenovations/{id}/deleteTag/{tag}")
     public String deleteTag(@PathVariable(name = "id") long id,
-                            @PathVariable(name = "tag") Tag tag,
+                            @PathVariable(name = "tag") String tagName,
                             Model model, HttpServletRequest request) {
-        tagService.remove(tag);
-        logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
+        List<Tag> tags = tagService.getByRenovationID(id);
+        Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
+        if (tag != null) {
+            Renovation renovation = tag.getRenovation();
+            renovation.getTags().remove(tag);
+            renovationRepository.save(renovation);
+            // tagService.remove(tag);
+            // TODO: idk
+            logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
+        }
         return "redirect:/myRenovations/" + id;
     }
 }

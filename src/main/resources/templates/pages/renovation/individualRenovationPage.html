@@ -152,6 +152,7 @@
 
 
 <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+<div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
@@ -163,5 +164,6 @@
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
+<script th:src="@{/javascript/makeRenovationPublic.js}"></script>
 </body>
 </html>

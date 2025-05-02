@@ -56,7 +56,7 @@ public class TagKey implements Serializable {
     public void setRenovation(Renovation renovation) { this.renovation = renovation; }
 
     // Below: ChatGPT
-    // Apparently these are necessary; TODO: investigate
+    // Apparently these are necessary
 
     @Override
     public boolean equals(Object obj) {

@@ -608,6 +608,14 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
     }
 
+    /**
+     * Delete a tag from renovation
+     * @param id            Renovation ID
+     * @param tagName       Tag text
+     * @param model         Model object
+     * @param request       HttpServletRequest object
+     * @return              Redirect to renovation page
+     */
     @PostMapping("myRenovations/{id}/deleteTag/{tag}")
     public String deleteTag(@PathVariable(name = "id") long id,
                             @PathVariable(name = "tag") String tagName,
@@ -618,8 +626,6 @@ public class RenovationController {
             Renovation renovation = tag.getRenovation();
             renovation.getTags().remove(tag);
             renovationRepository.save(renovation);
-            // tagService.remove(tag);
-            // TODO: idk
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:/myRenovations/" + id;

@@ -45,3 +45,5 @@ out/
 # Uploaded images
 /static/images/*
 !/static/images/1.png
+
+env.properties

@@ -47,11 +47,15 @@ public class TagService {
      * @param newTag            Tag object to save
      * @throws TagException     Exception thrown if tag cannot be saved
      */
-    public void save(Tag newTag) throws TagException {
+    public void save (Tag newTag) throws TagException {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
         // Do other error checking
         tagRepository.save(newTag);
+    }
+
+    public void remove (Tag tag) {
+        tagRepository.delete(tag);
     }
 }

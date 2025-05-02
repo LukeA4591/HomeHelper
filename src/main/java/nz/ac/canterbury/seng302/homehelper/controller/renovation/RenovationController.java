@@ -604,4 +604,13 @@ public class RenovationController {
         }
         return "redirect:/myRenovations/" + id;
     }
+
+    @PostMapping("myRenovation/{id}/deleteTag/{tag}")
+    public String deleteTag(@PathVariable(name = "id") long id,
+                            @PathVariable(name = "tag") Tag tag,
+                            Model model, HttpServletRequest request) {
+        tagService.remove(tag);
+        logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
+        return "redirect:/myRenovations/" + id;
+    }
 }

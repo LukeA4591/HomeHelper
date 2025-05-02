@@ -38,7 +38,18 @@
                 <div class="renovation-rooms">
                     Tags:
                     <span class="room-badge" th:each="tag : ${renovation.tags}"><span
-                            th:text="${tag.tag}">Tag</span></span>
+                            th:text="${tag.tag}">Tag</span>
+                            <a class="btn btn-outline-danger"
+                                    th:href="@{/myRenovations/{id}/deleteTag/{tag}(id=${renovation.id}, tag=${tag})}">
+                                        x
+                            </a>
+<!--                        <form method="POST" th:action="@{/delete}">-->
+<!--                        <button class="button button-red" name="delete-tag"-->
+<!--                                th:value="${tag}" type="submit">-->
+<!--                            Delete-->
+<!--                        </button>-->
+<!--                        </form>-->
+                    </span>
 
                     <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}" method="post"
                           th:if="${numberOfTags < 5}">

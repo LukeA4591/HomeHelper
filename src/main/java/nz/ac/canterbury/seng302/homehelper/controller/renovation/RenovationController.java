@@ -75,6 +75,11 @@ public class RenovationController {
      *
      * @param renovationName        name of Renovation
      * @param renovationDescription Renovation Description
+     * @param streetAddress Renovation Street Address
+     * @param suburb Renovation Suburb
+     * @param postcode Renovation postcode
+     * @param city Renovation city
+     * @param country Renovation country
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
@@ -84,6 +89,11 @@ public class RenovationController {
     public String submitRenovation(@RequestParam(name = "renovationName") String renovationName,
                                    @RequestParam(name = "renovationDescription") String renovationDescription,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                   @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                   @RequestParam(name = "suburb", required = false) String suburb,
+                                   @RequestParam(name = "postcode", required = false) String postcode,
+                                   @RequestParam(name = "city", required = false) String city,
+                                   @RequestParam(name = "country", required = false) String country,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
@@ -94,7 +104,8 @@ public class RenovationController {
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
-                renovationService.addRenovation(renovation, user);
+                renovation.setLocation(streetAddress);
+                renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
@@ -105,6 +116,11 @@ public class RenovationController {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("roomNames", roomNames);
+                model.addAttribute("streetAddress", streetAddress);
+                model.addAttribute("suburb", suburb);
+                model.addAttribute("postcode", postcode);
+                model.addAttribute("city", city);
+                model.addAttribute("country", country);
                 if (!e.getNameErrorMessage().isEmpty()) {
                     model.addAttribute("renovationNameError", e.getNameErrorMessage());
                 }
@@ -439,6 +455,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("renovationName", renovation.getName());
             model.addAttribute("renovationDescription", renovation.getDescription());
+            model.addAttribute("streetAddress",renovation.getLocation() );
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
@@ -471,6 +488,11 @@ public class RenovationController {
                                        @RequestParam(name = "renovationDescription") String renovationDescription,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
+                                       @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                       @RequestParam(name = "suburb", required = false) String suburb,
+                                       @RequestParam(name = "postcode", required = false) String postcode,
+                                       @RequestParam(name = "city", required = false) String city,
+                                       @RequestParam(name = "country", required = false) String country,
                                        Model model, HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -479,12 +501,10 @@ public class RenovationController {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovationService.updateRenovation(renovation, renovationName.trim(), renovationDescription.trim(), user);
-            model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationId", id);
-            model.addAttribute("renovationName", renovation.getName());
-            model.addAttribute("renovationDescription", renovation.getDescription());
-            model.addAttribute("tasks", renovation.getTasks());
+            renovation.setLocation(streetAddress);
+            renovation.setName(renovationName.trim());
+            renovation.setDescription(renovationDescription.trim());
+            renovationService.saveRenovation(renovation, user);
             List<Room> rooms = renovation.getRooms();
             if (roomIds != null) {
                 List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();

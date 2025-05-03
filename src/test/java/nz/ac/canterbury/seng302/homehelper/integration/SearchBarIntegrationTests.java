@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovation.SearchController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -10,10 +9,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -39,34 +45,50 @@ public class SearchBarIntegrationTests {
     @Autowired
     private UserRepository userRepository;
 
-    private Renovation renovationOne;
-    private Renovation renovationTwo;
-    private Renovation renovationThree;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private MockHttpSession authenticationSession;
 
     @BeforeEach
-    void setUp() {
+    void setUpDatabase() throws Exception {
         renovationRepository.deleteAll();
         userRepository.deleteAll();
-        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+
+        String plaintextPassword = "Password123!";
+        String encryptedPassword = (passwordEncoder.encode(plaintextPassword));
+        User user = new User("Test", "user", "user@test.com", encryptedPassword, encryptedPassword);
+        user.setActivated(true);
         userRepository.save(user);
 
-        renovationOne = new Renovation("Kitchen", "Floor Walls");
+        Renovation renovationOne = new Renovation("Kitchen", "Floor Walls");
         renovationOne.setUser(user);
         renovationRepository.save(renovationOne);
 
-        renovationTwo = new Renovation("Bedroom", "Ceiling Walls");
+        Renovation renovationTwo = new Renovation("Bedroom", "Ceiling Walls");
         renovationTwo.setUser(user);
         renovationRepository.save(renovationTwo);
 
-        renovationThree = new Renovation("Bathroom", "Tiles Floor Walls");
+        Renovation renovationThree = new Renovation("Bathroom", "Tiles Floor Walls");
         renovationThree.setUser(user);
         renovationRepository.save(renovationThree);
+
+        MvcResult result = mockMvc.perform(post("/do_login")
+                        .param("email", "user@test.com")
+                        .param("password", "Password123!")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        authenticationSession = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(authenticationSession);
+        assertFalse(authenticationSession.isInvalid());
     }
 
-    @WithMockUser(username = "2")
+
     @Test
     void userHasMultipleRenovations_searchExactWordInName_returnTheOnlyMatchedEntry() throws Exception {
-        mockMvc.perform(get("/search").param("search", "Bedroom"))
+        mockMvc.perform(get("/search").param("search", "Bedroom").session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations", hasItem(
@@ -74,10 +96,9 @@ public class SearchBarIntegrationTests {
                 )));
     }
 
-    @WithMockUser(username = "1")
     @Test
     void userHasMultipleRenovations_searchPartialWord_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/search").param("search", "roo"))
+        mockMvc.perform(get("/search").param("search", "roo").session(authenticationSession))
                 .andExpect(status().isOk())
                 // Get renovations "Bedroom" and "Bathroom"
                 .andExpect(model().attribute("renovations", hasSize(2)))
@@ -87,18 +108,16 @@ public class SearchBarIntegrationTests {
                 )));
     }
 
-    @WithMockUser(username = "3")
     @Test
     void userHasMultipleRenovations_searchWordThatDoesNotExistInRenovations_returnNoEntriesAndShowErrorMessage() throws Exception {
-        mockMvc.perform(get("/search").param("search", "garage"))
+        mockMvc.perform(get("/search").param("search", "garage").session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("searchError", "No renovations match your search"));
     }
 
-    @WithMockUser(username = "4")
     @Test
     void userHasMultipleRenovations_searchWordInDescription_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/search").param("search", "Floor"))
+        mockMvc.perform(get("/search").param("search", "Floor").session(authenticationSession))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasItems(
@@ -108,10 +127,9 @@ public class SearchBarIntegrationTests {
 
     }
 
-    @WithMockUser(username = "6")
     @Test
     void userHasMultipleRenovations_searchWordWithRandomCapitalization_returnEntriesContainingInputIgnoringCase() throws Exception {
-        mockMvc.perform(get("/search").param("search", "kItChEn"))
+        mockMvc.perform(get("/search").param("search", "kItChEn").session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations", hasItem(
@@ -119,10 +137,9 @@ public class SearchBarIntegrationTests {
                 )));
     }
 
-    @WithMockUser(username = "5")
     @Test
     void userHasMultipleRenovations_searchWordWithBlankSpaceEitherSide_returnEntriesContainingInputIgnoringSpaces() throws Exception {
-        mockMvc.perform(get("/search").param("search", "       Kitchen     "))
+        mockMvc.perform(get("/search").param("search", "       Kitchen     ").session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renovations", hasSize(1)))
                 .andExpect(model().attribute("renovations", hasItem(

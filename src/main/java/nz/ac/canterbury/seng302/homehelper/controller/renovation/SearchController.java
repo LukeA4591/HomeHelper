@@ -38,8 +38,7 @@ public class SearchController {
      * @param search the string the user is searching for
      * @param model the representation of the renovation
      * @param request the request sent to the server
-     * @return redirect to login page if the user isn't logged in, not found if no renovations found, and the renovations
-     * page if there are one or more
+     * @return redirect to login page if the user isn't logged in and the renovations page if there are one or more found
      */
     @GetMapping("/search")
     public String getRenovationsBySearch(@RequestParam(name = "search", defaultValue = "") String search,

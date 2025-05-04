@@ -46,16 +46,19 @@ public class RenovationController {
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
+     * Also can limit displayed renovations based on search
      *
      * @param renovationName        previous name entered into form to be displayed
      * @param renovationDescription previous description entered into form to be displayed
      * @param model                 (map-like) representation of name, description for use in thymeleaf
      * @param request               the request sent by the browser to get the authenticated user from
+     * @param search                the search string the user inputs into the search bar
      * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
+                              @RequestParam(name = "search", required = false, defaultValue = "") String search,
                               Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
@@ -66,7 +69,22 @@ public class RenovationController {
             model.addAttribute("renovationName", renovationName);
             model.addAttribute("renovationDescription", renovationDescription);
             model.addAttribute("errorMessage", "");
-            model.addAttribute("renovations", renovationService.getUserRenovations(user));
+
+            // Search functionality
+            List<Renovation> renovations;
+            String normalizedSearch = search.trim().toLowerCase();
+
+            if (!normalizedSearch.isEmpty()) {
+                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
+                if (renovations.isEmpty()) {
+                    model.addAttribute("searchError", "No renovations match your search");
+                }
+            } else {
+                renovations = renovationService.getUserRenovations(user);
+            }
+
+            model.addAttribute("search", search);
+            model.addAttribute("renovations", renovations);
             model.addAttribute("roomNames", new ArrayList<>());
             model.addAttribute("renovationId", null);
             return "pages/renovation/myRenovationsPage";
@@ -573,40 +591,4 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
     }
 
-    /**
-     * Gets all renovations to be shown when a user searches for keywords
-     *
-     * @param search the string the user is searching for
-     * @param model the representation of the renovation
-     * @param request the request sent to the server
-     * @return redirect to login page if the user isn't logged in and the renovations page if there are one or more found
-     */
-    @GetMapping("/myRenovations/search")
-    public String getRenovationsBySearch(@RequestParam(name = "search", defaultValue = "") String search,
-                                         Model model, HttpServletRequest request) {
-        Principal userPrincipal = request.getUserPrincipal();
-        if (userPrincipal == null) {
-            return "redirect:/login";
-        }
-
-        String normalizedSearch = search.trim().toLowerCase();
-
-        long userId = Long.parseLong(userPrincipal.getName());
-        User user = userService.findUserById(userId);
-
-        List<Renovation> renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
-
-        if (renovations.isEmpty())
-        {
-            model.addAttribute("searchError", "No renovations match your search");
-        } else {
-            model.addAttribute("searchError", null);
-        }
-
-        model.addAttribute("activeLink", "My Renovations");
-        model.addAttribute("renovations", renovations);
-        model.addAttribute("search", search.trim());
-
-        return "pages/renovation/myRenovationsPage";
-    }
 }

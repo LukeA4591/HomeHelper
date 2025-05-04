@@ -17,7 +17,7 @@
 
     <!-- This search bar is NOT meant to be used in the final product. This is merely for functionality testing purposes -->
     <!-- Once the "Add Search Icon" task has been completed delete from here -->
-    <form th:action="@{/search}" method="get" class="d-flex mb-4">
+    <form th:action="@{/myRenovations/search}" method="get" class="d-flex mb-4">
         <input type="text" name="search" class="form-control me-2" placeholder="Search by name or description..." th:value="${search}"/>
         <button type="submit" class="button button-secondary">
             Search

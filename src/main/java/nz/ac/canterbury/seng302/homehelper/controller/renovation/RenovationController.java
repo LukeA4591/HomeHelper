@@ -572,4 +572,41 @@ public class RenovationController {
         }
         return "redirect:/myRenovations/" + id;
     }
+
+    /**
+     * Gets all renovations to be shown when a user searches for keywords
+     *
+     * @param search the string the user is searching for
+     * @param model the representation of the renovation
+     * @param request the request sent to the server
+     * @return redirect to login page if the user isn't logged in and the renovations page if there are one or more found
+     */
+    @GetMapping("/myRenovations/search")
+    public String getRenovationsBySearch(@RequestParam(name = "search", defaultValue = "") String search,
+                                         Model model, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal == null) {
+            return "redirect:/login";
+        }
+
+        String normalizedSearch = search.trim().toLowerCase();
+
+        long userId = Long.parseLong(userPrincipal.getName());
+        User user = userService.findUserById(userId);
+
+        List<Renovation> renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
+
+        if (renovations.isEmpty())
+        {
+            model.addAttribute("searchError", "No renovations match your search");
+        } else {
+            model.addAttribute("searchError", null);
+        }
+
+        model.addAttribute("activeLink", "My Renovations");
+        model.addAttribute("renovations", renovations);
+        model.addAttribute("search", search.trim());
+
+        return "pages/renovation/myRenovationsPage";
+    }
 }

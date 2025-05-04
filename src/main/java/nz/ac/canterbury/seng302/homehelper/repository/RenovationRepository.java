@@ -29,7 +29,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      * Finds renovations whose names contain the given string (case-insensitive) .
      *
      * @param search The partial keywords to search for.
-     *
+     * @param user The user that the renovations belong to
      * @return A list of renovations that match the search criteria.
      */
     @Query("""

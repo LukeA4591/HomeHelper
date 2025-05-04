@@ -25,8 +25,9 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
-    @Column
-    private String location;
+
+    @Embedded
+    private Location location;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
@@ -47,6 +48,7 @@ public class Renovation {
     public Renovation(String name, String description) {
         this.name = name;
         this.description = description;
+        this.location = new Location("","","","","");
     }
 
     /**
@@ -181,10 +183,10 @@ public class Renovation {
     }
 
 
-    public void setLocation(String location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
-    public String getLocation() {
+    public Location getLocation() {
         return location;
     }
     @Override

@@ -32,8 +32,8 @@ public class User {
 
     @Column //(nullable = false)
     private String image = "images/PlaceholderIcon.png";
-    @Column
-    private String address;
+    @Embedded
+    private Location location;
     @Column
     private LocalDateTime createdTimestamp;
 
@@ -76,12 +76,14 @@ public class User {
         this.image = "images/PlaceholderIcon.png";
         userRoles = new ArrayList<>();
         this.createdTimestamp = LocalDateTime.now();
+        this.location = new Location("","","","","");
     }
 
     public User(String fname, String lname, String email) {
         this.fname = fname;
         this.lname = lname;
         this.email = email;
+        this.location = new Location("","","","","");
     }
 
     /**
@@ -294,8 +296,8 @@ public class User {
         this.activated = activated;
     }
 
-    public void setAddress(String address) {this.address = address;};
+    public void setLocation(Location location) {this.location = location;};
 
-    public String getAddress(){return this.address;}
+    public Location getLocation(){return this.location;}
 }
 

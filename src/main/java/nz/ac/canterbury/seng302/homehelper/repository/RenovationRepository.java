@@ -79,5 +79,5 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      * @return an optional of renovations which have the requested name and user
      */
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
-    Optional<Renovation> findByNameandUser(String name, User user);
+    List<Renovation> findByNameandUser(String name, User user);
 }

@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -68,10 +69,12 @@ public class RegisterController {
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, Model model, RedirectAttributes redirectAttributes) {
+    public String submitRegisterForm(@ModelAttribute User user, @RequestParam(name = "streetAddress",required = false) String streetAddress,
+                                     Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
         try {
             user.setActivated(false);
+            user.setAddress(streetAddress);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());

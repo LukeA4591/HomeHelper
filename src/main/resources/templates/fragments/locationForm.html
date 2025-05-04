@@ -1,0 +1,24 @@
+<label class="form-label" for="location">Location</label>
+<div id="location">
+    <div class="row pt-2">
+        <div class="col">
+            <input type="text"  class="form-control"  id="streetAddress" name="streetAddress" th:value="${streetAddress}" placeholder="Address">
+        </div>
+    </div>
+     <div class="row pt-4">
+         <div class="col-md-6">
+            <input type="text"   class="form-control"  id="suburb" name="suburb" th:value="${suburb}" placeholder="Suburb">
+        </div>
+        <div class="col-md-6">
+             <input type="text"   class="form-control"  id="city" name="city" th:value="${city}" placeholder="City">
+         </div>
+     </div>
+     <div class="row pt-4 pb-2">
+         <div class="col-md-6">
+             <input type="text"   class="form-control"  id="postcode" name="postcode" th:value="${postcode}" placeholder="Postal Code">
+         </div>
+         <div class="col-md-6">
+            <input type="text"   class="form-control"  id="country" name="country" th:value="${country}" placeholder="Country">
+        </div>
+    </div>
+</div>

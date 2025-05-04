@@ -199,6 +199,18 @@ public class RenovationController {
     }
 
     /**
+     * PostMapping for setting a renovation to public or private
+     * @param id the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @return redirect back to the renovation whose publicity was being changed
+     */
+    @PostMapping("/myRenovation/{id}/setVisibility")
+    public String setRenovationVisibility(@PathVariable(name="id") long id,
+                                          @RequestParam(name="isPublic") String isPublic) {
+        return "redirect:/myRenovation/" + id;
+    }
+
+    /**
      * Gets form to be displayed
      *
      * @return thymeleaf taskForm

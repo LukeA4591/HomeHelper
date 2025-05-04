@@ -10,9 +10,9 @@
             </div>
             <div class="modal-footer px-0">
                 <button class="button button-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                <form method="POST">
-                    <button class="button button-primary submit-button" name="renovationInstance" style="margin-right: 10px"
-                            th:value="${renovation.id}" type="submit">
+                <form method="POST" th:action="@{myRenovation/{id}/setVisibility(id=${renovation.id})}">
+                    <button class="button button-primary submit-button" name="isPublic" style="margin-right: 10px"
+                            value="true" type="submit">
                         Confirm
                     </button>
                 </form>

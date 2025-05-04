@@ -32,6 +32,9 @@ public class Renovation {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column
+    private boolean isPublic;
+
     /**
      * JPA required no-args constructor
      */
@@ -187,6 +190,18 @@ public class Renovation {
     public String getLocation() {
         return location;
     }
+
+    /**
+     * Sets the visibility for this renovation
+     * @param isPublic the visibility of this renovation, true for public, false for private
+     */
+    public void setPublic(boolean isPublic){this.isPublic = isPublic;}
+
+    /**
+     * Gets the visibility of this renovation
+     * @return true for public, false for private
+     */
+    public boolean getIsPublic(){return isPublic;}
     @Override
     public String toString() {
         return "Renovation{" +

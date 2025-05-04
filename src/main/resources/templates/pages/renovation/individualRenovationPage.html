@@ -68,20 +68,10 @@
                     </span>
                 </div>
                 <!-- End tag display -->
-        <div class="d-flex flex-column gap-5 mt-3">
-            <!-- title card -->
-            <div class="renovation-card">
-                <div class="renovation-content">
-                    <h1 th:text="${renovation.name}"></h1>
-                    <p class="renovation-description" th:text="${renovation.description}"></p>
-                    <div class="renovation-rooms">
-                <span class="room-badge" th:each="room : ${renovation.rooms}"><span
-                        th:text="${room.name}">Room Name</span></span>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
+</div>
 
 <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">

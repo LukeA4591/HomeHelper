@@ -76,6 +76,17 @@ public class RenovationService {
     }
 
     /**
+     * Gets a list of renovations that contain the search string in either the name or description
+     *
+     * @param search the string that the user is searching for
+     * @param user the user that is searching for renovations
+     * @return list renovation that has the string the user is searching for in its name or description
+     */
+    public List<Renovation> getRenovationsBySearch(String search, User user) {
+        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user);
+    }
+
+    /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      *

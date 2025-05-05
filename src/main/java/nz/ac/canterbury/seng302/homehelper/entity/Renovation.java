@@ -33,7 +33,7 @@ public class Renovation {
     private User user;
 
     @Column
-    private boolean isPublic;
+    private Boolean isPublic;
 
     /**
      * JPA required no-args constructor
@@ -195,13 +195,13 @@ public class Renovation {
      * Sets the visibility for this renovation
      * @param isPublic the visibility of this renovation, true for public, false for private
      */
-    public void setPublic(boolean isPublic){this.isPublic = isPublic;}
+    public void setPublic(Boolean isPublic){this.isPublic = isPublic;}
 
     /**
      * Gets the visibility of this renovation
-     * @return true for public, false for private
+     * @return true for public, false for private, may return null value for renovations created before this variable was added, these are assumed private
      */
-    public boolean getIsPublic(){return isPublic;}
+    public Boolean getIsPublic(){return isPublic;}
     @Override
     public String toString() {
         return "Renovation{" +

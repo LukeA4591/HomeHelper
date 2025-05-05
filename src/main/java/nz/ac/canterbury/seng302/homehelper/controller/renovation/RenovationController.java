@@ -613,9 +613,7 @@ public class RenovationController {
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
         if (tag != null) {
-            Renovation renovation = tag.getRenovation();
-            renovation.getTags().remove(tag);
-            renovationRepository.save(renovation);
+            tagService.remove(tag);
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:/myRenovations/" + id;

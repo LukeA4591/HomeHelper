@@ -64,19 +64,53 @@ public class TagIntegrationTests {
     @Test
     @Transactional
     public void addTag_Failure_TooManyThrowsException() throws TagException {
-        Tag tag = new Tag("TestOne", renovation);
-        tagService.save(tag);
-        Tag tag2 = new Tag("TestTwo", renovation);
-        tagService.save(tag2);
-        Tag tag3 = new Tag("TestThree", renovation);
-        tagService.save(tag3);
-        Tag tag4 = new Tag("TestFour", renovation);
-        tagService.save(tag4);
-        Tag tag5 = new Tag("TestFive", renovation);
-        tagService.save(tag5);
+        tagService.save(new Tag("TestOne", renovation));
+        tagService.save(new Tag("TestTwo", renovation));
+        tagService.save(new Tag("TestThree", renovation));
+        tagService.save(new Tag("TestFour", renovation));
+        tagService.save(new Tag("TestFive", renovation));
         assertEquals(5, renovation.getTags().size());
-        Tag tag6 = new Tag("TestSix", renovation);
-        assertThrows(TagException.class, () -> tagService.save(tag6));
+        assertThrows(TagException.class, () -> tagService.save(new Tag("TestSix", renovation)));
+    }
+
+    @Test
+    @Transactional
+    public void removeTag_Success_DeletedSingleTag() throws TagException {
+        tagService.save(new Tag("TestTag", renovation));
+        List<Tag> savedTags = tagService.getByTag("TestTag");
+        assertEquals(renovation, savedTags.get(0).getRenovation());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByTag("TestTag");
+        assertTrue(updatedTags.isEmpty());
+    }
+
+    @Test
+    @Transactional
+    public void removeTag_Success_CorrectResultSize() throws TagException {
+        tagService.save(new Tag("TestOne", renovation));
+        tagService.save(new Tag("TestTwo", renovation));
+        tagService.save(new Tag("TestThree", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(3, savedTags.size());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(2, updatedTags.size());
+    }
+
+    @Test
+    @Transactional
+    public void removeTag_Success_CorrectRemainingTags() throws TagException {
+        tagService.save(new Tag("TestOne", renovation));
+        tagService.save(new Tag("TestTwo", renovation));
+        tagService.save(new Tag("TestThree", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(3, savedTags.size());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByRenovationID(renovation.getId());
+        assertTrue(updatedTags.contains(savedTags.get(1)) && updatedTags.contains(savedTags.get(2)));
     }
 
 }

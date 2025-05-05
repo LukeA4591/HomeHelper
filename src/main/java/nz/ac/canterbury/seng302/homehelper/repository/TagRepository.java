@@ -27,6 +27,6 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      * @return          List of matching renovations
      */
     @Query("SELECT t FROM Tag t WHERE t.tag = :tag")
-    List<Tag> findbyTag(String tag);
+    List<Tag> findByTag(String tag);
 
 }

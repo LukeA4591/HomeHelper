@@ -45,7 +45,7 @@ public class TagService {
      * @return          List of matching renovations
      */
     public List<Tag> getByTag (String tag) {
-        return tagRepository.findbyTag(tag);
+        return tagRepository.findByTag(tag);
     }
 
     /**
@@ -66,6 +66,10 @@ public class TagService {
     }
 
     public void remove (Tag tag) {
-        tagRepository.delete(tag);
+        Renovation reno = tag.getRenovation();
+        if (reno != null && reno.getTags().contains(tag)) {
+            reno.getTags().remove(tag);
+            renovationRepository.save(reno);
+        }
     }
 }

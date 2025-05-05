@@ -20,15 +20,18 @@ public class CalendarUtil {
         for (int i = 0; i < firstDayOfWeek; i++) {
             calendarCells.add(null);
         }
-        for (int i = 1; i < daysOfMonth; i++) {
+        for (int i = 1; i <= daysOfMonth; i++) {
             calendarCells.add(LocalDate.of(year, month, i));
         }
 
         String prevMonth = firstOfMonth.minusMonths(1).getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         String nextMonth = firstOfMonth.plusMonths(1).getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        String currentMonth = firstOfMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
         model.addAttribute("calendarCells", calendarCells);
         model.addAttribute("prevMonth", prevMonth);
         model.addAttribute("nextMonth", nextMonth);
+        model.addAttribute("currentMonth", currentMonth);
+        model.addAttribute("currentYear", year);
     }
 }

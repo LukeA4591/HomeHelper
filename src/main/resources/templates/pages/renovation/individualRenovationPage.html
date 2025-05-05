@@ -44,7 +44,9 @@
     <h3 class="m-0">Task Calendar</h3>
     <div class="calendar">
         <div class="calendar-header">
-            <div id="month-year"></div>
+            <button class="button button-outline-primary" th:text=" '&lt; ' + ${prevMonth}"></button>
+            <div id="month-year" th:text="${currentMonth}"></div>
+            <button class="button button-outline-primary" th:text="${nextMonth} + ' &gt;'"></button>
         </div>
         <div class="calendar-body">
             <div class="calendar-weekdays">
@@ -57,7 +59,10 @@
                 <div>Sat</div>
             </div>
             <div class="calendar-dates">
-
+                <div th:each="cell : ${calendarCells}">
+                    <th:block th:if="${cell != null}" th:text="${cell.getDayOfMonth()}">
+                    </th:block>
+                </div>
             </div>
         </div>
     </div>
@@ -182,6 +187,5 @@
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
-<script th:src="@{/javascript/calendar.js}"></script>
 </body>
 </html>

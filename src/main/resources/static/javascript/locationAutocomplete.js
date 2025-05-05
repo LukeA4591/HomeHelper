@@ -13,37 +13,38 @@ async function fetchSuggestions() {
     document.getElementById("results").display = "block"
     const response = await fetch(`/autocomplete?query=${encodeURIComponent(query)}`);
     const data = await response.json();
+    console.log(data)
     const resultsDiv = document.getElementById("results");
 
     resultsDiv.innerHTML = "";
 
-    data.features.forEach(place => {
+    data.features.forEach(location => {
         const p = document.createElement("p");
-        p.textContent = place.place_name;
+        p.textContent = location.properties.full_address;
         p.onclick = () => {
 
-            document.getElementById("streetAddress").value = `${place.address || ''} ${place.text}`.trim();
             // Extract details
-            const context = place.context || [];
-            const getContextValue = (idPrefix) => {
-                const ctx = context.find(c => c.id.startsWith(idPrefix));
-                return ctx ? ctx.text : '';
-            };
+            const context = location.properties.context
+            // const getContextValue = (idPrefix) => {
+            //     const ctx = context.find(c => c.id.startsWith(idPrefix));
+            //     return ctx ? ctx.text : '';
+            // };
+            document.getElementById("streetAddress").value = context.address.name
 
-            document.getElementById("postcode").value = getContextValue("postcode");
-            document.getElementById("country").value = getContextValue("country");
+            document.getElementById("postcode").value = context.postcode.name
+            document.getElementById("country").value = context.country.name
 
-            let suburb = getContextValue("locality"); // Check for locality (suburb)
-            let city = getContextValue("place");     // Check for place (city)
+            let suburb = context.locality.name; // Check for locality (suburb)
+            let city = context.place.name;     // Check for place (city)
 
             if (!suburb) {
                 // If no suburb found, try using district
-                suburb = getContextValue("district");
+                suburb = context.district.name;
             }
 
             if (!city) {
                 // If no city found, try using district
-                city = getContextValue("district");
+                city = context.district.name;
             }
 
             document.getElementById("suburb").value = suburb;

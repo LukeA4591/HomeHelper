@@ -27,7 +27,8 @@ public class MapboxService {
     public Mono<String> autocomplete(String query) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/geocoding/v5/mapbox.places/" + URLEncoder.encode(query, StandardCharsets.UTF_8) + ".json")
+                        .path("/search/geocode/v6/forward")
+                        .queryParam("q", query)
                         .queryParam("access_token", apiKey)
                         .queryParam("limit", 5)
                         .build())

@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import nz.ac.canterbury.seng302.homehelper.service.MapboxService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -26,7 +25,7 @@ public class MapboxController {
      * to be displayed
      *
      * @param query string to query the MapBox API with
-     * @return
+     * @return Mono<String> containing the location suggestions
      */
     @GetMapping("/autocomplete")
     public Mono<String> autocomplete(@RequestParam String query) {

@@ -76,13 +76,24 @@ public class RenovationService {
     }
 
     /**
+     * Gets a list of renovations that contain the search string in either the name or description
+     *
+     * @param search the string that the user is searching for
+     * @param user the user that is searching for renovations
+     * @return list renovation that has the string the user is searching for in its name or description
+     */
+    public List<Renovation> getRenovationsBySearch(String search, User user) {
+        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user);
+    }
+
+    /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      *
      * @param renovation The renovation to be added.
      * @param user       The user that owns the renovation being added
      */
-    public void addRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+    public void saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
@@ -105,30 +116,7 @@ public class RenovationService {
         renovationRepository.save(renovation);
     }
 
-    /**
-     * Updates renovation record name and description
-     *
-     * @param renovation     the renovation to be updated
-     * @param newName        updated renovation name
-     * @param newDescription updated renovation description
-     * @throws RenovationDetailsException throws exception if the updated details are invalid
-     */
-    @Transactional
-    public void updateRenovation(Renovation renovation, String newName, String newDescription, User user) throws RenovationDetailsException {
 
-        if (!renovation.getName().equals(newName) || !renovation.getDescription().equals(newDescription)) {
-            String nameErrors = validateRenovationName(renovationRepository, newName, renovation.getId(), user);
-            String descriptionErrors = validateRenovationDescription(newDescription);
-
-            if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
-                renovation.setName(newName);
-                renovation.setDescription(newDescription);
-                renovationRepository.save(renovation);
-            } else {
-                throw new RenovationDetailsException(nameErrors, descriptionErrors);
-            }
-        }
-    }
 
     /**
      * Returns Renovation by id
@@ -248,4 +236,8 @@ public class RenovationService {
     public Task getTask(long taskId) {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
+
+
+
+
 }

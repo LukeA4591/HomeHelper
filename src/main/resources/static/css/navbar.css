@@ -52,6 +52,19 @@
     vertical-align: 0.15em;
 }
 
+.offcanvas-header {
+    background-color: oklch(0.424 0.199 265.638);
+}
+
+.offcanvas-title {
+    color: #FFFFFF;
+}
+
+#navbarOffcanvas .nav-link {
+    color: black !important;
+}
+
+
 .search-bar {
     --size: 50px;
     --padding: 4px;

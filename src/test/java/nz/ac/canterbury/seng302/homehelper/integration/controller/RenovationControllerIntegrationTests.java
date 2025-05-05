@@ -112,7 +112,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get();
+        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get(0);
         assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 

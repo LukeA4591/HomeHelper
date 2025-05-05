@@ -40,7 +40,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
 
         User user = createDefaultUser();
-        userRepository.save(user);
+        user = userRepository.save(user);
         createKitchenRenovation(user);
         createBathroomRenovation(user);
     }
@@ -49,8 +49,6 @@ public class DataInitializer implements CommandLineRunner {
         String password = passwordEncoder.encode("Abc123!!");
         User user = new User("Jane", "Doe", "jane.doe@gmail.com", password, password);
         user.setActivated(true);
-        user.setId(1L);
-        user.setImage("images/1.png");
         return user;
     }
 

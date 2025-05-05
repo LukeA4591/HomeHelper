@@ -3,8 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
@@ -30,12 +35,18 @@ import java.util.Optional;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final TaskRepository taskRepository;
+    private final TagService tagService;
+    private final RenovationRepository renovationRepository;
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.taskRepository = taskRepository;
+        this.tagService = tagService;
+        this.renovationRepository = renovationRepository;
     }
 
 
@@ -192,6 +203,8 @@ public class RenovationController {
         if (redirect != null) {
             return redirect;
         }
+        model.addAttribute("tags", renovation.getTags());
+        model.addAttribute("numberOfTags", renovation.getTags().size());
         return "pages/renovation/individualRenovationPage";
     }
 
@@ -560,4 +573,49 @@ public class RenovationController {
         return "redirect:/myRenovations/" + id;
     }
 
+    /**
+     * POST method to create a new tag and add it to a renovation
+     * @param id        Renovation ID
+     * @param tagName   Tag string
+     * @param model     Model object
+     * @param request   HttpServletRequest object
+     * @return          Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}")
+    public String submitTag(@PathVariable(name = "id") long id,
+                                       @RequestParam(name = "tagName") String tagName,
+                                       Model model, HttpServletRequest request) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        Tag newTag = new Tag(tagName, renovation);
+        try {
+            tagService.save(newTag);
+            logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
+        } catch (TagException e) {
+            logger.info(e.getMessage());
+        }
+        return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * Delete a tag from renovation
+     * @param id            Renovation ID
+     * @param tagName       Tag text
+     * @param model         Model object
+     * @param request       HttpServletRequest object
+     * @return              Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}/deleteTag/{tag}")
+    public String deleteTag(@PathVariable(name = "id") long id,
+                            @PathVariable(name = "tag") String tagName,
+                            Model model, HttpServletRequest request) {
+        List<Tag> tags = tagService.getByRenovationID(id);
+        Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
+        if (tag != null) {
+            tagService.remove(tag);
+            logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
+        }
+        return "redirect:/myRenovations/" + id;
+    }
 }

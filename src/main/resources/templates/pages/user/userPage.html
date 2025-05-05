@@ -26,9 +26,12 @@
     <div class="container mt-5">
         <div class="jumbotron text-center">
             <!--            <h4 class="display-4">User Profile</h4>-->
-            <img alt="User Icon" height="200" onerror="this.onerror=null;this.src='images/PlaceholderIcon.png';"
-                 style="border-radius: 50%"
-                 th:src="${user.image}" width="200">
+            <img th:if="${user.image != null}"
+                 th:src="@{/{image}(image=${user.image})}"
+                 class="rounded-circle" height="40" width="40"  alt="User Image"/>
+            <img th:if="${user.image == null}"
+                 src="/test/images/PlaceholderIcon.png"
+                 class="rounded-circle" height="40" width="40"  alt="User Image"/>
         </div>
 
         <hr class="w-50 mx-auto"/>

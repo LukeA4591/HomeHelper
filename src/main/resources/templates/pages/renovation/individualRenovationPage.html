@@ -113,7 +113,7 @@
                     <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal"
                             type="button"></button>
                 </div>
-                <form id="iconForm" method="post" th:action="'/myRenovations/' + ${renovation.id} + '/saveIcon'">
+                <form id="iconForm" method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/saveIcon'}">
                     <input id=selectedIcon name="selectedIcon" type="hidden" value="">
                     <input id="taskId" name="taskId" type="hidden" value="">
                     <div class="modal-body">

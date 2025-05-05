@@ -15,9 +15,12 @@
 
     <div class="jumbotron text-center">
 
-        <img alt="User Icon" height="100" onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
-             style="border-radius: 50%"
-             th:src="@{${'/' + user.image}}" width="100">
+        <img th:if="${user.image != null}"
+             th:src="@{/{image}(image=${user.image})}"
+             class="rounded-circle" height="40" width="40"  alt="User Image"/>
+        <img th:if="${user.image == null}"
+             src="/test/images/PlaceholderIcon.png"
+             class="rounded-circle" height="40" width="40"  alt="User Image"/>
         <div id="profilePictureDiv">
             <form enctype="multipart/form-data" method="post" th:action="@{/iconUpload}">
                 <div class="profile-pic-form-group">

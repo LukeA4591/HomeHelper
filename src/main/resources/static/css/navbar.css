@@ -66,9 +66,9 @@
 
 
 .search-bar {
-    --size: 50px;
-    --padding: 4px;
-    --expanded-width: 350px;
+    --size: 40px;
+    --padding: 3px;
+    --expanded-width: 300px;
 
     display: flex;
     justify-content: flex-end;
@@ -102,6 +102,14 @@
 }
 
 .search-bar:focus-within .search-input {
+    opacity: 1;
+}
+
+/* force-open, identical to :focus-within */
+.search-bar.expanded {
+    width: var(--expanded-width);
+}
+.search-bar.expanded .search-input {
     opacity: 1;
 }
 

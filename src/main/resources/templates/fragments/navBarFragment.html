@@ -3,11 +3,6 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <a class="navbar-brand position-absolute start-50 translate-middle-x d-flex align-items-center" th:href="@{/home}">
-            <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
-                 width="40">
-            <span class="ms-2 fs-4 fw-bold text-white d-none d-sm-inline">Home Helper</span>
-        </a>
 
         <div class="collapse navbar-collapse justify-content">
             <ul class="navbar-nav">
@@ -50,14 +45,19 @@
                 </ul>
             </div>
         </div>
-        <div class="search-bar me-3">
+        <a class="navbar-brand d-flex align-items-center me-auto" th:href="@{/home}">
+            <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
+                 width="40">
+            <span class="ms-2 fs-4 fw-bold text-white d-none d-sm-inline">Home Helper</span>
+        </a>
+        <form th:action="@{/myRenovations}" method="get" class="search-bar me-1">
             <input type="text" class="search-input"
-                   placeholder="Search Renovations... ">
-            <button class="search-submit">
+                   placeholder="Search Renovations... " th:value="${search}">
+            <button type="submit" class="search-submit">
                 <img alt="Search Icon" class="d-inline-block align-top" height="35" th:src="@{/images/searchIcon.png}"
                      width="35">
             </button>
-        </div>
+        </form>
 
         <!-- Auth Buttons -->
         <div class="d-flex align-items-center">
@@ -86,3 +86,4 @@
         </div>
     </div>
 </nav>
+<script th:src="@{/javascript/navBar.js}"></script>

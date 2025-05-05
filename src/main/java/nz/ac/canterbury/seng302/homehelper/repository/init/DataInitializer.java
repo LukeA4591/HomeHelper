@@ -17,9 +17,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -57,10 +55,8 @@ public class DataInitializer implements CommandLineRunner {
         createBathroomRenovation(user);
 
         try {
-            insertFromCsv(user, "InitialRenovationData.csv");
+            insertFromCsv(user, "static/data/InitialRenovationData.csv");
         } catch (IOException e) {
-            // Uh oh
-            // TODO: handle exceptions?
             logger.info(e.getMessage());
         }
     }
@@ -109,7 +105,13 @@ public class DataInitializer implements CommandLineRunner {
      * @throws IOException  File read error
      */
     public void insertFromCsv(User user, String filePath) throws IOException {
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream(filePath);
+        if (inputStream == null) {
+            // File not found
+            throw new FileNotFoundException("File not found: {}" + filePath);
+        }
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
             String header = reader.readLine();
             String line;
 
@@ -125,6 +127,7 @@ public class DataInitializer implements CommandLineRunner {
                 String[] taskNames = columns[3].split(";");
                 String[] taskDescs = columns[4].split(";");
                 String[] taskIcons = columns[5].split(";");
+                logger.info("Creating new Renovation: {}", name);
 
                 // Create tasks
                 List<Task> tasks = new ArrayList<>();

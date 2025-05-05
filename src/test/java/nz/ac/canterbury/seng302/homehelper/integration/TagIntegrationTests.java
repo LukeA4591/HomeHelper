@@ -43,21 +43,27 @@ public class TagIntegrationTests {
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
         renovation.setUser(user);
         renovationRepository.save(renovation);
-        User secondUser = new User("Another", "user", "anotherUser@test.com", "Password123!", "Password123!");
-        userRepository.save(secondUser);
     }
 
     @Test
     @Transactional
-    public void addTag_Success() throws TagException {
+    public void addTag_Success_CorrectRenovation() throws TagException {
         tagService.save(new Tag("TestTag", renovation));
         List<Tag> savedTags = tagService.getByTag("TestTag");
-        assertTrue(savedTags.get(0).getRenovation().equals(renovation));
+        assertEquals(renovation, savedTags.get(0).getRenovation());
     }
 
     @Test
     @Transactional
-    public void addTooManyTags_Failure() throws TagException {
+    public void addTag_Success_CorrectText() throws TagException {
+        tagService.save(new Tag("TestTag", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals("TestTag", savedTags.get(0).getTag());
+    }
+
+    @Test
+    @Transactional
+    public void addTag_Failure_TooManyThrowsException() throws TagException {
         Tag tag = new Tag("TestOne", renovation);
         tagService.save(tag);
         Tag tag2 = new Tag("TestTwo", renovation);
@@ -68,7 +74,7 @@ public class TagIntegrationTests {
         tagService.save(tag4);
         Tag tag5 = new Tag("TestFive", renovation);
         tagService.save(tag5);
-        //assertEquals(5, renovation.getTags().size());
+        assertEquals(5, renovation.getTags().size());
         Tag tag6 = new Tag("TestSix", renovation);
         assertThrows(TagException.class, () -> tagService.save(tag6));
     }

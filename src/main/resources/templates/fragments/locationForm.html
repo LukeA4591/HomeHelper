@@ -2,7 +2,8 @@
 <div id="location">
     <div class="row pt-2">
         <div class="col">
-            <input type="text"  class="form-control"  id="streetAddress" name="streetAddress" th:value="${streetAddress}" placeholder="Address">
+            <input type="text"  class="form-control"  id="streetAddress" name="streetAddress" th:value="${streetAddress}" placeholder="Address" oninput="fetchSuggestions()">
+            <div id="results"></div>
         </div>
     </div>
      <div class="row pt-4">
@@ -21,4 +22,83 @@
             <input type="text"   class="form-control"  id="country" name="country" th:value="${country}" placeholder="Country">
         </div>
     </div>
+    <script>
+        /*
+            Method to fetch and present location suggestions to the user by
+            reaching the /autocomplete endpoint which makes requests to mapbox api.
+
+            Code modified from Chat GPT
+        */
+
+        async function fetchSuggestions() {
+            const query = document.getElementById("streetAddress").value;
+            if (query.length < 3) {
+                return;
+            }
+            document.getElementById("results").display = "block"
+            const response = await fetch(`/autocomplete?query=${encodeURIComponent(query)}`);
+            const data = await response.json();
+            const resultsDiv = document.getElementById("results");
+
+            resultsDiv.innerHTML = "";
+
+            data.features.forEach(place => {
+                const p = document.createElement("p");
+                p.textContent = place.place_name;
+                p.onclick = () => {
+
+                    document.getElementById("streetAddress").value = `${place.address || ''} ${place.text}`.trim();
+                    // Extract details
+                    const context = place.context || [];
+                    const getContextValue = (idPrefix) => {
+                        const ctx = context.find(c => c.id.startsWith(idPrefix));
+                        return ctx ? ctx.text : '';
+                    };
+
+                    document.getElementById("postcode").value = getContextValue("postcode");
+                    document.getElementById("country").value = getContextValue("country");
+
+                    let suburb = getContextValue("locality"); // Check for locality (suburb)
+                    let city = getContextValue("place");     // Check for place (city)
+
+                    if (!suburb) {
+                        // If no suburb found, try using district
+                        suburb = getContextValue("district");
+                    }
+
+                    if (!city) {
+                        // If no city found, try using district
+                        city = getContextValue("district");
+                    }
+
+                    document.getElementById("suburb").value = suburb;
+                    document.getElementById("city").value = city;
+
+                    resultsDiv.innerHTML = "";
+                };
+                resultsDiv.appendChild(p);
+            });
+        }
+    </script>
+    <style>
+        #results:empty {
+            display: none;
+        }
+        #results {
+            overflow-y: auto;
+            background-color: white;
+            border: 1px solid #ccc; /* outline */
+            border-radius: 4px;     /* optional rounded corners */
+            z-index: 10;
+        }
+
+        #results p {
+            cursor: pointer;
+            padding: 5px;
+            margin: 0;
+        }
+        #results p:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
 </div>

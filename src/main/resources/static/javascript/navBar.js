@@ -13,4 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         // otherwise let it go through and submit
     });
+
+    document.getElementById("submit-btn").addEventListener("click", function (event) {
+        event.preventDefault();
+    });
 });

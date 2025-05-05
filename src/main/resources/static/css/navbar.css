@@ -126,3 +126,47 @@
     aspect-ratio: 1;
     cursor: pointer;
 }
+
+/* both buttons share the same core style */
+.search-bar .search-btn {
+    flex: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background-color: oklch(0.424 0.199 265.638);
+    border-radius: 50%;
+    border: none;
+    width: calc(var(--size) - var(--padding)*2);
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+/* hide the submit button until expanded */
+.search-bar .submit-btn {
+    display: none;
+}
+
+/* when .expanded is present, hide the expand-btn and show submit-btn */
+.search-bar.expanded .expand-btn {
+    display: none;
+}
+.search-bar.expanded .submit-btn {
+    display: inline-flex;
+}
+
+/* your existing transition for the bar itself */
+.search-bar {
+    transition: width 0.5s;
+}
+.search-bar.expanded,
+.search-bar:focus-within {
+    width: var(--expanded-width);
+}
+.search-bar .search-input {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+.search-bar.expanded .search-input,
+.search-bar:focus-within .search-input {
+    opacity: 1;
+}

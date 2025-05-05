@@ -51,11 +51,32 @@
             <span class="ms-2 fs-4 fw-bold text-white d-none d-sm-inline">Home Helper</span>
         </a>
         <form th:action="@{/myRenovations}" method="get" class="search-bar me-1">
-            <input type="text" class="search-input"
+            <input type="text" name="search" class="search-input"
                    placeholder="Search Renovations... " th:value="${search}">
-            <button type="submit" class="search-submit">
-                <img alt="Search Icon" class="d-inline-block align-top" height="35" th:src="@{/images/searchIcon.png}"
-                     width="35">
+
+            <button
+                    type="button"
+                    class="search-btn expand-btn"
+                    onclick="
+                      this.closest('form').classList.add('expanded');
+                      this.closest('form').querySelector('.search-input').focus();"
+                    aria-label="Expand search">
+                <img alt="Search Icon"
+                    class="d-inline-block align-top"
+                    height="35"
+                    th:src="@{/images/searchIcon.png}"
+                    width="35"/>
+            </button>
+
+            <!-- ▶ Button B: SUBMIT only -->
+            <button type="submit"
+                    class="search-btn submit-btn"
+                    aria-label="Submit search">
+                <img alt="Search Icon"
+                    class="d-inline-block align-top"
+                    height="35"
+                    th:src="@{/images/searchIcon.png}"
+                    width="35"/>
             </button>
         </form>
 

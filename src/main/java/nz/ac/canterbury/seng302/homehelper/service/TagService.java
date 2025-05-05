@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * Service class for Tags; currently unused(?) but keeping for future proofing
+ * Service class for Tags
  */
 @Service
 public class TagService {

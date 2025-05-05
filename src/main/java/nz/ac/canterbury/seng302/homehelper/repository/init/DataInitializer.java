@@ -2,13 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,14 +32,15 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
     private final PasswordEncoder passwordEncoder;
-    //private final TagService tagService;
+    private final TagService tagService;
 
     @Autowired
-    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder, TagService tagService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tagService = tagService;
     }
 
     @Override
@@ -97,8 +96,11 @@ public class DataInitializer implements CommandLineRunner {
 
         // Create tags
         for (String tagName : tagList) {
-            //tagService.add
-            // TODO
+            try {
+                tagService.save(new Tag(tagName, renovation));
+            } catch (Exception e) {
+                logger.info(e.getMessage());
+            }
         }
 
         // Finalize
@@ -127,24 +129,28 @@ public class DataInitializer implements CommandLineRunner {
                 // Parse line
                 String[] columns = parseLine(line);
 
-                // Pull columns into separate variables
-                String name = columns[0];
-                String description = columns[1];
-                List<String> rooms = Arrays.asList(columns[2].split(";"));
-                String[] taskNames = columns[3].split(";");
-                String[] taskDescs = columns[4].split(";");
-                String[] taskIcons = columns[5].split(";");
-                List<String> tags = Arrays.asList(columns[6].split(";"));
-                logger.info("Creating new Renovation: {}", name);
+                try {
+                    // Pull columns into separate variables
+                    String name = columns[0];
+                    String description = columns[1];
+                    List<String> rooms = Arrays.asList(columns[2].split(";"));
+                    String[] taskNames = columns[3].split(";");
+                    String[] taskDescs = columns[4].split(";");
+                    String[] taskIcons = columns[5].split(";");
+                    List<String> tags = Arrays.asList(columns[6].split(";"));
+                    logger.info("Creating new Renovation: {}", name);
 
-                // Create tasks
-                List<Task> tasks = new ArrayList<>();
-                for (int i = 0; i < taskNames.length; i++) {
-                    tasks.add(new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim()));
+                    // Create tasks
+                    List<Task> tasks = new ArrayList<>();
+                    for (int i = 0; i < taskNames.length; i++) {
+                        tasks.add(new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim()));
+                    }
+
+                    //Insert data as a Renovation
+                    insertRenovation(user, name, description, tasks, rooms, tags);
+                } catch (ArrayIndexOutOfBoundsException e) {
+                    logger.info(e.getMessage());
                 }
-
-                //Insert data as a Renovation
-                insertRenovation(user, name, description, tasks, rooms, tags);
             }
         } catch (IOException e) {
             // Something went wrong

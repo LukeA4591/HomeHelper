@@ -34,6 +34,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
     private final PasswordEncoder passwordEncoder;
+    //private final TagService tagService;
 
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder) {
@@ -76,7 +77,7 @@ public class DataInitializer implements CommandLineRunner {
      * @param description       Renovation's description
      * @param taskList          List of Renovation tasks
      */
-    private void insertRenovation(User user, String name, String description, List<Task> taskList, List<String> roomList) {
+    private void insertRenovation(User user, String name, String description, List<Task> taskList, List<String> roomList, List<String> tagList) {
         // Create reno
         Renovation renovation = new Renovation(name, description);
         renovation.setUser(user);
@@ -92,6 +93,12 @@ public class DataInitializer implements CommandLineRunner {
         for (Task task : taskList) {
             task.setRenovation(renovation);
             renovation.addTask(task);
+        }
+
+        // Create tags
+        for (String tagName : tagList) {
+            //tagService.add
+            // TODO
         }
 
         // Finalize
@@ -127,6 +134,7 @@ public class DataInitializer implements CommandLineRunner {
                 String[] taskNames = columns[3].split(";");
                 String[] taskDescs = columns[4].split(";");
                 String[] taskIcons = columns[5].split(";");
+                List<String> tags = Arrays.asList(columns[6].split(";"));
                 logger.info("Creating new Renovation: {}", name);
 
                 // Create tasks
@@ -136,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
                 }
 
                 //Insert data as a Renovation
-                insertRenovation(user, name, description, tasks, rooms);
+                insertRenovation(user, name, description, tasks, rooms, tags);
             }
         } catch (IOException e) {
             // Something went wrong

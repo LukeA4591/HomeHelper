@@ -16,17 +16,16 @@ import java.util.List;
 public class TagService {
 
     public final TagRepository tagRepository;
-    private final RenovationService renovationService;
     private final RenovationRepository renovationRepository;
 
     /**
-     * Constructor; requires a TagRepository
-     * @param tagRepository     Tag Repository accessor
+     * Constructor; takes a tagRepository, renovationService, and RenovationRepository
+     * @param tagRepository             Tag Repository object
+     * @param renovationRepository      Renovation Repository object
      */
     @Autowired
-    public TagService(TagRepository tagRepository, RenovationService renovationService, RenovationRepository renovationRepository) {
+    public TagService(TagRepository tagRepository, RenovationRepository renovationRepository) {
         this.tagRepository = tagRepository;
-        this.renovationService = renovationService;
         this.renovationRepository = renovationRepository;
     }
 

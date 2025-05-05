@@ -27,7 +27,7 @@ public class Renovation {
     private List<Task> tasks = new ArrayList<>();
 
     @Embedded
-    private Location location;
+    private Location location = new Location();
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
@@ -37,6 +37,7 @@ public class Renovation {
      * JPA required no-args constructor
      */
     protected Renovation() {
+
     }
 
     /**
@@ -48,7 +49,6 @@ public class Renovation {
     public Renovation(String name, String description) {
         this.name = name;
         this.description = description;
-        this.location = new Location("","","","","");
     }
 
     /**

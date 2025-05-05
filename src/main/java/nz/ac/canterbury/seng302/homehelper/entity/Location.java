@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 public class Location {
-    private String streetAddress;
-    private String country;
-    private String postcode;
-    private String city;
-    private String suburb;
+    private String streetAddress = "";
+    private String country = "";
+    private String postcode = "";
+    private String city = "";
+    private String suburb = "";
 
     public Location(){}
     public Location(String streetAddress, String country, String postcode, String city, String suburb) {

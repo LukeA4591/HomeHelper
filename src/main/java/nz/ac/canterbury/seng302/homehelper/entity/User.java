@@ -33,7 +33,7 @@ public class User {
     @Column //(nullable = false)
     private String image = "images/PlaceholderIcon.png";
     @Embedded
-    private Location location;
+    private Location location = new Location();
     @Column
     private LocalDateTime createdTimestamp;
 
@@ -76,14 +76,12 @@ public class User {
         this.image = "images/PlaceholderIcon.png";
         userRoles = new ArrayList<>();
         this.createdTimestamp = LocalDateTime.now();
-        this.location = new Location("","","","","");
     }
 
     public User(String fname, String lname, String email) {
         this.fname = fname;
         this.lname = lname;
         this.email = email;
-        this.location = new Location("","","","","");
     }
 
     /**

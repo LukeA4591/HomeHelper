@@ -1,10 +1,14 @@
 const publicRenovationCheck = document.getElementById('publicRenovation')
+const publicRenovationForm = document.getElementById('visibilityForm')
 const confirmationModalElement = document.getElementById('makePublicModal')
 confirmationModal = new bootstrap.Modal(confirmationModalElement)
 
 publicRenovationCheck.addEventListener('change', function (event) {
+    console.log("Check has changed")
     if (event.target.checked) {
         confirmationModal.show();
+    } else {
+        publicRenovationForm.submit();
     }
 })
 

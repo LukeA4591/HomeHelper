@@ -29,7 +29,10 @@
             <div class="renovation-card">
                 <div class="renovation-content">
                     <div class="checkbox-wrapper form-check form-switch form-check-reverse">
-                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation">
+                        <form id="visibilityForm" method="POST" th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation" th:checked="${renovation.isPublic}">
                         <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
                             Make my renovation record public
                         </label>

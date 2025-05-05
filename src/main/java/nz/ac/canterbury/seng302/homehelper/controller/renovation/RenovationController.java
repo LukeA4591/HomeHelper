@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -30,12 +31,14 @@ import java.util.Optional;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final RenovationRepository renovationRepository;
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, UserService userService, RenovationRepository renovationRepository) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.renovationRepository = renovationRepository;
     }
 
 
@@ -220,12 +223,29 @@ public class RenovationController {
      * PostMapping for setting a renovation to public or private
      * @param id the id of the renovation to change visibility
      * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request the request sent, need to retrieve the user to ensure they own the renovation
      * @return redirect back to the renovation whose publicity was being changed
      */
-    @PostMapping("/myRenovation/{id}/setVisibility")
+    @PostMapping("/myRenovations/{id}/setVisibility")
     public String setRenovationVisibility(@PathVariable(name="id") long id,
-                                          @RequestParam(name="isPublic") String isPublic) {
-        return "redirect:/myRenovation/" + id;
+                                          @RequestParam(name="isPublic") String isPublic,
+                                          HttpServletRequest request) {
+        User user;
+        try {
+            user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        } catch (RuntimeException e) {
+            return "redirect: /login";
+        }
+        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+        if (renovations.isEmpty()) {
+            return "redirect:/notFound";
+        }
+        if (isPublic != null) {
+            Renovation renovation = renovations.getFirst();
+            renovation.setPublic(Boolean.valueOf(isPublic));
+            renovationRepository.save(renovation);
+        }
+        return "redirect:/myRenovations/" + id;
     }
 
     /**

@@ -24,20 +24,54 @@
             </button>
         </div>
     </div>
-        <div class="d-flex flex-column gap-5 mt-3">
-            <!-- title card -->
-            <div class="renovation-card">
-                <div class="renovation-content">
-                    <h1 th:text="${renovation.name}"></h1>
-                    <p class="renovation-description" th:text="${renovation.description}"></p>
-                    <div class="renovation-rooms">
-                <span class="room-badge" th:each="room : ${renovation.rooms}"><span
-                        th:text="${room.name}">Room Name</span></span>
-                    </div>
+
+    <div class="d-flex flex-column gap-5 mt-3">
+        <!-- title card -->
+        <div class="renovation-card">
+            <div class="renovation-content">
+                <h1 th:text="${renovation.name}"></h1>
+                <p class="renovation-description" th:text="${renovation.description}"></p>
+                <!-- Room display-->
+                <div>
+                    <h6>Rooms:</h6>
                 </div>
+                <div class="renovation-rooms">
+                    <span class="room-badge" th:each="room : ${renovation.rooms}"><span
+                            th:text="${room.name}">Room Name</span></span>
+                </div>
+                <!-- Tag display-->
+                <div style="margin-top: 5px">
+                    <h6>Tags:</h6>
+                </div>
+                <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}"
+                      method="post" th:if="${numberOfTags < 5}">
+                    <div class="row input-row">
+                        <div class="col-md-10 mb-1">
+                            <input class="tag-input form-control" autocomplete="off" placeholder="Enter New Tag"
+                                   th:value="${tagName}" name="tagName" type="text">
+                        </div>
+                        <div class="col-md-2 mb-1 d-grid">
+                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add Tag</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="renovation-rooms">
+                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                        <span style="display: inline-flex">
+                            <span th:text="${tag.tag}">Tag</span>
+                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/{tag}(id=${renovation.id}, tag=${tag.tag})}" method="post">
+                            <button class="button tag-remove" id="remove-tag-button" type="submit">
+                               x
+                            </button>
+                        </form>
+                        </span>
+                    </span>
+                </div>
+                <!-- End tag display -->
             </div>
         </div>
     </div>
+</div>
 
 <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">

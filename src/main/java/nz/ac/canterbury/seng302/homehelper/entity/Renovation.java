@@ -28,6 +28,9 @@ public class Renovation {
     @Column
     private String location;
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Tag> tags = new ArrayList<>();
+
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -187,6 +190,19 @@ public class Renovation {
     public String getLocation() {
         return location;
     }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    public void addTag(Tag tag) {
+        if (!tags.contains(tag)) {
+            tags.add(tag);
+            tag.setRenovation(this);
+        }
+    }
+
+
     @Override
     public String toString() {
         return "Renovation{" +

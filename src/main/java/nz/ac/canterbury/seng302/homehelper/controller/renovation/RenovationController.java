@@ -237,7 +237,7 @@ public class RenovationController {
      */
     @PostMapping("/myRenovations/{id}/setVisibility")
     public String setRenovationVisibility(@PathVariable(name="id") long id,
-                                          @RequestParam(name="isPublic") String isPublic,
+                                          @RequestParam(name="isPublic") Boolean isPublic,
                                           HttpServletRequest request) {
         User user;
         try {
@@ -251,7 +251,7 @@ public class RenovationController {
         }
         if (isPublic != null) {
             Renovation renovation = renovations.getFirst();
-            renovation.setPublic(Boolean.valueOf(isPublic));
+            renovation.setPublic(isPublic);
             renovationRepository.save(renovation);
         }
         return "redirect:/myRenovations/" + id;

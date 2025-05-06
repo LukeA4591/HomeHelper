@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -112,7 +114,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get(0);
+        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get();
         assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
@@ -206,7 +208,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .with(csrf())
@@ -229,7 +232,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         List<User> otherUsers = userRepository.findByEmail("anotherUser@test.com");
         User anotherMockUser = otherUsers.get(0);
@@ -251,7 +255,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId()))
                 .andExpect(status().is3xxRedirection())
@@ -268,7 +273,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         String renovationName = "New Renovation";
 
@@ -296,7 +302,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .param("renovationName", testRenovation.getName())
@@ -326,7 +333,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .param("renovationName", "")
@@ -353,7 +361,8 @@ public class RenovationControllerIntegrationTests {
         anotherTestRenovation.setUser(mockUser);
         renovationRepository.save(anotherTestRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .param("renovationName", anotherTestRenovation.getName())
@@ -376,7 +385,8 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setUser(mockUser);
         renovationRepository.save(testRenovation);
 
-        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .param("renovationName", "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw")

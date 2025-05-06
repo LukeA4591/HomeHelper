@@ -1,12 +1,12 @@
-<div th:fragment="paginationbar(pagination)">
-    <nav>
+<div th:fragment="paginationbar(pagination, qs)">
+<nav>
         <ul class="pagination-container">
             <!-- First page -->
             <li class="pagination-item pagination-button"
                 th:if="${pagination.showJumpPageButtons()}"
                 th:classappend="${pagination.hasPreviousPage()} ? '' : 'disabled'">
                 <a class="page-link"
-                   th:href="@{${pagination.getFirstPageUrl()}}">« First</a>
+                   th:href="@{${pagination.getFirstPageUrl()} + ${qs}}">« First</a>
             </li>
 
             <!-- Previous page -->
@@ -14,7 +14,7 @@
                 th:if="${pagination.hasPages()}"
                 th:classappend="${pagination.hasPreviousPage()} ? '' : 'disabled'">
                 <a class="page-link"
-                   th:href="@{${pagination.getPreviousPageUrl()}}">Prev</a>
+                   th:href="@{${pagination.getPreviousPageUrl()} + ${qs}}">Prev</a>
             </li>
 
             <!-- Page numbers -->
@@ -22,7 +22,7 @@
                 th:each="pageLink : ${pagination.getVisiblePageLinks()}"
                 th:classappend="${pageLink.pageNumber == pagination.currentPage} ? 'pagination-current'">
                 <a class="page-link"
-                   th:href="@{${pageLink.url}}"
+                   th:href="@{${pageLink.url} + ${qs}}"
                    th:text="${pageLink.pageNumber}"></a>
             </li>
 
@@ -31,7 +31,7 @@
                 th:if="${pagination.hasPages()}"
                 th:classappend="${pagination.hasNextPage()} ? '' : 'disabled'">
                 <a class="page-link"
-                   th:href="@{${pagination.getNextPageUrl()}}">Next</a>
+                   th:href="@{${pagination.getNextPageUrl()} + ${qs}}">Next</a>
             </li>
 
             <!-- Last Page -->
@@ -39,7 +39,7 @@
                 th:if="${pagination.showJumpPageButtons()}"
                 th:classappend="${pagination.hasNextPage()} ? '' : 'disabled'">
                 <a class="page-link"
-                   th:href="@{${pagination.getLastPageUrl()}}">Last »</a>
+                   th:href="@{${pagination.getLastPageUrl()} + ${qs}}">Last »</a>
             </li>
         </ul>
         <form class="d-flex justify-content-center mt-2 gap-2" id="pageForm"
@@ -59,3 +59,4 @@
 
     </nav>
 </div>
+

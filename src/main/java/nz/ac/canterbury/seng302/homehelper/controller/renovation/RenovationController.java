@@ -29,6 +29,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -61,11 +62,46 @@ public class RenovationController {
      * @param renovationDescription previous description entered into form to be displayed
      * @param model                 (map-like) representation of name, description for use in thymeleaf
      * @param request               the request sent by the browser to get the authenticated user from
-     * @param search                the search string the user inputs into the search bar
      * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
+                              @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
+                              @RequestParam(name = "page", defaultValue = "1") int page,
+                              @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                              Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        logger.info("GET /myRenovations");
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal != null) {
+            long id = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(id);
+            model.addAttribute("activeLink", "My Renovations");
+            model.addAttribute("renovationName", renovationName);
+            model.addAttribute("renovationDescription", renovationDescription);
+            model.addAttribute("errorMessage", "");
+
+            Page<Renovation> renovations;
+
+            String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                    (pageable) -> renovationService.getUserRenovations(user, pageable),
+                    model, redirectAttributes);
+            if (redirect != null) {
+                return redirect;
+            }
+
+            Pageable pageable = PageRequest.of(page - 1, 3);
+            renovations = renovationService.getUserRenovations(user, pageable);
+
+            model.addAttribute("renovations", renovations);
+            model.addAttribute("roomNames", new ArrayList<>());
+            model.addAttribute("renovationId", null);
+            return "pages/renovation/myRenovationsPage";
+        }
+        return "redirect:/login";
+    }
+
+    @GetMapping(value = "/myRenovations", params="search")
+    public String searchTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
                               @RequestParam(name = "search", required = false, defaultValue = "") String search,
                               @RequestParam(name = "page", defaultValue = "1") int page,
@@ -85,29 +121,18 @@ public class RenovationController {
             Page<Renovation> renovations;
             String normalizedSearch = search.trim().toLowerCase();
 
-            if (!normalizedSearch.isEmpty()) {
-                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
-                        pageable -> renovationService.getRenovationsBySearch(normalizedSearch, user, pageable),
-                        model, redirectAttributes);
-                if (redirect != null) {
-                    return redirect;
-                }
-
-                Pageable pageable = PageRequest.of(page - 1, 3);
-                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
-            } else {
-                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
-                        (pageable) -> renovationService.getUserRenovations(user, pageable),
-                        model, redirectAttributes);
-                if (redirect != null) {
-                    return redirect;
-                }
-
-                Pageable pageable = PageRequest.of(page - 1, 3);
-                renovations = renovationService.getUserRenovations(user, pageable);
+            String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                    pageable -> renovationService.getRenovationsBySearch(normalizedSearch, user, pageable),
+                    model, redirectAttributes);
+            if (redirect != null) {
+                return redirect;
             }
 
+            Pageable pageable = PageRequest.of(page - 1, 3);
+            renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
+
             model.addAttribute("search", search);
+            model.addAttribute("searchUrl", "&search=" + search);
             model.addAttribute("renovations", renovations);
             model.addAttribute("roomNames", new ArrayList<>());
             model.addAttribute("renovationId", null);

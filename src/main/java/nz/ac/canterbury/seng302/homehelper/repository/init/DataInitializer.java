@@ -34,6 +34,14 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final TagService tagService;
 
+    /**
+     * DataInitializer constructor.
+     * @param renovationRepository      RenovationRepository object
+     * @param userRepository            UserRepository object
+     * @param roomRepository            RoomRepository object
+     * @param passwordEncoder           PasswordEncoder object
+     * @param tagService                TagService object
+     */
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder, TagService tagService) {
         this.renovationRepository = renovationRepository;
@@ -43,6 +51,10 @@ public class DataInitializer implements CommandLineRunner {
         this.tagService = tagService;
     }
 
+    /**
+     * Perform initial data injection.
+     * @param args      Args
+     */
     @Override
     @Transactional
     public void run(String... args) {
@@ -61,6 +73,10 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
+    /**
+     * Create a default user who will own all pre-populated Renovations.
+     * @return      Default User object
+     */
     private User createDefaultUser() {
         String password = passwordEncoder.encode("Abc123!!");
         User user = new User("Jane", "Doe", "jane.doe@gmail.com", password, password);
@@ -108,7 +124,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /**
-     * Insert Renovations by reading from a .csv file
+     * Insert Renovations by reading from a .csv file.
      * @param user          Renovation's owner
      * @param filePath      File path of .csv file
      * @throws IOException  File read error
@@ -159,8 +175,8 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /**
-     * Read a line of .csv file containing Renovation data
-     * Thank you to ChatGPT for this one
+     * Read a line of .csv file containing Renovation data.
+     * Thank you to ChatGPT for this one.
      * @param line      Line from .csv to read
      * @return          Array of elements from line, separated on commas
      */
@@ -183,7 +199,10 @@ public class DataInitializer implements CommandLineRunner {
         return tokens.toArray(new String[0]);
     }
 
-
+    /**
+     * Create the default "kitchen" Renovation with provided data.
+     * @param user          Default User object; Renovation's owner
+     */
     private void createKitchenRenovation(User user) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
@@ -216,6 +235,11 @@ public class DataInitializer implements CommandLineRunner {
         renovationRepository.save(renovation);
     }
 
+    /**
+     * Create the default "bathroom" Renovation with provided data.
+     * Includes enough Tasks to demonstrate all pagination functionality as per NFRs.
+     * @param user          Default User object; Renovation's owner
+     */
     private void createBathroomRenovation(User user) {
         Renovation renovation = new Renovation("Luxury Bathroom Remodel",
                 "A complete renovation to transform the bathroom into a modern, luxury retreat with high-end fixtures, flooring, and a spa-like atmosphere.");

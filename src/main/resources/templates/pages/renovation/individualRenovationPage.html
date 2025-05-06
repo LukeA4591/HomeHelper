@@ -107,7 +107,7 @@
                 <a class="button button-outline-primary"
                    th:text=" '&lt; ' + ${calendar.previousMonthName()}"
                    th:href="${calendar.previousMonthLink()}"></a>
-                <div id="month-year" th:text="${calendar.currentMonthName()}"></div>
+                <div id="month-year" th:text="${calendar.currentMonthName()} + ', ' + ${calendar.currentYear()}"></div>
                 <a class="button button-outline-primary"
                    th:text="${calendar.nextMonthName()} + ' &gt;'"
                    th:href="${calendar.nextMonthLink()}"></a>

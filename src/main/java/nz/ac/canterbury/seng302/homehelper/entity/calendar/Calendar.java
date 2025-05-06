@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.calendar;
 
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Month;
 import java.time.format.TextStyle;
@@ -87,10 +88,17 @@ public record Calendar(
      * @return a URL for navigating to the specified month.
      */
     private String buildMonthLink(Month month) {
-        return ServletUriComponentsBuilder.fromCurrentRequest()
+        UriComponentsBuilder uriComponentsBuilder = ServletUriComponentsBuilder.fromCurrentRequest()
                 .replaceQueryParam("month", month.getValue())
-                .replaceQueryParam("tab", "calendar")
-                .build()
-                .toUriString();
+                .replaceQueryParam("tab", "calendar");
+
+        if (currentMonth == Month.DECEMBER && month == Month.JANUARY) {
+            // moving forward from dec to jan so increment the year
+            uriComponentsBuilder.replaceQueryParam("year", currentYear + 1);
+        } else if (currentMonth == Month.JANUARY && month == Month.DECEMBER) {
+            // moving back from jan to dec so decrement the year
+            uriComponentsBuilder.replaceQueryParam("year", currentYear - 1);
+        }
+        return uriComponentsBuilder.build().toUriString();
     }
 }

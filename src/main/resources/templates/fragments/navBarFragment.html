@@ -30,7 +30,7 @@
                 </div>
                 <div class="offcanvas-body">
                     <!-- Offcanvas Sign In/Register: shown on <lg, hidden on ≥lg -->
-                    <div th:if="${!isAuthenticated}" class="d-block d-lg-none mt-4 px-3">
+                    <div th:if="${isAuthenticated != true}" class="d-block d-lg-none mt-4 px-3">
                         <a class="btn btn-primary w-100 mb-2"         th:href="@{/login}">Sign In</a>
                         <a class="btn btn-outline-primary w-100"     th:href="@{/register}">Register</a>
                     </div>

@@ -55,11 +55,11 @@ MAIL_USERNAME=donotreplyhomehelper@gmail.com;MAIL_PASSWORD=iywyeqimdxutoarq
 
 To use address autocomplete, you will need to obtain an API access token by signing up for Map box [here](https://account.mapbox.com/auth/signup/?route-to=https%3A%2F%2Fconsole.mapbox.com%2F%3Fauth%3D1)
 
-### 1.2 - Running the project
 Once you obtain your token set the environment variable in Intellij or in the terminal as follows
 
 ```
 MAPBOX_ACCESS_TOKEN=insert-your-api-token-here
+```
 
 ### 1.3 - Running the project
 

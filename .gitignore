@@ -47,3 +47,4 @@ out/
 !/static/images/1.png
 
 env.properties
+cucumber.html

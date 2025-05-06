@@ -64,9 +64,12 @@
                     <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                        href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="me-2" th:text="${user.fname + ' ' + user.lname}"></span>
-                        <img alt="User Icon" class="rounded-circle" height="40" width="40"
-                             onerror="this.onerror=null;this.src='/images/PlaceholderIcon.png';"
-                             th:src="@{${'/' + user.image}}">
+                        <img th:if="${user.image != null}"
+                             th:src="@{/{image}(image=${user.image})}"
+                             class="rounded-circle" height="40" width="40"  alt="User Image"/>
+                        <img th:if="${user.image == null}"
+                             src="/test/images/PlaceholderIcon.png"
+                             class="rounded-circle" height="40" width="40"  alt="User Image"/>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end text-small" aria-labelledby="userDropdown">
                         <li><a class="dropdown-item" th:href="@{/userPage}">My Profile</a></li>

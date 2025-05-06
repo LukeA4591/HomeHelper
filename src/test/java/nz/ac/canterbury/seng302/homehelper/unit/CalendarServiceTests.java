@@ -8,13 +8,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CalendarServiceTests {
@@ -75,6 +78,27 @@ public class CalendarServiceTests {
     void generateCalendar_HasCompleteWeeks(int year, int month) {
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
         assertEquals(0, calendar.cells().size() % 7);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "JANUARY, FEBRUARY, MARCH",
+            "FEBRUARY, MARCH, APRIL",
+            "MARCH, APRIL, MAY",
+            "APRIL, MAY, JUNE",
+            "MAY, JUNE, JULY",
+            "JUNE, JULY, AUGUST",
+            "JULY, AUGUST, SEPTEMBER",
+            "AUGUST, SEPTEMBER, OCTOBER",
+            "SEPTEMBER, OCTOBER, NOVEMBER",
+            "OCTOBER, NOVEMBER, DECEMBER",
+            "NOVEMBER, DECEMBER, JANUARY",
+            "DECEMBER, JANUARY, FEBRUARY",
+    })
+    void generateCalendar_HasCorrectNextAndPreviousMonths(Month expectedPreviousMonth, Month currentMonth, Month expectedNextMonth) {
+        Calendar calendar = calendarService.generateCalendar(2025, currentMonth.getValue(), List.of());
+        assertEquals(expectedPreviousMonth, calendar.previousMonth());
+        assertEquals(expectedNextMonth, calendar.nextMonth());
     }
 
     @Test
@@ -246,7 +270,6 @@ public class CalendarServiceTests {
         assertTrue(todayCell.isCurrentDay());
         assertTrue(todayCell.isCurrentMonth());
     }
-
 
     // test implementation of a CalendarTask
     private record CalendarTaskImpl(LocalDate date, String name) implements CalendarItem {

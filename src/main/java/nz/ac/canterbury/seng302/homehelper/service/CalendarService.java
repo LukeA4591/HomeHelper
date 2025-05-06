@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -68,7 +69,8 @@ public class CalendarService {
                 currentMonth,
                 previousMonth,
                 nextMonth,
-                year
+                year,
+                ServletUriComponentsBuilder::fromCurrentRequest
         );
     }
 }

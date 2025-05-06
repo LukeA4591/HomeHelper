@@ -3,10 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.entity.calendar;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * Represents a calendar structure for a given month and year. It includes a list of date cells to display in the UI,
@@ -23,7 +25,8 @@ public record Calendar(
         Month currentMonth,
         Month previousMonth,
         Month nextMonth,
-        int currentYear) {
+        int currentYear,
+        Supplier<UriComponentsBuilder> uriComponentsBuilderSupplier) {
 
     /**
      * Returns the name of the current month.
@@ -87,8 +90,8 @@ public record Calendar(
      * @param month the month to generate a navigation link for.
      * @return a URL for navigating to the specified month.
      */
-    private String buildMonthLink(Month month) {
-        UriComponentsBuilder uriComponentsBuilder = ServletUriComponentsBuilder.fromCurrentRequest()
+    public String buildMonthLink(Month month) {
+        UriComponentsBuilder uriComponentsBuilder = uriComponentsBuilderSupplier.get()
                 .replaceQueryParam("month", month.getValue())
                 .replaceQueryParam("tab", "calendar");
 

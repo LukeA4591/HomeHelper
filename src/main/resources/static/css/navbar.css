@@ -68,7 +68,7 @@
 .search-bar {
     --size: 40px;
     --padding: 3px;
-    --expanded-width: 300px;
+    --expanded-width: 280px;
 
     display: flex;
     justify-content: flex-end;

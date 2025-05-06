@@ -39,42 +39,54 @@
         </div>
     </div>
 
-<!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
+
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <h3 class="m-0">Task Calendar</h3>
-    <div class="calendar">
-        <div class="calendar-header">
-            <button class="button button-outline-primary" th:text=" '&lt; ' + ${prevMonth}"></button>
-            <div id="month-year" th:text="${currentMonth}"></div>
-            <button class="button button-outline-primary" th:text="${nextMonth} + ' &gt;'"></button>
+    <div class="tab">
+        <button class="tab-links" onClick="openTab(event, 'Tasks')" id="defaultOpen">Tasks</button>
+        <button class="tab-links" onClick="openTab(event, 'TaskCalendar')">Task Calendar</button>
+    </div>
+
+    <div id="Tasks" class="tab-content">
+        <div class="d-flex align-content-center justify-content-between">
+            <h3 class="m-0">Tasks</h3>
+            <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
         </div>
-        <div class="calendar-body">
-            <div class="calendar-weekdays">
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
+        <div class="d-flex flex-column gap-2 mt-3">
+            <div th:replace="~{fragments/renovationTasksFragment :: tasksContainer(${renovation}, ${pagination})}"></div>
+        </div>
+    </div>
+    <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
+    <div id="TaskCalendar" class="tab-content">
+        <h3 class="m-0">Task Calendar</h3>
+        <div class="calendar">
+            <div class="calendar-header">
+                <button class="button button-outline-primary" th:text=" '&lt; ' + ${prevMonth}"></button>
+                <div id="month-year" th:text="${currentMonth}"></div>
+                <button class="button button-outline-primary" th:text="${nextMonth} + ' &gt;'"></button>
             </div>
-            <div class="calendar-dates">
-                <div th:each="cell : ${calendarCells}">
-                    <th:block th:if="${cell != null}" th:text="${cell.getDayOfMonth()}">
-                    </th:block>
+            <div class="calendar-body">
+                <div class="calendar-weekdays">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+                <div class="calendar-dates">
+                    <div th:each="cell : ${calendarCells}">
+                        <th:block th:if="${cell != null}" th:text="${cell.getDayOfMonth()}">
+                        </th:block>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="d-flex align-content-center justify-content-between">
-        <h3 class="m-0">Tasks</h3>
-        <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
-    </div>
-    <div class="d-flex flex-column gap-2 mt-3">
-        <div th:replace="~{fragments/renovationTasksFragment :: tasksContainer(${renovation}, ${pagination})}"></div>
-    </div>
+
+
+
+
 
     <div aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -175,6 +187,8 @@
 </div>
 
 
+
+
 <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
@@ -187,5 +201,6 @@
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
+<script th:src="@{/javascript/tabs.js}"></script>
 </body>
 </html>

@@ -3,8 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.auth;
 import nz.ac.canterbury.seng302.homehelper.service.MapboxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
-
 /**
  * Controller to handle requests to Map Box for location autocomplete
  *

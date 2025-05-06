@@ -23,12 +23,8 @@ async function fetchSuggestions() {
         p.textContent = location.properties.full_address;
         p.onclick = () => {
 
-            // Extract details
             const context = location.properties.context
-            // const getContextValue = (idPrefix) => {
-            //     const ctx = context.find(c => c.id.startsWith(idPrefix));
-            //     return ctx ? ctx.text : '';
-            // };
+
             document.getElementById("streetAddress").value = context.address.name
 
             document.getElementById("postcode").value = context.postcode.name

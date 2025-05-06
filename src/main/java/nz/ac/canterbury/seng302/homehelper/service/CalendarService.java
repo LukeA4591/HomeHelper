@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import org.springframework.stereotype.Service;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.*;
@@ -25,8 +26,9 @@ public class CalendarService {
      * @param month the month for which to generate the calendar.
      * @param items a list of CalendarItem to include in the calendar.
      * @return a Calendar object containing the calendar grid, month names, year, and items.
+     * @throws DateTimeException if the given year and month are out of bounds.
      */
-    public Calendar generateCalendar(int year, int month, List<CalendarItem> items) {
+    public Calendar generateCalendar(int year, int month, List<CalendarItem> items) throws DateTimeException {
         LocalDate today = LocalDate.now();
         LocalDate firstOfMonth = LocalDate.of(year, month, 1);
         int daysOfMonth = firstOfMonth.lengthOfMonth();

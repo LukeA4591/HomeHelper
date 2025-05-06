@@ -21,8 +21,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -186,17 +188,13 @@ public class RenovationController {
                                 @RequestParam(name = "year", required = false) Integer yearId,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
-        User user;
-        try {
-            user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        } catch (RuntimeException e) {
-            return "redirect:/login";
-        }
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
         if (renovations.isEmpty()) {
             return "redirect:/notFound";
         }
+
         Renovation renovation = renovations.getFirst();
         model.addAttribute("renovation", renovation);
 
@@ -214,8 +212,23 @@ public class RenovationController {
             monthId = LocalDate.now().getMonthValue();
         if (yearId == null)
             yearId = LocalDate.now().getYear();
-        Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
-        model.addAttribute("calendar", calendar);
+
+        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
+        try {
+            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
+            model.addAttribute("calendar", calendar);
+        } catch (DateTimeException exception) {
+            logger.error("Generate calendar error: {}", exception.getMessage());
+
+            // redirect the user to the same page they are on, but it will use the current month and year
+            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+                    .replaceQueryParam("year")
+                    .replaceQueryParam("month")
+                    .toUriString();
+
+            return "redirect:" + redirectUrl;
+        }
+
         model.addAttribute("tab", tab);
         model.addAttribute("tags", renovation.getTags());
         model.addAttribute("numberOfTags", renovation.getTags().size());

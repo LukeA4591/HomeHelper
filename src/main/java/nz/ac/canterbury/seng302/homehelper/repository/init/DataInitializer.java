@@ -61,12 +61,13 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
-        User user = createDefaultUser();
+        User user = createDefaultUser("Jane", "Doe", "jane.doe@gmail.com", "Abc123!!");
         user = userRepository.save(user);
         createKitchenRenovation(user);
         createBathroomRenovation(user);
 
-        User publicUser = createDefaultPublicUser();
+        // All renovations for this user are public
+        User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
 
         try {
@@ -82,20 +83,9 @@ public class DataInitializer implements CommandLineRunner {
      * Create a default user who will own all pre-populated Renovations.
      * @return      Default User object
      */
-    private User createDefaultUser() {
-        String password = passwordEncoder.encode("Abc123!!");
-        User user = new User("Jane", "Doe", "jane.doe@gmail.com", password, password);
-        user.setActivated(true);
-        return user;
-    }
-
-    /**
-     * Create a default user who will own all pre-populated public Renovations for the other user to see.
-     * @return      Default User object
-     */
-    private User createDefaultPublicUser() {
-        String password = passwordEncoder.encode("Abc123!!");
-        User user = new User("Bob", "Smith", "bob.smith@gmail.com", password, password);
+    private User createDefaultUser(String firstName, String lastName, String email, String password) {
+        String encodedPassword = passwordEncoder.encode(password);
+        User user = new User(firstName, lastName, email, encodedPassword, encodedPassword);
         user.setActivated(true);
         return user;
     }

@@ -56,9 +56,9 @@ public class CalendarService {
         return new Calendar(
                 calendarCells,
                 itemsByDate,
-                currentMonth.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
-                previousMonth.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
-                nextMonth.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+                currentMonth,
+                previousMonth,
+                nextMonth,
                 year
         );
     }

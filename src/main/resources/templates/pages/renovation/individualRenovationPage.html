@@ -14,7 +14,9 @@
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="d-flex justify-content-between">
-        <div th:replace="~{fragments/breadcrumbsFragment :: breadcrumbs(text='My Renovations', link='/myRenovations')}"></div>
+        <div class="breadcrumbs mb-3" onclick="(event) => history.back() ">
+            &larr; <a th:href="${link}" th:text="${text}"></a>
+        </div>
         <div class="d-flex gap-3 justify-content-end">
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
@@ -43,11 +45,11 @@
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="tab">
-        <button class="tab-links" onClick="openTab(event, 'Tasks')" id="defaultOpen">Tasks</button>
-        <button class="tab-links" onClick="openTab(event, 'TaskCalendar')">Task Calendar</button>
+        <button class="tab-links tab-tasks" onClick="openTab(event, 'tasks')" id="defaultOpen">Tasks</button>
+        <button class="tab-links tab-calendar" onClick="openTab(event, 'calendar')">Task Calendar</button>
     </div>
 
-    <div id="Tasks" class="tab-content">
+    <div id="tasks" class="tab-content">
         <div class="d-flex align-content-center justify-content-between">
             <h3 class="m-0">Tasks</h3>
             <a class="button button-primary" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New Task</a>
@@ -57,13 +59,17 @@
         </div>
     </div>
     <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
-    <div id="TaskCalendar" class="tab-content">
+    <div id="calendar" class="tab-content">
         <h3 class="m-0">Task Calendar</h3>
         <div class="calendar">
             <div class="calendar-header">
-                <button class="button button-outline-primary" th:text=" '&lt; ' + ${calendar.previousMonthName()}"></button>
+                <a class="button button-outline-primary"
+                   th:text=" '&lt; ' + ${calendar.previousMonthName()}"
+                   th:href="${calendar.previousMonthLink()}"></a>
                 <div id="month-year" th:text="${calendar.currentMonthName()}"></div>
-                <button class="button button-outline-primary" th:text="${calendar.nextMonthName()} + ' &gt;'"></button>
+                <a class="button button-outline-primary"
+                   th:text="${calendar.nextMonthName()} + ' &gt;'"
+                   th:href="${calendar.nextMonthLink()}"></a>
             </div>
             <div class="calendar-body">
                 <div class="calendar-weekdays">

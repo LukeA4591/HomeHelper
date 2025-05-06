@@ -18,6 +18,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -170,8 +171,11 @@ public class RenovationController {
      */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
+                                @RequestParam(name = "tab", required = false) String tab,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                                @RequestParam(name = "month", required = false) Integer monthId,
+                                @RequestParam(name = "year", required = false) Integer yearId,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
         User user;
@@ -198,8 +202,13 @@ public class RenovationController {
             return redirect;
         }
 
-        Calendar calendar = calendarService.generateCalendar(2025, 5, List.of());
+        if (monthId == null)
+            monthId = LocalDate.now().getMonthValue();
+        if (yearId == null)
+            yearId = LocalDate.now().getYear();
+        Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
         model.addAttribute("calendar", calendar);
+        model.addAttribute("tab", tab);
         return "pages/renovation/individualRenovationPage";
     }
 

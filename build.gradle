@@ -73,7 +73,7 @@ jacocoTestReport { // Generate a report for all generated test data
     }
 }
 
-sonar {
+sonarqube {
     properties {
         property "sonar.projectKey", "seng302-2025-team900"
         property "sonar.projectName", "seng302-2025-team900"

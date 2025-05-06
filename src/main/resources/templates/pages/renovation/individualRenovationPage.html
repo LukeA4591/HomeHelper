@@ -29,6 +29,15 @@
         <!-- title card -->
         <div class="renovation-card">
             <div class="renovation-content">
+                <div class="checkbox-wrapper form-check form-switch form-check-reverse">
+                    <form id="visibilityForm" method="POST" th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                        <input type="hidden" name="isPublic" value="false">
+                    </form>
+                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation" th:checked="${renovation.isPublic}">
+                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                        Make my renovation public
+                    </label>
+                </div>
                 <h1 th:text="${renovation.name}"></h1>
                 <p class="renovation-description" th:text="${renovation.description}"></p>
                 <!-- Room display-->
@@ -205,6 +214,7 @@
 
 
 <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+<div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
@@ -217,5 +227,6 @@
 <script th:src="@{/javascript/submitFocus.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
 <script th:src="@{/javascript/calendar.js}"></script>
+<script th:src="@{/javascript/makeRenovationPublic.js}"></script>
 </body>
 </html>

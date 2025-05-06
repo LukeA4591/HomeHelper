@@ -4,7 +4,6 @@ stages:
   - test
   - sonarqube
   - deploy
-  - e2eTests
 
 workflow:
   rules:

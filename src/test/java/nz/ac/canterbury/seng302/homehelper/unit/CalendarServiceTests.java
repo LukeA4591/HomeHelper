@@ -48,7 +48,7 @@ public class CalendarServiceTests {
     @Test
     void generateCalendar_GivenLeapYearFebruary2024_ReturnsCorrectNumberOfDays() {
         Calendar calendar = calendarService.generateCalendar(2024, 2, List.of());
-        long numberOfDays = calendar.getCalendarCells().stream()
+        long numberOfDays = calendar.getCells().stream()
                 .filter(Objects::nonNull) // filter out empty days for start of calendar
                 .count();
         assertEquals(29, numberOfDays);
@@ -57,7 +57,7 @@ public class CalendarServiceTests {
     @Test
     void generateCalendar_GivenNonLeapYearFebruary2025_ReturnsCorrectNumberOfDays() {
         Calendar calendar = calendarService.generateCalendar(2025, 2, List.of());
-        long numberOfDays = calendar.getCalendarCells().stream()
+        long numberOfDays = calendar.getCells().stream()
                 .filter(Objects::nonNull) // filter out empty days for start of calendar
                 .count();
         assertEquals(28, numberOfDays);
@@ -72,7 +72,7 @@ public class CalendarServiceTests {
     })
     void generateCalendar_HasCompleteWeeks(int year, int month) {
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        assertEquals(0, calendar.getCalendarCells().size() % 7);
+        assertEquals(0, calendar.getCells().size() % 7);
     }
 
     @Test
@@ -91,7 +91,7 @@ public class CalendarServiceTests {
     void generateCalendar_GivenYearAndMonth_StartsOnCorrectDate(int year, int month, String expectedFirstDateStr, int expectedIndex) {
         LocalDate expectedFirstDate = LocalDate.parse(expectedFirstDateStr);
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        LocalDate dayOne = calendar.getCalendarCells().get(expectedIndex);
+        LocalDate dayOne = calendar.getCells().get(expectedIndex);
         assertEquals(expectedFirstDate, dayOne);
     }
 
@@ -105,7 +105,7 @@ public class CalendarServiceTests {
     void generateCalendar_GivenYearAndMonth_EndsOnCorrectDate(int year, int month, String expectedLastDateStr, int expectedIndex) {
         LocalDate expectedLastDate = LocalDate.parse(expectedLastDateStr);
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        LocalDate lastDay = calendar.getCalendarCells().get(expectedIndex);
+        LocalDate lastDay = calendar.getCells().get(expectedIndex);
         assertEquals(expectedLastDate, lastDay);
     }
 

@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.CalendarUtil;
@@ -31,12 +33,15 @@ import java.util.Optional;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final CalendarService calendarService;
+
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, UserService userService, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.calendarService = calendarService;
     }
 
 
@@ -194,7 +199,8 @@ public class RenovationController {
             return redirect;
         }
 
-        CalendarUtil.handleTaskCalendar(model, 2025, 5);
+        Calendar calendar = calendarService.generateCalendar(2025, 5, List.of());
+        model.addAttribute("calendar", calendar);
         return "pages/renovation/individualRenovationPage";
     }
 

@@ -60,9 +60,9 @@
         <h3 class="m-0">Task Calendar</h3>
         <div class="calendar">
             <div class="calendar-header">
-                <button class="button button-outline-primary" th:text=" '&lt; ' + ${prevMonth}"></button>
-                <div id="month-year" th:text="${currentMonth}"></div>
-                <button class="button button-outline-primary" th:text="${nextMonth} + ' &gt;'"></button>
+                <button class="button button-outline-primary" th:text=" '&lt; ' + ${calendar.getPreviousMonthName()}"></button>
+                <div id="month-year" th:text="${calendar.getCurrentMonthName()}"></div>
+                <button class="button button-outline-primary" th:text="${calendar.getNextMonthName()} + ' &gt;'"></button>
             </div>
             <div class="calendar-body">
                 <div class="calendar-weekdays">
@@ -75,7 +75,7 @@
                     <div>Sat</div>
                 </div>
                 <div class="calendar-dates">
-                    <div th:each="cell : ${calendarCells}">
+                    <div th:each="cell : ${calendar.getCells()}">
                         <th:block th:if="${cell != null}" th:text="${cell.getDayOfMonth()}">
                         </th:block>
                     </div>

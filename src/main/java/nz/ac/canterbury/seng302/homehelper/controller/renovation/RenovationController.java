@@ -15,6 +15,9 @@ import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -65,7 +68,9 @@ public class RenovationController {
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
                               @RequestParam(name = "search", required = false, defaultValue = "") String search,
-                              Model model, HttpServletRequest request) {
+                              @RequestParam(name = "page", defaultValue = "1") int page,
+                              @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                              Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
@@ -77,16 +82,29 @@ public class RenovationController {
             model.addAttribute("errorMessage", "");
 
             // Search functionality
-            List<Renovation> renovations;
+            Page<Renovation> renovations;
             String normalizedSearch = search.trim().toLowerCase();
 
             if (!normalizedSearch.isEmpty()) {
-                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user);
-                if (renovations.isEmpty()) {
-                    model.addAttribute("searchError", "No renovations match your search");
+                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                        pageable -> renovationService.getRenovationsBySearch(normalizedSearch, user, pageable),
+                        model, redirectAttributes);
+                if (redirect != null) {
+                    return redirect;
                 }
+
+                Pageable pageable = PageRequest.of(page - 1, 3);
+                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
             } else {
-                renovations = renovationService.getUserRenovations(user);
+                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                        (pageable) -> renovationService.getUserRenovations(user, pageable),
+                        model, redirectAttributes);
+                if (redirect != null) {
+                    return redirect;
+                }
+
+                Pageable pageable = PageRequest.of(page - 1, 3);
+                renovations = renovationService.getUserRenovations(user, pageable);
             }
 
             model.addAttribute("search", search);
@@ -138,7 +156,8 @@ public class RenovationController {
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
-                model.addAttribute("renovations", renovationService.getUserRenovations(user));
+                Pageable page = PageRequest.of(1, 3);
+                model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
             } catch (RenovationDetailsException e) {
@@ -191,7 +210,7 @@ public class RenovationController {
         if (renovations.isEmpty()) {
             return "redirect:/notFound";
         }
-        Renovation renovation = renovations.getFirst();
+        Renovation renovation = renovations.get(0);
         model.addAttribute("renovation", renovation);
 
         String redirect = Pagination.handlePagination(page,

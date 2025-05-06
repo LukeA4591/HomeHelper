@@ -9,8 +9,21 @@ import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.*;
 
+/**
+ * Service responsible for generating a Calendar object for a specific month and year.
+ */
 @Service
 public class CalendarService {
+    /**
+     * Generates a Calendar object for the given year, month, and items. The calendar is structured as a list of
+     * LocalDate cells, padding with nulls at the beginning and end to ensure each row has 7 items. Only items which
+     * occur in the specified year and month will be added.
+     *
+     * @param year the year for which to generate the calendar.
+     * @param month the month for which to generate the calendar.
+     * @param items a list of CalendarItem to include in the calendar.
+     * @return a Calendar object containing the calendar grid, month names, year, and items.
+     */
     public Calendar generateCalendar(int year, int month, List<CalendarItem> items) {
         LocalDate firstOfMonth = LocalDate.of(year, month, 1);
         int daysOfMonth = firstOfMonth.lengthOfMonth();

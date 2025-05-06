@@ -40,15 +40,15 @@ public class CalendarServiceTests {
     })
     void generateCalendar_GivenMonth_ReturnsCorrectMonthNames(int month, String expectedCurrent, String expectedPrev, String expectedNext) {
         Calendar calendar = calendarService.generateCalendar(2025, month, List.of());
-        assertEquals(expectedPrev, calendar.getPreviousMonthName());
-        assertEquals(expectedCurrent, calendar.getCurrentMonthName());
-        assertEquals(expectedNext, calendar.getNextMonthName());
+        assertEquals(expectedPrev, calendar.previousMonthName());
+        assertEquals(expectedCurrent, calendar.currentMonthName());
+        assertEquals(expectedNext, calendar.nextMonthName());
     }
 
     @Test
     void generateCalendar_GivenLeapYearFebruary2024_ReturnsCorrectNumberOfDays() {
         Calendar calendar = calendarService.generateCalendar(2024, 2, List.of());
-        long numberOfDays = calendar.getCells().stream()
+        long numberOfDays = calendar.cells().stream()
                 .filter(Objects::nonNull) // filter out empty days for start of calendar
                 .count();
         assertEquals(29, numberOfDays);
@@ -57,7 +57,7 @@ public class CalendarServiceTests {
     @Test
     void generateCalendar_GivenNonLeapYearFebruary2025_ReturnsCorrectNumberOfDays() {
         Calendar calendar = calendarService.generateCalendar(2025, 2, List.of());
-        long numberOfDays = calendar.getCells().stream()
+        long numberOfDays = calendar.cells().stream()
                 .filter(Objects::nonNull) // filter out empty days for start of calendar
                 .count();
         assertEquals(28, numberOfDays);
@@ -72,13 +72,13 @@ public class CalendarServiceTests {
     })
     void generateCalendar_HasCompleteWeeks(int year, int month) {
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        assertEquals(0, calendar.getCells().size() % 7);
+        assertEquals(0, calendar.cells().size() % 7);
     }
 
     @Test
     void generateCalendar_GivenEmptyItemsList_ReturnsCalendarWithNoItems() {
         Calendar calendar = calendarService.generateCalendar(2025, 6, List.of());
-        assertTrue(calendar.getItems().isEmpty());
+        assertTrue(calendar.items().isEmpty());
     }
 
     @ParameterizedTest
@@ -91,7 +91,7 @@ public class CalendarServiceTests {
     void generateCalendar_GivenYearAndMonth_StartsOnCorrectDate(int year, int month, String expectedFirstDateStr, int expectedIndex) {
         LocalDate expectedFirstDate = LocalDate.parse(expectedFirstDateStr);
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        LocalDate dayOne = calendar.getCells().get(expectedIndex);
+        LocalDate dayOne = calendar.cells().get(expectedIndex);
         assertEquals(expectedFirstDate, dayOne);
     }
 
@@ -105,7 +105,7 @@ public class CalendarServiceTests {
     void generateCalendar_GivenYearAndMonth_EndsOnCorrectDate(int year, int month, String expectedLastDateStr, int expectedIndex) {
         LocalDate expectedLastDate = LocalDate.parse(expectedLastDateStr);
         Calendar calendar = calendarService.generateCalendar(year, month, List.of());
-        LocalDate lastDay = calendar.getCells().get(expectedIndex);
+        LocalDate lastDay = calendar.cells().get(expectedIndex);
         assertEquals(expectedLastDate, lastDay);
     }
 
@@ -117,9 +117,9 @@ public class CalendarServiceTests {
                 new CalendarTaskImpl(date, "Task 2"),
                 new CalendarTaskImpl(date, "Task 3"));
         Calendar calendar = calendarService.generateCalendar(2025, 6, items);
-        assertEquals(1, calendar.getItems().size());
+        assertEquals(1, calendar.items().size());
 
-        List<CalendarItem> itemsAtDate = calendar.getItems().get(date);
+        List<CalendarItem> itemsAtDate = calendar.items().get(date);
         assertEquals(3, itemsAtDate.size());
         assertEquals(List.of("Task 1", "Task 2", "Task 3"), itemsAtDate.stream()
                 .map(CalendarItem::getName)
@@ -138,15 +138,15 @@ public class CalendarServiceTests {
                 new CalendarTaskImpl(date2, "Task 5"),
                 new CalendarTaskImpl(date2, "Task 6"));
         Calendar calendar = calendarService.generateCalendar(2025, 6, items);
-        assertEquals(2, calendar.getItems().size());
+        assertEquals(2, calendar.items().size());
 
-        List<CalendarItem> itemsAtDate1 = calendar.getItems().get(date1);
+        List<CalendarItem> itemsAtDate1 = calendar.items().get(date1);
         assertEquals(3, itemsAtDate1.size());
         assertEquals(List.of("Task 1", "Task 2", "Task 3"), itemsAtDate1.stream()
                 .map(CalendarItem::getName)
                 .collect(Collectors.toList()));
 
-        List<CalendarItem> itemsAtDate2 = calendar.getItems().get(date2);
+        List<CalendarItem> itemsAtDate2 = calendar.items().get(date2);
         assertEquals(3, itemsAtDate2.size());
         assertEquals(List.of("Task 4", "Task 5", "Task 6"), itemsAtDate2.stream()
                 .map(CalendarItem::getName)
@@ -157,7 +157,7 @@ public class CalendarServiceTests {
     void generateCalendar_GivenItemWithNoDate_ReturnsCalendarWithNoItems() {
         List<CalendarItem> items = List.of(new CalendarTaskImpl(null, "Task 1"));
         Calendar calendar = calendarService.generateCalendar(2025, 6, items);
-        assertTrue(calendar.getItems().isEmpty());
+        assertTrue(calendar.items().isEmpty());
     }
 
     @Test
@@ -165,7 +165,7 @@ public class CalendarServiceTests {
         List<CalendarItem> items = List.of(
                 new CalendarTaskImpl(LocalDate.of(2025, 4, 1), "Task 1"));
         Calendar calendar = calendarService.generateCalendar(2025, 6, items);
-        assertTrue(calendar.getItems().isEmpty());
+        assertTrue(calendar.items().isEmpty());
     }
 
     // test implementation of a CalendarTask

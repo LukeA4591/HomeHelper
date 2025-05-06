@@ -28,7 +28,7 @@ public class MapboxController {
      * @return Mono<String> containing the location suggestions
      */
     @GetMapping("/autocomplete")
-    public Mono<String> autocomplete(@RequestParam String query) {
+    public String autocomplete(@RequestParam String query) {
         return mapboxService.autocomplete(query);
     }
 }

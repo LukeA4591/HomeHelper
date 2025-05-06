@@ -125,6 +125,13 @@
     cursor: pointer;
 }
 
+.search-bar .search-input {
+    flex: 1 1 auto;      /* grow & shrink as needed */
+    min-width: 0;        /* allow it to get smaller than its content’s intrinsic width */
+    margin: 0;           /* ditch the margin-inline that was pushing it out */
+    padding: 0 0.75rem;  /* horizontal breathing room for the placeholder */
+}
+
 /* Default (collapsed) */
 .search-bar {
     transition: width 0.5s;

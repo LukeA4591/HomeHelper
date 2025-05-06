@@ -161,7 +161,10 @@ public class DataInitializer implements CommandLineRunner {
                     String[] taskDescs = columns[4].split(";");
                     String[] taskIcons = columns[5].split(";");
                     List<String> tags = Arrays.asList(columns[6].split(";"));
-                    Boolean isPublic = Boolean.parseBoolean(columns[7]);
+                    boolean isPublic = false;
+                    if (columns.length > 7) {
+                        isPublic = Boolean.parseBoolean(columns[7]);
+                    }
                     logger.info("Creating new Renovation: {}", name);
 
                     // Create tasks

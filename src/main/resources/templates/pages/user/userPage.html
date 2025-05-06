@@ -28,10 +28,10 @@
             <!--            <h4 class="display-4">User Profile</h4>-->
             <img th:if="${user.image != null}"
                  th:src="@{/{image}(image=${user.image})}"
-                 class="rounded-circle" height="40" width="40"  alt="User Image"/>
+                 class="rounded-circle" height="200" width="200" style="border-radius: 50%" alt="User Image"/>
             <img th:if="${user.image == null}"
                  src="/test/images/PlaceholderIcon.png"
-                 class="rounded-circle" height="40" width="40"  alt="User Image"/>
+                 class="rounded-circle" height="200" width="200" style="border-radius: 50%"  alt="User Image"/>
         </div>
 
         <hr class="w-50 mx-auto"/>

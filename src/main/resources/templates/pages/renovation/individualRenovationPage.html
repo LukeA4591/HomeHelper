@@ -4,6 +4,7 @@
     <title th:text="${renovation.name}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <link th:href="@{/css/calendar.css}" rel="stylesheet" />
+    <link th:href="@{/css/tabs.css}" rel="stylesheet" />
     <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
            </th:block> /*/-->
 
@@ -193,10 +194,6 @@
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
-    console.log("id");
-    console.log(id);
-    console.log("page");
-    console.log(page);
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>

@@ -84,10 +84,6 @@
     transition: width 0.5s;
 }
 
-.search-bar:focus-within {
-    width: var(--expanded-width);
-}
-
 .search-input {
     font-size: 18px;
     color: #3a3a3a;
@@ -99,18 +95,6 @@
 
     opacity: 0;
     transition: opacity 0.5s;
-}
-
-.search-bar:focus-within .search-input {
-    opacity: 1;
-}
-
-/* force-open, identical to :focus-within */
-.search-bar.expanded {
-    width: var(--expanded-width);
-}
-.search-bar.expanded .search-input {
-    opacity: 1;
 }
 
 .search-submit {
@@ -141,32 +125,51 @@
     cursor: pointer;
 }
 
-/* hide the submit button until expanded */
+/* Default (collapsed) */
+.search-bar {
+    transition: width 0.5s;
+    width: var(--size); /* Set this */
+}
+
+/* When any child (input or button) has focus */
+.search-bar:focus-within {
+    width: var(--expanded-width);
+}
+
+/* Reveal input on focus-within */
+.search-bar:focus-within .search-input {
+    opacity: 1;
+}
+
+/* Swap buttons on focus-within */
 .search-bar .submit-btn {
     display: none;
 }
 
-/* when .expanded is present, hide the expand-btn and show submit-btn */
-.search-bar.expanded .expand-btn {
+.search-bar .expand-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .submit-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .expand-btn {
     display: none;
 }
+
+.search-bar.expanded {
+    width: var(--expanded-width);
+}
+
+.search-bar.expanded .search-input {
+    opacity: 1;
+}
+
 .search-bar.expanded .submit-btn {
     display: inline-flex;
 }
 
-/* your existing transition for the bar itself */
-.search-bar {
-    transition: width 0.5s;
-}
-.search-bar.expanded,
-.search-bar:focus-within {
-    width: var(--expanded-width);
-}
-.search-bar .search-input {
-    opacity: 0;
-    transition: opacity 0.5s;
-}
-.search-bar.expanded .search-input,
-.search-bar:focus-within .search-input {
-    opacity: 1;
+.search-bar.expanded .expand-btn {
+    display: none;
 }

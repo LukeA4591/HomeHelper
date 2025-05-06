@@ -1,20 +1,10 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const form  = document.querySelector('form.search-bar');
-    const input = form.querySelector('.search-input');
-    const btn   = form.querySelector('button.search-submit');
+const searchBar = document.querySelector('.search-bar');
 
-    // intercept button clicks
-    btn.addEventListener('click', e => {
-        // if it isn't expanded yet, prevent the submit and expand
-        if (!form.classList.contains('expanded')) {
-            e.preventDefault();
-            form.classList.add('expanded');
-            input.focus();
+searchBar.addEventListener('focusout', (e) => {
+    // Small delay ensures click events (e.g. submit) still register
+    setTimeout(() => {
+        if (!searchBar.contains(document.activeElement)) {
+            searchBar.classList.remove('expanded');
         }
-        // otherwise let it go through and submit
-    });
-
-    document.getElementById("submit-btn").addEventListener("click", function (event) {
-        event.preventDefault();
-    });
+    }, 100);
 });

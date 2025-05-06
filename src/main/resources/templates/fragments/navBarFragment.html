@@ -45,12 +45,12 @@
                 </ul>
             </div>
         </div>
-        <a class="navbar-brand d-flex align-items-center me-auto" th:href="@{/home}">
+        <a class="navbar-brand start-50 position-absolute translate-middle-x d-flex align-items-center" th:href="@{/home}">
             <img alt="Hammer Icon" class="d-inline-block align-top" height="40" th:src="@{/images/hammerIcon.png}"
                  width="40">
             <span class="ms-2 fs-4 fw-bold text-white d-none d-sm-inline">Home Helper</span>
         </a>
-        <form th:action="@{/myRenovations}" method="get" class="search-bar me-1">
+        <form th:action="@{/myRenovations}" method="get" class="search-bar me-1" id="searchForm">
             <input type="text" name="search" class="search-input"
                    placeholder="Search Renovations... " th:value="${search}">
 
@@ -106,5 +106,5 @@
             </th:block>
         </div>
     </div>
+    <script th:src="@{/javascript/navBar.js}"></script>
 </nav>
-<script th:src="@{/javascript/navBar.js}"></script>

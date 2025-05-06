@@ -44,22 +44,22 @@ tasks.register("integration", Test) {
 
 // This is commented out as it currently breaks the pipeline due to there being no acceptance tests
 tasks.register("cucumber", Test) {
-//	group 'verification'
-//	testLogging.showStandardStreams = true
-//	systemProperty "spring.config.additional-location",
-//			"classpath:/application.properties"
-//	useJUnitPlatform()
-//	filter {
-//// Ensure this lines up with the package your cucumber tests are located in
-//		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.*"
-//	}
-//	testLogging {
-//		events "passed", "skipped", "failed", "standardOut", "standardError"
-//		exceptionFormat = "full"
-//	}
-//
-//// The cucumberTestReport will be run after the cucumber test task has completed
-//	finalizedBy "cucumberTestReport"
+	group 'verification'
+	testLogging.showStandardStreams = true
+	systemProperty "spring.config.additional-location",
+			"classpath:/application.properties"
+	useJUnitPlatform()
+	filter {
+// Ensure this lines up with the package your cucumber tests are located in
+		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.*"
+	}
+	testLogging {
+		events "passed", "skipped", "failed", "standardOut", "standardError"
+		exceptionFormat = "full"
+	}
+
+// The cucumberTestReport will be run after the cucumber test task has completed
+	finalizedBy "cucumberTestReport"
 }
 
 jacocoTestReport { // Generate a report for all generated test data
@@ -168,7 +168,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.security:spring-security-test'
     implementation 'com.h2database:h2'
-    implementation 'org.mariadb.jdbc:mariadb-java-client:2.2.0'
+    implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.3'
 
     implementation 'org.webjars:webjars-locator:0.52'
     implementation 'org.webjars:bootstrap:5.3.3'

@@ -82,6 +82,7 @@ public class CalendarServiceTests {
 
     @ParameterizedTest
     @CsvSource({
+            "DECEMBER, JANUARY, FEBRUARY",
             "JANUARY, FEBRUARY, MARCH",
             "FEBRUARY, MARCH, APRIL",
             "MARCH, APRIL, MAY",
@@ -93,7 +94,6 @@ public class CalendarServiceTests {
             "SEPTEMBER, OCTOBER, NOVEMBER",
             "OCTOBER, NOVEMBER, DECEMBER",
             "NOVEMBER, DECEMBER, JANUARY",
-            "DECEMBER, JANUARY, FEBRUARY",
     })
     void generateCalendar_HasCorrectNextAndPreviousMonths(Month expectedPreviousMonth, Month currentMonth, Month expectedNextMonth) {
         Calendar calendar = calendarService.generateCalendar(2025, currentMonth.getValue(), List.of());

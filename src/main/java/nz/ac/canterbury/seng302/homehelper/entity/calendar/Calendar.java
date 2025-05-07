@@ -1,14 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.entity.calendar;
 
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.util.UriComponentsBuilder;
-
-import java.net.URI;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Supplier;
 
 /**
  * Represents a calendar structure for a given month and year. It includes a list of date cells to display in the UI,
@@ -25,8 +20,7 @@ public record Calendar(
         Month currentMonth,
         Month previousMonth,
         Month nextMonth,
-        int currentYear,
-        Supplier<UriComponentsBuilder> uriComponentsBuilderSupplier) {
+        int currentYear) {
 
     /**
      * Returns the name of the previous month.
@@ -55,7 +49,7 @@ public record Calendar(
     }
 
     public int nextMonthId() {
-        return previousMonth.getValue();
+        return nextMonth.getValue();
     }
 
     public int nextMonthYear() {
@@ -73,24 +67,6 @@ public record Calendar(
     }
 
     /**
-     * Generates a link to navigate to the next month in the calendar.
-     *
-     * @return a URL for navigating to the next month.
-     */
-    public String nextMonthLink() {
-        return buildMonthLink(nextMonth);
-    }
-
-    /**
-     * Generates a link to navigate to the previous month in the calendar.
-     *
-     * @return a URL for navigating to the previous month.
-     */
-    public String previousMonthLink() {
-        return buildMonthLink(previousMonth);
-    }
-
-    /**
      * Returns the full name of a given month.
      *
      * @param month the month whose name is to be returned.
@@ -98,27 +74,5 @@ public record Calendar(
      */
     private String getMonthName(Month month) {
         return month.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    }
-
-    /**
-     * Builds a URL for navigating to a specific month in the calendar. It does this by building a URI from the current
-     * request which prevents other params (such as page number) being removed.
-     *
-     * @param month the month to generate a navigation link for.
-     * @return a URL for navigating to the specified month.
-     */
-    public String buildMonthLink(Month month) {
-        UriComponentsBuilder uriComponentsBuilder = uriComponentsBuilderSupplier.get()
-                .replaceQueryParam("month", month.getValue())
-                .replaceQueryParam("tab", "calendar");
-
-        if (currentMonth == Month.DECEMBER && month == Month.JANUARY) {
-            // moving forward from dec to jan so increment the year
-            uriComponentsBuilder.replaceQueryParam("year", currentYear + 1);
-        } else if (currentMonth == Month.JANUARY && month == Month.DECEMBER) {
-            // moving back from jan to dec so decrement the year
-            uriComponentsBuilder.replaceQueryParam("year", currentYear - 1);
-        }
-        return uriComponentsBuilder.build().toUriString();
     }
 }

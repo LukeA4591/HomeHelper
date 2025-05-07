@@ -51,8 +51,8 @@
                         <div class="calendar-items-show-more"
                              th:if="${cell.items().size() > 3}"
                              th:attr="data-day=${cell.dayOfMonth()}">
-                            <span class="show-more-label">
-                                Show <th:block th:text="${cell.items().size() - 3}"></th:block> more task<th:block th:if="${(cell.items().size() - 3) > 1}">s</th:block>
+                            <span class="show-more-label"
+                                  th:text="'Show ' + ${cell.items().size() - 3} + ' more task' + ${(cell.items().size() - 3) > 1 ? 's' : ''}">
                             </span>
                         </div>
                     </div>

@@ -25,7 +25,7 @@ const bindShowMoreItemsButton = () => {
             if (isHidden) {
                 showMoreLabel.textContent = "Show less tasks";
             } else {
-                showMoreLabel.textContent = `Show ${hiddenItems.length} more task ${hiddenItems.length > 1 ? "s" : ""}`;
+                showMoreLabel.textContent = `Show ${hiddenItems.length} more task${hiddenItems.length > 1 ? "s" : ""}`;
             }
         })
     })

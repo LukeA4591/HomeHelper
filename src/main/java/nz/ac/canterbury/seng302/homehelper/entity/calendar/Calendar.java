@@ -29,12 +29,20 @@ public record Calendar(
         Supplier<UriComponentsBuilder> uriComponentsBuilderSupplier) {
 
     /**
-     * Returns the name of the current month.
+     * Returns the name of the previous month.
      *
-     * @return the name of the current month in full.
+     * @return the name of the previous month in full.
      */
-    public String currentMonthName() {
-        return getMonthName(currentMonth);
+    public String previousMonthName() {
+        return getMonthName(previousMonth);
+    }
+
+    public int previousMonthId() {
+        return previousMonth.getValue();
+    }
+
+    public int previousMonthYear() {
+        return currentMonth == Month.JANUARY ? currentYear - 1 : currentYear;
     }
 
     /**
@@ -46,13 +54,22 @@ public record Calendar(
         return getMonthName(nextMonth);
     }
 
+    public int nextMonthId() {
+        return previousMonth.getValue();
+    }
+
+    public int nextMonthYear() {
+        return currentMonth == Month.DECEMBER ? currentYear + 1 : currentYear;
+    }
+
+
     /**
-     * Returns the name of the previous month.
+     * Returns the name of the current month.
      *
-     * @return the name of the previous month in full.
+     * @return the name of the current month in full.
      */
-    public String previousMonthName() {
-        return getMonthName(previousMonth);
+    public String currentMonthName() {
+        return getMonthName(currentMonth);
     }
 
     /**

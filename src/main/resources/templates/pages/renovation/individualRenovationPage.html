@@ -101,35 +101,7 @@
     </div>
     <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
     <div id="calendar" class="tab-content">
-        <h3 class="m-0">Task Calendar</h3>
-        <div class="calendar">
-            <div class="calendar-header">
-                <a class="button button-outline-primary"
-                   th:text=" '&lt; ' + ${calendar.previousMonthName()}"
-                   th:href="${calendar.previousMonthLink()}"></a>
-                <div id="month-year" th:text="${calendar.currentMonthName()} + ', ' + ${calendar.currentYear()}"></div>
-                <a class="button button-outline-primary"
-                   th:text="${calendar.nextMonthName()} + ' &gt;'"
-                   th:href="${calendar.nextMonthLink()}"></a>
-            </div>
-            <div class="calendar-body">
-                <div class="calendar-weekdays">
-                    <div>Sun</div>
-                    <div>Mon</div>
-                    <div>Tue</div>
-                    <div>Wed</div>
-                    <div>Thu</div>
-                    <div>Fri</div>
-                    <div>Sat</div>
-                </div>
-                <div class="calendar-dates">
-                    <div th:each="cell : ${calendar.cells()}">
-                        <th:block th:if="${cell != null}" th:text="${cell.dayOfMonth()}">
-                        </th:block>
-                    </div>
-                </div>
-            </div>
-        </div>
+
     </div>
 
     <div aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
@@ -244,5 +216,6 @@
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
 <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
 <script th:src="@{/javascript/tabs.js}"></script>
+<script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
 </body>
 </html>

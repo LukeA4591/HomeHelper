@@ -45,6 +45,7 @@ public class IndividualRenovationController {
                                                       @RequestParam(required = false) Integer year,
                                                       Model model,
                                                       HttpServletRequest request) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));

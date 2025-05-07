@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.DateTimeException;
@@ -18,6 +22,22 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CalendarService {
+
+    private final RenovationService renovationService;
+
+    @Autowired
+    public CalendarService(RenovationService renovationService) {
+        this.renovationService = renovationService;
+    }
+
+    public Calendar generateTasksCalendar(Renovation renovation, int year, int month) {
+        LocalDate firstOfMonth = LocalDate.of(year, month, 1);
+        int daysOfMonth = firstOfMonth.lengthOfMonth();
+        LocalDate lastOfMonth = LocalDate.of(year, month, daysOfMonth);
+        List<Task> tasks = renovationService.getTasksByDateRange(firstOfMonth, lastOfMonth, renovation.getId());
+        List<CalendarItem> calendarItems = tasks.stream().map(task -> (CalendarItem) task).toList();
+        return generateCalendar(year, month, calendarItems);
+    }
 
     /**
      * Generates a Calendar object for the given year, month, and items. The calendar is structured as a list of
@@ -38,8 +58,8 @@ public class CalendarService {
 
         List<CalendarCell> cells = new ArrayList<>();
         Map<LocalDate, List<CalendarItem>> itemsByDate = items.stream()
-                .filter(item -> item.getDate() != null)
-                .collect(Collectors.groupingBy(CalendarItem::getDate));
+                .filter(item -> item.getDueDate() != null)
+                .collect(Collectors.groupingBy(CalendarItem::getDueDate));
 
         // padding before the first day
         for (int i = 0; i < firstDayOfWeek; i++) {

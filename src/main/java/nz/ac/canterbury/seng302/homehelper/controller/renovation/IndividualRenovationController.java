@@ -51,10 +51,10 @@ public class IndividualRenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         try {
-            Calendar calendar = calendarService.generateCalendar(
+            Calendar calendar = calendarService.generateTasksCalendar(
+                    renovation,
                     requireNonNullElse(year, LocalDate.now().getYear()),
-                    requireNonNullElse(month, LocalDate.now().getMonthValue()),
-                    List.of());
+                    requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
         } catch (DateTimeException exception) {
             logger.error("Generate calendar error: {}", exception.getMessage());

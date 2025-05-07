@@ -35,10 +35,10 @@
     text-align: center;
 }
 
-.calendar-dates div {
+.calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
-    height: 13vh;
+    min-height: 13vh;
 }
 
 .calendar-dates div:hover {

@@ -15,16 +15,25 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * Service responsible for detecting profanity in messages. Profanity is detected on a custom local filter based on
+ * a word list then checked against ProfanityAPI (External API). The local implementation is modified from
+ * https://gist.github.com/PimDeWitte/c04cc17bc5fa9d7e3aee6670d4105941
+ */
 public class ProfanityService {
     private final Logger logger = LogManager.getLogger(ProfanityService.class);
 
-    private static final String API_URL = "https://vector.profanity.dev";
+    /**
+     * Map of common leetspeak symbol substitutions for profanity.
+     */
     private static final Map<Character, Character> SYMBOL_SUBSTITUTIONS = Map.of(
             '@', 'a',
             '$', 's',
@@ -35,44 +44,98 @@ public class ProfanityService {
             '7', 't'
     );
 
+    private static final String API_URL = "https://vector.profanity.dev";
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private Pattern profanityPattern;
+    private final Pattern wordPattern = Pattern.compile("[^\\s\\p{Punct}]+");
+    private Set<String> badWords;
+    private int longestBadWord;
 
+    /**
+     * Initializes the profanity word list from a resource file.
+     */
     @PostConstruct
     public void init() {
         // read the bad words from a text file
-        List<String> badWords;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                Objects.requireNonNull(getClass().getResourceAsStream("/badwords.txt")), StandardCharsets.UTF_8))) {
+                Objects.requireNonNull(getClass().getResourceAsStream("/profanity.txt")), StandardCharsets.UTF_8))) {
 
             badWords = reader.lines()
-                    .map(String::toLowerCase)
+                    .map(line -> line.trim().toLowerCase())
                     .filter(line -> !line.isBlank())
-                    .toList();
+                    .collect(Collectors.toSet());
+            longestBadWord = badWords.stream()
+                    .mapToInt(String::length)
+                    .max()
+                    .orElse(0);
         } catch (Exception e) {
             throw new RuntimeException("Failed to load bad words", e);
         }
-
-        // compile the words into a regex
-        String regex = badWords.stream()
-                .map(Pattern::quote) // escape special characters
-                .collect(Collectors.joining("|"));
-        profanityPattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * Checks if a message contains profanity. It will first check via the custom implementation and then ProfanityAPI
+     * if the custom implementation did not detect anything.
+     *
+     * @param message The message to be checked.
+     * @return true if profanity is found, false otherwise.
+     */
     public boolean containsProfanity(String message) {
-        return checkProfanityCustom(message) || checkProfanityAPI(message);
+        return checkProfanityLocal(message) || checkProfanityAPI(message);
     }
 
-    private boolean checkProfanityCustom(String message) {
+    /**
+     * Checks a message against a locally loaded set of bad words. This method has been modified from
+     * https://gist.github.com/PimDeWitte/c04cc17bc5fa9d7e3aee6670d4105941
+     *
+     * @param message The message to be checked.
+     * @return true if profanity is found, false otherwise.
+     */
+    public boolean checkProfanityLocal(String message) {
         String cleaned = normalizeMessage(message);
-        return profanityPattern.matcher(cleaned).matches();
+        Matcher matcher = wordPattern.matcher(cleaned);
+        for (MatchResult match : matcher.results().toList()) {
+            String token = match.group();
+            int start = match.start();
+            for (int offset = 0; offset < token.length(); offset++) {
+                for (int length = 1; length <= token.length() - offset && length <= longestBadWord; length++) {
+                    String wordToCheck = token.substring(offset, offset + length);
+                    if (badWords.contains(wordToCheck)) {
+                        if (isStandaloneWord(cleaned, start + offset, start + offset + length)) {
+                            logger.info("Local Profanity check failed on word: '{}'", wordToCheck);
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
+    /**
+     * Determines if a substring of the message is a standalone word. This prevents words such as "assignment" being
+     * detected as "ass".
+     *
+     * @param input The message to be checked.
+     * @param start The start index of the word.
+     * @param end The end index of the word.
+     * @return true if the word is standalone, false otherwise.
+     */
+    private boolean isStandaloneWord(String input, int start, int end) {
+        boolean isStartValid = start == 0 || !Character.isLetterOrDigit(input.charAt(start - 1));
+        boolean isEndValid = end == input.length() || !Character.isLetterOrDigit(input.charAt(end));
+        return isStartValid && isEndValid;
+    }
+
+    /**
+     * Checks a message against ProfanityAPI (an external API). If the API requests fails,
+     *
+     * @param message The message to be checked.
+     * @return true if profanity is found, false otherwise.
+     */
     private boolean checkProfanityAPI(String message) {
         try {
             ObjectNode jsonObject = objectMapper.createObjectNode();
-            jsonObject.put("message", message);
+            jsonObject.put("message", "My tag is " + message);
             String body = objectMapper.writer().writeValueAsString(jsonObject);
 
             try (HttpClient client = HttpClient.newHttpClient()) {
@@ -85,7 +148,11 @@ public class ProfanityService {
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200) {
                     JsonNode jsonNode = objectMapper.readTree(response.body());
-                    return jsonNode.get("isProfanity").asBoolean();
+                    boolean isProfanity = jsonNode.get("isProfanity").asBoolean();
+                    if (isProfanity) {
+                        logger.info("API Profanity check failed on message: '{}'", message);
+                    }
+                    return isProfanity;
                 }
                 logger.warn("Unable to detect profanity. Received response code {}: {}",
                         response.statusCode(), response.body());
@@ -97,12 +164,18 @@ public class ProfanityService {
         }
     }
 
+    /**
+     * Normalises the input message by lowercasing, replacing common leetspeak/symbols with letters, and removing
+     * punctuation.
+     * @param input The raw user input.
+     * @return The normalized version of the input string.
+     */
     private String normalizeMessage(String input) {
         StringBuilder cleaned = new StringBuilder();
         input = input.toLowerCase();
 
         for (char c : input.toCharArray()) {
-            if (Character.isLetter(c)) {
+            if (Character.isLetter(c) || Character.isSpaceChar(c)) {
                 cleaned.append(c);
             } else if (SYMBOL_SUBSTITUTIONS.containsKey(c)) {
                 cleaned.append(SYMBOL_SUBSTITUTIONS.get(c));

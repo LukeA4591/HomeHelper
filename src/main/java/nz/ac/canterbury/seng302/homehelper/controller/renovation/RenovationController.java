@@ -612,7 +612,7 @@ public class RenovationController {
     @PostMapping("myRenovations/{id}")
     public String submitTag(@PathVariable(name = "id") long id,
                                        @RequestParam(name = "tagName") String tagName,
-                                       Model model, HttpServletRequest request) {
+                                       Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -621,7 +621,7 @@ public class RenovationController {
             tagService.save(newTag);
             logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
         } catch (TagException e) {
-            logger.info(e.getMessage());
+            redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
         return "redirect:/myRenovations/" + id;
     }

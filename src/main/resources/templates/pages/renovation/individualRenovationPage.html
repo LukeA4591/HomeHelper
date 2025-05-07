@@ -68,7 +68,8 @@
                     <span class="room-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="${tag.tag}">Tag</span>
-                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/{tag}(id=${renovation.id}, tag=${tag.tag})}" method="post">
+                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
+                            <input type="hidden" th:value="${tag.tag}" name="tag">
                             <button class="button tag-remove" id="remove-tag-button" type="submit">
                                x
                             </button>

@@ -634,10 +634,11 @@ public class RenovationController {
      * @param request       HttpServletRequest object
      * @return              Redirect to renovation page
      */
-    @PostMapping("myRenovations/{id}/deleteTag/{tag}")
+    @PostMapping("myRenovations/{id}/deleteTag/")
     public String deleteTag(@PathVariable(name = "id") long id,
-                            @PathVariable(name = "tag") String tagName,
+                            @RequestParam(name = "tag") String tagName,
                             Model model, HttpServletRequest request) {
+        logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
         if (tag != null) {

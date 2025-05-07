@@ -26,14 +26,25 @@
             </div>
             <div class="calendar-dates">
                 <div class="calendar-cell" th:each="cell : ${calendar.cells()}">
-                    <th:block th:if="${cell != null}">
+                    <div class="calendar-item-container" th:if="${cell != null}">
                         <span th:text="${cell.dayOfMonth()}">
 
                         </span>
-                        <div th:each="task : ${cell.items()}" th:text="${task.getName()}">
-
+                        <div class="calendar-item-container">
+                            <a class="calendar-item"
+                               th:each="task, interStat : ${cell.items()}"
+                               th:classappend="${interStat.index >= 3} ? ' d-none'"
+                               th:attr="data-day=${cell.dayOfMonth()}">
+                                <span  th:text="${task.getName()}"></span>
+                            </a>
                         </div>
-                    </th:block>
+
+                        <div class="calendar-items-show-more"
+                             th:if="${cell.items().size() >= 3}"
+                             th:attr="data-day=${cell.dayOfMonth()}">
+                            Show <th:block th:text="${cell.items().size() - 3}"></th:block> more tasks
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

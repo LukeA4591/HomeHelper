@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
+
 /**
  * Service class for Tags
  */
@@ -56,12 +58,17 @@ public class TagService {
      * @throws TagException     Exception thrown if tag cannot be saved
      */
     public void save (Tag newTag) throws TagException {
+        Renovation reno = newTag.getRenovation();
+        if (!isTagValid(newTag.getTag())) {
+            throw new TagException("Tag must contain at least one letter and have a maximum length of 32 characters");
+        }
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-        // Do other error checking
-        Renovation reno = newTag.getRenovation();
-        if (reno != null && !reno.getTags().contains(newTag)) {
+        if (reno.getTags().contains(newTag)) {
+            throw new TagException("Can't create a duplicate tag.");
+        }
+        if (reno != null) {
             reno.addTag(newTag);
             renovationRepository.save(reno);
         }

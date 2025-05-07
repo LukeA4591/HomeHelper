@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -17,6 +19,7 @@ public class TagService {
 
     public final TagRepository tagRepository;
     private final RenovationRepository renovationRepository;
+    Logger logger = LoggerFactory.getLogger(TagService.class);
 
     /**
      * Constructor; takes a tagRepository, renovationService, and RenovationRepository

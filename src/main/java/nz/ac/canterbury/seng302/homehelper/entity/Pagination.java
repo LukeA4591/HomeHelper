@@ -274,7 +274,6 @@ public class Pagination<T> {
     private static String buildRedirectUrl(String baseUrl, int page, Map<String, String> extraParams) {
         StringBuilder redirectUrl = new StringBuilder(baseUrl + "?page=" + page);
 
-        // Append any extra parameters
         for (Map.Entry<String, String> entry : extraParams.entrySet()) {
             if (entry.getValue() != null && !entry.getValue().isEmpty()) {
                 redirectUrl.append("&")

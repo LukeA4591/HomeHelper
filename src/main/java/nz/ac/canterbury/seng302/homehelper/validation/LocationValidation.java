@@ -27,7 +27,11 @@ public class LocationValidation {
     private static final Pattern POSTCODE_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}]+( [\\p{L}\\p{N}]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern COUNTRY_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}'\\-]+( [\\p{L}\\p{N}'\\-]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
 
-
+    /**
+     * Validate street address input.
+     * @param street    User's address input
+     * @return          Error string if input is invalid; empty string if valid
+     */
     public static String validateStreet(String street) {
         if (street == null || street.isEmpty()) {
             return STREET_EMPTY_MESSAGE;
@@ -39,7 +43,16 @@ public class LocationValidation {
         return "";
     }
 
+    /**
+     * Validate suburb input. May optionally be empty.
+     * @param suburb    User's suburb input
+     * @return          Error string if input is invalid; empty string if valid
+     */
     public static String validateSuburb(String suburb) {
+        if (suburb == null || suburb.isEmpty()) {
+           // May be empty
+           return "";
+        }
         if (!SUBURB_VALIDATION_PATTERN.matcher(suburb).matches()) {
             return SUBURB_INVALID_CHARACTERS_MESSAGE;
         }
@@ -47,6 +60,11 @@ public class LocationValidation {
         return "";
     }
 
+    /**
+     * Validate city input.
+     * @param city      User's city input
+     * @return          Error string if input is invalid; empty string if valid
+     */
     public static String validateCity(String city) {
         if (city == null || city.isEmpty()) {
             return CITY_EMPTY_MESSAGE;
@@ -58,6 +76,11 @@ public class LocationValidation {
         return "";
     }
 
+    /**
+     * Validate postcode input.
+     * @param postcode  User's postcode input
+     * @return          Error string if input is invalid; empty string if valid
+     */
     public static String validatePostcode(String postcode) {
         if (postcode == null || postcode.isEmpty()) {
             return POSTCODE_EMPTY_MESSAGE;
@@ -69,6 +92,11 @@ public class LocationValidation {
         return "";
     }
 
+    /**
+     * Validate country input.
+     * @param country   User's country input
+     * @return          Error string if input is invalid; empty string if valid
+     */
     public static String validateCountry(String country) {
         if (country == null || country.isEmpty()) {
             return COUNTRY_EMPTY_MESSAGE;

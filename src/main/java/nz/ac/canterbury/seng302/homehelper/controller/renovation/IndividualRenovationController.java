@@ -77,6 +77,6 @@ public class IndividualRenovationController {
             logger.error("Generate calendar error: {}", exception.getMessage());
         }
 
-        return "fragments/renovation/individualRenovationTasksCalendarFragment :: individualRenovationTasksCalendarFragment";
+        return "fragments/renovation/individualRenovationTasksCalendarFragment";
     }
 }

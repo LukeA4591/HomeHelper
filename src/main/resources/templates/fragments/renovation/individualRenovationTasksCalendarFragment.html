@@ -27,7 +27,7 @@
             </div>
             <div class="calendar-dates">
                 <div th:each="cell : ${calendar.cells()}">
-                <a th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}" style="text-decoration: none">
+                <a class="task-form-link" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}" style="text-decoration: none">
                 <div class="calendar-cell">
                     <div class="calendar-item-container" th:if="${cell != null}" >
                         <span class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>

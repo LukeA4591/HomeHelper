@@ -12,6 +12,21 @@ const bindCalendarNavigation = () => {
     });
 }
 
+
+/**
+ * Prevents a click in a blank spot from directing the to a new task form unless they click on an actual day
+ */
+const preventNewTaskDirect = () => {
+    document.querySelectorAll('.task-form-link').forEach(function(calenderCell) {
+        calenderCell.addEventListener('click', function (event) {
+            const calendarText = calenderCell.querySelector(".calendar-date-text"); // ChatGPT helped me figure out how to get a child of a parent class out
+            if (calendarText === null) {
+                event.preventDefault();
+            }
+        })
+    })
+}
+
 const bindShowMoreItemsButton = () => {
     document.querySelectorAll(".calendar-items-show-more").forEach(showMoreButton => {
         showMoreButton.addEventListener("click", () => {
@@ -45,6 +60,7 @@ const loadCalendar = (year, month) => {
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
+        preventNewTaskDirect();
     });
 }
 
@@ -57,3 +73,5 @@ document.addEventListener("DOMContentLoaded", () => {
     const month = searchParams.get("month");
     loadCalendar(year, month);
 });
+
+

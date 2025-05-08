@@ -33,13 +33,9 @@ function openTab(tabName) {
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const tabName = params.get('tab');
-    console.log("DOMContentLoaded triggered, checking tab name: ", tabName);
-
     if (tabName !== null) {
-        console.log("Attempting to open tab:", tabName);
         const tabElement = document.getElementById(tabName);
         if (tabElement) {
-            console.log("Tab element found:", tabElement);
             openTab(tabName);
             return;
         }

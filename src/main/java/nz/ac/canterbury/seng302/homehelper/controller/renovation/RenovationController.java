@@ -287,12 +287,20 @@ public class RenovationController {
     }
 
     /**
-     * Gets form to be displayed
-     *
-     * @return thymeleaf taskForm
+     * Gets the task form to display
+     * @param id the id of the renovation the task is for
+     * @param dueDate the due date for the task if task form was accessed via the calendar
+     * @param model model to add information needed in the html:
+     *              - the renovation this task is for
+     *              - the title for the form
+     *              - the name for the submit button
+     *              - the tasks due date if accessed via the calendar
+     * @return the task form
      */
     @GetMapping("/myRenovations/{id}/newTask")
-    public String getTaskForm(@PathVariable(name = "id") long id, Model model) {
+    public String getTaskForm(@PathVariable(name = "id") long id,
+                              @RequestParam(name = "taskDueDate", required = false) String dueDate,
+                              Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -300,6 +308,7 @@ public class RenovationController {
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
         model.addAttribute("buttonName", "Create");
+        model.addAttribute("taskDueDate", dueDate);
 
         return "pages/renovation/createEditTaskPage";
     }

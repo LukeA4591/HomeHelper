@@ -27,9 +27,11 @@
             </div>
             <div class="calendar-dates">
                 <div th:each="cell : ${calendar.cells()}">
-                <a class="task-form-link" th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}" style="text-decoration: none">
+                    <!-- Chatgpt helped form the href link -->
+                <a class="task-form-link" th:if="${cell != null}"
+                   th:href="@{/myRenovations/{id}/newTask(id=${renovation.id}, taskDueDate=${cell.cellDate()})}" style="text-decoration: none">
                 <div class="calendar-cell">
-                    <div class="calendar-item-container" th:if="${cell != null}" >
+                    <div class="calendar-item-container">
                         <span class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>
                         <div class="calendar-item-list">
                             <!-- first 3 items -->
@@ -60,6 +62,9 @@
                     </div>
                 </div>
                 </a>
+                    <a th:if="${cell == null}">
+                        <div class="calendar-cell"></div>
+                    </a>
                     </div>
             </div>
         </div>

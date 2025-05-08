@@ -14,15 +14,19 @@ const bindCalendarNavigation = () => {
 
 
 /**
- * Prevents a click in a blank spot from directing the to a new task form unless they click on an actual day
+ * Prevent task form from opening on single click, only opens on double click
  */
 const preventNewTaskDirect = () => {
-    document.querySelectorAll('.task-form-link').forEach(function(calenderCell) {
-        calenderCell.addEventListener('click', function (event) {
-            const calendarText = calenderCell.querySelector(".calendar-date-text"); // ChatGPT helped me figure out how to get a child of a parent class out
-            if (calendarText === null) {
-                event.preventDefault();
-            }
+    const calendarCells = document.querySelectorAll('.task-form-link');
+    calendarCells.forEach(function(calendarCell) {
+        calendarCell.addEventListener('click', function (event) {
+            event.preventDefault();
+        })
+    })
+    calendarCells.forEach(function (calendarCell) {
+        calendarCell.addEventListener('dblclick', function (event) {
+            event.preventDefault();
+            window.location = calendarCell.href;
         })
     })
 }

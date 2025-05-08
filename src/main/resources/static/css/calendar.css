@@ -62,6 +62,10 @@
     text-decoration: none;
 }
 
+.calendar-item:hover {
+    background-color: color-mix(in oklch, white 80%, var(--color-primary));
+}
+
 .calendar-item > span {
     display: block;
     overflow: hidden;
@@ -73,26 +77,19 @@
     background-color: #f1f1f1;
 }
 
+.calendar-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 .calendar-items-show-more {
     text-align: center;
     font-size: 0.75rem;
-    color: var(--color-gray)
-}
-
-
-.show-more-btn {
-    background-color: transparent;
-    border: 1px solid var(--color-primary);
-    color: var(--color-primary);
-    border-radius: 4px;
-    padding: 0 1rem;
+    color: var(--color-gray);
     cursor: pointer;
-    font-size: 0.85rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
-    margin: auto;
 }
 
-.show-more-btn:hover {
-    background-color: var(--color-primary);
-    color: white;
+.calendar-items-show-more:hover {
+    color: var(--color-primary);
 }

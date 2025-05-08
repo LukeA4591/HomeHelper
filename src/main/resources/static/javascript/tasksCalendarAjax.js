@@ -13,11 +13,20 @@ const bindCalendarNavigation = () => {
 }
 
 const bindShowMoreItemsButton = () => {
-    document.querySelectorAll(".calendar-items-show-more").forEach(button => {
-        button.addEventListener("click", () => {
-            var day = button.getAttribute('data-day')
-            document.querySelectorAll("[data-day='" + day + "']")
-                .forEach(item => item.classList.remove("d-none"))
+    document.querySelectorAll(".calendar-items-show-more").forEach(showMoreButton => {
+        showMoreButton.addEventListener("click", () => {
+            const day = showMoreButton.getAttribute('data-day');
+            const hiddenItems = document.querySelectorAll(".extra-item-" + day);
+            const showMoreLabel = showMoreButton.querySelector(".show-more-label");
+            const isHidden = hiddenItems[0]?.classList.contains("d-none");
+
+            hiddenItems.forEach(item => item.classList.toggle("d-none"))
+
+            if (isHidden) {
+                showMoreLabel.textContent = "Show less tasks";
+            } else {
+                showMoreLabel.textContent = `Show ${hiddenItems.length} more task${hiddenItems.length > 1 ? "s" : ""}`;
+            }
         })
     })
 }

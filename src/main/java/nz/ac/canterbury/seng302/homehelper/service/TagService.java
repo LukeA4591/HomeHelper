@@ -85,4 +85,12 @@ public class TagService {
             renovationRepository.save(reno);
         }
     }
+
+    /**
+     * Search for tags that match the search string
+     * @param searchString the search string
+     */
+    public void search (String searchString) {
+        List<Tag> tags = tagRepository.findDistinctTagNamesContaining(searchString);
+    }
 }

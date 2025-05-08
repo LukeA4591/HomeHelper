@@ -15,7 +15,7 @@ public class LocationValidation {
 
     // Error messages for missing fields; location is optional but if provided requires all mentioned fields
     public static final String STREET_EMPTY_MESSAGE = "Street address cannot be empty.";
-//    public static final String SUBURB_EMPTY_MESSAGE = "Suburb contains invalid characters."; (Suburb is optional)
+    public static final String SUBURB_EMPTY_MESSAGE = "Suburb contains invalid characters.";    // Suburb is optional?
     public static final String CITY_EMPTY_MESSAGE = "City cannot be empty.";
     public static final String POSTCODE_EMPTY_MESSAGE = "Postcode cannot be empty.";
     public static final String COUNTRY_EMPTY_MESSAGE = "Country cannot be empty.";
@@ -106,5 +106,23 @@ public class LocationValidation {
         }
         // Return empty string if input is valid
         return "";
+    }
+
+    /**
+     * Checks no required fields are missing. Maybe redundant; remove if necessary.
+     * @param street        User's street input
+     * @param suburb        User's suburb input
+     * @param city          User's city input
+     * @param postcode      User's postcode input
+     * @param country       User's country input
+     * @return              Boolean result of check
+     */
+    public static Boolean allRequiredFieldsFilled(String street, String suburb, String city, String postcode, String country) {
+        if (street.isEmpty() && suburb.isEmpty() && city.isEmpty() && postcode.isEmpty() && country.isEmpty()) {
+            // All fields are empty; this is fine as address is optional
+            return true;
+        }
+        // Some field is not empty, therefore check to make sure all required are filled
+        return !street.isEmpty() && !city.isEmpty() && !postcode.isEmpty() && !country.isEmpty();
     }
 }

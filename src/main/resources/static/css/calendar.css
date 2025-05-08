@@ -28,6 +28,7 @@
     text-align: center;
     padding: 10px;
     background-color: #eaeef3;
+
 }
 
 .calendar-cell {
@@ -38,6 +39,8 @@
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
     min-height: 13vh;
+    border-radius: 0.25rem;
+    box-shadow: 0 0 1px gainsboro;
 }
 
 .calendar-item-container {
@@ -75,6 +78,8 @@
 }
 .calendar-dates div:hover {
     background-color: #f1f1f1;
+    box-shadow: 0 0 4px gainsboro;
+
 }
 
 .calendar-item-list {
@@ -93,3 +98,9 @@
 .calendar-items-show-more:hover {
     color: var(--color-primary);
 }
+.calendar-cell-today {
+    border: 2px solid var(--color-primary);
+    border-radius: 0.375rem;
+}
+
+

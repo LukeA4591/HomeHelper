@@ -103,6 +103,10 @@ public class RenovationController {
                 // Get Renovations
                 Pageable pageable = PageRequest.of(page - 1, 3);
                 renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
+                if (renovations.isEmpty()) {
+                    // No search results
+                    model.addAttribute("searchError", "No renovations match your search");
+                }
 
                 model.addAttribute("search", normalizedSearch);
                 model.addAttribute("searchUrl", "&search=" + normalizedSearch);

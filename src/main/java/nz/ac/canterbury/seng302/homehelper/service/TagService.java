@@ -74,6 +74,10 @@ public class TagService {
         }
     }
 
+    /**
+     * Remove tag from database
+     * @param tag   Tag to be removed
+     */
     public void remove (Tag tag) {
         Renovation reno = tag.getRenovation();
         if (reno != null && reno.getTags().contains(tag)) {

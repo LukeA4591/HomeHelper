@@ -63,9 +63,10 @@
 
         <div class="d-flex align-items-center">
             <form th:action="@{/myRenovations}" method="get" class="search-bar me-2" id="searchForm">
-                <input type="text" name="search" class="search-input"
+                <input type="text" name="search" class="search-input" id="tagSearch" list="tagSuggestions"
                        placeholder="Search Renovations... " th:value="${search}">
-
+                <datalist id="tagSuggestions">
+                </datalist>
                 <button
                         type="button"
                         class="search-btn expand-btn"
@@ -124,5 +125,6 @@
             </div>
         </div>
     </div>
+    <script th:src="@{/javascript/tagAutocomplete.js}"></script>
     <script th:src="@{/javascript/navBar.js}"></script>
 </nav>

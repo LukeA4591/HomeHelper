@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
@@ -90,7 +92,8 @@ public class TagService {
      * Search for tags that match the search string
      * @param searchString the search string
      */
-    public void search (String searchString) {
-        List<Tag> tags = tagRepository.findDistinctTagNamesContaining(searchString);
+    public List<String> search (String searchString) {
+        List<String> tags = tagRepository.findDistinctTagNamesContaining(searchString);
+        return tags.subList(0, 10);
     }
 }

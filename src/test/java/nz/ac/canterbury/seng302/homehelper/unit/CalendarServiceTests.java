@@ -4,11 +4,15 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.Month;
@@ -20,12 +24,17 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockitoExtension.class)
 public class CalendarServiceTests {
+
+    @Mock
+    private RenovationService renovationService;
+
     private CalendarService calendarService;
 
     @BeforeEach
     void setUp() {
-        calendarService = new CalendarService();
+        calendarService = new CalendarService(renovationService);
     }
 
     @ParameterizedTest
@@ -274,7 +283,7 @@ public class CalendarServiceTests {
     // test implementation of a CalendarTask
     private record CalendarTaskImpl(LocalDate date, String name) implements CalendarItem {
         @Override
-        public LocalDate getDate() {
+        public LocalDate getDueDate() {
             return date;
         }
 

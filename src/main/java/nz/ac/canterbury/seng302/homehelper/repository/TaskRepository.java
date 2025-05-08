@@ -6,6 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -40,4 +42,8 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      */
     @Query("SELECT t from Task  t WHERE t.id = :id")
     Optional<Task> findTaskById(long id);
+
+
+    @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId")
+    List<Task> findTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId);
 }

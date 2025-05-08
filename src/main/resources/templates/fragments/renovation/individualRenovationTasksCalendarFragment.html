@@ -1,0 +1,35 @@
+<th:block th:fragment="individualRenovationTasksCalendarFragment">
+    <h3 class="m-0">Task Calendar</h3>
+    <div class="calendar">
+        <div class="calendar-header">
+
+            <button class="button button-outline-primary month-nav"
+                    th:text="'< ' + ${calendar.previousMonthName()}"
+                    th:attr="data-month=${calendar.previousMonthId()}, data-year=${calendar.previousMonthYear()}"></button>
+
+            <div id="month-year" th:text="${calendar.currentMonthName()} + ', ' + ${calendar.currentYear()}"></div>
+
+            <button class="button button-outline-primary month-nav"
+                    th:text="${calendar.nextMonthName()} + ' >'"
+                    th:attr="data-month=${calendar.nextMonthId()}, data-year=${calendar.nextMonthYear()}"></button>
+
+        </div>
+        <div class="calendar-body">
+            <div class="calendar-weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+            <div class="calendar-dates">
+                <div th:each="cell : ${calendar.cells()}">
+                    <th:block th:if="${cell != null}" th:text="${cell.dayOfMonth()}">
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>

@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -294,7 +295,7 @@ public class RenovationControllerIntegrationTests {
 
     @Transactional
     @Test
-    void postEditRenovationForm__InvalidInput_RenovationDescriptionTooLong() throws Exception {
+    void postEditRenovationForm_InvalidInput_RenovationDescriptionTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
@@ -325,7 +326,7 @@ public class RenovationControllerIntegrationTests {
 
     @Transactional
     @Test
-    void postEditRenovationForm__InvalidInput_RenovationNameEmpty() throws Exception {
+    void postEditRenovationForm_InvalidInput_RenovationNameEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
@@ -349,7 +350,7 @@ public class RenovationControllerIntegrationTests {
 
     @Transactional
     @Test
-    void postEditRenovationForm__InvalidInput_RenovationNameNotUnique() throws Exception {
+    void postEditRenovationForm_InvalidInput_RenovationNameNotUnique() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
@@ -377,7 +378,7 @@ public class RenovationControllerIntegrationTests {
 
     @Transactional
     @Test
-    void postEditRenovationForm__InvalidInput_RenovationNameTooLong() throws Exception {
+    void postEditRenovationForm_InvalidInput_RenovationNameTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
@@ -397,5 +398,51 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("renovationNameError", "Renovation record name must be 64 characters or less"));
+    }
+
+    @Transactional
+    @Test
+    void postVisibilityForm_SetToFalse() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setUser(mockUser);
+        renovationRepository.save(testRenovation);
+
+        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
+                    .param("isPublic", "false")
+                    .with(csrf())
+                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+
+        Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
+        assertTrue(editedRenovation.isPresent());
+        assertEquals(editedRenovation.get().getIsPublic(), false);
+    }
+
+    @Transactional
+    @Test
+    void postVisibilityForm_SetToTrue() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setUser(mockUser);
+        renovationRepository.save(testRenovation);
+
+        assertFalse(renovationRepository.findByUserId(mockUser).isEmpty());
+        mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
+                        .param("isPublic", "true")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+
+        Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
+        assertTrue(editedRenovation.isPresent());
+        assertEquals(editedRenovation.get().getIsPublic(), true);
     }
 }

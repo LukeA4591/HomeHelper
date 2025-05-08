@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
@@ -271,6 +270,35 @@ public class RenovationController {
         }
         model.addAttribute("activeLink", "My Renovations");
         return "redirect:/myRenovations";
+    }
+
+    /**
+     * PostMapping for setting a renovation to public or private
+     * @param id the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request the request sent, need to retrieve the user to ensure they own the renovation
+     * @return redirect back to the renovation whose publicity was being changed
+     */
+    @PostMapping("/myRenovations/{id}/setVisibility")
+    public String setRenovationVisibility(@PathVariable(name="id") long id,
+                                          @RequestParam(name="isPublic") Boolean isPublic,
+                                          HttpServletRequest request) {
+        User user;
+        try {
+            user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        } catch (RuntimeException e) {
+            return "redirect: /login";
+        }
+        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+        if (renovations.isEmpty()) {
+            return "redirect:/notFound";
+        }
+        if (isPublic != null) {
+            Renovation renovation = renovations.getFirst();
+            renovation.setPublic(isPublic);
+            renovationRepository.save(renovation);
+        }
+        return "redirect:/myRenovations/" + id;
     }
 
     /**

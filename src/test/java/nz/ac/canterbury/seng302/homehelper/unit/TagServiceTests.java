@@ -92,4 +92,18 @@ public class TagServiceTests {
         assertDoesNotThrow(() -> tagService.save(new Tag("Tag1", renovation)));
         verify(renovationRepository, times(1)).save(any());
     }
+
+    @Test
+    void testSaveTag_ValidTag32Chars_TagIsSaved() throws TagException {
+        Renovation renovation = Mockito.mock(Renovation.class);
+        assertDoesNotThrow(() -> tagService.save(new Tag("qwertyuiopasdfghjklzxcvbnmqwerty", renovation)));
+        verify(renovationRepository, times(1)).save(any());
+    }
+
+    @Test
+    void testSaveTag_ValidTag1Chars_TagIsSaved() throws TagException {
+        Renovation renovation = Mockito.mock(Renovation.class);
+        assertDoesNotThrow(() -> tagService.save(new Tag("A", renovation)));
+        verify(renovationRepository, times(1)).save(any());
+    }
 }

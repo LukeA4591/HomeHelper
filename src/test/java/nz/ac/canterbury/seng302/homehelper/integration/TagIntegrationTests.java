@@ -106,6 +106,14 @@ public class TagIntegrationTests {
     }
 
     @Test
+    public void addTag_32CharTag_SavesTag() throws TagException {
+        tagService.save(new Tag("qwertyuiopasdfghjklzxcvbnmqwerty", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(1, savedTags.size());
+        assertEquals("qwertyuiopasdfghjklzxcvbnmqwerty", savedTags.get(0).getTag());
+    }
+
+    @Test
     public void addTag_OnlyNums_ThrowsValidationMessage() {
         Tag invalid = new Tag("123456", renovation);
         TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
@@ -131,7 +139,7 @@ public class TagIntegrationTests {
 
     @Test
     public void addTag_TagToLong_ThrowsValidationMessage() {
-        Tag invalid = new Tag("123456789123456789123456789123456", renovation);
+        Tag invalid = new Tag("qwertyuiopasdfghjklzxcvbnmqwertyu", renovation);
         TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
         assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
         );

@@ -14,17 +14,6 @@
         <h3 class="m-0">My Renovations</h3>
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation</a>
     </div>
-
-    <!-- This search bar is NOT meant to be used in the final product. This is merely for functionality testing purposes -->
-    <!-- Once the "Add Search Icon" task has been completed delete from here -->
-    <form th:action="@{/myRenovations}" method="get" class="d-flex mb-4">
-        <input type="text" name="search" class="form-control me-2" placeholder="Search by name or description..." th:value="${search}"/>
-        <button type="submit" class="button button-secondary">
-            Search
-        </button>
-    </form>
-    <!-- to here -->
-
     <div class="d-flex flex-column gap-2 mt-3">
         <div th:if="${renovations.empty} and ${searchError == null}">
             <p style="font-size: 20px;">No renovations have been made yet</p>
@@ -61,7 +50,9 @@
 
     </div>
 </div>
-
+<script>
+    document.getElementById('searchForm').classList.add('expanded');
+</script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 </body>
 </html>

@@ -237,6 +237,9 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
+    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId)
+    {return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);}
+
 
 
 

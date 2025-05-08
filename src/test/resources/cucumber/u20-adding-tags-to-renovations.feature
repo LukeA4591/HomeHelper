@@ -34,15 +34,15 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
       | basement      |
       | living room   |
       | library       |
-    And Autocomplete suggestions are visible
+    And The user sees autocomplete suggestions containing "<shown_tags>"
     When They click on the "<selected_tag>" suggestion
-    Then The tag "<selected_tag>" is added to the renovation record
-    And The tag search bar is cleared
+    Then The tag "<selected_tag>" is added to the renovation record "<renovation>"
+    And The tag input field is cleared
     Examples:
-      | email                    | renovation     | search_input | selected_tag |
-      | jane.doe@gmail.com       | Kitchen        | ki           | kitchen      |
-      | bob.smith@gmail.com      | Spa Bathroom   | ba           | bathroom     |
-      | daniel2000@outlook.com   | Lounge Area    | li           | library      |
+      | email                    | renovation     | search_input | selected_tag | shown_tags           |
+      | jane.doe@gmail.com       | Kitchen        | ki           | kitchen      | kitchen,kitchenware  |
+      | bob.smith@gmail.com      | Spa Bathroom   | ba           | bathroom     | bathroom,basement    |
+      | daniel2000@outlook.com   | Lounge Area    | li           | library      | living room, library |
 
 
   Scenario Outline: AC6.1 - Show "No matching tags" message when no tag matches the input
@@ -58,7 +58,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
       | living room   |
       | library       |
     When The user inputs "<search_input>" into the tag search bar
-    Then They see the message "No matching tags"
+    Then The message "No matching tags" is visible
     Examples:
       | email                    | renovation     | search_input |
       | jane.doe@gmail.com       | Kitchen        | build        |
@@ -73,7 +73,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
       And They have typed "<search_input>" into the tag search bar
       And The message "No matching tags" is visible
       When The user creates the new tag
-      Then The tag "<created_tag>" is added to the renovation record
+      Then The tag "<created_tag>" is added to the renovation record "<renovation>"
       And The tag input field is cleared
       And The tag "<created_tag>" is added to the autocomplete list for future usage
       Examples:

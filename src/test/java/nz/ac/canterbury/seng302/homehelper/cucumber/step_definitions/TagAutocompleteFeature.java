@@ -17,9 +17,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-@Component
+
 public class TagAutocompleteFeature {
 
     @Autowired
@@ -52,12 +55,6 @@ public class TagAutocompleteFeature {
     @Given("The following tags exist in the system:")
     public void the_following_tags_exist_in_the_system(io.cucumber.datatable.DataTable dataTable) {
         // Write code here that turns the phrase above into concrete actions
-        // For automatic transformation, change DataTable to one of
-        // E, List<E>, List<List<E>>, List<Map<K,V>>, Map<K,V> or
-        // Map<K, List<V>>. E,K,V must be a String, Integer, Float,
-        // Double, Byte, Short, Long, BigInteger or BigDecimal.
-        //
-        // For other transformations you can register a DataTableType.
         throw new io.cucumber.java.PendingException();
     }
 
@@ -68,9 +65,9 @@ public class TagAutocompleteFeature {
     }
 
     @Then("The user sees autocomplete suggestions containing {string}")
-    public void the_user_sees_autocomplete_suggestions_containing(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+    public void the_user_sees_autocomplete_suggestions_containing(String partialTag) {
+        List<Tag> matchingTags = tagRepository.findByPartialTag(searchInput.toLowerCase());
+        assertEquals();
     }
 
     @Given("They have typed {string} into the tag search bar")
@@ -79,31 +76,14 @@ public class TagAutocompleteFeature {
         throw new io.cucumber.java.PendingException();
     }
 
-    @Given("Autocomplete suggestions are visible")
-    public void autocomplete_suggestions_are_visible() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
     @When("They click on the {string} suggestion")
     public void they_click_on_the_suggestion(String string) {
         // Write code here that turns the phrase above into concrete actions
         throw new io.cucumber.java.PendingException();
     }
 
-    @Then("The tag {string} is added to the renovation record")
-    public void the_tag_is_added_to_the_renovation_record(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("The tag search bar is cleared")
-    public void the_tag_search_bar_is_cleared() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("They see the message {string}")
-    public void they_see_the_message(String string) {
+    @Then("The tag {string} is added to the renovation record {string}")
+    public void the_tag_is_added_to_the_renovation_record(String tagName, String renovationName) {
         // Write code here that turns the phrase above into concrete actions
         throw new io.cucumber.java.PendingException();
     }
@@ -121,8 +101,7 @@ public class TagAutocompleteFeature {
 
     @Then("The tag input field is cleared")
     public void the_tag_input_field_is_cleared() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+        assertTrue(searchInput == null || searchInput.isEmpty());
     }
     @Then("The tag {string} is added to the autocomplete list for future usage")
     public void the_tag_is_added_to_the_autocomplete_list_for_future_usage(String string) {

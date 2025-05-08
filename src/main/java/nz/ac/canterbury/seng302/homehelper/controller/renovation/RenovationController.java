@@ -66,6 +66,7 @@ public class RenovationController {
                               @RequestParam(name = "search", required = false, defaultValue = "") String search,
                               Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
+        logger.info(search);
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());

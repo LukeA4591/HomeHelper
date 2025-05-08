@@ -1,0 +1,168 @@
+package nz.ac.canterbury.seng302.homehelper.unit.validation;
+
+import nz.ac.canterbury.seng302.homehelper.validation.LocationValidation;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
+
+/**
+ * Unit tests for LocationValidation class.
+ */
+public class LocationValidationTests {
+
+    /**
+     * Returns a stream of invalid empty inputs for testing.
+     * Any strings with multiple adjacent whitespaces should be caught by regex instead.
+     * @return      Stream of variously formatted "empty" inputs
+     */
+    static Stream<String> emptyInputs() {
+        return Stream.of(
+                "",
+                null
+        );
+    }
+
+
+    /**
+     * Returns a stream of valid street addresses for testing.
+     * @return      Stream of valid street address strings
+     */
+    static Stream<String> validStreets() {
+        return Stream.of(
+                "123 Fake Street",
+                "123 Fake St.",
+                "69 Hyphenated-Road",
+                "22B Forward/Slash Street",
+                "A Street With No Numbers",
+                "A Street With No Numbers 2",
+                "1 José Lane",
+                "2' Apostrophe Crescent",
+                "'/-B2 Technically Valid Street",
+                "NoSpaces"
+        );
+    }
+
+    /**
+     * Returns a stream of invalid street addresses for testing.
+     * @return      Stream of invalid street address strings
+     */
+    static Stream<String> invalidStreets() {
+        return Stream.of(
+                "---",
+                "'-'-'-",
+                "?!_&",
+                "                     ",
+                "123_Fake_Street",
+                "!",
+                "/",
+                "22C Backslash\\Road",
+                "^& Illegal Character Lane",
+                "\"Quotation Alley\""
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validStreets")
+    public void validateStreet_ValidEntries_ReturnsEmptyString(String street) {
+        Assertions.assertEquals("", LocationValidation.validateStreet(street));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStreets")
+    public void validateStreet_InvalidEntries_ReturnsInvalidCharacterError(String street) {
+        Assertions.assertEquals(LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE, LocationValidation.validateStreet(street));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validateStreet_EmptyEntries_ReturnsEmptyStringError(String street) {
+        Assertions.assertEquals(LocationValidation.STREET_EMPTY_MESSAGE, LocationValidation.validateStreet(street));
+    }
+
+
+    /**
+     * Returns a stream of valid suburbs for testing.
+     * @return      Stream of valid suburb strings
+     */
+    static Stream<String> validSuburbs() {
+        return Stream.of(
+
+        );
+    }
+
+    /**
+     * Returns a stream of invalid suburbs for testing.
+     * @return      Stream of invalid suburb strings
+     */
+    static Stream<String> invalidSuburbs() {
+        return Stream.of(
+
+        );
+    }
+
+
+    /**
+     * Returns a stream of valid cities for testing.
+     * @return      Stream of valid city strings
+     */
+    static Stream<String> validCities() {
+        return Stream.of(
+
+        );
+    }
+
+    /**
+     * Returns a stream of invalid cities for testing.
+     * @return      Stream of invalid city strings
+     */
+    static Stream<String> invalidCities() {
+        return Stream.of(
+
+        );
+    }
+
+
+    /**
+     * Returns a stream of valid postcodes for testing.
+     * @return      Stream of valid postcode strings
+     */
+    static Stream<String> validPostcodes() {
+        return Stream.of(
+
+        );
+    }
+
+    /**
+     * Returns a stream of invalid postcodes for testing.
+     * @return      Stream of invalid postcode strings
+     */
+    static Stream<String> invalidPostcodes() {
+        return Stream.of(
+
+        );
+    }
+
+
+    /**
+     * Returns a stream of valid countries for testing.
+     * @return      Stream of valid country strings
+     */
+    static Stream<String> validCountries() {
+        return Stream.of(
+
+        );
+    }
+
+    /**
+     * Returns a stream of invalid countries for testing.
+     * @return      Stream of invalid country strings
+     */
+    static Stream<String> invalidCountries() {
+        return Stream.of(
+
+        );
+    }
+
+}

@@ -21,7 +21,7 @@ public class LocationValidation {
     public static final String COUNTRY_EMPTY_MESSAGE = "Country cannot be empty.";
 
     // ChatGPT assisted in understanding/modifying regex and correcting my mistakes
-    private static final Pattern STREET_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern STREET_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'/\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern SUBURB_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern CITY_VALIDATION_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern POSTCODE_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}]+( [\\p{L}\\p{N}]+)*$", Pattern.UNICODE_CHARACTER_CLASS);

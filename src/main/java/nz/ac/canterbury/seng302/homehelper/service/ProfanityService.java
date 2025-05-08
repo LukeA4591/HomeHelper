@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
  * a word list then checked against ProfanityAPI (External API). The local implementation is modified from
  * https://gist.github.com/PimDeWitte/c04cc17bc5fa9d7e3aee6670d4105941
  */
+@Service
 public class ProfanityService {
     private final Logger logger = LogManager.getLogger(ProfanityService.class);
 

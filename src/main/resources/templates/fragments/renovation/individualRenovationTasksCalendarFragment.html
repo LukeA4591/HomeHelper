@@ -27,10 +27,10 @@
             </div>
             <div class="calendar-dates">
                 <div th:each="cell : ${calendar.cells()}">
-                <a th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}" >
+                <a th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}" style="text-decoration: none">
                 <div class="calendar-cell">
                     <div class="calendar-item-container" th:if="${cell != null}" >
-                        <span th:text="${cell.dayOfMonth()}"></span>
+                        <span class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>
                         <div class="calendar-item-list">
                             <!-- first 3 items -->
                             <a class="calendar-item"

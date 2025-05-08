@@ -32,7 +32,6 @@
 
 .calendar-cell {
     overflow: scroll;
-
 }
 
 .calendar-dates .calendar-cell {
@@ -93,4 +92,9 @@
 
 .calendar-items-show-more:hover {
     color: var(--color-primary);
+}
+
+.calendar-date-text {
+    color: black;
+    text-decoration: none;
 }

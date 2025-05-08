@@ -54,10 +54,11 @@
                 </div>
                 <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                       method="post" th:if="${numberOfTags < 5}">
-                    <div class="row input-row">
+                    <div class="row input-row align-items-start">
                         <div class="col-md-10 mb-1">
                             <input class="tag-input form-control" autocomplete="off" placeholder="Enter New Tag"
                                    th:value="${tagName}" name="tagName" type="text">
+                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
                         </div>
                         <div class="col-md-2 mb-1 d-grid">
                             <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add Tag</button>
@@ -68,7 +69,8 @@
                     <span class="room-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="${tag.tag}">Tag</span>
-                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/{tag}(id=${renovation.id}, tag=${tag.tag})}" method="post">
+                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
+                            <input type="hidden" th:value="${tag.tag}" name="tag">
                             <button class="button tag-remove" id="remove-tag-button" type="submit">
                                x
                             </button>

@@ -613,7 +613,7 @@ public class RenovationController {
     @PostMapping("myRenovations/{id}")
     public String submitTag(@PathVariable(name = "id") long id,
                                        @RequestParam(name = "tagName") String tagName,
-                                       Model model, HttpServletRequest request) {
+                                       Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -622,7 +622,7 @@ public class RenovationController {
             tagService.save(newTag);
             logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
         } catch (TagException e) {
-            logger.info(e.getMessage());
+            redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
         return "redirect:/myRenovations/" + id;
     }
@@ -635,10 +635,11 @@ public class RenovationController {
      * @param request       HttpServletRequest object
      * @return              Redirect to renovation page
      */
-    @PostMapping("myRenovations/{id}/deleteTag/{tag}")
+    @PostMapping("myRenovations/{id}/deleteTag/")
     public String deleteTag(@PathVariable(name = "id") long id,
-                            @PathVariable(name = "tag") String tagName,
+                            @RequestParam(name = "tag") String tagName,
                             Model model, HttpServletRequest request) {
+        logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
         if (tag != null) {

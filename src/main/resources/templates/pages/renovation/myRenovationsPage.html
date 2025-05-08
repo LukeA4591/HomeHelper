@@ -14,9 +14,6 @@
         <h3 class="m-0">My Renovations</h3>
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation</a>
     </div>
-
-    <!-- This search bar is NOT meant to be used in the final product. This is merely for functionality testing purposes -->
-
     <div class="d-flex flex-column gap-2 mt-3">
         <div th:if="${renovations.empty} and ${searchError == null}">
             <p style="font-size: 20px;">No renovations have been made yet</p>

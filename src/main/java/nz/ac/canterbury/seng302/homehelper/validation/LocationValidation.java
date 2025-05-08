@@ -1,0 +1,82 @@
+package nz.ac.canterbury.seng302.homehelper.validation;
+
+import java.util.regex.Pattern;
+
+/**
+ * Validation for location inputs as per U18 ACs 6-10.
+ */
+public class LocationValidation {
+    // Error messages as specified in ACs 6-10 respectively
+    public static final String STREET_INVALID_CHARACTERS_MESSAGE = "Street address contains invalid characters.";
+    public static final String SUBURB_INVALID_CHARACTERS_MESSAGE = "Suburb contains invalid characters.";
+    public static final String CITY_INVALID_CHARACTERS_MESSAGE = "City contains invalid characters.";
+    public static final String POSTCODE_INVALID_CHARACTERS_MESSAGE = "Postcode contains invalid characters.";
+    public static final String COUNTRY_INVALID_CHARACTERS_MESSAGE = "Country contains invalid characters.";
+
+    // Error messages for missing fields; location is optional but if provided requires all mentioned fields
+    public static final String STREET_EMPTY_MESSAGE = "Street address cannot be empty.";
+//    public static final String SUBURB_EMPTY_MESSAGE = "Suburb contains invalid characters."; (Suburb is optional)
+    public static final String CITY_EMPTY_MESSAGE = "City cannot be empty.";
+    public static final String POSTCODE_EMPTY_MESSAGE = "Postcode cannot be empty.";
+    public static final String COUNTRY_EMPTY_MESSAGE = "Country cannot be empty.";
+
+    // ChatGPT assisted in understanding/modifying regex and correcting my mistakes
+    private static final Pattern STREET_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern SUBURB_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern CITY_VALIDATION_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern POSTCODE_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}]+( [\\p{L}\\p{N}]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern COUNTRY_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}'\\-]+( [\\p{L}\\p{N}'\\-]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
+
+
+    public static String validateStreet(String street) {
+        if (street == null || street.isEmpty()) {
+            return STREET_EMPTY_MESSAGE;
+        }
+        if (!STREET_VALIDATION_PATTERN.matcher(street).matches()) {
+            return STREET_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+
+    public static String validateSuburb(String suburb) {
+        if (!SUBURB_VALIDATION_PATTERN.matcher(suburb).matches()) {
+            return SUBURB_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+
+    public static String validateCity(String city) {
+        if (city == null || city.isEmpty()) {
+            return CITY_EMPTY_MESSAGE;
+        }
+        if (!CITY_VALIDATION_PATTERN.matcher(city).matches()) {
+            return CITY_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+
+    public static String validatePostcode(String postcode) {
+        if (postcode == null || postcode.isEmpty()) {
+            return POSTCODE_EMPTY_MESSAGE;
+        }
+        if (!POSTCODE_VALIDATION_PATTERN.matcher(postcode).matches()) {
+            return POSTCODE_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+
+    public static String validateCountry(String country) {
+        if (country == null || country.isEmpty()) {
+            return COUNTRY_EMPTY_MESSAGE;
+        }
+        if (!COUNTRY_VALIDATION_PATTERN.matcher(country).matches()) {
+            return COUNTRY_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+}

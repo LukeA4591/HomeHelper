@@ -65,6 +65,11 @@ public class GlobalExceptionHandler {
         response.sendRedirect("/notFound");
     }
 
+    /**
+     * Handles when an unauthenticated exception is thrown. This will redirect the user to the login page.
+     *
+     * @return a redirection link to the login page.
+     */
     @ExceptionHandler(UnauthenticatedException.class)
     public String handleUnauthenticatedException() {
         return "redirect:/login";

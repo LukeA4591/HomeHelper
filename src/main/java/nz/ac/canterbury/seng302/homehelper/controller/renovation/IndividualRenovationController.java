@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -25,6 +26,9 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNullElse;
 
+/**
+ * Controller responsible for handling individual renovation requests.
+ */
 @Controller
 public class IndividualRenovationController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
@@ -39,12 +43,24 @@ public class IndividualRenovationController {
         this.calendarService = calendarService;
     }
 
+    /**
+     *
+     * @param id the ID of the renovation requesting the task calendar.
+     * @param month the month of the calendar to show.
+     * @param year the year of the calendar to view.
+     * @param model the model to populate attributes for the view.
+     * @param request the HTTP servlet request,
+     * @return the name of the tasks calendar fragment template.
+     * @throws UnauthenticatedException if the user is not unauthenticated.
+     * @throws NoResourceFoundException if the renovation with the given ID was not found.
+     */
     @GetMapping("/myRenovations/{id}/tasks-calendar")
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
                                                       Model model,
-                                                      HttpServletRequest request) throws NoResourceFoundException {
+                                                      HttpServletRequest request
+    ) throws NoResourceFoundException, UnauthenticatedException {
         logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()

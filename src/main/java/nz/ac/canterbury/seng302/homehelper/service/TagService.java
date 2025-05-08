@@ -5,9 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
 
 /**
  * Service class for Tags
@@ -17,6 +21,7 @@ public class TagService {
 
     public final TagRepository tagRepository;
     private final RenovationRepository renovationRepository;
+    Logger logger = LoggerFactory.getLogger(TagService.class);
 
     /**
      * Constructor; takes a tagRepository, renovationService, and RenovationRepository
@@ -53,17 +58,26 @@ public class TagService {
      * @throws TagException     Exception thrown if tag cannot be saved
      */
     public void save (Tag newTag) throws TagException {
+        Renovation reno = newTag.getRenovation();
+        if (!isTagValid(newTag.getTag())) {
+            throw new TagException("Tag must contain at least one letter and have a maximum length of 32 characters");
+        }
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-        // Do other error checking
-        Renovation reno = newTag.getRenovation();
-        if (reno != null && !reno.getTags().contains(newTag)) {
+        if (reno.getTags().contains(newTag)) {
+            throw new TagException("Can't create a duplicate tag.");
+        }
+        if (reno != null) {
             reno.addTag(newTag);
             renovationRepository.save(reno);
         }
     }
 
+    /**
+     * Remove tag from database
+     * @param tag   Tag to be removed
+     */
     public void remove (Tag tag) {
         Renovation reno = tag.getRenovation();
         if (reno != null && reno.getTags().contains(tag)) {

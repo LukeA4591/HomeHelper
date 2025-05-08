@@ -31,10 +31,20 @@ public record Calendar(
         return getMonthName(previousMonth);
     }
 
+    /**
+     * Returns the numerical value of the previous month.
+     *
+     * @return the numerical value of the previous month (1-12).
+     */
     public int previousMonthId() {
         return previousMonth.getValue();
     }
 
+    /**
+     * Returns the year of the previous month. If the current month is January, the year will be decremented.
+     *
+     * @return the year of the previous month.
+     */
     public int previousMonthYear() {
         return currentMonth == Month.JANUARY ? currentYear - 1 : currentYear;
     }
@@ -48,10 +58,20 @@ public record Calendar(
         return getMonthName(nextMonth);
     }
 
+    /**
+     * Returns the numerical value of the next month.
+     *
+     * @return the numerical value of the previous month (1-12).
+     */
     public int nextMonthId() {
         return nextMonth.getValue();
     }
 
+    /**
+     * Returns the year of the next month. If the current month is December, the year will be incremented.
+     *
+     * @return the year of the next month.
+     */
     public int nextMonthYear() {
         return currentMonth == Month.DECEMBER ? currentYear + 1 : currentYear;
     }

@@ -1,20 +1,20 @@
-function openTab(e, tabName) {
-    let i;
-    let tabContent;
-    let tabLinks;
+/**
+ * Opens a tab by hiding all others and displaying the selected one. Updates the URL with the current tab.
+ * @param tabName - The name of the tab to open.
+ */
+function openTab(tabName) {
+    const tabLinks = document.getElementsByClassName("tab-links");
+    const tabContent = document.getElementsByClassName("tab-content");
 
-    tabLinks = document.getElementsByClassName("tab-links");
-    tabContent = document.getElementsByClassName("tab-content");
-
-    for (i = 0; i < tabLinks.length; i++) {
+    for (let i = 0; i < tabLinks.length; i++) {
         tabContent[i].style.display = "none";
     }
 
-    for (i = 0; i < tabLinks.length; i++) {
+    for (let i = 0; i < tabLinks.length; i++) {
         tabLinks[i].className = tabLinks[i].className.replace(" active", "");
     }
 
-    var elements = document.getElementsByClassName("tab-" + tabName);
+    const elements = document.getElementsByClassName("tab-" + tabName);
     for (let element of elements) {
         element.classList.add("active");
     }
@@ -26,17 +26,17 @@ function openTab(e, tabName) {
     window.history.pushState({ path: url.toString() }, '', url.toString())
 }
 
+/**
+ * On initial page load, extract the tab from the query string and open that tab. If the
+ * tab is not defined in the query string, then the tab which is marked as the default is opened.
+ */
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const tabName = params.get('tab');
-    console.log("DOMContentLoaded triggered, checking tab name: ", tabName);
-
     if (tabName !== null) {
-        console.log("Attempting to open tab:", tabName);
         const tabElement = document.getElementById(tabName);
         if (tabElement) {
-            console.log("Tab element found:", tabElement);
-            openTab(event, tabName);
+            openTab(tabName);
             return;
         }
     }

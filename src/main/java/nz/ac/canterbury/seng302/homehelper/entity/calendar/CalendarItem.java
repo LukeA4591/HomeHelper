@@ -11,7 +11,7 @@ public interface CalendarItem {
      *
      * @return the LocalDate of the calendar item.
      */
-    LocalDate getDate();
+    LocalDate getDueDate();
 
     /**
      * Gets the name or description of this calendar item.

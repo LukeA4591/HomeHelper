@@ -6,7 +6,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -227,14 +230,15 @@ public class Pagination<T> {
                                               String baseUrl,
                                               Function<Pageable, Page<T>> pageSupplier,
                                               Model model,
-                                              RedirectAttributes redirectAttributes) {
+                                              RedirectAttributes redirectAttributes,
+                                              Map<String, String> extraParams) {
         // handle go to page request
         if (gotoPage != null) {
             try {
                 Page<T> tempPage = pageSupplier.apply(PageRequest.of(0, DEFAULT_PAGE_SIZE));
                 int goToPageInt = Integer.parseInt(gotoPage);
                 if (goToPageInt > 0 && goToPageInt <= tempPage.getTotalPages()) {
-                    return "redirect:" + baseUrl + "?page=" + goToPageInt;
+                    return buildRedirectUrl(baseUrl, goToPageInt, extraParams);
                 }
                 redirectAttributes.addFlashAttribute("pageError",
                         "The page number is outside the range of available pages.");
@@ -244,7 +248,7 @@ public class Pagination<T> {
                         "The page number is invalid.");
                 redirectAttributes.addFlashAttribute("gotoPage", gotoPage);
             }
-            return "redirect:" + baseUrl + "?page=" + page;
+            return buildRedirectUrl(baseUrl, page, extraParams);
         }
 
         int pageIndex = Math.max(0, page - 1); // 1-based to 0-based indexing
@@ -253,10 +257,33 @@ public class Pagination<T> {
 
         if (resultPage.isEmpty() && page != 1) {
             int clampedPage = Math.max(1, Math.min(page, resultPage.getTotalPages()));
-            return "redirect:" + baseUrl + "?page=" + clampedPage;
+            return buildRedirectUrl(baseUrl, page, extraParams);
         }
 
         model.addAttribute("pagination", new Pagination<>(resultPage, baseUrl));
         return null; // No redirect needed
+    }
+
+    /**
+     * Appends URL with any additional parameters. Method provided by ChatGPT.
+     * @param baseUrl           Base URL
+     * @param page              Page number
+     * @param extraParams       Extra query parameters
+     * @return                  Constructed URL with additional parameters if provided
+     */
+    private static String buildRedirectUrl(String baseUrl, int page, Map<String, String> extraParams) {
+        StringBuilder redirectUrl = new StringBuilder(baseUrl + "?page=" + page);
+
+        // Append any extra parameters
+        for (Map.Entry<String, String> entry : extraParams.entrySet()) {
+            if (entry.getValue() != null && !entry.getValue().isEmpty()) {
+                redirectUrl.append("&")
+                        .append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8))
+                        .append("=")
+                        .append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
+            }
+        }
+
+        return "redirect:" + redirectUrl.toString();
     }
 }

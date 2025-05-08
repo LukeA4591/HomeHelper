@@ -31,13 +31,14 @@
 }
 
 .calendar-cell {
-    overflow: hidden;
+    overflow: scroll;
+
 }
 
 .calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
-    min-height: 13vh;
+    height: 19vh;
 }
 
 .calendar-item-container {

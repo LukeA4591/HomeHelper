@@ -230,7 +230,9 @@ public class LocationValidationTests {
                 "😊",
                 "Smile 😊",
                 "Invalid&Postcode",
-                "1234_"
+                "1234_",
+                "-",
+                "---"
         );
     }
 
@@ -276,8 +278,8 @@ public class LocationValidationTests {
                 "😊",
                 "Smile 😊 Land",
                 "Old.Zealand",
-//                "--",
-//                "-",
+                "--",
+                "-",
                 "A___",
                 "_"
         );

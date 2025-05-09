@@ -25,7 +25,7 @@ public class LocationValidation {
     private static final Pattern SUBURB_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern CITY_VALIDATION_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern POSTCODE_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}]+( [\\p{L}\\p{N}]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
-    private static final Pattern COUNTRY_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}'\\-]+( [\\p{L}\\p{N}'\\-]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern COUNTRY_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})(?=.*\\p{L})[\\p{L}\\p{N}'\\-]+( [\\p{L}\\p{N}'\\-]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
 
     /**
      * Validate street address input.

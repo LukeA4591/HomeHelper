@@ -90,10 +90,13 @@ public class TagService {
 
     /**
      * Search for tags that match the search string
-     * @param searchString the search string
+     * @param query the search string
      */
-    public List<String> search (String searchString) {
-        List<String> tags = tagRepository.findDistinctTagNamesContaining(searchString);
-        return tags.subList(0, 10);
+    public List<String> search(String query) {
+        List<String> matches = tagRepository.findDistinctTagNamesContaining(query);
+        final int MAX_SUGGESTIONS = 10;
+        int end = Math.min(matches.size(), MAX_SUGGESTIONS);
+        return matches.subList(0, end);
     }
+
 }

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class BrowseRenovations {
 
     @GetMapping("/browse")
-    public String browse() {
+    public String getBrowseRenovations() {
         return "pages/renovation/browseRenovationsPage";
     }
 }

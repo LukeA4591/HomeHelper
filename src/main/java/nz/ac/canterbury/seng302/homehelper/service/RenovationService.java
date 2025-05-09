@@ -157,6 +157,15 @@ public class RenovationService {
     }
 
     /**
+     * Finds renovation that are marked as public.
+     *
+     * @return a list of renovations marked as public.
+     */
+    public List<Renovation> getPublicRenovations() {
+        return renovationRepository.findPublic();
+    }
+
+    /**
      * Adds a room to a specified renovation. If the room does not exist, it is created and saved before being added
      * to the renovation.
      *

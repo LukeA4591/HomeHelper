@@ -85,4 +85,12 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      */
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
     List<Renovation> findByNameandUser(String name, User user);
+
+    /**
+     * Finds renovation that are marked as public.
+     *
+     * @return a list of renovations marked as public.
+     */
+    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true")
+    List<Renovation> findPublic();
 }

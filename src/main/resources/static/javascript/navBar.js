@@ -62,15 +62,20 @@ document.addEventListener('DOMContentLoaded', () => {
         input.parentNode.appendChild(container);
 
         tags.forEach(tag => {
+            const idx = tag.toLowerCase().indexOf(q.toLowerCase());
+            let display;
+            if (idx > -1) {
+                const before = tag.slice(0, idx);
+                const match  = tag.slice(idx, idx + q.length);
+                const after  = tag.slice(idx + q.length);
+                display = `${before}<strong>${match}</strong>${after}`;
+            } else {
+                display = tag;
+            }
             const item = document.createElement('div');
-            // highlight matching prefix
-            const prefix = tag.substr(0, q.length);
-            item.innerHTML = `<strong>${prefix}</strong>${tag.substr(q.length)}`;
-            // hidden value
-            item.innerHTML += `<input type="hidden" value="${tag}">`;
-            // click to select
+            item.innerHTML = display + `<input type="hidden" value="${tag}">`;
             item.addEventListener('click', () => {
-                input.value = item.getElementsByTagName('input')[0].value;
+                input.value = tag;
                 closeAllLists();
             });
             container.appendChild(item);

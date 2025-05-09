@@ -101,6 +101,7 @@
 .calendar-cell-today {
     border: 2px solid var(--color-primary);
     border-radius: 0.375rem;
+    color: var(--color-primary);
 }
 
 

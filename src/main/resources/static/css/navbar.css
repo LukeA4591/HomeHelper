@@ -74,7 +74,6 @@
     justify-content: flex-end;
     background-color: #fff;
     border-radius: 100px;
-    overflow: hidden;
 
     padding: var(--padding);
     margin-inline: auto;
@@ -82,6 +81,11 @@
     height: var(--size);
     max-width: 100%;
     transition: width 0.5s;
+}
+
+.search-bar.drop {
+    /* square off the bottom corners so the dropdown looks attached */
+    border-radius: 20px 20px 0 0;
 }
 
 .search-input {
@@ -94,7 +98,7 @@
     outline: none;
 
     opacity: 0;
-    transition: opacity 0.5s;
+    transition: opacity 0.3s;
 }
 
 .search-submit {
@@ -187,17 +191,16 @@ body {
 }
 .autocomplete {
     /*the container must be positioned relative:*/
+    margin-top: 3px;
     position: relative;
     display: inline-block;
 }
 input {
     border: 1px solid transparent;
-    background-color: #f1f1f1;
     padding: 10px;
     font-size: 16px;
 }
 input[type=text] {
-    background-color: #f1f1f1;
     width: 100%;
 }
 input[type=submit] {
@@ -209,11 +212,11 @@ input[type=submit] {
     border: 1px solid #d4d4d4;
     border-bottom: none;
     border-top: none;
-    z-index: 2000;
     /*position the autocomplete items to be the same width as the container:*/
     top: 100%;
-    left: 0;
+    left: -3px;
     right: 0;
+    width: 280px;
 }
 .autocomplete-items div {
     padding: 10px;

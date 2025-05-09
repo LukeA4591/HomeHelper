@@ -1,10 +1,10 @@
-const searchBar = document.querySelector('.search-bar');
+const searchBar2 = document.querySelector('.search-bar');
 
-searchBar.addEventListener('focusout', (e) => {
+searchBar2.addEventListener('focusout', (e) => {
     // Small delay ensures click events (e.g. submit) still register
     setTimeout(() => {
-        if (!searchBar.contains(document.activeElement)) {
-            searchBar.classList.remove('expanded');
+        if (!searchBar2.contains(document.activeElement)) {
+            searchBar2.classList.remove('expanded');
         }
     }, 100);
 });

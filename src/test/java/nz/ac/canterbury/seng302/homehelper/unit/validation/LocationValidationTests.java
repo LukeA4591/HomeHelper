@@ -102,6 +102,7 @@ public class LocationValidationTests {
                 "123ville",
                 "",
                 "42",
+                "é",
                 null
         );
     }
@@ -117,6 +118,7 @@ public class LocationValidationTests {
                 "!@#$%^",
                 "No Dots.",
                 "Forward/Slash",
+                "é/Suburb",
                 "_",
                 "           ",
                 "Dollar$",
@@ -159,6 +161,7 @@ public class LocationValidationTests {
                 "Hyphenated-City",
                 "Apostrophe'd City",
                 "Los Angeles",
+                "Los Angelés",
                 "City With Many Spaces",
                 "A"
         );
@@ -172,6 +175,7 @@ public class LocationValidationTests {
         return Stream.of(
             "Not_Christchurch",
                 "Los.Angeles",
+                "Los_Angelés",
                 "Christchurch 2",
                 "69",
                 "Christ/Church",
@@ -213,7 +217,9 @@ public class LocationValidationTests {
                 "ABCD",
                 "A1 2B 3C",
                 "2",
-                "B"
+                "B",
+                "é",
+                "Postcodé"
         );
     }
 
@@ -232,7 +238,10 @@ public class LocationValidationTests {
                 "Invalid&Postcode",
                 "1234_",
                 "-",
-                "---"
+                "---",
+                "Not-Allowéd",
+                "AB\\CD",
+                "AB/CD"
         );
     }
 
@@ -262,7 +271,7 @@ public class LocationValidationTests {
     static Stream<String> validCountries() {
         return Stream.of(
             "New Zealand",
-                "Eorzea",
+                "Eorzéa",
                 "Hyphenated-Country",
                 "Country With Many Spaces"
         );
@@ -278,10 +287,16 @@ public class LocationValidationTests {
                 "😊",
                 "Smile 😊 Land",
                 "Old.Zealand",
+                "Old.Zéaland",
                 "--",
                 "-",
                 "A___",
-                "_"
+                "_",
+                "New/Zealand",
+                "\\/\\/\\/\\/",
+                "New\\Zealand",
+                "\\",
+                "/"
         );
     }
 

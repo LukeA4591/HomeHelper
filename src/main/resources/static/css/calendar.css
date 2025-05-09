@@ -34,6 +34,10 @@
     overflow: hidden;
 }
 
+.calendar-cell:hover {
+    background-color: #f1f1f1;
+    box-shadow: 0 0 4px gainsboro;
+}
 .calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
@@ -77,11 +81,6 @@
     text-decoration: none;
 }
 
-.calendar-dates div:hover {
-    background-color: #f1f1f1;
-    box-shadow: 0 0 4px gainsboro;
-}
-
 .calendar-item-list {
     display: flex;
     flex-direction: column;
@@ -104,8 +103,5 @@
     border-radius: 0.375rem;
     color: var(--color-primary);
     font-weight: bold;
-}
-.modal-backdrop {
-    background-color: rgba(0, 0, 0, 0.3) !important; /* Adjust the opacity (0.3 here) */
 }
 

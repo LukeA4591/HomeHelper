@@ -56,16 +56,18 @@ public class RenovationController {
         this.calendarService = calendarService;
     }
 
-
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * Also can limit displayed renovations based on search
-     *
-     * @param renovationName        previous name entered into form to be displayed
-     * @param renovationDescription previous description entered into form to be displayed
-     * @param model                 (map-like) representation of name, description for use in thymeleaf
-     * @param request               the request sent by the browser to get the authenticated user from
-     * @return thymeleaf myRenovations
+     * @param renovationName            previous name entered into form to be displayed
+     * @param renovationDescription     previous description entered into form to be displayed
+     * @param search                    search string
+     * @param page                      current page number
+     * @param gotoPage                  page to navigate to next
+     * @param model                     (map-like) representation of name, description for use in thymeleaf
+     * @param request                   the request sent by the browser to get the authenticated user from
+     * @param redirectAttributes        redirection attributes
+     * @return                          thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,

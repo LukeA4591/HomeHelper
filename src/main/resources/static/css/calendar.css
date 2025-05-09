@@ -31,13 +31,13 @@
 }
 
 .calendar-cell {
-    overflow: scroll;
+    overflow: hidden;
 }
 
 .calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
-    height: 19vh;
+    min-height: 13vh;
     border-radius: 0.25rem;
     box-shadow: 0 0 1px gainsboro;
 }

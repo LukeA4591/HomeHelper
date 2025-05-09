@@ -17,7 +17,7 @@ const bindCalendarNavigation = () => {
  * Prevent task form from opening on single click, only opens on double click
  */
 const preventNewTaskDirect = () => {
-    const calendarCells = document.querySelectorAll('.task-form-link');
+    const calendarCells = document.querySelectorAll('.calendar-cell');
     calendarCells.forEach(function(calendarCell) {
         calendarCell.addEventListener('click', function (event) {
             event.preventDefault();
@@ -26,7 +26,12 @@ const preventNewTaskDirect = () => {
     calendarCells.forEach(function (calendarCell) {
         calendarCell.addEventListener('dblclick', function (event) {
             event.preventDefault();
-            window.location = calendarCell.href;
+            const url = calendarCell.getAttribute('data-new-tag-url')
+            console.log(url)
+            if (url !== undefined) {
+                window.location = url;
+            }
+
         })
     })
 }

@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Tag Repository accessor; extends CrudRepository
@@ -29,4 +28,12 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
     @Query("SELECT t FROM Tag t WHERE t.tag = :tag")
     List<Tag> findByTag(String tag);
 
+
+    /**
+     * Find a list of tag strings that match or partially match the search term string
+     * @param searchTerm        User inputted search string
+     * @return                  List of matching tag names as strings
+     */
+    @Query("SELECT DISTINCT t.tag from Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+    List<String> getDistinctTagsBySearchTerm(String searchTerm);
 }

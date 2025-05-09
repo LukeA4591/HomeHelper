@@ -71,4 +71,8 @@ public class TagService {
             renovationRepository.save(reno);
         }
     }
+
+    public List<String> getDistinctTagsBySearchTerm(String searchTerm) {
+        return tagRepository.getDistinctTagsBySearchTerm(searchTerm);
+    }
 }

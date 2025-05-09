@@ -30,7 +30,7 @@
                     <!-- Chatgpt helped form the href link -->
                 <a class="task-form-link" th:if="${cell != null}"
                    th:href="@{/myRenovations/{id}/newTask(id=${renovation.id}, taskDueDate=${cell.cellDate()})}" style="text-decoration: none">
-                <div class="calendar-cell">
+                <div class="calendar-cell" th:classappend="${cell != null and cell.isCurrentDay()} ? ' calendar-cell-today' : ''">
                     <div class="calendar-item-container">
                         <span class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>
                         <div class="calendar-item-list">

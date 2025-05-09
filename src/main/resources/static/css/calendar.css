@@ -104,4 +104,20 @@
     color: var(--color-primary);
     font-weight: bold;
 }
-
+#taskDate {
+    font-weight: bold;
+}
+#roomListHeader {
+    padding-top: 3px;
+    font-weight: bold;
+}
+#taskHeader {
+    color: #f1f1f1;
+}
+.room-badge {
+    border-radius: 9999px;
+    background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+    display: inline-block;
+}

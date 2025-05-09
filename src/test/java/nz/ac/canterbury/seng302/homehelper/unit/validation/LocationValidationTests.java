@@ -40,7 +40,8 @@ public class LocationValidationTests {
                 "1 José Lane",
                 "2' Apostrophe Crescent",
                 "'/-B2 Technically Valid Street",
-                "NoSpaces"
+                "NoSpaces",
+                "42"
         );
     }
 
@@ -60,7 +61,11 @@ public class LocationValidationTests {
                 "22C Backslash\\Road",
                 "^& Illegal Character Lane",
                 "\"Quotation Alley\"",
-                "{Bracket Land)"
+                "{Bracket Land)",
+                "\uD83E\uDD8E",
+                "\uD83D\uDEAB Street",
+                "😊",
+                "Smile Station 😊"
         );
     }
 
@@ -95,7 +100,9 @@ public class LocationValidationTests {
                 "District 9",
                 "This-Is-A-Valid-Suburb-Somehow",
                 "123ville",
-                ""
+                "",
+                "42",
+                null
         );
     }
 
@@ -114,7 +121,11 @@ public class LocationValidationTests {
                 "           ",
                 "Dollar$",
                 "\\Back\\Slash",
-                "\\/\\/\\/\\/"
+                "\\/\\/\\/\\/",
+                "\uD83E\uDD8E",
+                "\uD83D\uDEAB OwO",
+                "😊",
+                "Smile 😊"
         );
     }
 
@@ -143,7 +154,13 @@ public class LocationValidationTests {
      */
     static Stream<String> validCities() {
         return Stream.of(
-            "Christchurch"
+            "Christchurch",
+                "Hyphen-Apostrophe'",
+                "Hyphenated-City",
+                "Apostrophe'd City",
+                "Los Angeles",
+                "City With Many Spaces",
+                "A"
         );
     }
 
@@ -153,7 +170,16 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidCities() {
         return Stream.of(
-            "Not_Christchurch"
+            "Not_Christchurch",
+                "Los.Angeles",
+                "Christchurch 2",
+                "69",
+                "Christ/Church",
+                "Christ\\Church",
+                "\\",
+                "_",
+                "😊",
+                "Smileton 😊"
         );
     }
 
@@ -182,7 +208,12 @@ public class LocationValidationTests {
      */
     static Stream<String> validPostcodes() {
         return Stream.of(
-            "8022"
+            "8022",
+                "80 22",
+                "ABCD",
+                "A1 2B 3C",
+                "2",
+                "B"
         );
     }
 
@@ -192,7 +223,14 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidPostcodes() {
         return Stream.of(
-            "Invalid_Postcode"
+            "Invalid_Postcode",
+                "12.34",
+                ".",
+                "_",
+                "😊",
+                "Smile 😊",
+                "Invalid&Postcode",
+                "1234_"
         );
     }
 
@@ -222,7 +260,9 @@ public class LocationValidationTests {
     static Stream<String> validCountries() {
         return Stream.of(
             "New Zealand",
-                "Eorzea"
+                "Eorzea",
+                "Hyphenated-Country",
+                "Country With Many Spaces"
         );
     }
 
@@ -232,7 +272,14 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidCountries() {
         return Stream.of(
-            "New_Zealand"
+            "New_Zealand",
+                "😊",
+                "Smile 😊 Land",
+                "Old.Zealand",
+//                "--",
+//                "-",
+                "A___",
+                "_"
         );
     }
 

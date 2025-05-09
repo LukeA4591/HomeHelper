@@ -59,7 +59,8 @@ public class LocationValidationTests {
                 "/",
                 "22C Backslash\\Road",
                 "^& Illegal Character Lane",
-                "\"Quotation Alley\""
+                "\"Quotation Alley\"",
+                "{Bracket Land)"
         );
     }
 
@@ -181,7 +182,7 @@ public class LocationValidationTests {
      */
     static Stream<String> validPostcodes() {
         return Stream.of(
-
+            "8022"
         );
     }
 
@@ -191,8 +192,26 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidPostcodes() {
         return Stream.of(
-
+            "Invalid_Postcode"
         );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPostcodes")
+    public void validatePostcode_ValidEntries_ReturnsEmptyString(String postcode) {
+        Assertions.assertEquals("", LocationValidation.validatePostcode(postcode));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPostcodes")
+    public void validatePostcode_InvalidEntries_ReturnsInvalidCharacterError(String postcode) {
+        Assertions.assertEquals(LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE, LocationValidation.validatePostcode(postcode));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validatePostcode_EmptyEntries_ReturnsEmptyString(String postcode) {
+        Assertions.assertEquals(LocationValidation.POSTCODE_EMPTY_MESSAGE, LocationValidation.validatePostcode(postcode));
     }
 
 
@@ -202,7 +221,8 @@ public class LocationValidationTests {
      */
     static Stream<String> validCountries() {
         return Stream.of(
-
+            "New Zealand",
+                "Eorzea"
         );
     }
 
@@ -212,8 +232,26 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidCountries() {
         return Stream.of(
-
+            "New_Zealand"
         );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validCountries")
+    public void validateCountry_ValidEntries_ReturnsEmptyString(String country) {
+        Assertions.assertEquals("", LocationValidation.validateCountry(country));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidCountries")
+    public void validateCountry_InvalidEntries_ReturnsInvalidCharacterError(String country) {
+        Assertions.assertEquals(LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE, LocationValidation.validateCountry(country));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validateCountry_EmptyEntries_ReturnsEmptyString(String country) {
+        Assertions.assertEquals(LocationValidation.COUNTRY_EMPTY_MESSAGE, LocationValidation.validateCountry(country));
     }
 
 }

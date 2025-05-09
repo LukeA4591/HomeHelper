@@ -1,13 +1,28 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.List;
 
 @Controller
 public class BrowseRenovations {
+    private final RenovationService renovationService;
+
+    @Autowired
+    public BrowseRenovations(RenovationService renovationService) {
+        this.renovationService = renovationService;
+    }
 
     @GetMapping("/browse")
-    public String getBrowseRenovations() {
+    public String getBrowseRenovations(Model model) {
+        List<Renovation> renovations = renovationService.getPublicRenovations();
+        model.addAttribute("renovations", renovations);
         return "pages/renovation/browseRenovationsPage";
     }
 }

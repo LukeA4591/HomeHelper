@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +39,11 @@ public class Renovation {
 
     @Column
     private Boolean isPublic;
+
+
+    @Column
+    @CreationTimestamp
+    private LocalDateTime createdTimestamp;
 
     /**
      * JPA required no-args constructor
@@ -226,5 +233,13 @@ public class Renovation {
                 ", description='" + description + '\'' +
                 ", rooms=" + rooms +
                 '}';
+    }
+
+    public LocalDateTime getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
     }
 }

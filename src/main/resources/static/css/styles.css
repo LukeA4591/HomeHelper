@@ -241,6 +241,12 @@ body {
     word-break: break-word;
 }
 
+.renovation-date {
+    color: #6b7280;
+    word-break: break-word;
+    font-size: 14px;
+}
+
 .renovation-rooms, .task-rooms {
 
 }

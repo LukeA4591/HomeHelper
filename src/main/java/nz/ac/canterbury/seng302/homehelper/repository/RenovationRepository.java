@@ -91,6 +91,6 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      *
      * @return a list of renovations marked as public.
      */
-    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true")
+    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
     List<Renovation> findPublic();
 }

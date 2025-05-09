@@ -21,11 +21,18 @@
                             th:text="'#' + ${tag.tag}">Room Name</span></span>
                 </div>
             </div>
-
-            <div class="d-flex justify-content-start align-items-center gap-2" th:if="${!isOwnedByMe}">
-                <img th:src="@{/{image}(image=${renovation.user.image})}"
-                     class="rounded-circle d-inline" height="40" width="40"  alt="User Image"/>
-                <p class="my-auto" th:text="${renovation.user.fname} + ' ' + ${renovation.user.lname}"></p>
+            <!-- Div for date and user for public renovations-->
+            <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${!isOwnedByMe}">
+                <i class="my-auto renovation-date" th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)} + ' by '"></i>
+                <div class="d-flex justify-content-start align-items-center gap-2">
+                    <img th:src="@{/{image}(image=${renovation.user.image})}"
+                         class="rounded-circle d-inline" height="40" width="40"  alt="User Image"/>
+                    <p class="my-auto" th:text="${renovation.user.fname} + ' ' + ${renovation.user.lname}"></p>
+                </div>
+            </div>
+            <!-- Div for date for my own renovations-->
+            <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${isOwnedByMe}">
+                <i class="my-auto renovation-date" th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></i>
             </div>
         </div>
         <div class="renovation-actions">
@@ -40,4 +47,5 @@
             </button>
         </div>
         <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+
 </div>

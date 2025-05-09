@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -15,8 +16,9 @@
         <form class="renovation-card"
               id="taskForm"
               method="post"
-              th:action="${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}"
-              th:object="${user}">
+              th:with="formAction=${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}"
+              th:action="@{${formAction}}"
+              th:object="${user}"> <!-- ChatGPT helped figure out why this wasn't posting on the test server, it wrote the th:with and th:action-->
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">

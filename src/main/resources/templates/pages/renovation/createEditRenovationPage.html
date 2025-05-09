@@ -14,7 +14,8 @@
         <form class="renovation-card"
               id="renovation-form"
               method="post"
-              th:action="${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'"
+              th:with="formAction=${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'"
+              th:action="@{${formAction}}"
               th:object="${user}">
             <div class="w-100">
                 <div class="form-group mb-3">

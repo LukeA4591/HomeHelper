@@ -2,11 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -20,8 +22,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,15 +41,18 @@ public class RenovationController {
     private final TaskRepository taskRepository;
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
+    private final CalendarService calendarService;
+
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
+        this.calendarService = calendarService;
     }
 
 
@@ -66,7 +73,6 @@ public class RenovationController {
                               @RequestParam(name = "search", required = false, defaultValue = "") String search,
                               Model model, HttpServletRequest request) {
         logger.info("GET /myRenovations");
-        logger.info(search);
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
@@ -164,21 +170,20 @@ public class RenovationController {
      */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
+                                @RequestParam(name = "tab", required = false) String tab,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                                @RequestParam(name = "month", required = false) Integer monthId,
+                                @RequestParam(name = "year", required = false) Integer yearId,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
-        User user;
-        try {
-            user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        } catch (RuntimeException e) {
-            return "redirect:/login";
-        }
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
         if (renovations.isEmpty()) {
             return "redirect:/notFound";
         }
+
         Renovation renovation = renovations.getFirst();
         model.addAttribute("renovation", renovation);
 
@@ -191,6 +196,29 @@ public class RenovationController {
         if (redirect != null) {
             return redirect;
         }
+
+        if (monthId == null)
+            monthId = LocalDate.now().getMonthValue();
+        if (yearId == null)
+            yearId = LocalDate.now().getYear();
+
+        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
+        try {
+            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
+            model.addAttribute("calendar", calendar);
+        } catch (DateTimeException exception) {
+            logger.error("Generate calendar error: {}", exception.getMessage());
+
+            // redirect the user to the same page they are on, but it will use the current month and year
+            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+                    .replaceQueryParam("year")
+                    .replaceQueryParam("month")
+                    .toUriString();
+
+            return "redirect:" + redirectUrl;
+        }
+
+        model.addAttribute("tab", tab);
         model.addAttribute("tags", renovation.getTags());
         model.addAttribute("numberOfTags", renovation.getTags().size());
         return "pages/renovation/individualRenovationPage";
@@ -598,8 +626,8 @@ public class RenovationController {
      */
     @PostMapping("myRenovations/{id}")
     public String submitTag(@PathVariable(name = "id") long id,
-                                       @RequestParam(name = "tagName") String tagName,
-                                       Model model, HttpServletRequest request) {
+                            @RequestParam(name = "tagName") String tagName,
+                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -608,7 +636,7 @@ public class RenovationController {
             tagService.save(newTag);
             logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
         } catch (TagException e) {
-            logger.info(e.getMessage());
+            redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
         return "redirect:/myRenovations/" + id;
     }
@@ -621,10 +649,11 @@ public class RenovationController {
      * @param request       HttpServletRequest object
      * @return              Redirect to renovation page
      */
-    @PostMapping("myRenovations/{id}/deleteTag/{tag}")
+    @PostMapping("myRenovations/{id}/deleteTag/")
     public String deleteTag(@PathVariable(name = "id") long id,
-                            @PathVariable(name = "tag") String tagName,
+                            @RequestParam(name = "tag") String tagName,
                             Model model, HttpServletRequest request) {
+        logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
         if (tag != null) {

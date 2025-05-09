@@ -70,6 +70,10 @@ public class DataInitializer implements CommandLineRunner {
         User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
 
+        // This user has no Renovations
+        User emptyUser = createDefaultUser("Sam", "Smith", "sam.smith@gmail.com", "Abc123!!");
+        emptyUser = userRepository.save(emptyUser);
+
         try {
             insertFromCsv(user, "static/data/InitialRenovationData.csv");
             insertFromCsv(publicUser, "static/data/InitialPublicRenovationData.csv");

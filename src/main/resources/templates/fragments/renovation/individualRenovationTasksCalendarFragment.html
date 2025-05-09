@@ -29,23 +29,27 @@
                 <div class="calendar-cell" th:each="cell : ${calendar.cells()}" th:classappend="${cell != null and cell.isCurrentDay()} ? ' calendar-cell-today' : ''">
                     <div class="calendar-item-container" th:if="${cell != null}">
                         <span th:text="${cell.dayOfMonth()}"></span>
+
                         <div class="calendar-item-list">
                             <!-- first 3 items -->
-                            <a class="calendar-item"
-                               th:each="task, iterStat : ${cell.items()}"
-                               th:unless="${iterStat.index >= 3}"
-                               th:attr="data-day=${cell.dayOfMonth()}">
-                                <span th:text="${task.getName()}"></span>
-                            </a>
-
+                            <div   th:each="task, iterStat : ${cell.items()}" th:unless="${iterStat.index >= 3}">
+                                <button class="calendar-item" data-bs-toggle="modal"
+                                   th:attr="data-day=${cell.dayOfMonth()}, data-bs-target='#taskModal' + ${task.getId()}">
+                                    <span th:text="${task.getName()}"></span>
+                                </button>
+                                <div  th:replace="~{fragments/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>
+                            </div>
                             <!-- other items that are toggleable -->
-                            <a class="calendar-item d-none"
-                               th:each="task, iterStat : ${cell.items()}"
-                               th:if="${iterStat.index >= 3}"
-                               th:attr="data-day=${cell.dayOfMonth()}"
-                               th:classappend="' extra-item-' + ${cell.dayOfMonth()}">
-                                <span th:text="${task.getName()}"></span>
-                            </a>
+                            <div   th:each="task, iterStat : ${cell.items()}" th:unless="${iterStat.index >= 3}">
+                                <button class="calendar-item d-none"
+                                   th:each="task, iterStat : ${cell.items()}"
+                                   th:if="${iterStat.index >= 3}"
+                                   th:attr="data-day=${cell.dayOfMonth()}"
+                                   th:classappend="' extra-item-' + ${cell.dayOfMonth()}">
+                                    <span th:text="${task.getName()}"></span>
+                                </button>
+                            </div>
+
                         </div>
 
                         <div class="calendar-items-show-more"
@@ -60,4 +64,5 @@
             </div>
         </div>
     </div>
+
 </th:block>

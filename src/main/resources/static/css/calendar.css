@@ -62,6 +62,7 @@
     width: 100%;
     box-sizing: border-box;
     text-decoration: none;
+    background-color: #fff;
 }
 
 .calendar-item:hover {
@@ -104,5 +105,7 @@
     color: var(--color-primary);
     font-weight: bold;
 }
-
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.3) !important; /* Adjust the opacity (0.3 here) */
+}
 

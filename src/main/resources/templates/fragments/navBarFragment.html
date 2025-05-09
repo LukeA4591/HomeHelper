@@ -125,5 +125,9 @@
             </div>
         </div>
     </div>
+    <script th:inline="javascript">
+        const baseUrl = /*[[${baseUrl}]]*/ "";
+    </script>
+    <script th:src="@{/javascript/ajaxHelper.js}"></script>
     <script th:src="@{/javascript/navBar.js}"></script>
 </nav>

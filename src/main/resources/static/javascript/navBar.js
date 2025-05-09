@@ -42,8 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let tags = [];
         try {
-            //TODO URL wont work in prod
-            const resp = await fetch(`/test/tagAutoComplete?tag=${encodeURIComponent(q)}`);
+            const resp = await fetch(`${baseUrl}/tagAutoComplete?tag=${encodeURIComponent(q)}`);
             if (!resp.ok) throw new Error('Network error');
             tags = await resp.json();
         } catch (err) {

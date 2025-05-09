@@ -15,6 +15,13 @@
                     </li>
                     <li th:class="nav-item">
                         <a class="nav-link"
+                           th:classappend="${#strings.equals(activeLink, 'Browse Renovations')} ? 'active' : ''"
+                           th:href="@{/browse}">
+                            Browse Renovations
+                        </a>
+                    </li>
+                    <li th:class="nav-item">
+                        <a class="nav-link"
                            th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
                            th:href="@{/myRenovations}">
                             My Renovations
@@ -40,6 +47,13 @@
                             <a class="nav-link" th:classappend="${#strings.equals(activeLink, 'Home')} ? 'text-black active' : 'text-muted'"
                                th:href="@{/home}">
                                 Home
+                            </a>
+                        </li>
+                        <li th:class="nav-item">
+                            <a class="nav-link"
+                               th:classappend="${#strings.equals(activeLink, 'Browse Renovations')} ? 'text-black active' : 'text-muted'"
+                               th:href="@{/browse}">
+                                Browse Renovations
                             </a>
                         </li>
                         <li th:class="nav-item">

@@ -23,6 +23,7 @@ public class BrowseRenovations {
     public String getBrowseRenovations(Model model) {
         List<Renovation> renovations = renovationService.getPublicRenovations();
         model.addAttribute("renovations", renovations);
+        model.addAttribute("activeLink", "Browse Renovations");
         return "pages/renovation/browseRenovationsPage";
     }
 }

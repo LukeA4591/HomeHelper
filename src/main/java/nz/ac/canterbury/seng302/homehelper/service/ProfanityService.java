@@ -134,7 +134,7 @@ public class ProfanityService {
      * @param message The message to be checked.
      * @return true if profanity is found, false otherwise.
      */
-    private boolean checkProfanityAPI(String message) {
+    public boolean checkProfanityAPI(String message) {
         try {
             ObjectNode jsonObject = objectMapper.createObjectNode();
             jsonObject.put("message", "My tag is " + message);

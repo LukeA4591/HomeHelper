@@ -435,4 +435,15 @@ public class RenovationControllerIntegrationTests {
         assertTrue(editedRenovation.isPresent());
         assertEquals(editedRenovation.get().getIsPublic(), true);
     }
+
+    @Transactional
+    @Test
+    @WithMockUser(username = "1")
+    void getNewTaskForm_withDatePreFilled() throws Exception {
+        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/createEditTaskPage"))
+                .andExpect(model().attribute("taskDueDate", "2025-05-06"))
+                .andExpect(model().attribute("renovation", renovation));
+    }
 }

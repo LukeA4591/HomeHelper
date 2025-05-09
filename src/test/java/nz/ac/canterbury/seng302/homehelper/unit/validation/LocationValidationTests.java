@@ -171,7 +171,7 @@ public class LocationValidationTests {
     @ParameterizedTest
     @MethodSource("emptyInputs")
     public void validateCity_EmptyEntries_ReturnsEmptyString(String city) {
-        Assertions.assertEquals("", LocationValidation.validateCity(city));
+        Assertions.assertEquals(LocationValidation.CITY_EMPTY_MESSAGE, LocationValidation.validateCity(city));
     }
 
 

@@ -88,7 +88,13 @@ public class LocationValidationTests {
      */
     static Stream<String> validSuburbs() {
         return Stream.of(
-
+            "OwO",
+                "Hyphenated-Suburb",
+                "Apostrophe'd Suburb",
+                "District 9",
+                "This-Is-A-Valid-Suburb-Somehow",
+                "123ville",
+                ""
         );
     }
 
@@ -98,8 +104,35 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidSuburbs() {
         return Stream.of(
-
+            "---",
+                "Ampersand&Land",
+                "!@#$%^",
+                "No Dots.",
+                "Forward/Slash",
+                "_",
+                "           ",
+                "Dollar$",
+                "\\Back\\Slash",
+                "\\/\\/\\/\\/"
         );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validSuburbs")
+    public void validateSuburb_ValidEntries_ReturnsEmptyString(String suburb) {
+        Assertions.assertEquals("", LocationValidation.validateSuburb(suburb));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidSuburbs")
+    public void validateSuburb_InvalidEntries_ReturnsInvalidCharacterError(String suburb) {
+        Assertions.assertEquals(LocationValidation.SUBURB_INVALID_CHARACTERS_MESSAGE, LocationValidation.validateSuburb(suburb));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validateSuburb_EmptyEntries_ReturnsEmptyString(String suburb) {
+        Assertions.assertEquals("", LocationValidation.validateSuburb(suburb));
     }
 
 
@@ -109,7 +142,7 @@ public class LocationValidationTests {
      */
     static Stream<String> validCities() {
         return Stream.of(
-
+            "Christchurch"
         );
     }
 
@@ -119,8 +152,26 @@ public class LocationValidationTests {
      */
     static Stream<String> invalidCities() {
         return Stream.of(
-
+            "Not_Christchurch"
         );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validCities")
+    public void validateCity_ValidEntries_ReturnsEmptyString(String city) {
+        Assertions.assertEquals("", LocationValidation.validateCity(city));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidCities")
+    public void validateCity_InvalidEntries_ReturnsInvalidCharacterError(String city) {
+        Assertions.assertEquals(LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE, LocationValidation.validateCity(city));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validateCity_EmptyEntries_ReturnsEmptyString(String city) {
+        Assertions.assertEquals("", LocationValidation.validateCity(city));
     }
 
 

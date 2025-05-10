@@ -20,7 +20,7 @@
                             Browse Renovations
                         </a>
                     </li>
-                    <li th:class="nav-item">
+                    <li th:class="nav-item" th:if="${isAuthenticated}">
                         <a class="nav-link"
                            th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'active' : ''"
                            th:href="@{/myRenovations}">
@@ -56,7 +56,7 @@
                                 Browse Renovations
                             </a>
                         </li>
-                        <li th:class="nav-item">
+                        <li th:class="nav-item" th:if="${isAuthenticated}">
                             <a class="nav-link"
                                th:classappend="${#strings.equals(activeLink, 'My Renovations')} ? 'text-black active' : 'text-muted'"
                                th:href="@{/myRenovations}">

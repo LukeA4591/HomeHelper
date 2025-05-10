@@ -24,6 +24,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static java.util.Map.entry;
+
 /**
  * Service responsible for detecting profanity in messages. Profanity is detected on a custom local filter based on
  * a word list then checked against ProfanityAPI (External API). The local implementation is modified from
@@ -34,17 +36,28 @@ public class ProfanityService {
     private final Logger logger = LogManager.getLogger(ProfanityService.class);
 
     /**
-     * Map of common leetspeak symbol substitutions for profanity.
+     * Map of common leetspeak symbol substitutions for profanity. Extended with suggestions from ChatGPT.
      */
-    private static final Map<Character, Character> SYMBOL_SUBSTITUTIONS = Map.of(
-            '@', 'a',
-            '$', 's',
-            '!', 'i',
-            '1', 'i',
-            '3', 'e',
-            '0', 'o',
-            '7', 't'
+    private static final Map<Character, Character> SYMBOL_SUBSTITUTIONS = Map.<Character, Character>ofEntries(
+            entry('@', 'a'), entry('4', 'a'), entry('^', 'a'), entry('$', 's'),
+            entry('5', 's'), entry('!', 'i'), entry('1', 'i'), entry('|', 'i'),
+            entry('l', 'i'), entry('3', 'e'), entry('&', 'e'), entry('€', 'e'),
+            entry('0', 'o'), entry('9', 'g'), entry('6', 'g'), entry('7', 't'),
+            entry('+', 't'), entry('2', 'z'), entry('(', 'c'), entry('<', 'c'),
+            entry('[', 'c'), entry('}', 'd'), entry('?', 'y'), entry('%', 'x'),
+            entry('#', 'h'), entry('£', 'l'),
+
+            entry('á', 'a'), entry('à', 'a'), entry('â', 'a'), entry('ä', 'a'),
+            entry('ã', 'a'), entry('å', 'a'), entry('ā', 'a'), entry('é', 'e'),
+            entry('è', 'e'), entry('ê', 'e'), entry('ë', 'e'), entry('ē', 'e'),
+            entry('í', 'i'), entry('ì', 'i'), entry('î', 'i'), entry('ï', 'i'),
+            entry('ī', 'i'), entry('ó', 'o'), entry('ò', 'o'), entry('ô', 'o'),
+            entry('ö', 'o'), entry('õ', 'o'), entry('ō', 'o'), entry('ú', 'u'),
+            entry('ù', 'u'), entry('û', 'u'), entry('ü', 'u'), entry('ū', 'u'),
+            entry('ç', 'c'), entry('ñ', 'n'), entry('ß', 'b'), entry('ž', 'z'),
+            entry('š', 's')
     );
+
 
     private static final String API_URL = "https://vector.profanity.dev";
     private final ObjectMapper objectMapper = new ObjectMapper();

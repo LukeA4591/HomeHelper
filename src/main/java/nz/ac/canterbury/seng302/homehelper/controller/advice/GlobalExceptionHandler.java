@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.advice;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -62,5 +63,15 @@ public class GlobalExceptionHandler {
     public void handleNotFound(NoResourceFoundException ex, HttpServletResponse response, Model model) throws IOException {
         model.addAttribute("error", ex.getMessage());
         response.sendRedirect("/notFound");
+    }
+
+    /**
+     * Handles when an unauthenticated exception is thrown. This will redirect the user to the login page.
+     *
+     * @return a redirection link to the login page.
+     */
+    @ExceptionHandler(UnauthenticatedException.class)
+    public String handleUnauthenticatedException() {
+        return "redirect:/login";
     }
 }

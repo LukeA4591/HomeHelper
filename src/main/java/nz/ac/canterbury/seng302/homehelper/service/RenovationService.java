@@ -60,8 +60,8 @@ public class RenovationService {
      * @param user the user to find the renovations that belong to it
      * @return list of renovations that match the user
      */
-    public List<Renovation> getUserRenovations(User user) {
-        return renovationRepository.findByUserId(user);
+    public Page<Renovation> getUserRenovations(User user, Pageable pageable) {
+        return renovationRepository.findByUserId(user, pageable);
     }
 
     /**
@@ -73,6 +73,17 @@ public class RenovationService {
      */
     public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {
         return renovationRepository.findByRenovationIdAndUser(renovationId, user);
+    }
+
+    /**
+     * Gets a list of renovations that contain the search string in either the name or description
+     *
+     * @param search the string that the user is searching for
+     * @param user the user that is searching for renovations
+     * @return list renovation that has the string the user is searching for in its name or description
+     */
+    public Page<Renovation> getRenovationsBySearch(String search, User user, Pageable pageable) {
+        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user, pageable);
     }
 
     /**
@@ -225,6 +236,9 @@ public class RenovationService {
     public Task getTask(long taskId) {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
+
+    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId)
+    {return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);}
 
 
 

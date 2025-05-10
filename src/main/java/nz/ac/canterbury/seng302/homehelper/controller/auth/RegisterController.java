@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.mail.MessagingException;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
@@ -56,6 +58,7 @@ public class RegisterController {
         }
 
         model.addAttribute("user", new User());
+        model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";
     }
@@ -69,12 +72,12 @@ public class RegisterController {
      * @return "/" home page if success, otherwise return register
      */
     @PostMapping("/register")
-    public String submitRegisterForm(@ModelAttribute User user, @RequestParam(name = "streetAddress",required = false) String streetAddress,
+    public String submitRegisterForm(@ModelAttribute User user, @ModelAttribute Location location,
                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
         try {
             user.setActivated(false);
-            user.setAddress(streetAddress);
+            user.setLocation(location);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());

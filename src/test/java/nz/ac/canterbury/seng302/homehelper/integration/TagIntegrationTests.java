@@ -1,0 +1,174 @@
+package nz.ac.canterbury.seng302.homehelper.integration;
+
+import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@Transactional
+public class TagIntegrationTests {
+
+    @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
+    private TagService tagService;
+
+    @Autowired
+    private RenovationRepository renovationRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private Renovation renovation;
+
+    @BeforeEach
+    void setUpDatabase() {
+        renovationRepository.deleteAll();
+        User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
+        userRepository.save(user);
+        renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
+        renovation.setUser(user);
+        renovationRepository.save(renovation);
+    }
+
+    @Test
+    public void addTag_Success_CorrectRenovation() throws TagException {
+        tagService.save(new Tag("TestTag", renovation));
+        List<Tag> savedTags = tagService.getByTag("TestTag");
+        assertEquals(renovation, savedTags.get(0).getRenovation());
+    }
+
+    @Test
+    public void addTag_Success_CorrectText() throws TagException {
+        tagService.save(new Tag("TestTag", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals("TestTag", savedTags.get(0).getTag());
+    }
+
+    @Test
+    public void removeTag_Success_DeletedSingleTag() throws TagException {
+        tagService.save(new Tag("TestTag", renovation));
+        List<Tag> savedTags = tagService.getByTag("TestTag");
+        assertEquals(renovation, savedTags.get(0).getRenovation());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByTag("TestTag");
+        assertTrue(updatedTags.isEmpty());
+    }
+
+    @Test
+    public void removeTag_Success_CorrectResultSize() throws TagException {
+        tagService.save(new Tag("TestOne", renovation));
+        tagService.save(new Tag("TestTwo", renovation));
+        tagService.save(new Tag("TestThree", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(3, savedTags.size());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(2, updatedTags.size());
+    }
+
+    @Test
+    public void removeTag_Success_CorrectRemainingTags() throws TagException {
+        tagService.save(new Tag("TestOne", renovation));
+        tagService.save(new Tag("TestTwo", renovation));
+        tagService.save(new Tag("TestThree", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(3, savedTags.size());
+
+        tagService.remove(savedTags.get(0));
+        List<Tag> updatedTags = tagService.getByRenovationID(renovation.getId());
+        assertTrue(updatedTags.contains(savedTags.get(1)) && updatedTags.contains(savedTags.get(2)));
+    }
+
+    @Test
+    public void addTag_OneLetterAtLeast_SavesTag() throws TagException {
+        tagService.save(new Tag("123A?1>", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(1, savedTags.size());
+        assertEquals("123A?1>", savedTags.get(0).getTag());
+    }
+
+    @Test
+    public void addTag_32CharTag_SavesTag() throws TagException {
+        tagService.save(new Tag("qwertyuiopasdfghjklzxcvbnmqwerty", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(1, savedTags.size());
+        assertEquals("qwertyuiopasdfghjklzxcvbnmqwerty", savedTags.get(0).getTag());
+    }
+
+    @Test
+    public void addTag_OnlyNums_ThrowsValidationMessage() {
+        Tag invalid = new Tag("123456", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_OnlySpecialChars_ThrowsValidationMessage() {
+        Tag invalid = new Tag("/?<>.{}", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_NumsAndSpecialChars_ThrowsValidationMessage() {
+        Tag invalid = new Tag("123/?!", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_TagToLong_ThrowsValidationMessage() {
+        Tag invalid = new Tag("qwertyuiopasdfghjklzxcvbnmqwertyu", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_TagToShort_ThrowsValidationMessage() {
+        Tag invalid = new Tag("", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void save_TooManyTags_ThrowsMaxTagsMessage() throws TagException {
+        tagService.save(new Tag("One",   renovation));
+        tagService.save(new Tag("Two",   renovation));
+        tagService.save(new Tag("Three", renovation));
+        tagService.save(new Tag("Four",  renovation));
+        tagService.save(new Tag("Five",  renovation));
+        TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("Six", renovation)));
+        assertEquals("Renovations can't have more than 5 tags.", e.getMessage());
+    }
+
+    @Test
+    public void save_DuplicateTag_ThrowsDuplicateMessage() throws TagException {
+        Tag original = new Tag("DupTag", renovation);
+        tagService.save(original);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("DupTag", renovation)));
+        assertEquals("Can't create a duplicate tag.", e.getMessage());
+    }
+}

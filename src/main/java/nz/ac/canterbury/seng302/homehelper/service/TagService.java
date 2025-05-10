@@ -1,0 +1,88 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
+
+/**
+ * Service class for Tags
+ */
+@Service
+public class TagService {
+
+    public final TagRepository tagRepository;
+    private final RenovationRepository renovationRepository;
+    Logger logger = LoggerFactory.getLogger(TagService.class);
+
+    /**
+     * Constructor; takes a tagRepository, renovationService, and RenovationRepository
+     * @param tagRepository             Tag Repository object
+     * @param renovationRepository      Renovation Repository object
+     */
+    @Autowired
+    public TagService(TagRepository tagRepository, RenovationRepository renovationRepository) {
+        this.tagRepository = tagRepository;
+        this.renovationRepository = renovationRepository;
+    }
+
+    /**
+     * Find tags that match the supplied renovation ID
+     * @param id        ID of renovation
+     * @return          List of matching tags
+     */
+    public List<Tag> getByRenovationID (long id) {
+        return tagRepository.findByRenovation(id);
+    }
+
+    /**
+     * Find renovations that match the supplied tag text
+     * @param tag       Tag text string
+     * @return          List of matching renovations
+     */
+    public List<Tag> getByTag (String tag) {
+        return tagRepository.findByTag(tag);
+    }
+
+    /**
+     * Save new tag to the database
+     * @param newTag            Tag object to save
+     * @throws TagException     Exception thrown if tag cannot be saved
+     */
+    public void save (Tag newTag) throws TagException {
+        Renovation reno = newTag.getRenovation();
+        if (!isTagValid(newTag.getTag())) {
+            throw new TagException("Tag must contain at least one letter and have a maximum length of 32 characters");
+        }
+        if (newTag.getRenovation().getTags().size() >= 5) {
+            throw new TagException("Renovations can't have more than 5 tags.");
+        }
+        if (reno.getTags().contains(newTag)) {
+            throw new TagException("Can't create a duplicate tag.");
+        }
+        if (reno != null) {
+            reno.addTag(newTag);
+            renovationRepository.save(reno);
+        }
+    }
+
+    /**
+     * Remove tag from database
+     * @param tag   Tag to be removed
+     */
+    public void remove (Tag tag) {
+        Renovation reno = tag.getRenovation();
+        if (reno != null && reno.getTags().contains(tag)) {
+            reno.getTags().remove(tag);
+            renovationRepository.save(reno);
+        }
+    }
+}

@@ -2,26 +2,35 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
+import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Controller for renovation form
@@ -30,30 +39,46 @@ import java.util.Optional;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final TaskRepository taskRepository;
+    private final TagService tagService;
+    private final RenovationRepository renovationRepository;
+    private final CalendarService calendarService;
+
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.taskRepository = taskRepository;
+        this.tagService = tagService;
+        this.renovationRepository = renovationRepository;
+        this.calendarService = calendarService;
     }
-
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
-     *
-     * @param renovationName        previous name entered into form to be displayed
-     * @param renovationDescription previous description entered into form to be displayed
-     * @param model                 (map-like) representation of name, description for use in thymeleaf
-     * @param request               the request sent by the browser to get the authenticated user from
-     * @return thymeleaf myRenovations
+     * Also can limit displayed renovations based on search
+     * @param renovationName            previous name entered into form to be displayed
+     * @param renovationDescription     previous description entered into form to be displayed
+     * @param search                    search string
+     * @param page                      current page number
+     * @param gotoPage                  page to navigate to next
+     * @param model                     (map-like) representation of name, description for use in thymeleaf
+     * @param request                   the request sent by the browser to get the authenticated user from
+     * @param redirectAttributes        redirection attributes
+     * @return                          thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
                               @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
-                              Model model, HttpServletRequest request) {
+                              @RequestParam(name = "search", required = false, defaultValue = "") String search,
+                              @RequestParam(name = "page", defaultValue = "1") int page,
+                              @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                              Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
+        // Check user is logged in
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
@@ -61,25 +86,65 @@ public class RenovationController {
             model.addAttribute("renovationName", renovationName);
             model.addAttribute("renovationDescription", renovationDescription);
             model.addAttribute("errorMessage", "");
-            model.addAttribute("renovations", renovationService.getUserRenovations(user));
+
+            Page<Renovation> renovations;
+            String normalizedSearch = search.trim().toLowerCase();
+
+            if (!normalizedSearch.isEmpty()) {
+                //Search string provided; show Renovations that match query
+
+                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                        pageable -> renovationService.getRenovationsBySearch(normalizedSearch, user, pageable),
+                        model, redirectAttributes, Map.of("search", normalizedSearch));
+
+                if (redirect != null) {
+                    // Something about request was wrong, return error message
+                    return redirect;
+                }
+
+                // Get Renovations
+                Pageable pageable = PageRequest.of(page - 1, 3);
+                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
+                if (renovations.isEmpty()) {
+                    // No search results
+                    model.addAttribute("searchError", "No renovations match your search");
+                }
+
+                model.addAttribute("search", normalizedSearch);
+                model.addAttribute("searchUrl", "&search=" + normalizedSearch);
+
+            } else {
+                // Search string not provided; display all Renovations for user
+
+                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
+                        (pageable) -> renovationService.getUserRenovations(user, pageable),
+                        model, redirectAttributes, Map.of("search", normalizedSearch));
+
+                if (redirect != null) {
+                    // Return error message
+                    return redirect;
+                }
+
+                // Get Renovations
+                Pageable pageable = PageRequest.of(page - 1, 3);
+                renovations = renovationService.getUserRenovations(user, pageable);
+            }
+
+            model.addAttribute("renovations", renovations);
             model.addAttribute("roomNames", new ArrayList<>());
             model.addAttribute("renovationId", null);
             return "pages/renovation/myRenovationsPage";
         }
+        // User not logged in
         return "redirect:/login";
     }
-
 
     /**
      * Posts a form response with name and description of renovation
      *
      * @param renovationName        name of Renovation
      * @param renovationDescription Renovation Description
-     * @param streetAddress Renovation Street Address
-     * @param suburb Renovation Suburb
-     * @param postcode Renovation postcode
-     * @param city Renovation city
-     * @param country Renovation country
+     * @param location Renovation Location
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
@@ -89,38 +154,31 @@ public class RenovationController {
     public String submitRenovation(@RequestParam(name = "renovationName") String renovationName,
                                    @RequestParam(name = "renovationDescription") String renovationDescription,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
-                                   @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                                   @RequestParam(name = "suburb", required = false) String suburb,
-                                   @RequestParam(name = "postcode", required = false) String postcode,
-                                   @RequestParam(name = "city", required = false) String city,
-                                   @RequestParam(name = "country", required = false) String country,
+                                   @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
-
+        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
-                renovation.setLocation(streetAddress);
+                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
                 }
-                model.addAttribute("renovations", renovationService.getUserRenovations(user));
+                Pageable page = PageRequest.of(1, 3);
+                model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("roomNames", roomNames);
-                model.addAttribute("streetAddress", streetAddress);
-                model.addAttribute("suburb", suburb);
-                model.addAttribute("postcode", postcode);
-                model.addAttribute("city", city);
-                model.addAttribute("country", country);
+                model.addAttribute("location", location);
                 if (!e.getNameErrorMessage().isEmpty()) {
                     model.addAttribute("renovationNameError", e.getNameErrorMessage());
                 }
@@ -147,22 +205,20 @@ public class RenovationController {
      */
     @GetMapping("/myRenovations/{id}")
     public String getRenovation(@PathVariable(name = "id") long id,
+                                @RequestParam(name = "tab", required = false) String tab,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                                @RequestParam(name = "month", required = false) Integer monthId,
+                                @RequestParam(name = "year", required = false) Integer yearId,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
-        User user;
-        try {
-            user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        } catch (RuntimeException e) {
-            return "redirect:/login";
-        }
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
         if (renovations.isEmpty()) {
             return "redirect:/notFound";
         }
-        Renovation renovation = renovations.getFirst();
+        Renovation renovation = renovations.get(0);
         model.addAttribute("renovation", renovation);
 
         String redirect = Pagination.handlePagination(page,
@@ -170,10 +226,35 @@ public class RenovationController {
                 "/myRenovations/" + id,
                 (pageable) -> renovationService.getTaskList(renovation.getId(), pageable),
                 model,
-                redirectAttributes);
+                redirectAttributes, Map.of("search", ""));
         if (redirect != null) {
             return redirect;
         }
+
+        if (monthId == null)
+            monthId = LocalDate.now().getMonthValue();
+        if (yearId == null)
+            yearId = LocalDate.now().getYear();
+
+        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
+        try {
+            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
+            model.addAttribute("calendar", calendar);
+        } catch (DateTimeException exception) {
+            logger.error("Generate calendar error: {}", exception.getMessage());
+
+            // redirect the user to the same page they are on, but it will use the current month and year
+            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+                    .replaceQueryParam("year")
+                    .replaceQueryParam("month")
+                    .toUriString();
+
+            return "redirect:" + redirectUrl;
+        }
+
+        model.addAttribute("tab", tab);
+        model.addAttribute("tags", renovation.getTags());
+        model.addAttribute("numberOfTags", renovation.getTags().size());
         return "pages/renovation/individualRenovationPage";
     }
 
@@ -196,6 +277,35 @@ public class RenovationController {
         }
         model.addAttribute("activeLink", "My Renovations");
         return "redirect:/myRenovations";
+    }
+
+    /**
+     * PostMapping for setting a renovation to public or private
+     * @param id the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request the request sent, need to retrieve the user to ensure they own the renovation
+     * @return redirect back to the renovation whose publicity was being changed
+     */
+    @PostMapping("/myRenovations/{id}/setVisibility")
+    public String setRenovationVisibility(@PathVariable(name="id") long id,
+                                          @RequestParam(name="isPublic") Boolean isPublic,
+                                          HttpServletRequest request) {
+        User user;
+        try {
+            user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        } catch (RuntimeException e) {
+            return "redirect: /login";
+        }
+        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+        if (renovations.isEmpty()) {
+            return "redirect:/notFound";
+        }
+        if (isPublic != null) {
+            Renovation renovation = renovations.getFirst();
+            renovation.setPublic(isPublic);
+            renovationRepository.save(renovation);
+        }
+        return "redirect:/myRenovations/" + id;
     }
 
     /**
@@ -425,6 +535,7 @@ public class RenovationController {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
+            model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -455,7 +566,7 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("renovationName", renovation.getName());
             model.addAttribute("renovationDescription", renovation.getDescription());
-            model.addAttribute("streetAddress",renovation.getLocation() );
+            model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
@@ -488,11 +599,7 @@ public class RenovationController {
                                        @RequestParam(name = "renovationDescription") String renovationDescription,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
-                                       @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                                       @RequestParam(name = "suburb", required = false) String suburb,
-                                       @RequestParam(name = "postcode", required = false) String postcode,
-                                       @RequestParam(name = "city", required = false) String city,
-                                       @RequestParam(name = "country", required = false) String country,
+                                       @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -501,9 +608,9 @@ public class RenovationController {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovation.setLocation(streetAddress);
             renovation.setName(renovationName.trim());
             renovation.setDescription(renovationDescription.trim());
+            renovation.setLocation(location);
             renovationService.saveRenovation(renovation, user);
             List<Room> rooms = renovation.getRooms();
             if (roomIds != null) {
@@ -530,6 +637,7 @@ public class RenovationController {
             model.addAttribute("renovationDescription", renovationDescription.trim());
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
+            model.addAttribute("location", location);
             if (!e.getNameErrorMessage().isEmpty()) {
                 model.addAttribute("renovationNameError", e.getNameErrorMessage());
             }
@@ -538,6 +646,53 @@ public class RenovationController {
             }
             model.addAttribute("isNewRenovation", false);
             return "pages/renovation/createEditRenovationPage";
+        }
+        return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * POST method to create a new tag and add it to a renovation
+     * @param id        Renovation ID
+     * @param tagName   Tag string
+     * @param model     Model object
+     * @param request   HttpServletRequest object
+     * @return          Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}")
+    public String submitTag(@PathVariable(name = "id") long id,
+                            @RequestParam(name = "tagName") String tagName,
+                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        Tag newTag = new Tag(tagName, renovation);
+        try {
+            tagService.save(newTag);
+            logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
+        } catch (TagException e) {
+            redirectAttributes.addFlashAttribute("tagError", e.getMessage());
+        }
+        return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * Delete a tag from renovation
+     * @param id            Renovation ID
+     * @param tagName       Tag text
+     * @param model         Model object
+     * @param request       HttpServletRequest object
+     * @return              Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}/deleteTag/")
+    public String deleteTag(@PathVariable(name = "id") long id,
+                            @RequestParam(name = "tag") String tagName,
+                            Model model, HttpServletRequest request) {
+        logger.info("POST /myRenovations/{id}/deleteTag/");
+        List<Tag> tags = tagService.getByRenovationID(id);
+        Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
+        if (tag != null) {
+            tagService.remove(tag);
+            logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:/myRenovations/" + id;
     }

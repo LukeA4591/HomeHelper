@@ -17,6 +17,8 @@ public class Validation {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
 
+    private static final Pattern TAG_VALIDATION_PATTERN = Pattern.compile("^(?=.{1,32}$)(?=.*[A-Za-z]).*$");
+
     /**
      * Validates a given name.
      *
@@ -41,4 +43,6 @@ public class Validation {
             return false;
         }
     }
+
+    public static boolean isTagValid(String tag) { return TAG_VALIDATION_PATTERN.matcher(tag).matches(); }
 }

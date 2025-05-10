@@ -8,14 +8,14 @@
             </div>
             <div class="modal-body">
                 <span id="taskDescription" th:text="${task.getDescription()}"></span>
-                <div>
-                     <span class="room-badge" th:each="room : ${task.getRooms()}"><span
+                <div class="pt-2">
+                     <span class="calendar-room-badge" th:each="room : ${task.getRooms()}"><span
                              th:text="${room.name}">Room Name</span></span>
                 </div>
 
             </div>
             <div class="modal-footer  d-flex justify-content-between px-3">
-                <span  id="taskDate" th:text="'Due ' + ${task.getDueDate()}"></span>
+                <span  id="taskDate" th:text="'Due ' + ${task.dueDate.getDayOfMonth()} + '/' + ${task.dueDate.getMonthValue()} + '/' + ${task.dueDate.getYear()}"></span>
                 <button class="button button-secondary" data-bs-dismiss="modal" type="button">Dismiss</button>
             </div>
         </div>

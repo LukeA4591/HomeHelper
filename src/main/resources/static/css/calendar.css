@@ -109,11 +109,12 @@
 }
 
 #taskDate {
-    font-weight: bold;
+    font-weight: 600;
+    padding-left: 2px;
 }
 
 #roomListHeader {
-    padding-top: 3px;
+    padding: 3px;
     font-weight: bold;
 }
 
@@ -121,12 +122,23 @@
     color: #f1f1f1;
 }
 
-.room-badge {
+.calendar-room-badge {
     border-radius: 9999px;
     background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
     display: inline-block;
 }
 
 .modal-content {
     color: black;
+}
+
+#taskDescription {
+    display: block;
+    padding: 5px;  /* top/bottom, left/right */
+    font-size: 18px;
+    line-height: 1.5;
+    white-space: pre-wrap;  /* preserves intentional line breaks */
+    word-wrap: break-word;
 }

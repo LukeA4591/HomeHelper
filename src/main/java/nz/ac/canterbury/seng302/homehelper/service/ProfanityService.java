@@ -142,7 +142,8 @@ public class ProfanityService {
     }
 
     /**
-     * Checks a message against ProfanityAPI (an external API). If the API requests fails,
+     * Checks a message against ProfanityAPI (an external API). If the API requests fails, it is handled
+     * gracefully and returns false to indicate no profanity was detected.
      *
      * @param message The message to be checked.
      * @return true if profanity is found, false otherwise.

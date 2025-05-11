@@ -28,28 +28,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class TagModerationFeature {
 
     @Autowired
-    private TagService tagService;
-
-    @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RenovationRepository renovationRepository;
-
-    @SpyBean
-    private ProfanityService profanityService;
-
-    private final TestContext testContext;
-
     private User testUser;
     private Renovation testRenovation;
     private MvcResult result;
 
     public TagModerationFeature(TestContext testContext) {
-        this.testContext = testContext;
         testUser = testContext.getUser();
         testRenovation = testContext.getRenovation();
     }

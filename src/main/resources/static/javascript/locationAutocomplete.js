@@ -11,9 +11,12 @@ async function fetchSuggestions() {
         return;
     }
     document.getElementById("results").display = "block"
-    const response = await fetch("autocomplete?query=" + encodeURIComponent(query));
+
+    //Not a long term solution but should work for now
+    const contextPath = window.location.pathname.split('/')[1] === "test" ? window.location.pathname.split('/')[1]   : ''
+
+    const response = await fetch("/" + contextPath + "/" + "autocomplete?query=" + encodeURIComponent(query));
     const data = await response.json();
-    console.log(data)
     const resultsDiv = document.getElementById("results");
 
     resultsDiv.innerHTML = "";
@@ -67,7 +70,6 @@ async function fetchSuggestions() {
                 console.log("im here")
                 document.getElementById("city").value = context.place.name;
             }
-
 
             resultsDiv.innerHTML = "";
         };

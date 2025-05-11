@@ -68,7 +68,6 @@ public class UserPageController {
      */
     @PostMapping("/userPage")
     public String submitEditUserForm(@ModelAttribute("editedUser") User user,
-                                     @ModelAttribute("location") Location location,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -77,7 +76,7 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
-        authUser.setLocation(location);
+        authUser.setLocation(user.getLocation());
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
@@ -85,7 +84,6 @@ public class UserPageController {
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("editedUser", user);
-            model.addAttribute("location", location);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";

@@ -47,6 +47,16 @@
                                                              th:text="${user.email}">Not Found</span>
                 <br/>
                 <b class="renovation-title">Creation Date:</b> <span style="float: right;" th:text="${formattedDate}">Not Found</span>
+                <br/>
+                <b class="renovation-title">Address:</b>
+                <span style="float: right;" th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>
+                <br/>
+                <span style="float: right;" th:if="${user.location.suburb != ''}" th:text="${user.location.suburb + ', ' + user.location.city}">Not Found</span>
+                <br/>
+                <span style="float: right;" th:if="${user.location.postcode != ''}" th:text="${user.location.postcode}">Not Found</span>
+                <br/>
+                <span style="float: right;" th:if="${user.location.country != ''}" th:text="${user.location.country}">Not Found</span>
+                <br/>
             </p>
             <span th:text="${error}"></span>
         </div>

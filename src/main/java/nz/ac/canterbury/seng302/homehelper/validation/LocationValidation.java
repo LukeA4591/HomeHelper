@@ -8,7 +8,16 @@ import java.util.regex.Pattern;
  * Validation for location inputs as per U18 ACs 6-10.
  */
 public class LocationValidation {
-    // Error messages as specified in ACs 6-10 respectively
+
+    // Enforce a maximum allowed length of inputs
+    public static final int MAXIMUM_LENGTH = 64;
+    public static final String STREET_LENGTH_EXCEEDED_MESSAGE = "Street address cannot be more than " + MAXIMUM_LENGTH + " characters.";
+    public static final String SUBURB_LENGTH_EXCEEDED_MESSAGE = "Suburb cannot be more than " + MAXIMUM_LENGTH + " characters.";
+    public static final String CITY_LENGTH_EXCEEDED_MESSAGE = "City cannot be more than " + MAXIMUM_LENGTH + " characters.";
+    public static final String POSTCODE_LENGTH_EXCEEDED_MESSAGE = "Postcode cannot be more than " + MAXIMUM_LENGTH + " characters.";
+    public static final String COUNTRY_LENGTH_EXCEEDED_MESSAGE = "Country cannot be more than " + MAXIMUM_LENGTH + " characters.";
+
+    // Error messages for invalid characters as specified in ACs 6-10 respectively
     public static final String STREET_INVALID_CHARACTERS_MESSAGE = "Street address contains invalid characters.";
     public static final String SUBURB_INVALID_CHARACTERS_MESSAGE = "Suburb contains invalid characters.";
     public static final String CITY_INVALID_CHARACTERS_MESSAGE = "City contains invalid characters.";
@@ -38,6 +47,9 @@ public class LocationValidation {
         if (street == null || street.isEmpty()) {
             return STREET_EMPTY_MESSAGE;
         }
+        if (street.length() > MAXIMUM_LENGTH) {
+            return STREET_LENGTH_EXCEEDED_MESSAGE;
+        }
         if (!STREET_VALIDATION_PATTERN.matcher(street).matches()) {
             return STREET_INVALID_CHARACTERS_MESSAGE;
         }
@@ -55,6 +67,9 @@ public class LocationValidation {
            // May be empty
            return "";
         }
+        if (suburb.length() > MAXIMUM_LENGTH) {
+            return SUBURB_LENGTH_EXCEEDED_MESSAGE;
+        }
         if (!SUBURB_VALIDATION_PATTERN.matcher(suburb).matches()) {
             return SUBURB_INVALID_CHARACTERS_MESSAGE;
         }
@@ -70,6 +85,9 @@ public class LocationValidation {
     public static String validateCity(String city) {
         if (city == null || city.isEmpty()) {
             return CITY_EMPTY_MESSAGE;
+        }
+        if (city.length() > MAXIMUM_LENGTH) {
+            return CITY_LENGTH_EXCEEDED_MESSAGE;
         }
         if (!CITY_VALIDATION_PATTERN.matcher(city).matches()) {
             return CITY_INVALID_CHARACTERS_MESSAGE;
@@ -87,6 +105,9 @@ public class LocationValidation {
         if (postcode == null || postcode.isEmpty()) {
             return POSTCODE_EMPTY_MESSAGE;
         }
+        if (postcode.length() > MAXIMUM_LENGTH) {
+            return POSTCODE_LENGTH_EXCEEDED_MESSAGE;
+        }
         if (!POSTCODE_VALIDATION_PATTERN.matcher(postcode).matches()) {
             return POSTCODE_INVALID_CHARACTERS_MESSAGE;
         }
@@ -103,6 +124,9 @@ public class LocationValidation {
         if (country == null || country.isEmpty()) {
             return COUNTRY_EMPTY_MESSAGE;
         }
+        if (country.length() > MAXIMUM_LENGTH) {
+            return COUNTRY_LENGTH_EXCEEDED_MESSAGE;
+        }
         if (!COUNTRY_VALIDATION_PATTERN.matcher(country).matches()) {
             return COUNTRY_INVALID_CHARACTERS_MESSAGE;
         }
@@ -117,8 +141,9 @@ public class LocationValidation {
      */
     public static Boolean validateRequiredFields(Location location) {
         if (location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
-                && location.getCity().isEmpty() && location.getPostcode().isEmpty() && location.getCountry().isEmpty()) {
-            // All fields are empty; this is fine as address is optional
+                && location.getCity().isEmpty() && location.getPostcode().isEmpty()
+                && location.getCountry().isEmpty()) {
+            // All fields are empty; this is fine as overall address is optional
             return true;
         }
         // Some field is not empty, therefore check to make sure all required are filled

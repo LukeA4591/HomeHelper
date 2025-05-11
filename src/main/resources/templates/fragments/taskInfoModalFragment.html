@@ -4,6 +4,8 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header"  >
+                <img  th:src="@{'/images/task_icons/' + ${task.iconFileName}}"
+                      style="width: 30px; height: 30px; margin-right: 20px; margin-left: 5px; filter: invert(1);">
                 <h4 id="taskHeader" th:text="${task.getName()}"></h4>
             </div>
             <div class="modal-body">

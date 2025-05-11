@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -60,6 +61,7 @@ public class RenovationValidationTests {
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
         when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
+
         String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName, -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
     }

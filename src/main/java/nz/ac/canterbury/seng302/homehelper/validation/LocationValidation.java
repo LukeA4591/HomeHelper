@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+
 import java.util.regex.Pattern;
 
 /**
@@ -109,20 +111,18 @@ public class LocationValidation {
     }
 
     /**
-     * Checks no required fields are missing. Maybe redundant; remove if necessary.
-     * @param street        User's street input
-     * @param suburb        User's suburb input
-     * @param city          User's city input
-     * @param postcode      User's postcode input
-     * @param country       User's country input
+     * Checks no required fields are missing.
+     * @param location      Location object to check
      * @return              Boolean result of check
      */
-    public static Boolean allRequiredFieldsFilled(String street, String suburb, String city, String postcode, String country) {
-        if (street.isEmpty() && suburb.isEmpty() && city.isEmpty() && postcode.isEmpty() && country.isEmpty()) {
+    public static Boolean validateRequiredFields(Location location) {
+        if (location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
+                && location.getCity().isEmpty() && location.getPostcode().isEmpty() && location.getCountry().isEmpty()) {
             // All fields are empty; this is fine as address is optional
             return true;
         }
         // Some field is not empty, therefore check to make sure all required are filled
-        return !street.isEmpty() && !city.isEmpty() && !postcode.isEmpty() && !country.isEmpty();
+        return !location.getStreetAddress().isEmpty() && !location.getCity().isEmpty()
+                && !location.getPostcode().isEmpty() && !location.getCountry().isEmpty();
     }
 }

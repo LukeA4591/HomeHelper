@@ -12,8 +12,8 @@ async function fetchSuggestions() {
     }
     document.getElementById("results").display = "block"
     const response = await fetch("autocomplete?query=" + encodeURIComponent(query));
-    console.log(response)
     const data = await response.json();
+    console.log(data)
     const resultsDiv = document.getElementById("results");
 
     resultsDiv.innerHTML = "";
@@ -23,28 +23,51 @@ async function fetchSuggestions() {
         p.textContent = location.properties.full_address;
         p.onclick = () => {
 
-            const context = location.properties.context
+            const context = location.properties.context;
 
-            document.getElementById("streetAddress").value = context.address.name
 
-            document.getElementById("postcode").value = context.postcode.name
-            document.getElementById("country").value = context.country.name
+            if ("address" in context) {
+                document.getElementById("streetAddress").value = context.address.name
+            } else {
+                document.getElementById("streetAddress").value = ""
+            }
 
-            let suburb = context.locality.name; // Check for locality (suburb)
-            let city = context.place.name;     // Check for place (city)
+            if ("postcode" in context) {
+                document.getElementById("postcode").value = context.postcode.name
+            }
+            else {
+                document.getElementById("postcode").value = ""
+            }
 
-            if (!suburb) {
+            if ("country" in context) {
+                document.getElementById("country").value = context.country.name
+            } else {
+                document.getElementById("country").value = ""
+            }
+
+            if (!("locality" in context)) {
                 // If no suburb found, try using district
-                suburb = context.district.name;
+                if ("district" in context) {
+                    document.getElementById("suburb").value = context.district.name
+                } else {
+                    document.getElementById("suburb").value = ""
+                }
+            } else {
+                document.getElementById("suburb").value = context.locality.name;
             }
 
-            if (!city) {
-                // If no city found, try using district
-                city = context.district.name;
+            if (!("place" in context)) {
+                // If no suburb found, try using district
+                if ("district" in context) {
+                    document.getElementById("city").value = context.district.name
+                } else {
+                    document.getElementById("city").value = ""
+                }
+            } else {
+                console.log("im here")
+                document.getElementById("city").value = context.place.name;
             }
 
-            document.getElementById("suburb").value = suburb;
-            document.getElementById("city").value = city;
 
             resultsDiv.innerHTML = "";
         };

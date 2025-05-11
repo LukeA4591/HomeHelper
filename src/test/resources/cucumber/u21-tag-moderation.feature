@@ -10,7 +10,6 @@ Feature: U21 - As Inaya, I want to be able to know when I input an inappropriate
     | tagName |
     | 'shit' |
     | 'fuck' |
-    | 'american' |
     | 'slutty'   |
     | 'cunt'     |
 

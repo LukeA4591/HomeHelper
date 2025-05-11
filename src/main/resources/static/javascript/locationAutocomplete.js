@@ -11,9 +11,9 @@ async function fetchSuggestions() {
         return;
     }
     document.getElementById("results").display = "block"
-    const response = await fetch(`/autocomplete?query=${encodeURIComponent(query)}`);
+    const response = await fetch("autocomplete?query=" + encodeURIComponent(query));
+    console.log(response)
     const data = await response.json();
-    console.log(data)
     const resultsDiv = document.getElementById("results");
 
     resultsDiv.innerHTML = "";

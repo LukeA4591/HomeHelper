@@ -56,6 +56,16 @@ public class TagService {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
+
+        Renovation renovation = newTag.getRenovation();
+
+        boolean tagExists = renovation.getTags().stream()
+                .anyMatch(existingTag -> existingTag.getTag().equalsIgnoreCase(newTag.getTag()));
+
+        if (tagExists) {
+            throw new TagException("This tag already exists on this renovation");
+        }
+
         // Do other error checking
         Renovation reno = newTag.getRenovation();
         if (reno != null && !reno.getTags().contains(newTag)) {

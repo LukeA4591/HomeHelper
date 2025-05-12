@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-
-// NOTE: When merging into dev, ensure that this functionality is moved into the controller from the tag-dynamic-search branch
+/**
+ * Controller for autocompleting tags
+ */
+// NOTE: When merging into dev, ensure that this functionality is moved into the controller from the tag-dynamic-search branch or vice versa
 @RestController
 public class TagAutoCompleteController {
 
@@ -23,13 +25,20 @@ public class TagAutoCompleteController {
         this.tagService = tagService;
     }
 
+    /**
+     * Gets a list of autocompleted suggestions when the user searches for a tag
+     * @param searchTerm the search input from the user
+     * @return a list of the tag names which is used by the frontend
+     */
     @GetMapping("/tagAutoComplete")
-    public List<String> tagAutoComplete(@RequestParam("term") String term) {
-        logger.info("tagAutoComplete called with term: {}", term);
-        if (term == null || term.trim().isEmpty()) {
+    public List<String> tagAutoComplete(@RequestParam("term") String searchTerm) {
+        logger.info("tagAutoComplete called with term: {}", searchTerm);
+        if (searchTerm == null || searchTerm.trim().isEmpty()) {
             return List.of();
         }
-        return tagService.getDistinctTagsBySearchTerm(term);
+        return tagService.getDistinctTagsBySearchTerm(searchTerm);
     }
+
+
 }
 

@@ -1,4 +1,9 @@
 // Heavily used a W3Schools guide for this: https://www.w3schools.com/howto/howto_js_autocomplete.asp
+
+/*
+Displays a list of suggestions for autocompletion for the individual renovation tag search bar
+searchInput: the search string inputted by the user
+ */
 const tagSearchBar = document.querySelector('.autocomplete');
 function autocomplete(searchInput) {
 

@@ -213,9 +213,9 @@ input[type=submit] {
     border-bottom: none;
     border-top: none;
     /*position the autocomplete items to be the same width as the container:*/
-    top: 100%;
-    left: -3px;
+    left: 0;
     right: 0;
+    top: 100%;
     width: 280px;
 }
 .autocomplete-items div {

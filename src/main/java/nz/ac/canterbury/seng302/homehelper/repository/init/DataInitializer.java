@@ -230,14 +230,17 @@ public class DataInitializer implements CommandLineRunner {
 
         Task task1 = new Task(renovation, "Install new cabinets",
                 "Replace old cabinets with custom-made, modern cabinets.", "carpentry.png");
+        task1.setDueDate(LocalDate.of(2025, 7, 17));
         renovation.addTask(task1);
 
         Task task2 = new Task(renovation, "Replace countertops with quartz",
                 "Install durable and stylish quartz countertops to replace the old ones.", "house.png");
+        task2.setDueDate(LocalDate.of(2025, 7, 16));
         renovation.addTask(task2);
 
         Task task3 = new Task(renovation, "Upgrade appliances to energy-efficient models",
                 "Replace old appliances with new energy-efficient models to save on electricity bills.", "electrical.png");
+        task3.setDueDate(LocalDate.of(2025, 7, 11));
         renovation.addTask(task3);
 
         task1.getRooms().add(kitchen);

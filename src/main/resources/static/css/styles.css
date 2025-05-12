@@ -330,7 +330,6 @@ h1, h2, h3, h4, h5 {
 
 #roomDropdown {
     background-color: var(--color-primary);
-    font-family: 'Inter', sans-serif;
     border-width: 0;
     width: 100%;
 }
@@ -341,13 +340,8 @@ h1, h2, h3, h4, h5 {
 }
 
 .form-check-label {
-    font-family: 'Inter', sans-serif;
     font-size: 15px;
     margin-right: 10px;
-}
-
-.form-label {
-    font-family: 'Inter', sans-serif;
 }
 
 .add-image-button {

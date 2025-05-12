@@ -67,7 +67,7 @@
                     </div>
                 </form>
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="${tag.tag}">Tag</span>
                         <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
@@ -80,6 +80,9 @@
                     </span>
                 </div>
                 <!-- End tag display -->
+                <div class="d-flex flex-column justify-content-start align-items-start gap-2">
+                    <i class="my-auto renovation-date" th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></i>
+                </div>
             </div>
         </div>
     </div>

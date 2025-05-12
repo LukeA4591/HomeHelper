@@ -14,7 +14,8 @@ public class MapboxService {
     @Value("${mapbox.access.token}")
     private String apiKey;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private RestTemplate restTemplate = new RestTemplate();
+
 
     /**
      * Fetches locations that match the query from the MapBox API
@@ -38,6 +39,10 @@ public class MapboxService {
             // Handle error logging and fallback here
             return "{\"error\":\"Request failed\"}";
         }
+    }
+
+    public void setRestTemplate(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
     }
 }
 

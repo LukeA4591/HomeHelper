@@ -3,15 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,17 +41,21 @@ public class RenovationController {
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
+    private final LocationService locationService;
 
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
+                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
+                                LocationService locationService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
+        this.locationService = locationService;
     }
 
     /**
@@ -165,7 +167,10 @@ public class RenovationController {
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
-                renovation.setLocation(location);
+                boolean validLocation = locationService.validateLocation(location, "", "");
+                if (validLocation) {
+                    renovation.setLocation(location);
+                }
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -174,6 +179,20 @@ public class RenovationController {
                 model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
+            } catch (LocationException e) {
+                model.addAttribute("renovationName", renovationName.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("roomNames", roomNames);
+                model.addAttribute("location", location);
+                if (!e.getNameErrorMessage().isEmpty()) {
+                    model.addAttribute("renovationNameError", e.getNameErrorMessage());
+                }
+                if (!e.getDescriptionErrorMessage().isEmpty()) {
+                    model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
+                }
+                model.addAttribute("isNewRenovation", true);
+                // TODO: location error handling
+                return "pages/renovation/createEditRenovationPage";
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());

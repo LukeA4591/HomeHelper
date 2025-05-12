@@ -56,6 +56,7 @@ function autocomplete(searchInput) {
                         originalSuggestion.substring(matchingLetterIndex + inputString.length);
 
                     individualSuggestion.innerHTML += "<input type='hidden' value='" + suggestions[i] + "'>";
+                    // TODO: Modify this to match AC4
                     individualSuggestion.addEventListener("click", function(e) {
                         searchInput.value = this.getElementsByTagName("input")[0].value;
                         closeAllLists();
@@ -74,20 +75,19 @@ function autocomplete(searchInput) {
     });
     /*execute a function presses a key on the keyboard:*/
     searchInput.addEventListener("keydown", function(e) {
-        var x = document.getElementById(this.id + "autocomplete-list");
-        if (x) x = x.getElementsByTagName("div");
-        if (e.keyCode == 40) {
-            /*If the arrow DOWN key is pressed,
-            increase the currentFocus variable:*/
-            currentFocus++;
-            /*and and make the current item more visible:*/
-            addActive(x);
-        } else if (e.keyCode == 38) { //up
-            /*If the arrow UP key is pressed,
-            decrease the currentFocus variable:*/
-            currentFocus--;
-            /*and and make the current item more visible:*/
-            addActive(x);
+        var suggestions = document.getElementById(this.id + "autocomplete-list");
+        if (suggestions) suggestions = suggestions.getElementsByTagName("div");
+        if (e.key == "Tab") {
+            if (suggestions && suggestions.length > 0) {
+                e.preventDefault();
+                currentFocus++;
+                addActive(suggestions);
+            }
+        }     else if (e.key === "Enter") {
+            if (suggestions && currentFocus > -1) {
+                e.preventDefault(); //TODO: prevents form submit, will need to change later for AC4
+                suggestions[currentFocus].click();
+            }
         }
     });
     function addActive(x) {

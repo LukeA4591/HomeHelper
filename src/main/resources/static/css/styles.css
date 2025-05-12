@@ -211,6 +211,23 @@ body {
 
 .renovation-content, .task-content {
     flex-grow: 1;
+    position: relative;
+}
+
+.checkbox-wrapper {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.checkbox-wrapper .form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.form-check-label {
+    color: #6b7280;
+    word-break: break-word;
 }
 
 .renovation-title, .task-title {
@@ -235,6 +252,17 @@ body {
     padding: 4px 8px;
     margin: 6px;
     display: inline-block;
+}
+
+.tag-remove {
+    padding: 0;
+    border: 0;
+    margin-left: 10px;
+    margin-right: 5px;
+}
+
+.tag-input {
+    width: 88%;
 }
 
 .date-badge {
@@ -490,3 +518,5 @@ textarea.error:focus {
     border: 1px solid var(--color-danger);
     box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
 }
+
+

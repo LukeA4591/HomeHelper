@@ -64,3 +64,119 @@
     color: black !important;
 }
 
+
+.search-bar {
+    --size: 40px;
+    --padding: 3px;
+    --expanded-width: 280px;
+
+    display: flex;
+    justify-content: flex-end;
+    background-color: #fff;
+    border-radius: 100px;
+    overflow: hidden;
+
+    padding: var(--padding);
+    margin-inline: auto;
+    width: var(--size);
+    height: var(--size);
+    max-width: 100%;
+    transition: width 0.5s;
+}
+
+.search-input {
+    font-size: 18px;
+    color: #3a3a3a;
+    background-color: transparent;
+    border: none;
+    flex: auto;
+    margin-inline: 1rem;
+    outline: none;
+
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.search-submit {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    background-color: oklch(0.424 0.199 265.638);
+    border-radius: 50%;
+    border: none;
+    width: calc(var(--size) - var(--padding) - var(--padding));
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+/* both buttons share the same core style */
+.search-bar .search-btn {
+    flex: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background-color: oklch(0.424 0.199 265.638);
+    border-radius: 50%;
+    border: none;
+    width: calc(var(--size) - var(--padding)*2);
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+.search-bar .search-input {
+    flex: 1 1 auto;      /* grow & shrink as needed */
+    min-width: 0;        /* allow it to get smaller than its content’s intrinsic width */
+    margin: 0;           /* ditch the margin-inline that was pushing it out */
+    padding: 0 0.75rem;  /* horizontal breathing room for the placeholder */
+}
+
+/* Default (collapsed) */
+.search-bar {
+    transition: width 0.5s;
+    width: var(--size); /* Set this */
+}
+
+/* When any child (input or button) has focus */
+.search-bar:focus-within {
+    width: var(--expanded-width);
+}
+
+/* Reveal input on focus-within */
+.search-bar:focus-within .search-input {
+    opacity: 1;
+}
+
+/* Swap buttons on focus-within */
+.search-bar .submit-btn {
+    display: none;
+}
+
+.search-bar .expand-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .submit-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .expand-btn {
+    display: none;
+}
+
+.search-bar.expanded {
+    width: var(--expanded-width);
+}
+
+.search-bar.expanded .search-input {
+    opacity: 1;
+}
+
+.search-bar.expanded .submit-btn {
+    display: inline-flex;
+}
+
+.search-bar.expanded .expand-btn {
+    display: none;
+}

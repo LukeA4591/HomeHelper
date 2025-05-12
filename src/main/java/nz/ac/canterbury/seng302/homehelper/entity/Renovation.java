@@ -25,17 +25,25 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
-    @Column
-    private String location;
+
+    @Embedded
+    private Location location = new Location();
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Tag> tags = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column
+    private Boolean isPublic;
+
     /**
      * JPA required no-args constructor
      */
     protected Renovation() {
+
     }
 
     /**
@@ -181,12 +189,37 @@ public class Renovation {
     }
 
 
-    public void setLocation(String location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
-    public String getLocation() {
+    public Location getLocation() {
         return location;
     }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    public void addTag(Tag tag) {
+        if (!tags.contains(tag)) {
+            tags.add(tag);
+            tag.setRenovation(this);
+        }
+    }
+
+
+
+    /**
+     * Sets the visibility for this renovation
+     * @param isPublic the visibility of this renovation, true for public, false for private
+     */
+    public void setPublic(Boolean isPublic){this.isPublic = isPublic;}
+
+    /**
+     * Gets the visibility of this renovation
+     * @return true for public, false for private, may return null value for renovations created before this variable was added, these are assumed private
+     */
+    public Boolean getIsPublic(){return isPublic;}
     @Override
     public String toString() {
         return "Renovation{" +

@@ -50,6 +50,7 @@ public class PublicRenovationFeature {
         testUser = new User("Test", "user", email, "Password123!", "Password123!");
         userRepository.save(testUser);
         testContext.setUser(testUser);
+
     }
 
     @And("They own a renovation titled {string}")

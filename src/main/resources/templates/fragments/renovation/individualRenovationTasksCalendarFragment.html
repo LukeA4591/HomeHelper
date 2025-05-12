@@ -26,10 +26,14 @@
                 <div>Sat</div>
             </div>
             <div class="calendar-dates">
-                <div class="calendar-cell" th:each="cell : ${calendar.cells()}" th:classappend="${cell != null and cell.isCurrentDay()} ? ' calendar-cell-today' : ''">
-                    <div class="calendar-item-container" th:if="${cell != null}">
-                        <span th:id="${cell.isCurrentDay}  ? 'current-date-number' : '' " th:text="${cell.dayOfMonth()}"></span>
-
+                <th:block th:each="cell : ${calendar.cells()}">
+                    <!-- Chatgpt helped form the href link -->
+                <div th:if="${cell != null}"
+                     class="calendar-cell"
+                     th:classappend="${cell != null and cell.isCurrentDay()} ? ' calendar-cell-today' : ''"
+                     th:attr="data-new-tag-url=@{/myRenovations/{id}/newTask(id=${renovation.id}, taskDueDate=${cell.cellDate()})}">
+                    <div class="calendar-item-container">
+                        <span class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>
                         <div class="calendar-item-list">
                             <!-- first 3 items -->
                             <div   th:each="task, iterStat : ${cell.items()}" th:unless="${iterStat.index >= 3}">
@@ -61,8 +65,11 @@
                         </div>
                     </div>
                 </div>
+                    <a th:if="${cell == null}">
+                        <div class="calendar-cell"></div>
+                    </a>
+                    </th:block>
             </div>
         </div>
     </div>
-
 </th:block>

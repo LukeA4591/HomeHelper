@@ -31,6 +31,8 @@ async function fetchSuggestions() {
 
             if ("address" in context) {
                 document.getElementById("streetAddress").value = context.address.name
+            } else if ("street" in context) {
+                document.getElementById("streetAddress").value = context.street.name
             } else {
                 document.getElementById("streetAddress").value = ""
             }

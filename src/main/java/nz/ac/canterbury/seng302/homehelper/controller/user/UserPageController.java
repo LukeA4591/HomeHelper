@@ -13,7 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
@@ -54,7 +53,6 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
-        model.addAttribute("location", authUser.getLocation());
         return "pages/user/editUserPage";
     }
 

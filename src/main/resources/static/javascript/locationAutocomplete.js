@@ -6,7 +6,8 @@
 */
 
 async function fetchSuggestions() {
-    const query = document.getElementById("streetAddress").value;
+    const entryBox = document.getElementById("streetAddress")
+    const query = entryBox.value;
     if (query.length < 3) {
         return;
     }
@@ -18,6 +19,7 @@ async function fetchSuggestions() {
     const response = await fetch("/" + contextPath + "/" + "autocomplete?query=" + encodeURIComponent(query));
     const data = await response.json();
     const resultsDiv = document.getElementById("results");
+
 
     resultsDiv.innerHTML = "";
 
@@ -69,7 +71,6 @@ async function fetchSuggestions() {
                     document.getElementById("city").value = ""
                 }
             } else {
-                console.log("im here")
                 document.getElementById("city").value = context.place.name;
             }
 
@@ -77,4 +78,21 @@ async function fetchSuggestions() {
         };
         resultsDiv.appendChild(p);
     });
+
+    entryBox.addEventListener('focus', () => {
+        if (query.length >= 3) {
+            resultsDiv.style.display = "block";
+        }
+    })
+
+    // This is not from ChatGPT
+    document.addEventListener('click', (event) => {
+        if (entryBox.contains(event.target) || resultsDiv.contains(event.target)) {
+            return;
+        }
+
+        resultsDiv.style.display = "none";
+    })
+
+
 }

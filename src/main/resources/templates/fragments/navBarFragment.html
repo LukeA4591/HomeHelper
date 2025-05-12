@@ -125,8 +125,9 @@
             </div>
         </div>
     </div>
-    <script th:inline="javascript">
-        const baseUrl = /*[[${baseUrl}]]*/ "";
+    <div id="app-data" th:data-base-url="@{/}" style="display:none"></div>
+    <script>
+        const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     </script>
     <script th:src="@{/javascript/ajaxHelper.js}"></script>
     <script th:src="@{/javascript/navBar.js}"></script>

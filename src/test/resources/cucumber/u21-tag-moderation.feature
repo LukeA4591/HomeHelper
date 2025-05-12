@@ -27,3 +27,4 @@ Feature: U21 - As Inaya, I want to be able to know when I input an inappropriate
     | '$lut' |
     | '$kank' |
     | '$lutty' |
+    | '5h!t' |

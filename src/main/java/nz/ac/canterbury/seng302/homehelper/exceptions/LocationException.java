@@ -12,6 +12,7 @@ public class LocationException extends RenovationDetailsException {
   private String countryError;
   private String fieldError;
 
+
   /**
    * Constructor for Location validation exceptions
    */

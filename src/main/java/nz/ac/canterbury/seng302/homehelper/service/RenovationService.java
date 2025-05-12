@@ -31,6 +31,7 @@ public class RenovationService {
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
+    private final LocationService locationService;
 
     /**
      * Constructs a {@code RenovationService} with the given repositories.
@@ -39,10 +40,11 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
+        this.locationService = locationService;
     }
 
     /**
@@ -97,6 +99,8 @@ public class RenovationService {
 
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
+
+        locationService.validateLocation(renovation.getLocation(), nameErrors, descriptionErrors);
 
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
             renovationRepository.save(renovation);

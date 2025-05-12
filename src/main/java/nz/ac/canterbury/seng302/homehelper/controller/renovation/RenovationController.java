@@ -179,20 +179,6 @@ public class RenovationController {
                 model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
-            } catch (LocationException e) {
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("location", location);
-                if (!e.getNameErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationNameError", e.getNameErrorMessage());
-                }
-                if (!e.getDescriptionErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
-                }
-                model.addAttribute("isNewRenovation", true);
-                // TODO: location error handling
-                return "pages/renovation/createEditRenovationPage";
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
@@ -205,6 +191,7 @@ public class RenovationController {
                     model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
                 }
                 model.addAttribute("isNewRenovation", true);
+                // TODO: location error handling
                 return "pages/renovation/createEditRenovationPage";
             }
         }

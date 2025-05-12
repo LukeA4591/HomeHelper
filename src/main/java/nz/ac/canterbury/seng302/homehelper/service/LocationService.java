@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,14 +15,10 @@ import static nz.ac.canterbury.seng302.homehelper.validation.LocationValidation.
 @Service
 public class LocationService {
 
-    private final RenovationService renovationService;
-
     /**
      * Constructor
      */
-    @Autowired
-    public LocationService(RenovationService renovationService) {
-        this.renovationService = renovationService;
+    public LocationService() {
     }
 
     /**
@@ -30,9 +28,9 @@ public class LocationService {
      * @return                         True if validated successfully
      * @throws LocationException       Error validating user data; contains relevant error messages
      */
-    public boolean validateLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws LocationException {
+    public boolean validateLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
 
-        LocationException locationException = new LocationException(nameErrorMessage, descriptionErrorMessage);
+        RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage);
         boolean valid = true;
 
         // Check all required fields were provided

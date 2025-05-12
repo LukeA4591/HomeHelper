@@ -6,24 +6,30 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @Transactional
+@AutoConfigureMockMvc
 public class TagIntegrationTests {
 
     @Autowired
@@ -37,6 +43,9 @@ public class TagIntegrationTests {
 
     @MockBean
     private ProfanityService profanityService;
+
+    @Autowired
+    private MockMvc mockMvc;
 
     private Renovation renovation;
 
@@ -175,5 +184,43 @@ public class TagIntegrationTests {
         tagService.save(original);
         TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("DupTag", renovation)));
         assertEquals("Can't create a duplicate tag.", e.getMessage());
+    }
+
+    @Test
+    public void save_InappropriateLanguageNotMalformed_ThrowsLanguageStandardsMessage() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        Renovation testRenovation = renovations.get(0);
+
+        when(profanityService.containsProfanity("fuck")).thenReturn(true);
+
+        mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
+                    .param("tagName", "fuck")
+                    .with(csrf())
+                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/myRenovations/" + testRenovation.getId()))
+                .andExpect(flash().attribute("tagError", "Tag does not follow the system language standards"));
+    }
+
+    @Test
+    public void save_InappropriateLanguageMalformed_ThrowsLanguageStandardsMessage() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        Renovation testRenovation = renovations.get(0);
+
+        when(profanityService.containsProfanity("fück")).thenReturn(true);
+
+        mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
+                        .param("tagName", "fück")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/myRenovations/" + testRenovation.getId()))
+                .andExpect(flash().attribute("tagError", "Tag does not follow the system language standards"));
     }
 }

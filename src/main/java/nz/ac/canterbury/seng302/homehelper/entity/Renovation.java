@@ -55,6 +55,7 @@ public class Renovation {
     public Renovation(String name, String description) {
         this.name = name;
         this.description = description;
+        location = new Location();
     }
 
     /**
@@ -220,6 +221,8 @@ public class Renovation {
      * @return true for public, false for private, may return null value for renovations created before this variable was added, these are assumed private
      */
     public Boolean getIsPublic(){return isPublic;}
+
+
     @Override
     public String toString() {
         return "Renovation{" +

@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import org.springframework.web.client.RestTemplate;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -14,27 +14,35 @@ public class MapboxService {
     @Value("${mapbox.access.token}")
     private String apiKey;
 
-    private final WebClient webClient = WebClient.builder()
-            .baseUrl("https://api.mapbox.com")
-            .build();
+    private RestTemplate restTemplate = new RestTemplate();
+
 
     /**
      * Fetches locations that match the query from the MapBox API
      *
+     * This code is modified from Chat GPT
+     *
      * @param query string to query the MapBox API with
-     * @return Mono<String> Json data to pass back to the client for autocomplete
+     * @return JSON string response from Mapbox
      */
-    public Mono<String> autocomplete(String query, double longitude, double latitude) {
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/search/geocode/v6/forward")
-                        .queryParam("q", query)
-                        .queryParam("access_token", apiKey)
-                        .queryParam("limit", 5)
-                        .queryParam("types", "address")
-                        .queryParam("proximity", longitude + "," + latitude)
-                        .build())
-                .retrieve()
-                .bodyToMono(String.class);
+    public String autocomplete(String query) {
+        try {
+            String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
+            String url = String.format(
+                    "https://api.mapbox.com/search/geocode/v6/forward?q=%s&access_token=%s&limit=5",
+                    encodedQuery, apiKey
+            );
+
+            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            return response.getBody();
+        } catch (Exception e) {
+            // Handle error logging and fallback here
+            return "{\"error\":\"Request failed\"}";
+        }
+    }
+
+    public void setRestTemplate(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
     }
 }
+

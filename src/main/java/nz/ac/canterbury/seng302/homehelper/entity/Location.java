@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+import jakarta.persistence.Embeddable;
+
+@Embeddable
 public class Location {
     private String streetAddress = "";
     private String country = "";

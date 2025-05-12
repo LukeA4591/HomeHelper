@@ -11,9 +11,12 @@ async function fetchSuggestions() {
         return;
     }
     document.getElementById("results").display = "block"
-    const response = await fetch(`/autocomplete?query=${encodeURIComponent(query)}`);
+
+    //Not a long term solution but should work for now
+    const contextPath = window.location.pathname.split('/')[1] === "test" ? window.location.pathname.split('/')[1]   : ''
+
+    const response = await fetch("/" + contextPath + "/" + "autocomplete?query=" + encodeURIComponent(query));
     const data = await response.json();
-    console.log(data)
     const resultsDiv = document.getElementById("results");
 
     resultsDiv.innerHTML = "";
@@ -23,32 +26,52 @@ async function fetchSuggestions() {
         p.textContent = location.properties.full_address;
         p.onclick = () => {
 
-            // Extract details
-            const context = location.properties.context
-            // const getContextValue = (idPrefix) => {
-            //     const ctx = context.find(c => c.id.startsWith(idPrefix));
-            //     return ctx ? ctx.text : '';
-            // };
-            document.getElementById("streetAddress").value = context.address.name
+            const context = location.properties.context;
 
-            document.getElementById("postcode").value = context.postcode.name
-            document.getElementById("country").value = context.country.name
 
-            let suburb = context.locality.name; // Check for locality (suburb)
-            let city = context.place.name;     // Check for place (city)
+            if ("address" in context) {
+                document.getElementById("streetAddress").value = context.address.name
+            } else if ("street" in context) {
+                document.getElementById("streetAddress").value = context.street.name
+            } else {
+                document.getElementById("streetAddress").value = ""
+            }
 
-            if (!suburb) {
+            if ("postcode" in context) {
+                document.getElementById("postcode").value = context.postcode.name
+            }
+            else {
+                document.getElementById("postcode").value = ""
+            }
+
+            if ("country" in context) {
+                document.getElementById("country").value = context.country.name
+            } else {
+                document.getElementById("country").value = ""
+            }
+
+            if (!("locality" in context)) {
                 // If no suburb found, try using district
-                suburb = context.district.name;
+                if ("district" in context) {
+                    document.getElementById("suburb").value = context.district.name
+                } else {
+                    document.getElementById("suburb").value = ""
+                }
+            } else {
+                document.getElementById("suburb").value = context.locality.name;
             }
 
-            if (!city) {
-                // If no city found, try using district
-                city = context.district.name;
+            if (!("place" in context)) {
+                // If no suburb found, try using district
+                if ("district" in context) {
+                    document.getElementById("city").value = context.district.name
+                } else {
+                    document.getElementById("city").value = ""
+                }
+            } else {
+                console.log("im here")
+                document.getElementById("city").value = context.place.name;
             }
-
-            document.getElementById("suburb").value = suburb;
-            document.getElementById("city").value = city;
 
             resultsDiv.innerHTML = "";
         };

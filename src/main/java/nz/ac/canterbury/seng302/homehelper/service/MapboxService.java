@@ -25,12 +25,12 @@ public class MapboxService {
      * @param query string to query the MapBox API with
      * @return JSON string response from Mapbox
      */
-    public String autocomplete(String query) {
+    public String autocomplete(String query, double lat, double lon) {
         try {
             String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
             String url = String.format(
-                    "https://api.mapbox.com/search/geocode/v6/forward?q=%s&access_token=%s&limit=5",
-                    encodedQuery, apiKey
+                    "https://api.mapbox.com/search/geocode/v6/forward?q=%s&access_token=%s&limit=5&proximity=%f,%f",
+                    encodedQuery, apiKey, lon, lat
             );
 
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);

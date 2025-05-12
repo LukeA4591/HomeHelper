@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
-import nz.ac.canterbury.seng302.homehelper.controller.LoginController;
 import nz.ac.canterbury.seng302.homehelper.service.MapboxService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,8 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.client.RestTemplate;
 import java.util.Map;
-
-import reactor.core.publisher.Mono;
 
 /**
  * Controller to handle requests to Map Box for location autocomplete
@@ -21,7 +18,7 @@ import reactor.core.publisher.Mono;
 public class MapboxController {
 
     private final MapboxService mapboxService;
-    Logger logger = LoggerFactory.getLogger(LoginController.class);
+    Logger logger = LoggerFactory.getLogger(MapboxController.class);
 
     @Autowired
     public MapboxController(MapboxService mapboxService) {
@@ -36,10 +33,10 @@ public class MapboxController {
      * @return Mono<String> containing the location suggestions
      */
     @GetMapping("/autocomplete")
-    public Mono<String> autocomplete(@RequestParam String query, HttpServletRequest request) {
+    public String autocomplete(@RequestParam String query, HttpServletRequest request) {
         String ip = extractClientIp(request);
-        double lat = -36.8485; // Default (Auckland)
-        double lon = 174.7633;
+        double lat = -43.5321; // Default Latitude for Christchurch
+        double lon = 172.6362; // Default Longitude for Christchurch
 
         try {
             RestTemplate restTemplate = new RestTemplate();
@@ -53,12 +50,15 @@ public class MapboxController {
         } catch (Exception e) {
             logger.error(e.getMessage());
         }
-        logger.info("ip " + ip);
-        logger.info("lat: " + lat + ", lon: " + lon);
-        return mapboxService.autocomplete(query, lon, lat);
+        return mapboxService.autocomplete(query,lat,lon);
     }
 
     private String extractClientIp(HttpServletRequest request) {
+        String testIp = request.getHeader("X-Test-IP");
+        if (testIp != null && !testIp.isBlank()) {
+            return testIp;
+        }
+
         String forwarded = request.getHeader("X-Forwarded-For");
         return (forwarded != null && !forwarded.isEmpty())
                 ? forwarded.split(",")[0]

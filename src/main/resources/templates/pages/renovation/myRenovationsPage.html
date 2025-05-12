@@ -27,6 +27,9 @@
             <th:block th:each="renovation : ${renovations}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         isOwnedByMe = ${true})}"/>
         </div>
+
+        <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
+
     </div>
 </div>
 <script>

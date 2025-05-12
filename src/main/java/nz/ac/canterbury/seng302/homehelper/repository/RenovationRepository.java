@@ -3,8 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.PagingAndSortingRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,7 +15,7 @@ import java.util.Optional;
 /**
  * Renovation repository accessor using Spring's @link{CrudRepository}.
  */
-public interface RenovationRepository extends CrudRepository<Renovation, Long> {
+public interface RenovationRepository extends PagingAndSortingRepository<Renovation, Long>, CrudRepository<Renovation, Long> {
     List<Renovation> findAll();
 
     /**
@@ -37,7 +40,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
         LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
         OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
         )""")
-    List<Renovation> findBySearchKeywordsIgnoreCase(String search, User user);
+    Page<Renovation> findBySearchKeywordsIgnoreCase(String search, User user, Pageable pageable);
 
     /**
      * Finds a renovation by its id
@@ -64,7 +67,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
      * @return a list of renovations that belong to the given user
      */
     @Query("SELECT r from Renovation r where r.user = :user")
-    List<Renovation> findByUserId(User user);
+    Page<Renovation> findByUserId(User user, Pageable pageable);
 
     /**
      * Finds renovation by id and the user

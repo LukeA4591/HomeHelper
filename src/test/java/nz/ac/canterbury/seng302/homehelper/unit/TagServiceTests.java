@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,12 +20,13 @@ import static org.mockito.Mockito.*;
 public class TagServiceTests {
     private final TagRepository tagRepository = Mockito.mock(TagRepository.class);
     private final RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
+    private final ProfanityService profanityService = Mockito.mock(ProfanityService.class);
 
     private TagService tagService;
 
     @BeforeEach
     void setup() {
-        tagService = new TagService(tagRepository, renovationRepository);
+        tagService = new TagService(tagRepository, renovationRepository, profanityService);
     }
 
     @Test
@@ -87,22 +89,25 @@ public class TagServiceTests {
     }
 
     @Test
-    void testSaveTag_ValidTag_TagIsSaved() throws TagException {
+    void testSaveTag_ValidTag_TagIsSaved() {
         Renovation renovation = Mockito.mock(Renovation.class);
+        when(profanityService.containsProfanity(any())).thenReturn(false);
         assertDoesNotThrow(() -> tagService.save(new Tag("Tag1", renovation)));
         verify(renovationRepository, times(1)).save(any());
     }
 
     @Test
-    void testSaveTag_ValidTag32Chars_TagIsSaved() throws TagException {
+    void testSaveTag_ValidTag32Chars_TagIsSaved() {
         Renovation renovation = Mockito.mock(Renovation.class);
+        when(profanityService.containsProfanity(any())).thenReturn(false);
         assertDoesNotThrow(() -> tagService.save(new Tag("qwertyuiopasdfghjklzxcvbnmqwerty", renovation)));
         verify(renovationRepository, times(1)).save(any());
     }
 
     @Test
-    void testSaveTag_ValidTag1Chars_TagIsSaved() throws TagException {
+    void testSaveTag_ValidTag1Chars_TagIsSaved() {
         Renovation renovation = Mockito.mock(Renovation.class);
+        when(profanityService.containsProfanity(any())).thenReturn(false);
         assertDoesNotThrow(() -> tagService.save(new Tag("A", renovation)));
         verify(renovationRepository, times(1)).save(any());
     }

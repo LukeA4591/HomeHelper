@@ -8,22 +8,23 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @Transactional
 public class TagIntegrationTests {
-
-    @Autowired
-    private TagRepository tagRepository;
 
     @Autowired
     private TagService tagService;
@@ -33,6 +34,9 @@ public class TagIntegrationTests {
 
     @Autowired
     private UserRepository userRepository;
+
+    @MockBean
+    private ProfanityService profanityService;
 
     private Renovation renovation;
 
@@ -44,6 +48,7 @@ public class TagIntegrationTests {
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
         renovation.setUser(user);
         renovationRepository.save(renovation);
+        when(profanityService.containsProfanity(any())).thenReturn(false); // prevent sending api requests
     }
 
     @Test

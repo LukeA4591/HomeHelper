@@ -159,10 +159,10 @@ public class RenovationService {
     /**
      * Finds renovation that are marked as public.
      *
-     * @return a list of renovations marked as public.
+     * @return a page of renovations marked as public.
      */
-    public List<Renovation> getPublicRenovations() {
-        return renovationRepository.findPublic();
+    public Page<Renovation> getPublicRenovations(Pageable pageable) {
+        return renovationRepository.findPublic(pageable);
     }
 
     /**

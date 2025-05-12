@@ -401,4 +401,44 @@ public class LocationValidationTests {
         Assertions.assertEquals("", LocationValidation.validateCountry(country));
     }
 
+
+    /**
+     * Returns a stream of Location objects with all required fields filled.
+     * Either all are empty, all are filled, or only suburb is unfilled.
+     * @return      Stream of Location objects
+     */
+    static Stream<Location> validFields() {
+        return Stream.of(
+                new Location("", "", "", "", ""),
+                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", ""),
+                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", "Coolsville")
+        );
+    }
+
+    /**
+     * Returns a stream of Location objects with invalid fields.
+     * Suburb is provided while some other fields are not.
+     * @return      Stream of Location objects
+     */
+    static Stream<Location> invalidFields() {
+        return Stream.of(
+                new Location("", "", "", "", "Coolsville"),
+                new Location("", "Old Zealand", "1234", "Auckland", "Coolsville"),
+                new Location("123 Fake Street", "", "1234", "Auckland", "Coolsville"),
+                new Location("123 Fake Street", "Old Zealand", "", "Auckland", "Coolsville"),
+                new Location("123 Fake Street", "Old Zealand", "1234", "", "Coolsville")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validFields")
+    public void validateFields_ValidEntries_ReturnsTrue(Location location) {
+        Assertions.assertTrue(LocationValidation.validateRequiredFields(location));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidFields")
+    public void validateFields_InvalidEntries_ReturnsFalse(Location location) {
+        Assertions.assertFalse(LocationValidation.validateRequiredFields(location));
+    }
 }

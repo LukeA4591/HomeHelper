@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.validation.LocationValidation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,13 +15,35 @@ public class LocationValidationTests {
 
     /**
      * Returns a stream of invalid empty inputs for testing.
-     * Any strings with multiple adjacent whitespaces should be caught by regex instead.
      * @return      Stream of variously formatted "empty" inputs
      */
     static Stream<String> emptyInputs() {
         return Stream.of(
                 "",
                 null
+        );
+    }
+
+    /**
+     * Returns a stream of inputs longer than 64 characters, including one that is exactly 65.
+     * @return      Stream of strings longer than maximum allowable length
+     */
+    static Stream<String> longInputs() {
+        return Stream.of(
+                "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        );
+    }
+
+    /**
+     * Returns a stream of inputs less than 64 characters, including one that is exactly 64.
+     * @return      Stream of strings less than or equal to maximum allowable length
+     */
+    static Stream<String> shortInputs() {
+        return Stream.of(
+                "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "Aaaaaaaaaaa",
+                "A"
         );
     }
 
@@ -87,6 +110,18 @@ public class LocationValidationTests {
         Assertions.assertEquals(LocationValidation.STREET_EMPTY_MESSAGE, LocationValidation.validateStreet(street));
     }
 
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validateStreet_LongEntries_ReturnsLengthError(String street) {
+        Assertions.assertEquals(LocationValidation.STREET_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validateStreet(street));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validateStreet_ShortEntries_ReturnsEmptyString(String street) {
+        Assertions.assertEquals("", LocationValidation.validateStreet(street));
+    }
+
 
     /**
      * Returns a stream of valid suburbs for testing.
@@ -149,6 +184,18 @@ public class LocationValidationTests {
         Assertions.assertEquals("", LocationValidation.validateSuburb(suburb));
     }
 
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validateSuburb_LongEntries_ReturnsLengthError(String suburb) {
+        Assertions.assertEquals(LocationValidation.SUBURB_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validateSuburb(suburb));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validateSuburb_ShortEntries_ReturnsEmptyString(String suburb) {
+        Assertions.assertEquals("", LocationValidation.validateSuburb(suburb));
+    }
+
 
     /**
      * Returns a stream of valid cities for testing.
@@ -203,6 +250,18 @@ public class LocationValidationTests {
     @MethodSource("emptyInputs")
     public void validateCity_EmptyEntries_ReturnsEmptyString(String city) {
         Assertions.assertEquals(LocationValidation.CITY_EMPTY_MESSAGE, LocationValidation.validateCity(city));
+    }
+
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validateCity_LongEntries_ReturnsLengthError(String city) {
+        Assertions.assertEquals(LocationValidation.CITY_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validateCity(city));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validateCity_ShortEntries_ReturnsEmptyString(String city) {
+        Assertions.assertEquals("", LocationValidation.validateCity(city));
     }
 
 
@@ -263,6 +322,18 @@ public class LocationValidationTests {
         Assertions.assertEquals(LocationValidation.POSTCODE_EMPTY_MESSAGE, LocationValidation.validatePostcode(postcode));
     }
 
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validatePostcode_LongEntries_ReturnsLengthError(String postcode) {
+        Assertions.assertEquals(LocationValidation.POSTCODE_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validatePostcode(postcode));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validatePostcode_ShortEntries_ReturnsEmptyString(String postcode) {
+        Assertions.assertEquals("", LocationValidation.validatePostcode(postcode));
+    }
+
 
     /**
      * Returns a stream of valid countries for testing.
@@ -316,6 +387,18 @@ public class LocationValidationTests {
     @MethodSource("emptyInputs")
     public void validateCountry_EmptyEntries_ReturnsEmptyString(String country) {
         Assertions.assertEquals(LocationValidation.COUNTRY_EMPTY_MESSAGE, LocationValidation.validateCountry(country));
+    }
+
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validateCountry_LongEntries_ReturnsLengthError(String country) {
+        Assertions.assertEquals(LocationValidation.COUNTRY_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validateCountry(country));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validateCountry_ShortEntries_ReturnsEmptyString(String country) {
+        Assertions.assertEquals("", LocationValidation.validateCountry(country));
     }
 
 }

@@ -64,7 +64,8 @@ public class LocationValidationTests {
                 "2' Apostrophe Crescent",
                 "'/-B2 Technically Valid Street",
                 "NoSpaces",
-                "42"
+                "42",
+                "ā"
         );
     }
 
@@ -210,7 +211,8 @@ public class LocationValidationTests {
                 "Los Angeles",
                 "Los Angelés",
                 "City With Many Spaces",
-                "A"
+                "A",
+                "ā"
         );
     }
 
@@ -223,6 +225,7 @@ public class LocationValidationTests {
             "Not_Christchurch",
                 "Los.Angeles",
                 "Los_Angelés",
+                "Los_āngeles",
                 "Christchurch 2",
                 "69",
                 "Christ/Church",
@@ -278,7 +281,8 @@ public class LocationValidationTests {
                 "2",
                 "B",
                 "é",
-                "Postcodé"
+                "Postcodé",
+                "Poāstcode"
         );
     }
 
@@ -294,7 +298,7 @@ public class LocationValidationTests {
                 "_",
                 "😊",
                 "Smile 😊",
-                "Invalid&Postcode",
+                "Invālid&Postcode",
                 "1234_",
                 "-",
                 "---",
@@ -342,7 +346,9 @@ public class LocationValidationTests {
     static Stream<String> validCountries() {
         return Stream.of(
             "New Zealand",
-                "Eorzéa",
+                "NewZealand",
+                "AMERICA",
+                "Eorzéā",
                 "Hyphenated-Country",
                 "Country With Many Spaces"
         );
@@ -363,7 +369,7 @@ public class LocationValidationTests {
                 "-",
                 "A___",
                 "_",
-                "New/Zealand",
+                "New/Zeāland",
                 "\\/\\/\\/\\/",
                 "New\\Zealand",
                 "\\",

@@ -56,10 +56,16 @@ function autocomplete(searchInput) {
                         originalSuggestion.substring(matchingLetterIndex + inputString.length);
 
                     individualSuggestion.innerHTML += "<input type='hidden' value='" + suggestions[i] + "'>";
-                    // TODO: Modify this to match AC4
                     individualSuggestion.addEventListener("click", function(e) {
                         searchInput.value = this.getElementsByTagName("input")[0].value;
                         closeAllLists();
+
+                        // Gives a bit of user feedback as the search can take a bit
+                        const addTagButton = document.getElementById("add-tag-button");
+                        addTagButton.classList.add("submit-button");
+
+                        const form = searchInput.closest("form");
+                        if (form) form.submit();
                     });
                     suggestionsDiv.appendChild(individualSuggestion);
                 }
@@ -85,7 +91,7 @@ function autocomplete(searchInput) {
             }
         }     else if (e.key === "Enter") {
             if (suggestions && currentFocus > -1) {
-                e.preventDefault(); //TODO: prevents form submit, will need to change later for AC4
+                e.preventDefault();
                 suggestions[currentFocus].click();
             }
         }

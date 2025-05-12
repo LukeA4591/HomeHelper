@@ -34,6 +34,7 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      * @param searchTerm        User inputted search string
      * @return                  List of matching tag names as strings
      */
-    @Query("SELECT DISTINCT t.tag from Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
-    List<String> getDistinctTagsBySearchTerm(String searchTerm);
+    @Query("SELECT DISTINCT t.tag from Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%')) AND " +
+            "(t.renovation.isPublic = TRUE OR t.renovation.user.id = :userId)")
+    List<String> getDistinctTagsBySearchTerm(String searchTerm, long userId);
 }

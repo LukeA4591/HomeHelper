@@ -43,7 +43,7 @@
                 <p class="renovation-description" th:text="${renovation.description}"></p>
                 <!-- Room display-->
                 <div>
-                    <h6>Rooms:</h6>
+                    <h6 th:if="${renovation.rooms.size > 0}">Rooms:</h6>
                 </div>
                 <div class="renovation-rooms">
                     <span class="room-badge" th:each="room : ${renovation.rooms}"><span

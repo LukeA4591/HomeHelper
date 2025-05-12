@@ -523,3 +523,7 @@ textarea.error:focus {
     color: #9ca3af;
 }
 
+.small-label {
+    font-size: 13px;
+    color: #4b5563;
+}

@@ -30,7 +30,6 @@ async function fetchSuggestions() {
 
             const context = location.properties.context;
 
-
             if ("address" in context) {
                 document.getElementById("streetAddress").value = context.address.name
             } else if ("street" in context) {
@@ -50,6 +49,12 @@ async function fetchSuggestions() {
                 document.getElementById("country").value = context.country.name
             } else {
                 document.getElementById("country").value = ""
+            }
+
+            if("region" in context) {
+                document.getElementById("region").value = context.region.name;
+            } else {
+                document.getElementById("region").value = "";
             }
 
             if (!("locality" in context)) {

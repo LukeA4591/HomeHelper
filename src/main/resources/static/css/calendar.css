@@ -124,7 +124,13 @@
 }
 
 #taskHeader {
+    margin-top: 8px;
     color: #f1f1f1;
+}
+
+.modal-header {
+    align-items: center; /* vertical alignment */
+    height : 8vh;
 }
 
 .calendar-room-badge {

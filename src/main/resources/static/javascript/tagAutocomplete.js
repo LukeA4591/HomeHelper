@@ -57,12 +57,14 @@ function autocomplete(searchInput) {
 
                     individualSuggestion.innerHTML += "<input type='hidden' value='" + suggestions[i] + "'>";
                     individualSuggestion.addEventListener("click", function(e) {
-                        searchInput.value = this.getElementsByTagName("input")[0].value;
-                        closeAllLists();
-
                         // Gives a bit of user feedback as the search can take a bit
                         const addTagButton = document.getElementById("add-tag-button");
-                        addTagButton.classList.add("submit-button");
+                        const addTagInput = document.getElementById("tagAutocomplete")
+                        addTagButton.classList.add("add-tag-submit");
+                        addTagInput.classList.add("tag-input-submit");
+
+                        searchInput.value = this.getElementsByTagName("input")[0].value;
+                        closeAllLists();
 
                         const form = searchInput.closest("form");
                         if (form) form.submit();
@@ -131,4 +133,22 @@ function autocomplete(searchInput) {
 
 document.addEventListener("DOMContentLoaded", function () {
     autocomplete(document.getElementById("tagAutocomplete"));
+
+    // GPT'd why the colour wasn't changing when I submitted a tag
+    const tagForm = document.querySelector(".tag-form");
+    const addTagButton = document.getElementById("add-tag-button");
+    const addTagInput = document.getElementById("tagAutocomplete");
+
+    tagForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        // Visual feedback to acknowledge submission
+        addTagButton.disabled = true;
+        addTagButton.classList.add("add-tag-submit");
+        addTagButton.innerText = "Adding...";
+
+        addTagInput.classList.add("tag-input-submit");
+        setTimeout(() => {
+            tagForm.submit();
+        }, 50);
+    });
 });

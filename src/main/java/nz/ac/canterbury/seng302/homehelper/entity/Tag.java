@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 /**
  * Tag class; tags are a text string associated with a renovation
  * Primary Key for the Tag table is composite consisting of tag text + renovation ID
@@ -34,7 +36,6 @@ public class Tag {
     }
 
     // Getters and Setters:
-
     /**
      * Get tag text
      * @return      Tag text string
@@ -64,4 +65,10 @@ public class Tag {
         }
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Tag tag1 = (Tag) o;
+        return Objects.equals(tag, tag1.tag) && Objects.equals(renovation, tag1.renovation);
+    }
 }

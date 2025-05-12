@@ -25,8 +25,9 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
-    @Column
-    private String location;
+
+    @Embedded
+    private Location location = new Location();
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Tag> tags = new ArrayList<>();
@@ -42,6 +43,7 @@ public class Renovation {
      * JPA required no-args constructor
      */
     protected Renovation() {
+
     }
 
     /**
@@ -187,10 +189,10 @@ public class Renovation {
     }
 
 
-    public void setLocation(String location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
-    public String getLocation() {
+    public Location getLocation() {
         return location;
     }
 

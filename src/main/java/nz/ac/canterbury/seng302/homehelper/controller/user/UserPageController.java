@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -53,7 +54,7 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
-        model.addAttribute("streetAddress", authUser.getAddress());
+        model.addAttribute("location", authUser.getLocation());
         return "pages/user/editUserPage";
     }
 
@@ -67,7 +68,7 @@ public class UserPageController {
      */
     @PostMapping("/userPage")
     public String submitEditUserForm(@ModelAttribute("editedUser") User user,
-                                     @RequestParam(name = "streetAddress",required = false) String streetAddress,
+                                     @ModelAttribute("location") Location location,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -76,7 +77,7 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
-        user.setAddress(streetAddress);
+        authUser.setLocation(location);
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
@@ -84,6 +85,7 @@ public class UserPageController {
             model.addAttribute("lastNameError", e.getLastNameError());
             model.addAttribute("emailError", e.getEmailError());
             model.addAttribute("editedUser", user);
+            model.addAttribute("location", location);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";

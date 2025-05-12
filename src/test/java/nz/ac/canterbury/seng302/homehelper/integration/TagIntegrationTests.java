@@ -6,23 +6,31 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@Transactional
+@AutoConfigureMockMvc
 public class TagIntegrationTests {
-
-    @Autowired
-    private TagRepository tagRepository;
 
     @Autowired
     private TagService tagService;
@@ -32,6 +40,12 @@ public class TagIntegrationTests {
 
     @Autowired
     private UserRepository userRepository;
+
+    @MockBean
+    private ProfanityService profanityService;
+
+    @Autowired
+    private MockMvc mockMvc;
 
     private Renovation renovation;
 
@@ -43,10 +57,10 @@ public class TagIntegrationTests {
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
         renovation.setUser(user);
         renovationRepository.save(renovation);
+        when(profanityService.containsProfanity(any())).thenReturn(false); // prevent sending api requests
     }
 
     @Test
-    @Transactional
     public void addTag_Success_CorrectRenovation() throws TagException {
         tagService.save(new Tag("TestTag", renovation));
         List<Tag> savedTags = tagService.getByTag("TestTag");
@@ -54,7 +68,6 @@ public class TagIntegrationTests {
     }
 
     @Test
-    @Transactional
     public void addTag_Success_CorrectText() throws TagException {
         tagService.save(new Tag("TestTag", renovation));
         List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
@@ -62,19 +75,6 @@ public class TagIntegrationTests {
     }
 
     @Test
-    @Transactional
-    public void addTag_Failure_TooManyThrowsException() throws TagException {
-        tagService.save(new Tag("TestOne", renovation));
-        tagService.save(new Tag("TestTwo", renovation));
-        tagService.save(new Tag("TestThree", renovation));
-        tagService.save(new Tag("TestFour", renovation));
-        tagService.save(new Tag("TestFive", renovation));
-        assertEquals(5, renovation.getTags().size());
-        assertThrows(TagException.class, () -> tagService.save(new Tag("TestSix", renovation)));
-    }
-
-    @Test
-    @Transactional
     public void removeTag_Success_DeletedSingleTag() throws TagException {
         tagService.save(new Tag("TestTag", renovation));
         List<Tag> savedTags = tagService.getByTag("TestTag");
@@ -86,7 +86,6 @@ public class TagIntegrationTests {
     }
 
     @Test
-    @Transactional
     public void removeTag_Success_CorrectResultSize() throws TagException {
         tagService.save(new Tag("TestOne", renovation));
         tagService.save(new Tag("TestTwo", renovation));
@@ -100,7 +99,6 @@ public class TagIntegrationTests {
     }
 
     @Test
-    @Transactional
     public void removeTag_Success_CorrectRemainingTags() throws TagException {
         tagService.save(new Tag("TestOne", renovation));
         tagService.save(new Tag("TestTwo", renovation));
@@ -113,4 +111,116 @@ public class TagIntegrationTests {
         assertTrue(updatedTags.contains(savedTags.get(1)) && updatedTags.contains(savedTags.get(2)));
     }
 
+    @Test
+    public void addTag_OneLetterAtLeast_SavesTag() throws TagException {
+        tagService.save(new Tag("123A?1>", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(1, savedTags.size());
+        assertEquals("123A?1>", savedTags.get(0).getTag());
+    }
+
+    @Test
+    public void addTag_32CharTag_SavesTag() throws TagException {
+        tagService.save(new Tag("qwertyuiopasdfghjklzxcvbnmqwerty", renovation));
+        List<Tag> savedTags = tagService.getByRenovationID(renovation.getId());
+        assertEquals(1, savedTags.size());
+        assertEquals("qwertyuiopasdfghjklzxcvbnmqwerty", savedTags.get(0).getTag());
+    }
+
+    @Test
+    public void addTag_OnlyNums_ThrowsValidationMessage() {
+        Tag invalid = new Tag("123456", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_OnlySpecialChars_ThrowsValidationMessage() {
+        Tag invalid = new Tag("/?<>.{}", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_NumsAndSpecialChars_ThrowsValidationMessage() {
+        Tag invalid = new Tag("123/?!", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_TagToLong_ThrowsValidationMessage() {
+        Tag invalid = new Tag("qwertyuiopasdfghjklzxcvbnmqwertyu", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void addTag_TagToShort_ThrowsValidationMessage() {
+        Tag invalid = new Tag("", renovation);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(invalid));
+        assertEquals("Tag must contain at least one letter and have a maximum length of 32 characters", e.getMessage()
+        );
+    }
+
+    @Test
+    public void save_TooManyTags_ThrowsMaxTagsMessage() throws TagException {
+        tagService.save(new Tag("One",   renovation));
+        tagService.save(new Tag("Two",   renovation));
+        tagService.save(new Tag("Three", renovation));
+        tagService.save(new Tag("Four",  renovation));
+        tagService.save(new Tag("Five",  renovation));
+        TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("Six", renovation)));
+        assertEquals("Renovations can't have more than 5 tags.", e.getMessage());
+    }
+
+    @Test
+    public void save_DuplicateTag_ThrowsDuplicateMessage() throws TagException {
+        Tag original = new Tag("DupTag", renovation);
+        tagService.save(original);
+        TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("DupTag", renovation)));
+        assertEquals("Can't create a duplicate tag.", e.getMessage());
+    }
+
+    @Test
+    public void save_InappropriateLanguageNotMalformed_ThrowsLanguageStandardsMessage() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        Renovation testRenovation = renovations.get(0);
+
+        when(profanityService.containsProfanity("fuck")).thenReturn(true);
+
+        mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
+                    .param("tagName", "fuck")
+                    .with(csrf())
+                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/myRenovations/" + testRenovation.getId()))
+                .andExpect(flash().attribute("tagError", "Tag does not follow the system language standards"));
+    }
+
+    @Test
+    public void save_InappropriateLanguageMalformed_ThrowsLanguageStandardsMessage() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        Renovation testRenovation = renovations.get(0);
+
+        when(profanityService.containsProfanity("fück")).thenReturn(true);
+
+        mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
+                        .param("tagName", "fück")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/myRenovations/" + testRenovation.getId()))
+                .andExpect(flash().attribute("tagError", "Tag does not follow the system language standards"));
+    }
 }

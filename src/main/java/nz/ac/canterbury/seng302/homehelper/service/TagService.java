@@ -5,9 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
 
 /**
  * Service class for Tags
@@ -15,8 +19,10 @@ import java.util.List;
 @Service
 public class TagService {
 
-    public final TagRepository tagRepository;
+    private final TagRepository tagRepository;
     private final RenovationRepository renovationRepository;
+    private final ProfanityService profanityService;
+    Logger logger = LoggerFactory.getLogger(TagService.class);
 
     /**
      * Constructor; takes a tagRepository, renovationService, and RenovationRepository
@@ -24,9 +30,10 @@ public class TagService {
      * @param renovationRepository      Renovation Repository object
      */
     @Autowired
-    public TagService(TagRepository tagRepository, RenovationRepository renovationRepository) {
+    public TagService(TagRepository tagRepository, RenovationRepository renovationRepository, ProfanityService profanityService) {
         this.tagRepository = tagRepository;
         this.renovationRepository = renovationRepository;
+        this.profanityService = profanityService;
     }
 
     /**
@@ -53,27 +60,27 @@ public class TagService {
      * @throws TagException     Exception thrown if tag cannot be saved
      */
     public void save (Tag newTag) throws TagException {
+        Renovation renovation = newTag.getRenovation();
+        if (!isTagValid(newTag.getTag())) {
+            throw new TagException("Tag must contain at least one letter and have a maximum length of 32 characters");
+        }
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-
-        Renovation renovation = newTag.getRenovation();
-
-        boolean tagExists = renovation.getTags().stream()
-                .anyMatch(existingTag -> existingTag.getTag().equalsIgnoreCase(newTag.getTag()));
-
-        if (tagExists) {
-            throw new TagException("This tag already exists on this renovation");
+        if (renovation.getTags().contains(newTag)) {
+            throw new TagException("Can't create a duplicate tag.");
         }
-
-        // Do other error checking
-        Renovation reno = newTag.getRenovation();
-        if (reno != null && !reno.getTags().contains(newTag)) {
-            reno.addTag(newTag);
-            renovationRepository.save(reno);
+        if (profanityService.containsProfanity(newTag.getTag())) {
+            throw new TagException("Tag does not follow the system language standards");
         }
+        renovation.addTag(newTag);
+        renovationRepository.save(renovation);
     }
 
+    /**
+     * Remove tag from database
+     * @param tag   Tag to be removed
+     */
     public void remove (Tag tag) {
         Renovation reno = tag.getRenovation();
         if (reno != null && reno.getTags().contains(tag)) {

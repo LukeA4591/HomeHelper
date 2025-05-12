@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -10,7 +11,7 @@ import java.util.List;
  * Entity class representing a task object.
  */
 @Entity
-public class Task {
+public class Task implements CalendarItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;

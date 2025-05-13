@@ -6,6 +6,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -40,14 +41,22 @@ public class PublicRenovationFeature {
     @Autowired
     private RenovationRepository renovationRepository;
 
+    private final TestContext testContext;
+
     private User testUser;
     private Renovation testRenovation;
     private MvcResult result;
+
+    public PublicRenovationFeature(TestContext testContext) {
+        this.testContext = testContext;
+    }
 
     @Given("A user with the email {string} is logged in")
     public void a_user_with_the_email_is_logged_in(String email) {
         testUser = new User("Test", "user", email, "Password123!", "Password123!");
         userRepository.save(testUser);
+        testContext.setUser(testUser);
+
     }
 
     @And("They own a renovation titled {string}")
@@ -55,6 +64,7 @@ public class PublicRenovationFeature {
         testRenovation = new Renovation(title, "Test description");
         testRenovation.setUser(testUser);
         renovationRepository.save(testRenovation);
+        testContext.setRenovation(testRenovation);
     }
 
     @And("The renovation visibility is set to {string}")
@@ -93,7 +103,9 @@ public class PublicRenovationFeature {
         assertFalse(editedRenovation.get().getIsPublic());
     }
 
-    /** modified step definitions made for AC3 **/
+    /**
+     * modified step definitions made for AC3
+     **/
     @Given("a user registers with first name {string}, last name {string}, email {string}, password {string}, retype password {string}")
     public void a_user_registers_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
         User user = new User(firstName, lastName, email, password, retypePassword);

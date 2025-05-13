@@ -73,10 +73,11 @@ public class IndividualRenovationController {
                     requireNonNullElse(year, LocalDate.now().getYear()),
                     requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
+            model.addAttribute("renovation", renovation);
         } catch (DateTimeException exception) {
             logger.error("Generate calendar error: {}", exception.getMessage());
         }
 
-        return "fragments/renovation/individualRenovationTasksCalendarFragment :: individualRenovationTasksCalendarFragment";
+        return "fragments/renovation/individualRenovationTasksCalendarFragment";
     }
 }

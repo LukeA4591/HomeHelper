@@ -12,6 +12,30 @@ const bindCalendarNavigation = () => {
     });
 }
 
+
+/**
+ * Prevent task form from opening on single click, only opens on double click
+ */
+const preventNewTaskDirect = () => {
+    const calendarCells = document.querySelectorAll('.calendar-cell');
+    calendarCells.forEach(function(calendarCell) {
+        calendarCell.addEventListener('click', function (event) {
+            event.preventDefault();
+        })
+    })
+    calendarCells.forEach(function (calendarCell) {
+        calendarCell.addEventListener('dblclick', function (event) {
+            event.preventDefault();
+            const url = calendarCell.getAttribute('data-new-tag-url')
+            console.log(url)
+            if (url !== undefined) {
+                window.location = url;
+            }
+
+        })
+    })
+}
+
 const bindShowMoreItemsButton = () => {
     document.querySelectorAll(".calendar-items-show-more").forEach(showMoreButton => {
         showMoreButton.addEventListener("click", () => {
@@ -45,6 +69,7 @@ const loadCalendar = (year, month) => {
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
+        preventNewTaskDirect();
     });
 }
 
@@ -57,3 +82,5 @@ document.addEventListener("DOMContentLoaded", () => {
     const month = searchParams.get("month");
     loadCalendar(year, month);
 });
+
+

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -448,5 +447,16 @@ public class RenovationControllerIntegrationTests {
         Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
         assertTrue(editedRenovation.isPresent());
         assertEquals(true, editedRenovation.get().getIsPublic());
+    }
+
+    @Transactional
+    @Test
+    @WithMockUser(username = "1")
+    void getNewTaskForm_withDatePreFilled() throws Exception {
+        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/createEditTaskPage"))
+                .andExpect(model().attribute("taskDueDate", "2025-05-06"))
+                .andExpect(model().attribute("renovation", renovation));
     }
 }

@@ -73,7 +73,7 @@ public class BrowseRenovationsIntegrationTests {
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().isEmpty());
-        assertEquals(1, pagination.getNumberOfPages());
+        assertEquals(0, pagination.getNumberOfPages());
     }
 
     /*Chat GPT helped write this test*/

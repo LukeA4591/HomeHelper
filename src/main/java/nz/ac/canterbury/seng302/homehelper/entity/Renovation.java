@@ -238,14 +238,30 @@ public class Renovation {
                 '}';
     }
 
+    /**
+     * Gets the timestamp of when the renovation was created.
+     *
+     * @return a LocalDateTime of when the renovation was created.
+     */
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
     }
 
+    /**
+     * Sets the timestamp of when the renovation was created.
+     *
+     * @param createdTimestamp a LocalDateTime of when the renovation was created.
+     */
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
 
+    /**
+     * Checks if a renovation object is equal to another by comparing the ID's.
+     *
+     * @param o The object to compare with this renovation instance.
+     * @return true if the object is a renovation and has the same ID.
+     */
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -253,6 +269,11 @@ public class Renovation {
         return id == that.id;
     }
 
+    /**
+     * Computes the hash code for this renovation.
+     *
+     * @return The hash code of this renovation.
+     */
     @Override
     public int hashCode() {
         return Objects.hashCode(id);

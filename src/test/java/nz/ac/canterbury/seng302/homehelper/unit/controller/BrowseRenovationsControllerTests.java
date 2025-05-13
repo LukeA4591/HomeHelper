@@ -1,50 +1,64 @@
-//package nz.ac.canterbury.seng302.homehelper.unit.controller;
-//
-//import org.mockito.ArgumentCaptor;
-//import org.springframework.ui.Model;
-//import nz.ac.canterbury.seng302.homehelper.controller.renovation.BrowseRenovationsController;
-//import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-//import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-//import org.junit.jupiter.api.BeforeEach;
-//import org.junit.jupiter.api.Test;
-//
-//import java.util.Arrays;
-//import java.util.List;
-//
-//import static org.junit.jupiter.api.Assertions.assertEquals;
-//import static org.mockito.Mockito.*;
-//
-//public class BrowseRenovationsControllerTests {
-//
-//    private RenovationService renovationService;
-//    private BrowseRenovationsController controller;
-//    private Model model;
-//
-//    @BeforeEach
-//    void setUp() {
-//        renovationService = mock(RenovationService.class);
-//        controller = new BrowseRenovationsController(renovationService);
-//        model = mock(Model.class);
-//    }
-//
-//    @Test
-//    void testGetBrowseRenovations() {
-//        List<Renovation> mockRenovations = Arrays.asList(new Renovation("Reno 1", "Description 1"),
-//                new Renovation("Reno 2", "Description 2"));
-//        when(renovationService.getPublicRenovations()).thenReturn(mockRenovations);
-//
-//        String redirectPage = controller.getBrowseRenovations(model);
-//
-//        //Capture the renovations list that is sent to the model
-//        ArgumentCaptor<List> listCaptor = ArgumentCaptor.forClass(List.class);
-//        verify(model).addAttribute(eq("renovations"), listCaptor.capture());
-//
-//        assertEquals(mockRenovations.size(), listCaptor.getValue().size());
-//
-//        assertEquals("pages/renovation/browseRenovationsPage", redirectPage);
-//        verify(model).addAttribute("activeLink", "Browse Renovations");
-//
-//
-//    }
-//}
-//
+package nz.ac.canterbury.seng302.homehelper.unit.controller;
+
+import nz.ac.canterbury.seng302.homehelper.controller.renovation.BrowseRenovationsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class BrowseRenovationsControllerTests {
+    @Mock
+    private RenovationService renovationService;
+
+    @InjectMocks
+    private BrowseRenovationsController controller;
+
+    @Mock
+    private Model model;
+
+    @Mock
+    private RedirectAttributes redirectAttributes;
+
+    @SuppressWarnings("rawtypes") // use this while static method Pagination.handlePagination exists
+    @Test
+    void testGetBrowseRenovations() {
+        // pagination is currently a static utility, ideally it should be a service so it can be injected and mocked easily.
+        try (MockedStatic<Pagination> mockedPagination = mockStatic(Pagination.class)) {
+            mockedPagination.when(() -> Pagination.handlePagination(
+                    anyInt(), any(), eq("/browse"),
+                    any(), eq(model), eq(redirectAttributes), anyMap()
+            )).thenReturn(null);
+
+            String result = controller.getBrowseRenovations(1, null, model, redirectAttributes);
+            assertEquals("pages/renovation/browseRenovationsPage", result);
+            verify(model).addAttribute("activeLink", "Browse Renovations");
+        }
+    }
+
+    @SuppressWarnings("rawtypes") // use this while static method Pagination.handlePagination exists
+    @Test
+    void testRedirectFromPagination() {
+        // pagination is currently a static utility, ideally it should be a service so it can be injected and mocked easily.
+        try (MockedStatic<Pagination> mockedPagination = Mockito.mockStatic(Pagination.class)) {
+            mockedPagination.when(() -> Pagination.handlePagination(
+                    anyInt(), any(), eq("/browse"),
+                    any(), eq(model), eq(redirectAttributes), anyMap()
+            )).thenReturn("redirect:/somePage");
+
+            String result = controller.getBrowseRenovations(1, "2", model, redirectAttributes);
+            assertEquals("redirect:/somePage", result);
+        }
+    }
+}
+

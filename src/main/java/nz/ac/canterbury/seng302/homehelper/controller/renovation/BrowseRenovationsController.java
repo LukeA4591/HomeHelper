@@ -1,22 +1,19 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import org.apache.coyote.Request;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
 import java.util.Map;
 
+/**
+ * Controller responsible for handling browsing of renovation requests.
+ */
 @Controller
 public class BrowseRenovationsController {
     private final RenovationService renovationService;
@@ -26,13 +23,21 @@ public class BrowseRenovationsController {
         this.renovationService = renovationService;
     }
 
+    /**
+     * Handles GET requests to browse public renovations.
+     *
+     * @param page               current page number
+     * @param gotoPage           page to navigate to next
+     * @param model              the model to populate attributes for the view.
+     * @param redirectAttributes redirection attributes
+     * @return the name of the browse renovation page template or a redirection link.
+     */
     @GetMapping("/browse")
-    public String getBrowseRenovations(Model model,
-                                       @RequestParam(name = "page", defaultValue = "1") int page,
+    public String getBrowseRenovations(@RequestParam(name = "page", defaultValue = "1") int page,
                                        @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                       RedirectAttributes redirectAttributes) {
+                                       Model model, RedirectAttributes redirectAttributes) {
         String redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                (pageable) -> renovationService.getPublicRenovations(pageable), model,
+                renovationService::getPublicRenovations, model,
                 redirectAttributes, Map.of());
 
         if (redirect != null) {

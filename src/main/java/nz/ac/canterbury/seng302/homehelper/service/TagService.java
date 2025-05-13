@@ -21,6 +21,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagVal
 @Service
 public class TagService {
 
+    final int MAX_SUGGESTIONS = 10;
     private final TagRepository tagRepository;
     private final RenovationRepository renovationRepository;
     private final ProfanityService profanityService;
@@ -97,7 +98,6 @@ public class TagService {
      */
     public List<String> search(String query) {
         List<String> matches = tagRepository.findDistinctTagNamesContaining(query);
-        final int MAX_SUGGESTIONS = 10;
         int end = Math.min(matches.size(), MAX_SUGGESTIONS);
         return matches.subList(0, end);
     }

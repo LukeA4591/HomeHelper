@@ -21,7 +21,6 @@ public class TagAutoCompleteController {
 
     @GetMapping("/tagAutoComplete")
     public List<String> tagAutoComplete(@RequestParam() String tag) {
-        logger.info("tagAutoComplete called");
         return tagService.search(tag);
     }
 }

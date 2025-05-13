@@ -62,6 +62,7 @@ function autocomplete(searchInput) {
                         const addTagInput = document.getElementById("tagAutocomplete")
                         addTagButton.classList.add("add-tag-submit");
                         addTagInput.classList.add("tag-input-submit");
+                        addTagButton.innerText = "Adding...";
 
                         searchInput.value = this.getElementsByTagName("input")[0].value;
                         closeAllLists();
@@ -149,4 +150,5 @@ document.addEventListener("DOMContentLoaded", function () {
         addTagInput.classList.add("tag-input-submit");
         tagForm.submit();
     });
+
 });

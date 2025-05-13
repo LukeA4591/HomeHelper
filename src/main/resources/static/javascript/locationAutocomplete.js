@@ -23,6 +23,15 @@ async function fetchSuggestions() {
 
     resultsDiv.innerHTML = "";
 
+    if (!data.features || data.features.length === 0) {
+        const noResultMessage = document.createElement("p");
+        noResultMessage.textContent = "No locations found.";
+        noResultMessage.style.fontStyle = "italic";
+        noResultMessage.style.color = "gray";
+        resultsDiv.appendChild(noResultMessage);
+        return;
+    }
+
     data.features.forEach(location => {
         const p = document.createElement("p");
         p.textContent = location.properties.full_address;
@@ -80,6 +89,8 @@ async function fetchSuggestions() {
             }
 
             resultsDiv.innerHTML = "";
+
+
         };
         resultsDiv.appendChild(p);
     });

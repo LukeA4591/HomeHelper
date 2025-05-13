@@ -180,3 +180,15 @@
 .search-bar.expanded .expand-btn {
     display: none;
 }
+
+.search-input.is-invalid {
+    border: 2px solid #dc3545; /* Bootstrap red */
+    outline: none;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    margin-left: 0.5rem;
+}

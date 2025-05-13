@@ -133,6 +133,10 @@ public class RenovationController {
             model.addAttribute("renovations", renovations);
             model.addAttribute("roomNames", new ArrayList<>());
             model.addAttribute("renovationId", null);
+            if (search == null || search.trim().isEmpty()) {
+                model.addAttribute("searchError", true);
+                return "pages/renovation/myRenovationsPage";
+            }
             return "pages/renovation/myRenovationsPage";
         }
         // User not logged in

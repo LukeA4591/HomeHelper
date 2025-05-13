@@ -90,6 +90,9 @@
                          th:src="@{/images/searchIcon.png}"
                          width="35"/>
                 </button>
+                <div class="error-message" th:if="${searchError}">
+                    Please enter a valid search term.
+                </div>
             </form>
 
             <!-- Auth Buttons -->

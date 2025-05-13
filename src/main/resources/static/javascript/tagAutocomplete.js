@@ -147,8 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
         addTagButton.innerText = "Adding...";
 
         addTagInput.classList.add("tag-input-submit");
-        setTimeout(() => {
-            tagForm.submit();
-        }, 400);
+        tagForm.submit();
     });
 });

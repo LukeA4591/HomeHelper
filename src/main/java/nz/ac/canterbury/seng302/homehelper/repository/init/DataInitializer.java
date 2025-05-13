@@ -178,8 +178,14 @@ public class DataInitializer implements CommandLineRunner {
                         tasks.add(new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim()));
                     }
 
+                    // Make sure all tags are lowercase
+                    List<String> lowercaseTags = new ArrayList<>();
+                    for (String tag: tags) {
+                        lowercaseTags.add(tag.toLowerCase());
+                    }
+
                     //Insert data as a Renovation
-                    insertRenovation(user, name, description, tasks, rooms, tags, isPublic);
+                    insertRenovation(user, name, description, tasks, rooms, lowercaseTags, isPublic);
                 } catch (ArrayIndexOutOfBoundsException e) {
                     logger.info(e.getMessage());
                 }

@@ -1,8 +1,42 @@
+const input = document.getElementById('tagSearch');
+const form = document.getElementById('searchForm');
+const outsideDiv = document.getElementById('outsideDiv');
+const searchBar = document.querySelector('.search-bar');
+
+form.addEventListener("keydown", function (e) {
+    if (e.key === 'Enter' && input.value.trim().length === 0) {
+        e.preventDefault();
+        errorMessage();
+    }
+});
+
+function searchButtonPressed() {
+    let searchString = document.getElementById('tagSearch').value.trim();
+    if (searchString.length !== 0) {
+        form.submit();
+    } else {
+        errorMessage();
+    }
+}
+
+function errorMessage() {
+    outsideDiv.classList.add('emptySearchError');
+    searchBar.classList.add('drop');
+    const container = document.createElement('div');
+    container.className = 'errorMessage';
+    input.parentNode.appendChild(container);
+}
+
+function closeError() {
+    outsideDiv.classList.remove('emptySearchError');
+    searchBar.classList.remove('drop');
+    let errorDiv = document.getElementsByClassName('errorMessage');
+    Array.from(errorDiv).forEach(error => error.remove());
+}
+
 // Wait until the DOM is fully loaded before executing the script
 document.addEventListener('DOMContentLoaded', () => {
     const baseUrl = document.getElementById('app-data').dataset.baseUrl;
-    const input = document.getElementById('tagSearch');
-    const searchBar = document.querySelector('.search-bar');
     let currentFocus = -1; // Index of the currently focused suggestion
     let debounceTimer; // Timer for debouncing user input
 
@@ -10,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     searchBar.addEventListener('focusout', (e) => {
         setTimeout(() => {
             if (!searchBar.contains(document.activeElement)) {
+                closeError();
                 searchBar.classList.remove('expanded');
                 searchBar.classList.remove('drop');
                 closeAllLists();
@@ -30,12 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'ArrowDown') {
             currentFocus = (currentFocus + 1) % items.length;
             setActive(items);
-        } else if (e.key === 'ArrowUp') {
-            currentFocus = (currentFocus - 1 + items.length) % items.length;
-            setActive(items);
-        } else if (e.key === 'Enter' && currentFocus > -1) {
-            e.preventDefault();
-            items[currentFocus].click();
         }
     });
 
@@ -50,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAllLists();
             return
         }
-
+        closeError();
         let tags = [];
         // fetch request for tags that match the search string
         try {
@@ -70,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Create a new container for the autocomplete items
         const container = document.createElement('div');
-        container.id = input.id + 'autocomplete-list';
         container.className = 'autocomplete-items';
         input.parentNode.appendChild(container);
 
@@ -130,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     // put tag in search bar and close autocomplete when enter pushed
                 } else if (e.key === 'Enter') {
+                    console.log(2)
                     e.preventDefault();
                     input.value = item.textContent;
                     closeAllLists();
@@ -170,7 +199,6 @@ document.addEventListener('DOMContentLoaded', () => {
         Array.from(lists).forEach(list => list.remove());
         searchBar.classList.remove('drop');
     }
-
 
     // Close suggestion lists when clicking elsewhere in the document
     document.addEventListener('click', e => closeAllLists(e.target));

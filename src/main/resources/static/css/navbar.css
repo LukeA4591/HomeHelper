@@ -111,7 +111,7 @@
     background-color: oklch(0.424 0.199 265.638);
     border-radius: 50%;
     border: none;
-    width: calc(var(--size) - var(--padding) - var(--padding));
+    width: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -125,7 +125,7 @@
     background-color: oklch(0.424 0.199 265.638);
     border-radius: 50%;
     border: none;
-    width: calc(var(--size) - var(--padding)*2);
+    width: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -235,14 +235,21 @@ input[type=submit] {
     color: #ffffff;
 }
 
-.search-input.is-invalid {
-    border: 2px solid #dc3545; /* Bootstrap red */
-    outline: none;
+.emptySearchError .search-bar {
+    border: 1px solid #dc3545;
+    border-bottom: none;
 }
 
-.error-message {
-    color: #dc3545;
-    font-size: 0.85rem;
-    margin-top: 0.25rem;
-    margin-left: 0.5rem;
+.errorMessage {
+    position: absolute;
+    border: 1px solid #dc3545;
+    border-top: none;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+    height: 70px;
 }

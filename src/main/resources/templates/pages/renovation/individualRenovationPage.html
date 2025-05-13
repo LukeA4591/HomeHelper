@@ -62,7 +62,7 @@
                     <span class="room-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="${tag.tag}">Tag</span>
-                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
+                        <form class="tag-display" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
                             <input type="hidden" th:value="${tag.tag}" name="tag">
                             <button class="button tag-remove" id="remove-tag-button" type="submit">
                                x
@@ -72,6 +72,7 @@
                     </span>
                 </div>
                 <!-- End tag display -->
+                <!-- Tag input -->
                 <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                       method="post" th:if="${numberOfTags < 5}">
                     <div class="row input-row align-items-start">
@@ -87,6 +88,7 @@
                         </div>
                     </div>
                 </form>
+                <!-- End tag input -->
             </div>
         </div>
     </div>

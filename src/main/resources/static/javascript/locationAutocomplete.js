@@ -6,7 +6,8 @@
 */
 
 async function fetchSuggestions() {
-    const query = document.getElementById("streetAddress").value;
+    const entryBox = document.getElementById("streetAddress")
+    const query = entryBox.value;
     if (query.length < 3) {
         return;
     }
@@ -19,6 +20,7 @@ async function fetchSuggestions() {
     const data = await response.json();
     const resultsDiv = document.getElementById("results");
 
+
     resultsDiv.innerHTML = "";
 
     data.features.forEach(location => {
@@ -27,7 +29,6 @@ async function fetchSuggestions() {
         p.onclick = () => {
 
             const context = location.properties.context;
-
 
             if ("address" in context) {
                 document.getElementById("streetAddress").value = context.address.name
@@ -50,6 +51,12 @@ async function fetchSuggestions() {
                 document.getElementById("country").value = ""
             }
 
+            if("region" in context) {
+                document.getElementById("region").value = context.region.name;
+            } else {
+                document.getElementById("region").value = "";
+            }
+
             if (!("locality" in context)) {
                 // If no suburb found, try using district
                 if ("district" in context) {
@@ -69,7 +76,6 @@ async function fetchSuggestions() {
                     document.getElementById("city").value = ""
                 }
             } else {
-                console.log("im here")
                 document.getElementById("city").value = context.place.name;
             }
 
@@ -77,4 +83,21 @@ async function fetchSuggestions() {
         };
         resultsDiv.appendChild(p);
     });
+
+    entryBox.addEventListener('focus', () => {
+        if (query.length >= 3) {
+            resultsDiv.style.display = "block";
+        }
+    })
+
+    // This is not from ChatGPT
+    document.addEventListener('click', (event) => {
+        if (entryBox.contains(event.target) || resultsDiv.contains(event.target)) {
+            return;
+        }
+
+        resultsDiv.style.display = "none";
+    })
+
+
 }

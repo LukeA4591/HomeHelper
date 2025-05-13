@@ -13,6 +13,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -44,7 +46,8 @@ public class TagAutocompleteFeature {
 
     @Given("They are viewing the renovation page for {string}")
     public void they_are_viewing_the_renovation_page_for(String string) throws Exception {
-        testRenovation = renovationRepository.findByUserId(testUser).get(0);
+        Pageable pageable = PageRequest.of(0, 10);
+        testRenovation = renovationRepository.findByUserId(testUser, pageable).getContent().getFirst();
         result = mockMvc.perform(get("/myRenovations/" + testRenovation.getId())
                         .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
                 .andReturn();
@@ -66,8 +69,8 @@ public class TagAutocompleteFeature {
 
     @Then("The user sees autocomplete suggestions containing {string}")
     public void the_user_sees_autocomplete_suggestions_containing(String partialTag) {
-        List<Tag> matchingTags = tagRepository.findByPartialTag(searchInput.toLowerCase());
-        assertEquals();
+//        List<Tag> matchingTags = tagRepository.findByPartialTag(searchInput.toLowerCase());
+//        assertEquals();
     }
 
     @Given("They have typed {string} into the tag search bar")

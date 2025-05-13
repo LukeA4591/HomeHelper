@@ -167,10 +167,7 @@ public class RenovationController {
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
                 renovation.setUser(user);
-                boolean validLocation = locationService.validateLocation(location, "", "");
-                if (validLocation) {
-                    renovation.setLocation(location);
-                }
+                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -190,8 +187,25 @@ public class RenovationController {
                 if (!e.getDescriptionErrorMessage().isEmpty()) {
                     model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
                 }
+                if (!e.getStreetError().isEmpty()) {
+                    model.addAttribute("renovationStreetError", e.getStreetError());
+                }
+                if (!e.getSuburbError().isEmpty()) {
+                    model.addAttribute("renovationSuburbError", e.getSuburbError());
+                }
+                if (!e.getCityError().isEmpty()) {
+                    model.addAttribute("renovationCityError", e.getCityError());
+                }
+                if (!e.getPostcodeError().isEmpty()) {
+                    model.addAttribute("renovationPostcodeError", e.getPostcodeError());
+                }
+                if (!e.getCountryError().isEmpty()) {
+                    model.addAttribute("renovationCountryError", e.getCountryError());
+                }
+                if (!e.getFieldError().isEmpty()) {
+                    model.addAttribute("renovationFieldError", e.getFieldError());
+                }
                 model.addAttribute("isNewRenovation", true);
-                // TODO: location error handling
                 return "pages/renovation/createEditRenovationPage";
             }
         }

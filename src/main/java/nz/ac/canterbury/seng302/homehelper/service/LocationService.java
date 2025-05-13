@@ -1,10 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.LocationValidation.*;
@@ -24,18 +22,18 @@ public class LocationService {
     /**
      * Run validation for user-submitted location details.
      * Throws LocationException if any checks fail.
-     * @param location                 User-submitted location data
-     * @return                         True if validated successfully
-     * @throws LocationException       Error validating user data; contains relevant error messages
+     *
+     * @param location User-submitted location data
+     * @throws LocationException Error validating user data; contains relevant error messages
      */
-    public boolean validateLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
+    public void validateLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
 
         RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage);
         boolean valid = true;
 
         // Check all required fields were provided
         if (!validateRequiredFields(location)) {
-            locationException.setFieldError("One or more required fields are missing.");
+            locationException.setFieldError("When providing an address, all fields except Suburb are required.");
             valid = false;
         }
 
@@ -77,7 +75,6 @@ public class LocationService {
         }
 
         // User's data was validated successfully
-        return valid;
     }
 
 }

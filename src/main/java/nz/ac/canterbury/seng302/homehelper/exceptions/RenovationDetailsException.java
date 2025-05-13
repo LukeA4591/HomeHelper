@@ -5,9 +5,22 @@ public class RenovationDetailsException extends Exception {
     private final String nameErrorMessage;
     private final String descriptionErrorMessage;
 
+    private String streetError;
+    private String suburbError;
+    private String cityError;
+    private String postcodeError;
+    private String countryError;
+    private String fieldError;
+
     public RenovationDetailsException(String nameErrorMessage, String descriptionErrorMessage) {
         this.nameErrorMessage = nameErrorMessage;
         this.descriptionErrorMessage = descriptionErrorMessage;
+        this.streetError = "";
+        this.suburbError = "";
+        this.cityError = "";
+        this.postcodeError = "";
+        this.countryError = "";
+        this.fieldError = "";
     }
 
     /**
@@ -27,15 +40,6 @@ public class RenovationDetailsException extends Exception {
     public String getDescriptionErrorMessage() {
         return descriptionErrorMessage;
     }
-
-
-    // TODO: WIP
-    private String streetError;
-    private String suburbError;
-    private String cityError;
-    private String postcodeError;
-    private String countryError;
-    private String fieldError;
 
     // Getters and Setters:
 

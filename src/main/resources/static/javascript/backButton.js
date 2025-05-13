@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
     // don't update the previous url if we are on an individual renovation
     // to ensure we can still get back to the search page
     const regex = /^.*\/myRenovations\/\d+(\/.*)?$/;
-    if(currentUrl.match(regex) && newUrl.match(regex)) {
+    if(currentUrl && currentUrl.match(regex) && newUrl.match(regex)) {
         return;
     }
 

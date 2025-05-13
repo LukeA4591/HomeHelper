@@ -4,6 +4,7 @@
 Displays a list of suggestions for autocompletion for the individual renovation tag search bar
 searchInput: the search string inputted by the user
  */
+const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 const tagSearchBar = document.querySelector('.autocomplete');
 function autocomplete(searchInput) {
 
@@ -15,8 +16,7 @@ function autocomplete(searchInput) {
         if (!inputString) {return false;}
         currentFocus = -1;
 
-        // TODO: find a way to have the fetch work not just on the test staging server
-        const response = await fetch(`/test/tagAutoComplete?term=${encodeURIComponent(inputString)}`);
+        const response = await fetch(`${baseUrl}tagAutoComplete?term=${encodeURIComponent(inputString)}`);
         const suggestions = await response.json();
 
         // create a DIV element that will contain the items (values)

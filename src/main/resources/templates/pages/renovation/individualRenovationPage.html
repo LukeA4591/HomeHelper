@@ -213,6 +213,7 @@
     </div>
 </div>
 
+<div id="app-data" th:data-base-url="@{/}" style="display: none"></div>
 
 <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
 <div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
@@ -228,5 +229,6 @@
 <script th:src="@{/javascript/ajaxHelper.js}"></script>
 <script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
 <script th:src="@{/javascript/tagAutocomplete.js}"></script>
+
 </body>
 </html>

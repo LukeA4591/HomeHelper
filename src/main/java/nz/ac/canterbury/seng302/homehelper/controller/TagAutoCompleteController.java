@@ -30,18 +30,15 @@ public class TagAutoCompleteController {
     /**
      * Gets a list of autocompleted suggestions when the user searches for a tag
      * @param searchTerm the search input from the user
-     * @param request the request sent by the browser to get the authenticated user from
      * @return a list of the tag names which is used by the frontend
      */
     @GetMapping("/tagAutoComplete")
-    public List<String> tagAutoComplete(@RequestParam("term") String searchTerm, HttpServletRequest request) {
+    public List<String> tagAutoComplete(@RequestParam("term") String searchTerm) {
         logger.info("tagAutoComplete called with term: {}", searchTerm);
-        Principal userPrincipal = request.getUserPrincipal();
-        long userId = Long.parseLong(userPrincipal.getName());
         if (searchTerm == null || searchTerm.trim().isEmpty()) {
             return List.of();
         }
-        return tagService.getDistinctTagsBySearchTerm(searchTerm, userId);
+        return tagService.getDistinctTagsBySearchTerm(searchTerm);
     }
 
 

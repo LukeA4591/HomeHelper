@@ -99,7 +99,7 @@ public class TagService {
      * @param searchTerm the search input from the user
      * @return a list of the tag names
      */
-    public List<String> getDistinctTagsBySearchTerm(String searchTerm, long userId) {
-        return tagRepository.getDistinctTagsBySearchTerm(searchTerm, userId);
+    public List<String> getDistinctTagsBySearchTerm(String searchTerm) {
+        return tagRepository.getDistinctTagsBySearchTerm(searchTerm);
     }
 }

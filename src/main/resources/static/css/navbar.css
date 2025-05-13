@@ -84,6 +84,11 @@
     transition: width 0.5s;
 }
 
+.search-bar.drop {
+    /* square off the bottom corners so the dropdown looks attached */
+    border-radius: 20px 20px 0 0;
+}
+
 .search-input {
     font-size: 18px;
     color: #3a3a3a;
@@ -94,7 +99,7 @@
     outline: none;
 
     opacity: 0;
-    transition: opacity 0.5s;
+    transition: opacity 0.3s;
 }
 
 .search-submit {
@@ -179,6 +184,55 @@
 
 .search-bar.expanded .expand-btn {
     display: none;
+}
+
+* { box-sizing: border-box; }
+body {
+    font: 16px Arial;
+}
+.autocomplete {
+    /*the container must be positioned relative:*/
+    margin-top: 3px;
+    position: relative;
+    display: inline-block;
+}
+input {
+    border: 1px solid transparent;
+    padding: 10px;
+    font-size: 16px;
+}
+input[type=text] {
+    width: 100%;
+}
+input[type=submit] {
+    background-color: DodgerBlue;
+    color: #fff;
+}
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+.autocomplete-items div {
+    padding: 10px;
+    cursor: pointer;
+    background-color: #fff;
+    border-bottom: 1px solid #d4d4d4;
+}
+.autocomplete-items div:hover {
+    /*when hovering an item:*/
+    background-color: #e9e9e9;
+}
+.autocomplete-active {
+    /*when navigating through the items using the arrow keys:*/
+    background-color: var(--color-primary-light) !important;
+    color: #ffffff;
 }
 
 .search-input.is-invalid {

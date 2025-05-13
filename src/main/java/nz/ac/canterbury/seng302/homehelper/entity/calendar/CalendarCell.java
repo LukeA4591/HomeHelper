@@ -21,4 +21,13 @@ public record CalendarCell(
     public int dayOfMonth() {
         return date.getDayOfMonth();
     }
+
+    /**
+     * Returns a string version of the date for a cell
+     *
+     * @return a string version of the date for a cell
+     */
+    public String cellDate() {
+        return date.toString();
+    }
 }

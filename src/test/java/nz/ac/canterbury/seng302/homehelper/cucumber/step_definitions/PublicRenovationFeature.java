@@ -5,22 +5,29 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @Transactional
 public class PublicRenovationFeature {
@@ -37,6 +44,7 @@ public class PublicRenovationFeature {
     private User testUser;
     private Renovation testRenovation;
     private MvcResult result;
+    private MockHttpSession session;
 
     @Given("A user with the email {string} is logged in")
     public void a_user_with_the_email_is_logged_in(String email) {
@@ -85,5 +93,80 @@ public class PublicRenovationFeature {
         Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
         assertTrue(editedRenovation.isPresent());
         assertFalse(editedRenovation.get().getIsPublic());
+    }
+
+    /** new ones **/
+    @Given("a user registers with first name {string}, last name {string}, email {string}, password {string}, retype password {string}")
+    public void a_user_registers_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
+        User user = new User(firstName, lastName, email, password, retypePassword);
+        user.setActivated(true);
+        userRepository.save(user);
+    }
+
+    @Given("a user with email {string} creates a renovation with title {string}, description {string}, timestamp {string}")
+    public void a_user_with_email_creates_a_renovation_with_title_description_timestamp(String email, String renovationTitle, String renovationDescription, String renovationTimestamp) {
+        User user = userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        Renovation renovation = new Renovation(renovationTitle, renovationDescription);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        LocalDateTime dateTime = LocalDateTime.parse(renovationTimestamp, formatter);
+        renovation.setUser(user);
+        renovation.setCreatedTimestamp(dateTime);
+        renovationRepository.save(renovation);
+    }
+
+    @Given("a user with email {string} makes the renovation with title {string} public")
+    public void a_user_with_email_makes_the_renovation_with_title_public(String email, String renovationTitle) {
+        User user = userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        Renovation renovation = renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        renovation.setPublic(true);
+        renovationRepository.save(renovation);
+    }
+    @When("an anonymous user goes to page {int} of the browse renovations page")
+    public void an_anonymous_user_goes_to_page_of_the_browse_renovations_page(Integer pageNumber) throws Exception {
+        result = mockMvc.perform(get("/browse").param("page", String.valueOf(pageNumber)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn();
+    }
+
+    @Then("they should see a public renovation created by {string}, titled {string}")
+    public void they_should_see_a_public_renovation_created_by_titled(String email, String renovationTitle) {
+        User user = userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        Renovation renovation = renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        assertTrue(pagination.getItems().contains(renovation));
+    }
+
+    @Then("the renovations should be displayed in descending order by timestamp")
+    public void the_renovations_should_be_displayed_in_descending_order_by_timestamp() {
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        List<Renovation> sortedRenovations = pagination.getItems().stream()
+                .sorted(Comparator.comparing(Renovation::getCreatedTimestamp).reversed())
+                .toList();
+
+        assertEquals(sortedRenovations, pagination.getItems());
+    }
+
+    @Given("a user with email {string} is logged in")
+    public void a_user_with_email_is_logged_in(String email) throws Exception {
+        User user = userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        MvcResult mvcResult = mockMvc.perform(post("/do_login")
+                        .with(csrf())
+                        .param("email", user.getEmail())
+                        .param("password", user.getPassword()))
+                .andReturn();
+        session = (MockHttpSession) mvcResult.getRequest().getSession();
+    }
+
+    @When("a user with {string} goes to page {int} of the browse renovations page")
+    public void a_user_with_goes_to_page_of_the_browse_renovations_page(String email, Integer pageNumber) throws Exception {
+        result = mockMvc.perform(get("/browse")
+                        .param("page", String.valueOf(pageNumber))
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn();
     }
 }

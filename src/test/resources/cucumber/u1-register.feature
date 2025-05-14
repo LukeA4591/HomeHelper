@@ -99,6 +99,7 @@ Feature: U1 - As Sarah, I want to register on Home Helper so that I can use its 
     And I click the Sign Up button on the registration form
     Then I should see an error message for the field "password" "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." on the registration form
     And no account should be created
+
     Examples:
       | password         |
       | Short1!          |

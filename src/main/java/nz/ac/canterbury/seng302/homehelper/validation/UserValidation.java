@@ -15,7 +15,7 @@ public class UserValidation {
     /* Name error messages as per the acceptance criteria */
     public static final String NAME_TOO_LONG = " name must be 64 characters long or less";
     public static final String NAME_EMPTY = " name cannot be empty";
-    public static final String NAME_INVALID_CHARACTERS = " name must only include letters, spaces, hyphens, or apostrophes";
+    public static final String NAME_INVALID_CHARACTERS = " name must only include letters, spaces, hyphens or apostrophes";
     /* Email and password error messages as per the acceptance criteria */
     public static final String EMAIL_INVALID_FORMAT = "Email address must be of the form 'jane@doe.nz'.";
     public static final String EMAIL_IN_USE = "This email address is already in use.";

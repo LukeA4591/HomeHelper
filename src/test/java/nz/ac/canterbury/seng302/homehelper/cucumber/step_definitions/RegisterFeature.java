@@ -36,8 +36,8 @@ public class RegisterFeature {
     private UserRepository userRepository;
 
     private MvcResult result;
-
     private Map<String, String> formData;
+    private long userCountBefore;
 
     @Before
     public void setup() {
@@ -64,6 +64,7 @@ public class RegisterFeature {
 
     @When("I click the Sign Up button on the registration form")
     public void i_click_the_sign_up_button_on_the_registration_form() throws Exception {
+        userCountBefore = userRepository.count();
         result = mockMvc.perform(post("/register")
                         .param("fname", formData.getOrDefault("fname", ""))
                         .param("lname", formData.getOrDefault("lname", ""))
@@ -83,7 +84,8 @@ public class RegisterFeature {
 
     @Then("no account should be created")
     public void no_account_should_be_created() {
-
+        long userCountAfter = userRepository.count();
+        assertEquals(userCountBefore, userCountAfter, "A new user was unexpectedly created.");
     }
 
     private String fieldToParamName(String field) {
@@ -106,52 +108,4 @@ public class RegisterFeature {
             default -> throw new IllegalArgumentException("Error param - Unknown field: " + field);
         };
     }
-
-//    @Given("I am on the registration form")
-//    public void i_am_on_the_registration_form() throws Exception {
-//        mockMvc.perform(get("/register"))
-//                .andExpect(status().isOk())
-//                .andExpect(view().name("pages/auth/registerPage"));
-//    }
-//
-//
-//    @When("I click the {string} button")
-//    public void i_click_the_button(String string) {
-//        // Write code here that turns the phrase above into concrete actions
-//        throw new io.cucumber.java.PendingException();
-//    }
-//
-//    @Then("I should see an error message {string}")
-//    public void i_should_see_an_error_message(String string) {
-//        // Write code here that turns the phrase above into concrete actions
-//        throw new io.cucumber.java.PendingException();
-//    }
-//
-//    @When("I click the sign up button")
-//    public void i_click_the_sign_up_button() {
-//        // Write code here that turns the phrase above into concrete actions
-//        throw new io.cucumber.java.PendingException();
-//    }
-//
-//    @Then("I should see an error message for the {string} field {string}")
-//    public void i_should_see_an_error_message_for_the_field(String string, String string2) {
-//        // Write code here that turns the phrase above into concrete actions
-//        throw new io.cucumber.java.PendingException();
-//    }
-//
-//    @Then("no account should be created")
-//    public void no_account_should_be_created() {
-//        // Write code here that turns the phrase above into concrete actions
-//        throw new io.cucumber.java.PendingException();
-//    }
-//
-//    private String fieldToParamName(String field) {
-//        return switch (field.toLowerCase()) {
-//            case "first name" -> "fname";
-//            case "last name" -> "lname";
-//            case "email" -> "email";
-//            case "password" -> "password";
-//            default -> throw new IllegalArgumentException("Unknown field: " + field);
-//        };
-//    }
 }

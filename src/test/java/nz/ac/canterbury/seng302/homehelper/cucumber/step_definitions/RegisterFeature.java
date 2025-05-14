@@ -5,6 +5,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,6 +32,9 @@ public class RegisterFeature {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private UserRepository userRepository;
+
     private MvcResult result;
 
     private Map<String, String> formData;
@@ -37,6 +42,12 @@ public class RegisterFeature {
     @Before
     public void setup() {
         formData = new HashMap<>();
+    }
+
+    @Given("a user exists with first name {string}, last name {string}, email {string}, password {string}, retype password {string}")
+    public void a_user_exists_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
+        User user = new User(firstName, lastName, email, password, retypePassword);
+        userRepository.save(user);
     }
 
     @Given("I am on the registration form")
@@ -81,7 +92,7 @@ public class RegisterFeature {
             case "last name" -> "lname";
             case "email" -> "email";
             case "password" -> "password";
-            case "password retype" -> "passwordRetype";
+            case "retype password" -> "passwordRetype";
             default -> throw new IllegalArgumentException("Param - Unknown field: " + field);
         };
     }
@@ -91,7 +102,7 @@ public class RegisterFeature {
             case "first name" -> "firstNameError";
             case "last name" -> "lastNameError";
             case "email" -> "emailError";
-            case "password" -> "passwordRetypeError";
+            case "password" -> "passwordError";
             default -> throw new IllegalArgumentException("Error param - Unknown field: " + field);
         };
     }

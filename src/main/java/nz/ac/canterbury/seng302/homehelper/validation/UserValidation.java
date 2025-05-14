@@ -17,12 +17,12 @@ public class UserValidation {
     public static final String NAME_EMPTY = " name cannot be empty";
     public static final String NAME_INVALID_CHARACTERS = " name must only include letters, spaces, hyphens or apostrophes";
     /* Email and password error messages as per the acceptance criteria */
-    public static final String EMAIL_INVALID_FORMAT = "Email address must be of the form 'jane@doe.nz'.";
-    public static final String EMAIL_IN_USE = "This email address is already in use.";
+    public static final String EMAIL_INVALID_FORMAT = "Email address must be in the form 'jane@doe.nz'";
+    public static final String EMAIL_IN_USE = "This email address is already in use";
     public static final String EMAIL_UNKNOWN_OR_PASSWORD_INVALID = "The email address is unknown, or the password is invalid.";
     public static final String PASSWORD_LOW_STRENGTH = "Your password must be at least 8 characters long and include at " +
             "least one uppercase letter, one lowercase letter, one number, and one special character.";
-    public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match.";
+    public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match";
     public static final String OLD_PASSWORD_INCORRECT = "Your old password is incorrect";
     /* User activation error. Not in AC but still an issue that needs correcting */
     public static final String USER_NOT_ACTIVATED = "User is not activated";

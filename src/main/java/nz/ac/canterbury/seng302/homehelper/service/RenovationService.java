@@ -162,6 +162,15 @@ public class RenovationService {
     }
 
     /**
+     * Finds renovation that are marked as public.
+     *
+     * @return a page of renovations marked as public.
+     */
+    public Page<Renovation> getPublicRenovations(Pageable pageable) {
+        return renovationRepository.findPublic(pageable);
+    }
+
+    /**
      * Adds a room to a specified renovation. If the room does not exist, it is created and saved before being added
      * to the renovation.
      *

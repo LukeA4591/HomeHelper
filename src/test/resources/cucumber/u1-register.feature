@@ -1,5 +1,11 @@
 Feature: U1 - As Sarah, I want to register on Home Helper so that I can use its awesome features.
 
+  Scenario: AC1 - Home page contains a Sign In button
+    # make this specific to register step definitions so we don't have to worry about shared contexts
+    # (sharing states between step definition classes)
+    Given I want to register and I am on the system's main URL
+    Then I see a button labelled Register to view the register form
+
   Scenario: AC3.1 - Blank first name input
     Given I am on the registration form
     When I enter " " as the "first name" on the registration form

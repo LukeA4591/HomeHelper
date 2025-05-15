@@ -260,4 +260,72 @@ public class TagIntegrationTests {
         assertEquals(1, tagSearchResult.size());
         assertEquals("Reno1", tagSearchResult.get(0).getName());
     }
+
+    @Test
+    public void search_PublicRenovationsWithTags_FindRenovationsWithDifferingTag() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovationOne = new Renovation("Reno1", "Description");
+        testRenovationOne.setPublic(true);
+        testRenovationOne.setUser(mockUser);
+
+        Renovation testRenovationTwo = new Renovation("Reno2", "Description");
+        testRenovationTwo.setPublic(true);
+        testRenovationTwo.setUser(mockUser);
+
+        renovationRepository.save(testRenovationOne);
+        renovationRepository.save(testRenovationTwo);
+
+        tagService.save(new Tag("kitchen", testRenovationOne));
+        tagService.save(new Tag("tile", testRenovationOne));
+        tagService.save(new Tag("modern", testRenovationOne));
+
+        tagService.save(new Tag("kitchen", testRenovationTwo));
+        tagService.save(new Tag("tile", testRenovationTwo));
+        tagService.save(new Tag("rustic", testRenovationTwo));
+
+        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2);
+
+        assertEquals(2, tagSearchResult.size());
+        assertEquals("Reno1", tagSearchResult.get(0).getName());
+        assertEquals("Reno2", tagSearchResult.get(1).getName());
+    }
+
+    @Test
+    public void search_PublicRenovationsWithTags_FindNoRenovations() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovationOne = new Renovation("Reno1", "Description");
+        testRenovationOne.setPublic(true);
+        testRenovationOne.setUser(mockUser);
+
+        renovationRepository.save(testRenovationOne);
+
+        tagService.save(new Tag("kitchen", testRenovationOne));
+        tagService.save(new Tag("tile", testRenovationOne));
+
+        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3);
+
+        assertEquals(0, tagSearchResult.size());
+    }
+
+    @Test
+    public void search_PublicRenovationsWithTags_NoPublicRenovations() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovationOne = new Renovation("Reno1", "Description");
+        testRenovationOne.setPublic(false);
+        testRenovationOne.setUser(mockUser);
+
+        renovationRepository.save(testRenovationOne);
+
+        tagService.save(new Tag("kitchen", testRenovationOne));
+
+        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1);
+
+        assertEquals(0, tagSearchResult.size());
+    }
 }

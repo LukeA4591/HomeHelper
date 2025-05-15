@@ -7,8 +7,10 @@ import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.ui.ModelMap;
@@ -36,7 +38,13 @@ public class RegisterFeature {
     private MockMvc mockMvc;
 
     @Autowired
+    private UserService userService;
+
+    @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private MvcResult result;
     private Map<String, String> formData;
@@ -57,7 +65,11 @@ public class RegisterFeature {
 
     @Given("a user exists with first name {string}, last name {string}, email {string}, password {string}, retype password {string}")
     public void a_user_exists_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
+        // encode passwords since we're adding them straight via the repository to bypass activation
+        password = passwordEncoder.encode(password);
+        retypePassword = passwordEncoder.encode(retypePassword);
         User user = new User(firstName, lastName, email, password, retypePassword);
+        user.setActivated(true);
         userRepository.save(user);
     }
 

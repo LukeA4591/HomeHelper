@@ -25,14 +25,14 @@ public class SecurityConfiguration {
      * URLs that should bypass security.
      */
     public static final String[] PASSTHROUGH_URLS = {
-            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**"
+            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**",
     };
 
     /**
      * Publicly accessible URLs.
      */
     public static final String[] ALLOWED_URLS = {
-            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password",
+            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password", "/tagAutoComplete",
             "/browse"
     };
 

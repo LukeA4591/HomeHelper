@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en" xml:lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title th:text="${renovation.name}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <link th:href="@{/css/calendar.css}" rel="stylesheet" />
     <link th:href="@{/css/tabs.css}" rel="stylesheet" />
     <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
 
 </head>
 <body style="padding-top:70px">

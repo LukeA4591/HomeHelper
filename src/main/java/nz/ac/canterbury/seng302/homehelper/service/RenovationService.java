@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -14,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -254,7 +253,21 @@ public class RenovationService {
     public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId)
     {return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);}
 
-
+    /**
+     * Add error messages to model if there are problems with the create/edit Renovation forms.
+     * @param location              Location object
+     * @param model                 Model object
+     * @param e                     RenovationDetailsException containing error messages
+     */
+    public void populateErrors(@ModelAttribute("location") Location location, Model model, RenovationDetailsException e) {
+        if (!e.getNameErrorMessage().isEmpty()) {
+            model.addAttribute("renovationNameError", e.getNameErrorMessage());
+        }
+        if (!e.getDescriptionErrorMessage().isEmpty()) {
+            model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
+        }
+        locationService.populateLocationErrors(location, model, e);
+    }
 
 
 }

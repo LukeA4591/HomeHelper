@@ -182,7 +182,7 @@ public class RenovationController {
                 model.addAttribute("isNewRenovation", true);
 
                 // Add error messages to model:
-                populateErrors(location, model, e);
+                renovationService.populateErrors(location, model, e);
                 return "pages/renovation/createEditRenovationPage";
             }
         }
@@ -646,44 +646,10 @@ public class RenovationController {
             model.addAttribute("isNewRenovation", false);
 
             // Add errors to model
-            populateErrors(location, model, e);
+            renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/myRenovations/" + id;
-    }
-
-    /**
-     * Add error messages to model if there are problems with the create/edit Renovation forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     RenovationDetailsException containing error messages
-     */
-    private void populateErrors(@ModelAttribute("location") Location location, Model model, RenovationDetailsException e) {
-        model.addAttribute("location", location);
-        if (!e.getNameErrorMessage().isEmpty()) {
-            model.addAttribute("renovationNameError", e.getNameErrorMessage());
-        }
-        if (!e.getDescriptionErrorMessage().isEmpty()) {
-            model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
-        }
-        if (!e.getStreetError().isEmpty()) {
-            model.addAttribute("streetError", e.getStreetError());
-        }
-        if (!e.getSuburbError().isEmpty()) {
-            model.addAttribute("suburbError", e.getSuburbError());
-        }
-        if (!e.getCityError().isEmpty()) {
-            model.addAttribute("cityError", e.getCityError());
-        }
-        if (!e.getPostcodeError().isEmpty()) {
-            model.addAttribute("postcodeError", e.getPostcodeError());
-        }
-        if (!e.getCountryError().isEmpty()) {
-            model.addAttribute("countryError", e.getCountryError());
-        }
-        if (!e.getFieldError().isEmpty()) {
-            model.addAttribute("fieldError", e.getFieldError());
-        }
     }
 
     /**

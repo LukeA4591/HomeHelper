@@ -344,24 +344,7 @@ public class UserService {
         if (!e.getPasswordError().isEmpty()) {
             model.addAttribute("passwordError", e.getPasswordError());
         }
-        if (!e.getStreetError().isEmpty()) {
-            model.addAttribute("streetError", e.getStreetError());
-        }
-        if (!e.getSuburbError().isEmpty()) {
-            model.addAttribute("suburbError", e.getSuburbError());
-        }
-        if (!e.getCityError().isEmpty()) {
-            model.addAttribute("cityError", e.getCityError());
-        }
-        if (!e.getPostcodeError().isEmpty()) {
-            model.addAttribute("postcodeError", e.getPostcodeError());
-        }
-        if (!e.getCountryError().isEmpty()) {
-            model.addAttribute("countryError", e.getCountryError());
-        }
-        if (!e.getFieldError().isEmpty()) {
-            model.addAttribute("fieldError", e.getFieldError());
-        }
+        locationService.populateLocationErrors(location, model, e);
     }
 
 }

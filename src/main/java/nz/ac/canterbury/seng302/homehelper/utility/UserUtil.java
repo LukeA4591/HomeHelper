@@ -33,7 +33,11 @@ public class UserUtil {
         throw new UnauthenticatedException();
     }
 
-
+    /**
+     *  Formats a date in format 02 May, 2024
+     * @param  date LocateDateTime to be formatted
+     * @return String with the formatted date
+     */
     public static String formatDate(LocalDateTime date) {
         return formatter.format(date);
     }

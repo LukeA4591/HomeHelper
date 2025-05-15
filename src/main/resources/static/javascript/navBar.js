@@ -3,13 +3,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     const input = document.getElementById('tagSearch');
     const searchBar = document.querySelector('.search-bar');
+    const selectedTagContainer = document.getElementById('selectedTagContainer')
     let currentFocus = -1; // Index of the currently focused suggestion
     let debounceTimer; // Timer for debouncing user input
+    let selectedTagList = [];
 
     // Collapse the search bar when it loses focus (after a short delay)
     searchBar.addEventListener('focusout', (e) => {
         setTimeout(() => {
-            if (!searchBar.contains(document.activeElement)) {
+            const active = document.activeElement;
+            const inSearch = searchBar.contains(active);
+            const inAutocomplete = active && active.closest('.autocomplete-items');
+            if (!inSearch && !inAutocomplete && selectedTagList.length === 0) {
                 searchBar.classList.remove('expanded');
                 searchBar.classList.remove('drop');
                 closeAllLists();
@@ -22,8 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(onType, 250);
     });
-
-    let selectedTagList = [];
 
 
     // Keyboard navigation for autocomplete suggestions set autocomplete item active when no item currently active
@@ -65,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error(err);
         }
         closeAllLists();
-        if (tags.length === 0) {
+        if (tags.length === 0 && selectedTagList.length === 0) {
             searchBar.classList.remove('drop');
             return;
         }
@@ -76,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.createElement('div');
         container.id = input.id + 'autocomplete-list';
         container.className = 'autocomplete-items';
-        input.parentNode.appendChild(container);
+        selectedTagContainer.appendChild(container);
 
         // Fill in the suggestions
         tags.forEach(tag => {
@@ -99,9 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Mouse click selection
             item.addEventListener('click', () => {
                 const tagValue = item.querySelector('input').value;
-                selectedTagList.push(tagValue)
+                addSelectedTag(tagValue)
                 console.log(selectedTagList)
-                input.value = tagValue;
+                input.value = "";
                 closeAllLists();
             });
 
@@ -138,9 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     // put tag in search bar and close autocomplete when enter pushed
                 } else if (e.key === 'Enter') {
                     e.preventDefault();
-                    input.value = item.textContent;
-                    selectedTagList.push(item.textContent)
+                    addSelectedTag(item.textContent)
                     console.log(selectedTagList)
+                    input.value = ""
                     closeAllLists();
                     input.focus();
                 }
@@ -177,10 +180,46 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeAllLists() {
         const lists = document.getElementsByClassName('autocomplete-items');
         Array.from(lists).forEach(list => list.remove());
-        searchBar.classList.remove('drop');
+        if (selectedTagList.length === 0) {
+            searchBar.classList.remove('drop');
+        }
+
     }
 
 
     // Close suggestion lists when clicking elsewhere in the document
     document.addEventListener('click', e => closeAllLists(e.target));
+
+    function addSelectedTag(tagValue) {
+        selectedTagList.push(tagValue)
+        selectedTagContainer.classList.add("open")
+        const tagBadge = document.createElement('span')
+        tagBadge.classList.add("tag-badge")
+        tagBadge.textContent = "#" + tagValue
+        const deleteButton = document.createElement("button")
+        deleteButton.textContent = '\u00D7';
+        deleteButton.classList.add("tag-remove")
+        deleteButton.value = tagValue
+        deleteButton.addEventListener('click', function () {
+            deleteTag(deleteButton.value)
+        })
+        tagBadge.appendChild(deleteButton)
+        selectedTagContainer.appendChild(tagBadge)
+    }
+
+    function deleteTag(removeTag) {
+        const tags = document.querySelectorAll('#selectedTagContainer .tag-badge');
+        tags.forEach(tag => {
+            const tagText = tag.textContent.trim().substring(1, tag.textContent.length - 1)
+            console.log(tagText)
+            if (tagText === removeTag) {
+                tag.remove()
+            }
+        })
+        selectedTagList = selectedTagList.filter(tag => tag !== removeTag)
+
+        if (selectedTagList.length === 0) {
+            selectedTagContainer.classList.remove("open")
+        }
+    }
 });

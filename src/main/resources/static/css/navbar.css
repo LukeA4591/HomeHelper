@@ -234,12 +234,20 @@ input[type=submit] {
     color: #ffffff;
 }
 
-.tag-input-container {
-    display: flex;
-    flex-wrap: wrap;
-    border: 1px solid #ccc;
-    padding: 5px;
-    min-height:40px;
-    align-items: center;
-    cursor: text;
+.tag-container {
+    padding-left: 10px;
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    background-color: #ffffff;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+
+.open {
+    border-bottom: 1px solid #d4d4d4;
 }

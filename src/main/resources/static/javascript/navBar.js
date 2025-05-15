@@ -220,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (selectedTagList.length === 0) {
             selectedTagContainer.classList.remove("open")
+            searchBar.classList.remove('expanded');
         }
     }
 });

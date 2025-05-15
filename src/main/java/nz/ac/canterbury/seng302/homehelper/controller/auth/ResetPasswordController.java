@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.RenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;

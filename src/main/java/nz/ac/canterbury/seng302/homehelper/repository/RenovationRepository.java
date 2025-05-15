@@ -88,4 +88,12 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      */
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
     List<Renovation> findByNameandUser(String name, User user);
+
+    /**
+     * Finds renovation that are marked as public.
+     *
+     * @return a list of renovations marked as public.
+     */
+    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
+    Page<Renovation> findPublic(Pageable pageable);
 }

@@ -53,6 +53,7 @@ public class VerificationTokenService {
         LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
         VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);
         verificationTokenRepository.save(verificationToken);
+
         emailService.sendRegistrationVerificationMail(user, verificationToken);
     }
 

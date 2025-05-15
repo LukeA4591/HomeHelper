@@ -93,11 +93,14 @@ public class TagService {
     }
 
     /**
-     * Search for tags that match the search string
+     * Search for tags that match the search string, only tags that belong to public renovations,
+     * or renovation owned by logged-in user
+     *
      * @param query the search string
+     * @param id the user id that is making the search
      */
-    public List<String> search(String query) {
-        List<String> matches = tagRepository.findDistinctTagNamesContaining(query);
+    public List<String> search(String query, Long id) {
+        List<String> matches = tagRepository.searchForOwnedAndPublicTags(query, id);
         int end = Math.min(matches.size(), MAX_SUGGESTIONS);
         return matches.subList(0, end);
     }

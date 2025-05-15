@@ -1,0 +1,32 @@
+package nz.ac.canterbury.seng302.homehelper.repository.init;
+
+// ChatGPT wrote this to solve our issue where some renovations had no timestamps
+
+import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Component
+public class RenovationTimestampFixer {
+
+    private final RenovationRepository renovationRepository;
+
+    public RenovationTimestampFixer(RenovationRepository renovationRepository) {
+        this.renovationRepository = renovationRepository;
+    }
+
+    @PostConstruct
+    public void fixNullTimestamps() {
+        List<Renovation> renovations = renovationRepository.findAll();
+        for (Renovation renovation : renovations) {
+            if (renovation.getCreatedTimestamp() == null) {
+                renovation.setCreatedTimestamp(LocalDateTime.now());
+                renovationRepository.save(renovation);
+            }
+        }
+    }
+}

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -112,7 +111,6 @@ public class RenovationControllerIntegrationTests {
                         .param("renovationName", renovationName)
                         .param("renovationDescription", "Test Description")
                         .param("roomName[]", "Living Room", "Kitchen")
-                        .requestAttr("location", new Location())
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())

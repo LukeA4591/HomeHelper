@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.validation.LocationValidation;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -445,5 +446,16 @@ public class LocationValidationTests {
     @MethodSource("invalidFields")
     public void validateFields_InvalidEntries_ReturnsFalse(Location location) {
         Assertions.assertFalse(LocationValidation.allRequiredFields(location));
+    }
+
+    @Test
+    public void validateFields_AllEmpty_ReturnsTrue() {
+        Assertions.assertTrue(LocationValidation.allFieldsEmpty(new Location("", "", "", "", "")));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidFields")
+    public void validateFields_NotEmpty_ReturnsFalse(Location location) {
+        Assertions.assertFalse(LocationValidation.allFieldsEmpty(location));
     }
 }

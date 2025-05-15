@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import org.springframework.stereotype.Service;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.LocationValidation.*;
@@ -20,13 +20,14 @@ public class LocationService {
     }
 
     /**
-     * Run validation for user-submitted location details.
-     * Throws LocationException if any checks fail.
+     * Run validation for user-submitted Renovation location details.
+     * Throws RenovationDetailsException if any checks fail.
      *
-     * @param location User-submitted location data
-     * @throws LocationException Error validating user data; contains relevant error messages
+     * @param location                      User-submitted location data
+     *                                      TODO: Other params
+     * @throws RenovationDetailsException   Error validating user data; contains relevant error messages
      */
-    public void validateLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
+    public void validateRenovationLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
 
         RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage);
         boolean valid = true;
@@ -80,6 +81,18 @@ public class LocationService {
         }
 
         // User's data was validated successfully
+    }
+
+    /**
+     * Run validation for user-submitted User location details.
+     * Throws UserDetailsInvalidException if any checks fail.
+     *
+     * @param location                      User-submitted location data
+     *                                      TODO: Other params
+     * @throws UserDetailsInvalidException  Error validating user data; contains relevant error messages
+     */
+    public void validateUserLocation(Location location, String firstNameError, String LastNameError, String emailError, String passwordError) throws UserDetailsInvalidException {
+
     }
 
 }

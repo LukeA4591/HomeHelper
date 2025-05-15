@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -53,13 +53,16 @@ public class LocationIntegrationTests {
         List<User> users = userRepository.findByEmail("john@test.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
-        Location location = new Location("123 Fake Street", "New Zealand", "8022", "Christchurch", "Cashmere");
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("renovationName", "Test Renovation")
                         .param("renovationDescription", "Test Description")
                         .param("roomName[]", "Test Room")
-                        .requestAttr("location", location)
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
@@ -69,10 +72,262 @@ public class LocationIntegrationTests {
         assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
+    @Test
+    void createRenovation_ValidAddress_AllFieldsEmpty() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "")
+                        .param("country", "")
+                        .param("postcode", "")
+                        .param("city", "")
+                        .param("suburb", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        Renovation createdRenovation = renovationRepository.findByNameandUser("Test Renovation", user).get(0);
+        assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+    }
+
+    @Test
+    void createRenovation_ValidAddressWithEmptySuburb_Successful() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        Renovation createdRenovation = renovationRepository.findByNameandUser("Test Renovation", user).get(0);
+        assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+    }
 
     @Test
     void createRenovation_InvalidAddress_StreetContainsInvalidCharacters() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123! Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationStreetError", "Street address contains invalid characters."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_StreetEmpty() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationStreetError", "Street address cannot be empty."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_SuburbContainsInvalidCharacters() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere!")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationSuburbError", "Suburb contains invalid characters."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_CityContainsInvalidCharacters() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch!")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationCityError", "City contains invalid characters."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_CityEmpty() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022")
+                        .param("city", "")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationCityError", "City cannot be empty."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_PostcodeContainsInvalidCharacters() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "8022!")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationPostcodeError", "Postcode contains invalid characters."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_PostcodeEmpty() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand")
+                        .param("postcode", "")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationPostcodeError", "Postcode cannot be empty."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_CountryContainsInvalidCharacters() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "New Zealand!")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationCountryError", "Country contains invalid characters."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_CountryEmpty() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "")
+                        .param("postcode", "8022")
+                        .param("city", "Christchurch")
+                        .param("suburb", "Cashmere")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationCountryError", "Country cannot be empty."));
+    }
+
+    @Test
+    void createRenovation_InvalidAddress_FieldCheck() throws Exception {
+        List<User> users = userRepository.findByEmail("john@test.com");
+        User user = users.get(0);
+        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("renovationName", "Test Renovation")
+                        .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
+                        .param("streetAddress", "123 Fake Street")
+                        .param("country", "")
+                        .param("postcode", "")
+                        .param("city", "")
+                        .param("suburb", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(view().name("pages/renovation/createEditRenovationPage"))
+                .andExpect(model().attribute("renovationFieldError", "When providing an address, all fields except Suburb are required."));
     }
 
 }

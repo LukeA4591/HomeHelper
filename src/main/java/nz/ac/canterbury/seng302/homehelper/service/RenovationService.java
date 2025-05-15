@@ -100,7 +100,7 @@ public class RenovationService {
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
 
-        locationService.validateLocation(renovation.getLocation(), nameErrors, descriptionErrors);
+        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
         // LocationService throws RenovationDetailsException if Location data is invalid
         // Otherwise we proceed:
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {

@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
-import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
@@ -180,8 +179,10 @@ public class RenovationController {
                 model.addAttribute("renovationName", renovationName.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("roomNames", roomNames);
-                populateErrors(location, model, e);
                 model.addAttribute("isNewRenovation", true);
+
+                // Add error messages to model:
+                populateErrors(location, model, e);
                 return "pages/renovation/createEditRenovationPage";
             }
         }
@@ -642,8 +643,10 @@ public class RenovationController {
             model.addAttribute("renovationDescription", renovationDescription.trim());
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
-            populateErrors(location, model, e);
             model.addAttribute("isNewRenovation", false);
+
+            // Add errors to model
+            populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/myRenovations/" + id;

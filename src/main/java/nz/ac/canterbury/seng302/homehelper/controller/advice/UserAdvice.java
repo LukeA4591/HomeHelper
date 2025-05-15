@@ -39,7 +39,6 @@ public class UserAdvice {
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);
-                model.addAttribute("formattedDate", UserUtil.formatDate(user.getCreatedTimestamp().toString().substring(0, 10)));
                 model.addAttribute("isAuthenticated", true);
             }
         } else {

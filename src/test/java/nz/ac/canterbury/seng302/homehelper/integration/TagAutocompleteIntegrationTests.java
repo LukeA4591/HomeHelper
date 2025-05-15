@@ -81,7 +81,7 @@ class TagAutocompleteIntegrationTests {
 
     @Test
     void userHasMultipleRenovationsWithTags_userSearchesForExactTag_returnCorrespondingTag() throws Exception {
-        mockMvc.perform(get("/tagAutoComplete").param("term", "Table")
+        mockMvc.perform(get("/tagAutoCompleteRenovation").param("term", "Table")
                 .with(csrf())
                 .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -91,7 +91,7 @@ class TagAutocompleteIntegrationTests {
 
     @Test
     void userHasMultipleRenovationsWithTags_userSearchesForPartialTag_returnTagsThatMatch() throws Exception {
-        mockMvc.perform(get("/tagAutoComplete").param("term", "Ne")
+        mockMvc.perform(get("/tagAutoCompleteRenovation").param("term", "Ne")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -101,7 +101,7 @@ class TagAutocompleteIntegrationTests {
 
     @Test
     void userHasMultipleRenovationsWithTags_userLooksForTagThatDoesntExist_returnEmptyList() throws Exception {
-        mockMvc.perform(get("/tagAutoComplete").param("term", "Basement")
+        mockMvc.perform(get("/tagAutoCompleteRenovation").param("term", "Basement")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())

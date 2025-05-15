@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidExceptio
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,7 @@ public class UserServiceTests {
     private UserRepository userRepository;
     private UserService userService;
     private EmailService emailService;
+    private LocationService locationService;
     private User user;
 
     @BeforeEach
@@ -35,7 +37,8 @@ public class UserServiceTests {
         passwordEncoder = Mockito.mock(PasswordEncoder.class);
         userRepository = Mockito.mock(UserRepository.class);
         emailService = Mockito.mock(EmailService.class);
-        userService = new UserService(userRepository, passwordEncoder, emailService);
+        locationService = Mockito.mock(LocationService.class);
+        userService = new UserService(userRepository, passwordEncoder, emailService, locationService);
         user = new User("John", "Smith", "john@smith.nz", "password", "password");
     }
 
@@ -410,7 +413,7 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
             UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getEmailError());
-            assertNull(exception.getPasswordError());
+            assertEquals("", exception.getPasswordError());
         }
     }
 

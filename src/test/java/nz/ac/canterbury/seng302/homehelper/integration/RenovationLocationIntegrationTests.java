@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
-import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -25,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class LocationIntegrationTests {
+public class RenovationLocationIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
@@ -138,7 +136,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationStreetError", "Street address contains invalid characters."));
+                .andExpect(model().attribute("streetError", "Street address contains invalid characters."));
     }
 
     @Test
@@ -159,7 +157,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationStreetError", "Street address cannot be empty."));
+                .andExpect(model().attribute("streetError", "Street address cannot be empty."));
     }
 
     @Test
@@ -180,7 +178,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationSuburbError", "Suburb contains invalid characters."));
+                .andExpect(model().attribute("suburbError", "Suburb contains invalid characters."));
     }
 
     @Test
@@ -201,7 +199,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationCityError", "City contains invalid characters."));
+                .andExpect(model().attribute("cityError", "City contains invalid characters."));
     }
 
     @Test
@@ -222,7 +220,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationCityError", "City cannot be empty."));
+                .andExpect(model().attribute("cityError", "City cannot be empty."));
     }
 
     @Test
@@ -243,7 +241,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationPostcodeError", "Postcode contains invalid characters."));
+                .andExpect(model().attribute("postcodeError", "Postcode contains invalid characters."));
     }
 
     @Test
@@ -264,7 +262,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationPostcodeError", "Postcode cannot be empty."));
+                .andExpect(model().attribute("postcodeError", "Postcode cannot be empty."));
     }
 
     @Test
@@ -285,7 +283,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationCountryError", "Country contains invalid characters."));
+                .andExpect(model().attribute("countryError", "Country contains invalid characters."));
     }
 
     @Test
@@ -306,7 +304,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationCountryError", "Country cannot be empty."));
+                .andExpect(model().attribute("countryError", "Country cannot be empty."));
     }
 
     @Test
@@ -327,7 +325,7 @@ public class LocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("renovationFieldError", "When providing an address, all fields except Suburb are required."));
+                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb are required."));
     }
 
 }

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -39,7 +40,7 @@ public class RenovationLocationIntegrationTests {
     @BeforeEach
     void setUpDatabase() {
         renovationRepository.deleteAll();
-        User user = new User("John", "Test", "john@test.com", "Abc123!!", "Abc123!!");
+        User user = new User("John", "Test", "john@dude.com", "Abc123!!", "Abc123!!");
         userRepository.save(user);
         renovation = new Renovation("John's Renovation", "John's Renovation Description");
         renovation.setUser(user);
@@ -48,7 +49,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_ValidAddress_Successful() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -72,7 +73,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_ValidAddress_AllFieldsEmpty() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -96,7 +97,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_ValidAddressWithEmptySuburb_Successful() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -120,7 +121,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_StreetContainsInvalidCharacters() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -141,7 +142,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_StreetEmpty() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -162,7 +163,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_SuburbContainsInvalidCharacters() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -183,7 +184,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_CityContainsInvalidCharacters() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -204,7 +205,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_CityEmpty() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -225,7 +226,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_PostcodeContainsInvalidCharacters() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -246,7 +247,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_PostcodeEmpty() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -267,7 +268,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_CountryContainsInvalidCharacters() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -288,7 +289,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_CountryEmpty() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
@@ -309,7 +310,7 @@ public class RenovationLocationIntegrationTests {
 
     @Test
     void createRenovation_InvalidAddress_FieldCheck() throws Exception {
-        List<User> users = userRepository.findByEmail("john@test.com");
+        List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 

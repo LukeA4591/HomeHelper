@@ -43,11 +43,11 @@
                         Make my renovation public
                     </label>
                 </div>
-                <h1 th:text="${renovation.name}">Renovation Name</h1>
+                <h1 th:text="${renovation.name}"></h1>
                 <p class="renovation-description" th:text="${renovation.description}"></p>
                 <!-- Room display-->
                 <div>
-                    <h6>Rooms:</h6>
+                    <h6 th:if="${renovation.rooms.size > 0}">Rooms:</h6>
                 </div>
                 <div class="renovation-rooms">
                     <span class="room-badge" th:each="room : ${renovation.rooms}"><span
@@ -89,6 +89,9 @@
                     </div>
                 </form>
                 <!-- End tag input -->
+                <div class="d-flex flex-column justify-content-start align-items-start gap-2">
+                    <i class="my-auto renovation-date" th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></i>
+                </div>
             </div>
         </div>
     </div>

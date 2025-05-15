@@ -241,14 +241,29 @@ body {
     word-break: break-word;
 }
 
+.renovation-date {
+    color: #6b7280;
+    word-break: break-word;
+    font-size: 14px;
+}
+
 .renovation-rooms, .task-rooms {
-    gap: 8px;
-    margin-top: 8px;
+
 }
 
 .room-badge {
     border-radius: 9999px;
     background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+    display: inline-block;
+}
+
+.tag-badge {
+    font-size: 0.85rem;
+    border-radius: 0.375rem;
+    background-color: oklch(80.9% 0.105 251.813);
+    color: var(--color-primary);
     padding: 4px 8px;
     margin: 6px;
     display: inline-block;
@@ -279,6 +294,7 @@ body {
 .renovation-actions, .task-actions {
     display: flex;
     align-items: center;
+    gap:8px;
 }
 
 .breadcrumbs, .breadcrumbs a {
@@ -318,7 +334,6 @@ h1, h2, h3, h4, h5 {
 
 #roomDropdown {
     background-color: var(--color-primary);
-    font-family: 'Inter', sans-serif;
     border-width: 0;
     width: 100%;
 }
@@ -329,13 +344,8 @@ h1, h2, h3, h4, h5 {
 }
 
 .form-check-label {
-    font-family: 'Inter', sans-serif;
     font-size: 15px;
     margin-right: 10px;
-}
-
-.form-label {
-    font-family: 'Inter', sans-serif;
 }
 
 .add-image-button {

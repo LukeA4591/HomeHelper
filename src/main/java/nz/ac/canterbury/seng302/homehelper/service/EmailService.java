@@ -59,13 +59,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
-        // this link will need to be changed when we deploy
-
-        String resetLink = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("reset-password")
-                .queryParam("reset-password", token.getId().toString())
-                .build()
-                .toUriString();
+        String resetLink = baseUrl.getBaseUrl() + "/reset-password?token=" + token.getId();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),

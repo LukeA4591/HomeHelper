@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 // ChatGPT wrote this to solve our issue where some renovations had no timestamps
+// This strategy can be implemented for any other changes we need to make to entities
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;

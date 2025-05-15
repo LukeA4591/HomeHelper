@@ -48,7 +48,6 @@ public class LocationIntegrationTests {
         renovationRepository.save(renovation);
     }
 
-    @Transactional
     @Test
     void createRenovation_ValidAddress_Successful() throws Exception {
         List<User> users = userRepository.findByEmail("john@test.com");
@@ -59,6 +58,7 @@ public class LocationIntegrationTests {
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("renovationName", "Test Renovation")
                         .param("renovationDescription", "Test Description")
+                        .param("roomName[]", "Test Room")
                         .requestAttr("location", location)
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
@@ -69,7 +69,7 @@ public class LocationIntegrationTests {
         assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
-    @Transactional
+
     @Test
     void createRenovation_InvalidAddress_StreetContainsInvalidCharacters() throws Exception {
 

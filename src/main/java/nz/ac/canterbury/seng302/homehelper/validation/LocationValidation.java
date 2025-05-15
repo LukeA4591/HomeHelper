@@ -135,19 +135,23 @@ public class LocationValidation {
     }
 
     /**
-     * Checks no required fields are missing.
+     * Checks no required fields are missing. Check this if the user included at least one nonempty field.
      * @param location      Location object to check
      * @return              Boolean result of check
      */
-    public static Boolean validateRequiredFields(Location location) {
-        if (location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
-                && location.getCity().isEmpty() && location.getPostcode().isEmpty()
-                && location.getCountry().isEmpty()) {
-            // All fields are empty; this is fine as overall address is optional
-            return true;
-        }
-        // Some field is not empty, therefore check to make sure all required are filled
+    public static Boolean allRequiredFields(Location location) {
         return !location.getStreetAddress().isEmpty() && !location.getCity().isEmpty()
                 && !location.getPostcode().isEmpty() && !location.getCountry().isEmpty();
+    }
+
+    /**
+     * Checks if all fields in the Location are empty; if True, then user did not supply a Location.
+     * @param location      Location object to check
+     * @return              Boolean result of check
+     */
+    public static Boolean allFieldsEmpty(Location location) {
+        return location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
+                && location.getCity().isEmpty() && location.getPostcode().isEmpty()
+                && location.getCountry().isEmpty();
     }
 }

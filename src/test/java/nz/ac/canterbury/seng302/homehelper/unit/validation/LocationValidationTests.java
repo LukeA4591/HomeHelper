@@ -415,7 +415,6 @@ public class LocationValidationTests {
      */
     static Stream<Location> validFields() {
         return Stream.of(
-                new Location("", "", "", "", ""),
                 new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", ""),
                 new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", "Coolsville")
         );
@@ -439,12 +438,12 @@ public class LocationValidationTests {
     @ParameterizedTest
     @MethodSource("validFields")
     public void validateFields_ValidEntries_ReturnsTrue(Location location) {
-        Assertions.assertTrue(LocationValidation.validateRequiredFields(location));
+        Assertions.assertTrue(LocationValidation.allRequiredFields(location));
     }
 
     @ParameterizedTest
     @MethodSource("invalidFields")
     public void validateFields_InvalidEntries_ReturnsFalse(Location location) {
-        Assertions.assertFalse(LocationValidation.validateRequiredFields(location));
+        Assertions.assertFalse(LocationValidation.allRequiredFields(location));
     }
 }

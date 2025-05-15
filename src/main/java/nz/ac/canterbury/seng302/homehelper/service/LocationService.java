@@ -31,8 +31,13 @@ public class LocationService {
         RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage);
         boolean valid = true;
 
+        // Check if user actually submitted anything
+        if (allFieldsEmpty(location)) {
+            return;
+        }
+
         // Check all required fields were provided
-        if (!validateRequiredFields(location)) {
+        if (!allRequiredFields(location)) {
             locationException.setFieldError("When providing an address, all fields except Suburb are required.");
             valid = false;
         }

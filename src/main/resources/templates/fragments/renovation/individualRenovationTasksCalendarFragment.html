@@ -38,7 +38,8 @@
                             <!-- first 3 items -->
                             <div   th:each="task, iterStat : ${cell.items()}" th:if="${iterStat.index < 3}">
                                 <button class="calendar-item"
-                                   th:attr="data-day=${cell.dayOfMonth()}, data-bs-target='#taskModal' + ${task.getId()}">
+                                   th:attr="data-day=${cell.dayOfMonth()}, data-bs-target='#taskModal' + ${task.getId()},
+                                    data-edit-task-url=@{/myRenovations/{renovationId}/editTask/{taskId}(renovationId=${renovation.id}, taskId=${task.getId()})}">
                                     <span th:text="${task.getName()}"></span>
                                 </button>
                                 <div  th:replace="~{fragments/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>

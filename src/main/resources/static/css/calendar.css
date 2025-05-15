@@ -34,6 +34,10 @@
     overflow: hidden;
 }
 
+.calendar-cell:hover {
+    background-color: #f1f1f1;
+    box-shadow: 0 0 4px gainsboro;
+}
 .calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
@@ -62,6 +66,7 @@
     width: 100%;
     box-sizing: border-box;
     text-decoration: none;
+    background-color: #fff;
 }
 
 .calendar-item:hover {
@@ -74,11 +79,6 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     text-decoration: none;
-}
-
-.calendar-dates div:hover {
-    background-color: #f1f1f1;
-    box-shadow: 0 0 4px gainsboro;
 }
 
 .calendar-item-list {
@@ -106,8 +106,50 @@
 .calendar-cell-today {
     border: 2px solid var(--color-primary);
     border-radius: 0.375rem;
+}
+
+#current-date-number {
     color: var(--color-primary);
     font-weight: bold;
 }
 
+#taskDate {
+    font-weight: 600;
+    padding-left: 2px;
+}
 
+#roomListHeader {
+    padding: 3px;
+    font-weight: bold;
+}
+
+#taskHeader {
+    margin-top: 8px;
+    color: #f1f1f1;
+}
+
+.modal-header {
+    align-items: center; /* vertical alignment */
+    height : 8vh;
+}
+
+.calendar-room-badge {
+    border-radius: 9999px;
+    background-color: var(--color-card-border);
+    padding: 4px 8px;
+    margin: 6px;
+    display: inline-block;
+}
+
+.modal-content {
+    color: black;
+}
+
+#taskDescription {
+    display: block;
+    padding: 5px;  /* top/bottom, left/right */
+    font-size: 18px;
+    line-height: 1.5;
+    white-space: pre-wrap;  /* preserves intentional line breaks */
+    word-wrap: break-word;
+}

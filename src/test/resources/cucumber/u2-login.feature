@@ -4,7 +4,7 @@ Feature: U2 - As Sarah, I want to log into the system so that I can have a perso
     # make this specific to login step definitions so we don't have to worry about shared contexts
     # (sharing states between step definition classes)
     Given I want to login and I am on the system's main URL
-    Then I see a button labelled Sign In on the on the login form
+    Then I see a button labelled Sign In to view the login form
 
 
   Scenario: AC2 - Valid login input

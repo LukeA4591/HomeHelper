@@ -24,7 +24,8 @@ public class LocationService {
      * Throws RenovationDetailsException if any checks fail.
      *
      * @param location                      User-submitted location data
-     *                                      TODO: Other params
+     * @param nameErrorMessage              Renovation name error
+     * @param descriptionErrorMessage       Renovation description error
      * @throws RenovationDetailsException   Error validating user data; contains relevant error messages
      */
     public void validateRenovationLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
@@ -88,7 +89,10 @@ public class LocationService {
      * Throws UserDetailsInvalidException if any checks fail.
      *
      * @param location                      User-submitted location data
-     *                                      TODO: Other params
+     * @param firstNameError                User first name error message
+     * @param lastNameError                 User last name error message
+     * @param emailError                    Use email error message
+     * @param passwordError                 User password error message
      * @throws UserDetailsInvalidException  Error validating user data; contains relevant error messages
      */
     public void validateUserLocation(Location location, String firstNameError, String lastNameError, String emailError, String passwordError) throws UserDetailsInvalidException {

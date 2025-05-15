@@ -92,17 +92,25 @@ public class RegisterController {
     }
 
     /**
-     * Add error messages to model if there are problems with the create/edit Renovation forms.
+     * Add error messages to model if there are problems with the registration forms.
      * @param location              Location object
      * @param model                 Model object
-     * @param e                     RenovationDetailsException containing error messages
+     * @param e                     UserDetailsInvalidException containing error messages
      */
     private void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
         model.addAttribute("location", location);
-        model.addAttribute("firstNameError", e.getFirstNameError());
-        model.addAttribute("lastNameError", e.getLastNameError());
-        model.addAttribute("emailError", e.getEmailError());
-        model.addAttribute("passwordError", e.getPasswordError());
+        if (!e.getFirstNameError().isEmpty()) {
+            model.addAttribute("firstName", e.getFirstNameError());
+        }
+        if (!e.getLastNameError().isEmpty()) {
+            model.addAttribute("lastName", e.getLastNameError());
+        }
+        if (!e.getEmailError().isEmpty()) {
+            model.addAttribute("email", e.getEmailError());
+        }
+        if (!e.getPasswordError().isEmpty()) {
+            model.addAttribute("password", e.getPasswordError());
+        }
         if (!e.getStreetError().isEmpty()) {
             model.addAttribute("streetError", e.getStreetError());
         }

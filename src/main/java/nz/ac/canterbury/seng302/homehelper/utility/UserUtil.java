@@ -6,11 +6,15 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Utility class for user-related operations.
  */
 public class UserUtil {
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMMM, yyyy");
 
     /**
      * Retrieves the {@link User} object associated with the current HTTP request.
@@ -30,15 +34,11 @@ public class UserUtil {
     }
 
     /**
-     * Reformats date to a more readable form
-     *
-     * @param date Date string in form YYYY-MM-DD
-     * @return Date string in form DD/MM/YYYY
+     *  Formats a date in format 02 May, 2024
+     * @param  date LocateDateTime to be formatted
+     * @return String with the formatted date
      */
-    public static String formatDate(String date) {
-        String[] dateArray = date.split("-");
-        return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
+    public static String formatDate(LocalDateTime date) {
+        return formatter.format(date);
     }
-
-
 }

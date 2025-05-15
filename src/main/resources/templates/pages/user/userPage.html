@@ -46,7 +46,8 @@
                 <b class="renovation-title">Email:</b> <span style="float: right;"
                                                              th:text="${user.email}">Not Found</span>
                 <br/>
-                <b class="renovation-title">Creation Date:</b> <span style="float: right;" th:text="${formattedDate}">Not Found</span>
+                <b class="renovation-title">Creation Date:</b>
+                <span style="float: right;" th:text="${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(user.createdTimestamp)}">Not Found</span>
             </p>
             <span th:text="${error}"></span>
         </div>

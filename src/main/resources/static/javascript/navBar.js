@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
         debounceTimer = setTimeout(onType, 250);
     });
 
+    let selectedTagList = [];
+
+
     // Keyboard navigation for autocomplete suggestions set autocomplete item active when no item currently active
     input.addEventListener('keydown', e => {
         const list = document.getElementById(input.id + 'autocomplete-list');
@@ -35,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setActive(items);
         } else if (e.key === 'Enter' && currentFocus > -1) {
             e.preventDefault();
+            selectedTagList.push(items[currentFocus].value)
             items[currentFocus].click();
         }
     });
@@ -94,7 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Mouse click selection
             item.addEventListener('click', () => {
-                input.value = tag;
+                const tagValue = item.querySelector('input').value;
+                selectedTagList.push(tagValue)
+                console.log(selectedTagList)
+                input.value = tagValue;
                 closeAllLists();
             });
 
@@ -132,6 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (e.key === 'Enter') {
                     e.preventDefault();
                     input.value = item.textContent;
+                    selectedTagList.push(item.textContent)
+                    console.log(selectedTagList)
                     closeAllLists();
                     input.focus();
                 }

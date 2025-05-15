@@ -25,7 +25,7 @@
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
             <th:block th:each="renovation : ${renovations}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
-                                                                                                                        isOwnedByMe = ${true})}"/>
+                                                                                                                        myRenovationsPage = ${true})}"/>
         </div>
 
         <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>

@@ -25,7 +25,6 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     Given A user with the email "<email>" is logged in
     And They own a renovation titled "<renovation>"
     And They are viewing the renovation page for "<renovation>"
-    And They have typed "<search_input>" into the tag search bar
     And The following tags exist in the system:
       | existing_tags |
       | kitchen       |
@@ -72,7 +71,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
       And They are viewing the renovation page for "<renovation>"
       And They have typed "<search_input>" into the tag search bar
       And The message "No matching tags" is visible
-      When The user creates the new tag
+      When The user creates the new tag "<created_tag>"
       Then The tag "<created_tag>" is added to the renovation record "<renovation>"
       And The tag input field is cleared
       And The tag "<created_tag>" is added to the autocomplete list for future usage

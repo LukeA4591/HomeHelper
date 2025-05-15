@@ -70,7 +70,10 @@ const loadCalendar = (year, month) => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
         preventNewTaskDirect();
+        modalOpeners()
+
     });
+
 }
 
 /**
@@ -84,3 +87,26 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+const modalOpeners = () => {
+    const buttons = document.querySelectorAll(".calendar-item");
+    console.log(buttons);
+        console.log(2932840832943204)
+        buttons.forEach(function (button) {
+            console.log(123)
+            button.addEventListener('click', function () {
+                const targetId = button.getAttribute('data-bs-target'); // e.g., "#myModal"
+                console.log(`${targetId}`);
+                const modalElement = document.querySelector(targetId);  // get element by selector
+                const taskModal = new bootstrap.Modal(modalElement);
+                setTimeout(function () {
+                    taskModal.show();
+                }, 300);
+
+            })
+            button.addEventListener('dblclick', function () {
+                console.log("hi")
+            });
+        })
+
+
+}

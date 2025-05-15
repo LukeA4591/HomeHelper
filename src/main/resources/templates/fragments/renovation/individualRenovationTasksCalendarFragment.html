@@ -71,15 +71,5 @@
             </div>
         </div>
     </div>
-    <script th:inline="javascript">
-        const buttons = document.querySelectorAll('.calendar-item-list button');
-        buttons.forEach(function (button) {
-            button.addEventListener('click', function () {
-                const targetId = button.getAttribute('data-bs-target'); // e.g., "#myModal"
-                const modalElement = document.querySelector(targetId);  // get element by selector
-                const taskModal = new bootstrap.Modal(modalElement);
-                taskModal.show();
-            })
-        })
-    </script>
+
 </th:block>

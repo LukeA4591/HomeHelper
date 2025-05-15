@@ -16,7 +16,7 @@ function autocomplete(searchInput) {
         if (!inputString) {return false;}
         currentFocus = -1;
 
-        const response = await fetch(`${baseUrl}tagAutoComplete?term=${encodeURIComponent(inputString)}`);
+        const response = await fetch(`${baseUrl}tagAutoCompleteRenovation?term=${encodeURIComponent(inputString)}`);
         const suggestions = await response.json();
 
         // create a DIV element that will contain the items (values)

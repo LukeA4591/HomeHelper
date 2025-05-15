@@ -2,8 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -57,8 +55,8 @@ public class TagAutoCompleteController {
      * @param searchTerm the search input from the user
      * @return a list of the tag names which is used by the frontend
      */
-    @GetMapping("/tagAutoComplete")
-    public List<String> tagAutoComplete(@RequestParam("term") String searchTerm) {
+    @GetMapping("/tagAutoCompleteRenovation")
+    public List<String> tagAutoCompleteRenovation(@RequestParam("term") String searchTerm) {
         if (searchTerm == null || searchTerm.trim().isEmpty()) {
             return List.of();
         }

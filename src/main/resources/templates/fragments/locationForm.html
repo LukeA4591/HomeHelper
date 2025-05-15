@@ -1,6 +1,6 @@
 <label class="form-label" for="location">Location</label>
 <div id="location" th:object="${location}">
-    <div style="font-size: 0.9em; color: grey;">If you choose to provide your location, all fields except Suburb are required.</div>
+    <div style="font-size: 0.9em; color: grey;">If you choose to provide a location, all fields except Suburb are required.</div>
     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${fieldError})}"/>
     <div class="row pt-2">
         <div class="col">

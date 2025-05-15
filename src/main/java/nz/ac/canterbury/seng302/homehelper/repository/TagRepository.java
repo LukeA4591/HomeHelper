@@ -31,6 +31,13 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
     List<Tag> findByTag(String tag);
 
     /**
+     * Find all distinct tag‐texts that contain the given substring (case‐insensitive).
+     * @param searchTerm serach string
+     */
+    @Query("SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+    List<String> findDistinctTagNamesContaining( String searchTerm);
+
+    /**
      * Find renovations that match a list of tags and only return them if they are public, and match all the tags
      * @param tags the tags to match
      * @param tagCount the amount of tags being handed in

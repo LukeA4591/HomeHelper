@@ -233,3 +233,13 @@ input[type=submit] {
     background-color: var(--color-primary-light) !important;
     color: #ffffff;
 }
+
+.tag-input-container {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid #ccc;
+    padding: 5px;
+    min-height:40px;
+    align-items: center;
+    cursor: text;
+}

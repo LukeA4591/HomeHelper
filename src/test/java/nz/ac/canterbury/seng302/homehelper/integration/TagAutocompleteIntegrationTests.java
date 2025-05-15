@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @SpringBootTest
 @AutoConfigureMockMvc
-public class TagAutocompleteIntegrationTests {
+class TagAutocompleteIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
@@ -80,7 +80,7 @@ public class TagAutocompleteIntegrationTests {
     }
 
     @Test
-    public void userHasMultipleRenovationsWithTags_userSearchesForExactTag_returnCorrespondingTag() throws Exception {
+    void userHasMultipleRenovationsWithTags_userSearchesForExactTag_returnCorrespondingTag() throws Exception {
         mockMvc.perform(get("/tagAutoComplete").param("term", "Table")
                 .with(csrf())
                 .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
@@ -90,7 +90,7 @@ public class TagAutocompleteIntegrationTests {
     }
 
     @Test
-    public void userHasMultipleRenovationsWithTags_userSearchesForPartialTag_returnTagsThatMatch() throws Exception {
+    void userHasMultipleRenovationsWithTags_userSearchesForPartialTag_returnTagsThatMatch() throws Exception {
         mockMvc.perform(get("/tagAutoComplete").param("term", "Ne")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
@@ -100,7 +100,7 @@ public class TagAutocompleteIntegrationTests {
     }
 
     @Test
-    public void userHasMultipleRenovationsWithTags_userLooksForTagThatDoesntExist_returnEmptyList() throws Exception {
+    void userHasMultipleRenovationsWithTags_userLooksForTagThatDoesntExist_returnEmptyList() throws Exception {
         mockMvc.perform(get("/tagAutoComplete").param("term", "Basement")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.component.BaseUrl;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
@@ -14,6 +15,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -29,6 +31,8 @@ public class EmailService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final JavaMailSender mailSender;
     private final SpringTemplateEngine templateEngine;
+    private final BaseUrl baseUrl;
+
     // Gets From email from application.properties
     @Value("${spring.mail.username}")
     private String fromEmail;
@@ -38,11 +42,13 @@ public class EmailService {
      *
      * @param mailSender     the Spring Mail object that handles email sending
      * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
+     * @param baseUrl        component to get the base URL the app is running on
      */
     @Autowired
-    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine) {
+    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine, BaseUrl baseUrl) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
+        this.baseUrl = baseUrl;
     }
 
     /**
@@ -54,7 +60,12 @@ public class EmailService {
     @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
         // this link will need to be changed when we deploy
-        String resetLink = "http://localhost:8080/reset-password?token=" + token.getId().toString();
+
+        String resetLink = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("reset-password")
+                .queryParam("reset-password", token.getId().toString())
+                .build()
+                .toUriString();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),
@@ -71,7 +82,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
-        String verifyLink = "http://localhost:8080/verification";
+        String verifyLink = baseUrl.getBaseUrl() + "/verification";
         Map<String, Object> model = Map.of(
                 "verificationCode", token.getToken(),
                 "verifyLink", verifyLink);

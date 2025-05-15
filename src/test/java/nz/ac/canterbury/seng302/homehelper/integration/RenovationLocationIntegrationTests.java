@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,9 +43,12 @@ public class RenovationLocationIntegrationTests {
         renovationRepository.deleteAll();
         User user = new User("John", "Test", "john@dude.com", "Abc123!!", "Abc123!!");
         userRepository.save(user);
-        renovation = new Renovation("John's Renovation", "John's Renovation Description");
-        renovation.setUser(user);
-        renovationRepository.save(renovation);
+    }
+
+    @AfterEach
+    void cleanupDatabase() {
+        renovationRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     @Test

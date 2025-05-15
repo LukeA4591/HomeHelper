@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
@@ -83,13 +84,42 @@ public class RegisterController {
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
-            model.addAttribute("firstNameError", e.getFirstNameError());
-            model.addAttribute("lastNameError", e.getLastNameError());
-            model.addAttribute("emailError", e.getEmailError());
-            model.addAttribute("passwordError", e.getPasswordError());
+            populateErrors(location, model, e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Add error messages to model if there are problems with the create/edit Renovation forms.
+     * @param location              Location object
+     * @param model                 Model object
+     * @param e                     RenovationDetailsException containing error messages
+     */
+    private void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
+        model.addAttribute("location", location);
+        model.addAttribute("firstNameError", e.getFirstNameError());
+        model.addAttribute("lastNameError", e.getLastNameError());
+        model.addAttribute("emailError", e.getEmailError());
+        model.addAttribute("passwordError", e.getPasswordError());
+        if (!e.getStreetError().isEmpty()) {
+            model.addAttribute("streetError", e.getStreetError());
+        }
+        if (!e.getSuburbError().isEmpty()) {
+            model.addAttribute("suburbError", e.getSuburbError());
+        }
+        if (!e.getCityError().isEmpty()) {
+            model.addAttribute("cityError", e.getCityError());
+        }
+        if (!e.getPostcodeError().isEmpty()) {
+            model.addAttribute("postcodeError", e.getPostcodeError());
+        }
+        if (!e.getCountryError().isEmpty()) {
+            model.addAttribute("countryError", e.getCountryError());
+        }
+        if (!e.getFieldError().isEmpty()) {
+            model.addAttribute("fieldError", e.getFieldError());
         }
     }
 

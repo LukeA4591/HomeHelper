@@ -1,36 +1,36 @@
 <label class="form-label" for="location">Location</label>
 <div id="location" th:object="${location}">
-    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationFieldError})}"/>
+    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${fieldError})}"/>
     <div class="row pt-2">
         <div class="col">
             <input type="text"  class="form-control"  id="streetAddress" name="streetAddress" th:field="*{streetAddress}"
-                   th:classappend="${renovationStreetError} != null ? ' error' : ''" placeholder="Address" oninput="fetchSuggestions()">
+                   th:classappend="${streetError} != null ? ' error' : ''" placeholder="Address" oninput="fetchSuggestions()">
             <div id="results"></div>
-            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationStreetError})}"/>
+            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${streetError})}"/>
         </div>
     </div>
      <div class="row pt-4">
          <div class="col-md-6">
             <input type="text"   class="form-control"  id="suburb" name="suburb" th:field="*{suburb}"
-                   th:classappend="${renovationSuburbError} != null ? ' error' : ''" placeholder="Suburb">
-             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationSuburbError})}"/>
+                   th:classappend="${suburbError} != null ? ' error' : ''" placeholder="Suburb">
+             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${suburbError})}"/>
         </div>
         <div class="col-md-6">
              <input type="text"   class="form-control"  id="city" name="city" th:field="*{city}"
-                    th:classappend="${renovationCityError} != null ? ' error' : ''" placeholder="City">
-            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationCityError})}"/>
+                    th:classappend="${cityError} != null ? ' error' : ''" placeholder="City">
+            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${cityError})}"/>
          </div>
      </div>
      <div class="row pt-4 pb-2">
          <div class="col-md-6">
              <input type="text"   class="form-control"  id="postcode" name="postcode"  th:field="*{postcode}"
-                    th:classappend="${renovationPostcodeError} != null ? ' error' : ''" placeholder="Postal Code">
-             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationPostcodeError})}"/>
+                    th:classappend="${postcodeError} != null ? ' error' : ''" placeholder="Postal Code">
+             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${postcodeError})}"/>
          </div>
          <div class="col-md-6">
             <input type="text"   class="form-control"  id="country" th:field="*{country}" name="country"
-                   th:classappend="${renovationCountryError} != null ? ' error' : ''" placeholder="Country">
-             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationCountryError})}"/>
+                   th:classappend="${countryError} != null ? ' error' : ''" placeholder="Country">
+             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${countryError})}"/>
         </div>
     </div>
 </div>

@@ -667,22 +667,22 @@ public class RenovationController {
             model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
         }
         if (!e.getStreetError().isEmpty()) {
-            model.addAttribute("renovationStreetError", e.getStreetError());
+            model.addAttribute("streetError", e.getStreetError());
         }
         if (!e.getSuburbError().isEmpty()) {
-            model.addAttribute("renovationSuburbError", e.getSuburbError());
+            model.addAttribute("suburbError", e.getSuburbError());
         }
         if (!e.getCityError().isEmpty()) {
-            model.addAttribute("renovationCityError", e.getCityError());
+            model.addAttribute("cityError", e.getCityError());
         }
         if (!e.getPostcodeError().isEmpty()) {
-            model.addAttribute("renovationPostcodeError", e.getPostcodeError());
+            model.addAttribute("postcodeError", e.getPostcodeError());
         }
         if (!e.getCountryError().isEmpty()) {
-            model.addAttribute("renovationCountryError", e.getCountryError());
+            model.addAttribute("countryError", e.getCountryError());
         }
         if (!e.getFieldError().isEmpty()) {
-            model.addAttribute("renovationFieldError", e.getFieldError());
+            model.addAttribute("fieldError", e.getFieldError());
         }
     }
 

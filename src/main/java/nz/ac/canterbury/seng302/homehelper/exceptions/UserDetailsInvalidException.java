@@ -10,8 +10,25 @@ public class UserDetailsInvalidException extends IllegalArgumentException {
     private String emailError;
     private String passwordError;
 
+    private String streetError;
+    private String suburbError;
+    private String cityError;
+    private String postcodeError;
+    private String countryError;
+    private String fieldError;
+
+
     public UserDetailsInvalidException() {
-        super();
+        this.firstNameError = "";
+        this.lastNameError = "";
+        this.emailError = "";
+        this.passwordError = "";
+        this.streetError = "";
+        this.suburbError = "";
+        this.cityError = "";
+        this.postcodeError = "";
+        this.countryError = "";
+        this.fieldError = "";
     }
 
     public String getFirstNameError() {
@@ -45,4 +62,24 @@ public class UserDetailsInvalidException extends IllegalArgumentException {
     public void setPasswordError(String passwordError) {
         this.passwordError = passwordError;
     }
+
+    // Getters and Setters:
+
+    public String getStreetError() { return streetError; }
+    public void setStreetError(String streetError) { this.streetError = streetError; }
+
+    public String getSuburbError() { return suburbError; }
+    public void setSuburbError(String suburbError) { this.suburbError = suburbError; }
+
+    public String getCityError() { return cityError; }
+    public void setCityError(String cityError) { this.cityError = cityError; }
+
+    public String getPostcodeError() { return postcodeError; }
+    public void setPostcodeError(String postcodeError) { this.postcodeError = postcodeError; }
+
+    public String getCountryError() { return countryError; }
+    public void setCountryError(String countryError) { this.countryError = countryError; }
+
+    public String getFieldError() { return fieldError; }
+    public void setFieldError(String fieldError) { this.fieldError = fieldError; }
 }

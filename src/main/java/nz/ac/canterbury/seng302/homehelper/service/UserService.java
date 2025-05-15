@@ -34,6 +34,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(UserService.class);
 
     /**
@@ -44,10 +45,11 @@ public class UserService {
      * @param emailService    the email service for handling sending emails
      */
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService, LocationService locationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.locationService = locationService;
     }
 
     /**
@@ -91,9 +93,14 @@ public class UserService {
             exception.setPasswordError(passwordMatchCheck);
             valid = false;
         }
+
+        locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
+                exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+
         if (!valid) {
             throw exception;
         }
+
         String password = user.getPassword();
         String hashedPassword = passwordEncoder.encode(password);
         user.setPassword(hashedPassword);

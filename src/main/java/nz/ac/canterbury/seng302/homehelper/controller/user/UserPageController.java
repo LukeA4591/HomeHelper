@@ -81,13 +81,10 @@ public class UserPageController {
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
-            model.addAttribute("firstNameError", e.getFirstNameError());
-            model.addAttribute("lastNameError", e.getLastNameError());
-            model.addAttribute("emailError", e.getEmailError());
-            model.addAttribute("editedUser", user);
-            model.addAttribute("location", location);
+            userService.populateErrors(location, model, e);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";
     }
+
 }

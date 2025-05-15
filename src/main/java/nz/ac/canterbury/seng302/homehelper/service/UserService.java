@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
@@ -12,6 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -178,6 +181,10 @@ public class UserService {
             exception.setEmailError(emailExistenceCheck);
             valid = false;
         }
+
+        locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
+                exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+
         if (!valid) {
             throw exception;
         }
@@ -316,6 +323,45 @@ public class UserService {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Add error messages to model if there are problems with the registration/edit user forms.
+     * @param location              Location object
+     * @param model                 Model object
+     * @param e                     UserDetailsInvalidException containing error messages
+     */
+    public void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
+        if (!e.getFirstNameError().isEmpty()) {
+            model.addAttribute("firstNameError", e.getFirstNameError());
+        }
+        if (!e.getLastNameError().isEmpty()) {
+            model.addAttribute("lastNameError", e.getLastNameError());
+        }
+        if (!e.getEmailError().isEmpty()) {
+            model.addAttribute("emailError", e.getEmailError());
+        }
+        if (!e.getPasswordError().isEmpty()) {
+            model.addAttribute("passwordError", e.getPasswordError());
+        }
+        if (!e.getStreetError().isEmpty()) {
+            model.addAttribute("streetError", e.getStreetError());
+        }
+        if (!e.getSuburbError().isEmpty()) {
+            model.addAttribute("suburbError", e.getSuburbError());
+        }
+        if (!e.getCityError().isEmpty()) {
+            model.addAttribute("cityError", e.getCityError());
+        }
+        if (!e.getPostcodeError().isEmpty()) {
+            model.addAttribute("postcodeError", e.getPostcodeError());
+        }
+        if (!e.getCountryError().isEmpty()) {
+            model.addAttribute("countryError", e.getCountryError());
+        }
+        if (!e.getFieldError().isEmpty()) {
+            model.addAttribute("fieldError", e.getFieldError());
+        }
     }
 
 }

@@ -84,50 +84,10 @@ public class RegisterController {
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
-            populateErrors(location, model, e);
+            userService.populateErrors(location, model, e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Add error messages to model if there are problems with the registration forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     UserDetailsInvalidException containing error messages
-     */
-    private void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
-        model.addAttribute("location", location);
-        if (!e.getFirstNameError().isEmpty()) {
-            model.addAttribute("firstName", e.getFirstNameError());
-        }
-        if (!e.getLastNameError().isEmpty()) {
-            model.addAttribute("lastName", e.getLastNameError());
-        }
-        if (!e.getEmailError().isEmpty()) {
-            model.addAttribute("email", e.getEmailError());
-        }
-        if (!e.getPasswordError().isEmpty()) {
-            model.addAttribute("password", e.getPasswordError());
-        }
-        if (!e.getStreetError().isEmpty()) {
-            model.addAttribute("streetError", e.getStreetError());
-        }
-        if (!e.getSuburbError().isEmpty()) {
-            model.addAttribute("suburbError", e.getSuburbError());
-        }
-        if (!e.getCityError().isEmpty()) {
-            model.addAttribute("cityError", e.getCityError());
-        }
-        if (!e.getPostcodeError().isEmpty()) {
-            model.addAttribute("postcodeError", e.getPostcodeError());
-        }
-        if (!e.getCountryError().isEmpty()) {
-            model.addAttribute("countryError", e.getCountryError());
-        }
-        if (!e.getFieldError().isEmpty()) {
-            model.addAttribute("fieldError", e.getFieldError());
         }
     }
 

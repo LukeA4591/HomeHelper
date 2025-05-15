@@ -31,11 +31,18 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
     List<Tag> findByTag(String tag);
 
     /**
-     * Find all distinct tag‐texts that contain the given substring (case‐insensitive).
-     * @param searchTerm serach string
+     * Retrieve all distinct tag names that contain the given search term,
+     * but only from renovations which are either public or owned by the specified user.
+     * COALESCE - makes result false if null is returned by db as isPublic can be null in entity class
+     *
+     * @param searchTerm the substring to match within tag names (case-insensitive)
+     * @param userId     the ID of the user; tags from this user's private renovations will also be included
+     * @return a list of unique tag strings satisfying the search and visibility criteria
      */
-    @Query("SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
-    List<String> findDistinctTagNamesContaining( String searchTerm);
+    @Query("""
+      SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+      AND (COALESCE(t.renovation.isPublic, FALSE) = TRUE OR t.renovation.user.id = :userId)""")
+    List<String> searchForOwnedAndPublicTags(String searchTerm, Long userId);
 
     /**
      * Find renovations that match a list of tags and only return them if they are public, and match all the tags

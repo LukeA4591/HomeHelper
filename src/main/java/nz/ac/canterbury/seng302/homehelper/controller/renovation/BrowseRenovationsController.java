@@ -17,24 +17,18 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Controller responsible for handling browsing of renovation requests.
@@ -87,16 +81,20 @@ public class BrowseRenovationsController {
                                       @RequestParam(name = "month", required = false) Integer monthId,
                                       @RequestParam(name = "year", required = false) Integer yearId,
                                       HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
-        Renovation renovation = renovationService.getPublicRenovation(id)
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         // redirect the user to the renovation page if it is theirs
-        try {
-            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (renovation.getUser().equals(user)) {
-                return "redirect:/myRenovations/" + id;
+        if (!renovation.getIsPublic()) {
+            try {
+                User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+                if (renovation.getUser().equals(user)) {
+                    return "redirect:/myRenovations/" + id;
+                }
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            } catch (UnauthenticatedException ignored) {
             }
-        } catch (UnauthenticatedException ignored) {}
+        }
 
         try {
             Pagination<Task> paginate = paginationService.paginate(page,

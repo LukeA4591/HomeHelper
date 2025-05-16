@@ -38,7 +38,6 @@ public class SearchByTagsFeature {
 
     private List<String> tags = new ArrayList<>();
 
-    private MvcResult result;
     private String searchString = "";
 
     @Autowired
@@ -62,8 +61,8 @@ public class SearchByTagsFeature {
     @When("an anonymous user presses the search icon")
     public void an_anonymous_user_presses_the_search_icon() throws Exception {
         String query = String.join(",", tags);
-        result = mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query))
-                .andReturn();
+        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query))
+                .andReturn());
     }
 
     @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
@@ -72,7 +71,7 @@ public class SearchByTagsFeature {
         Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());
         assertTrue(tagsForRenovations.stream().anyMatch( tag -> tag.getTag().equals(tagName)));
-        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
     }

@@ -17,9 +17,9 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
 
     Examples:
       | first_name | last_name | user_email           | password  | title1              | description1           | timestamp1          | title2               | description2          | timestamp2          | tag_name1     |
-      | Alice      | Johnson   | alice@example.com    | Test@1234 | Kitchen Remodel     | Updated kitchen layout | 2025-05-10T10:00:00 | Bathroom Upgrade     | New tiles installed   | 2025-05-12T14:30:00 | Modern        |
-      | Bob        | Smith     | bobsmith@example.com | Pass123!  | Basement Finishing  | Added home theater     | 2025-04-01T09:15:00 | Garage Overhaul      | Organized space       | 2025-04-02T11:45:00 | DIY           |
-      | Clara      | Lee       | clara.lee@test.com   | SecurePwd | Garden Landscaping  | Eco-friendly design    | 2025-03-20T08:00:00 | Patio Extension      | Installed pergola     | 2025-03-22T18:00:00 | OutdoorLiving |
+      | Alice      | Johnson   | alice@example.com    | Test@1234 | Kitchen Remodel     | Updated kitchen layout | 2025-05-10 10:00    | Bathroom Upgrade     | New tiles installed   | 2025-05-12 14:30    | Modern        |
+      | Bob        | Smith     | bobsmith@example.com | Pass123!  | Basement Finishing  | Added home theater     | 2025-04-01 09:15    | Garage Overhaul      | Organized space       | 2025-04-02 11:45    | DIY           |
+      | Clara      | Lee       | clara.lee@test.com   | SecurePwd | Garden Landscaping  | Eco-friendly design    | 2025-03-20 08:00    | Patio Extension      | Installed pergola     | 2025-03-22 18:00    | OutdoorLiving |
 
 
 

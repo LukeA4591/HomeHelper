@@ -12,12 +12,16 @@ import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @Component
-@ScenarioScope
 public class TestContext {
     private User user;
     private Renovation renovation;
+
+
+    private MvcResult result;
 
     @Autowired
     public UserRepository userRepository;
@@ -27,6 +31,8 @@ public class TestContext {
 
     @Autowired
     public TagRepository tagRepository;
+
+
 
     @PostConstruct
     public void init() {
@@ -67,6 +73,14 @@ public class TestContext {
      */
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
+    }
+
+    public MvcResult getResult() {
+        return result;
+    }
+
+    public void setResult(MvcResult result) {
+        this.result = result;
     }
 
 }

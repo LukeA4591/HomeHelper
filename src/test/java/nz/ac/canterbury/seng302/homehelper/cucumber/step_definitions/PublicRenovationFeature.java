@@ -41,7 +41,6 @@ public class PublicRenovationFeature {
 
     private User testUser;
     private Renovation testRenovation;
-    private MvcResult result;
 
     @Autowired
     public PublicRenovationFeature(TestContext testContext) {
@@ -72,12 +71,12 @@ public class PublicRenovationFeature {
 
     @When("The user sets the renovation visibility to {string}")
     public void the_user_sets_the_renovation_visibility_to(String isPublic) throws Exception {
-        result = mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
+        testContext.setResult(mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
                         .param("isPublic", isPublic)
                         .with(csrf())
                         .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andReturn();
+                .andReturn());
     }
 
     @Then("The renovation is set to public")
@@ -90,7 +89,7 @@ public class PublicRenovationFeature {
     @And("The user is redirected to the individual renovation page")
     public void the_user_is_redirected_to_the_individual_renovation_page() {
         String expectedUrl = "/myRenovations/" + testRenovation.getId();
-        assertEquals(expectedUrl, result.getResponse().getRedirectedUrl());
+        assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
     }
 
     @Then("The renovation is set to private")
@@ -131,27 +130,27 @@ public class PublicRenovationFeature {
 
     @When("an anonymous user goes to page {int} of the browse renovations page")
     public void an_anonymous_user_goes_to_page_of_the_browse_renovations_page(Integer pageNumber) throws Exception {
-        result = mockMvc.perform(get("/browse").param("page", String.valueOf(pageNumber)))
+        testContext.setResult(mockMvc.perform(get("/browse").param("page", String.valueOf(pageNumber)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
-                .andReturn();
+                .andReturn());
     }
 
     @When("a logged in user with {string} goes to page {int} of the browse renovations page")
     public void a_logged_in_user_with_goes_to_page_of_the_browse_renovations_page(String email, Integer pageNumber) throws Exception {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        result = mockMvc.perform(get("/browse")
+        testContext.setResult(mockMvc.perform(get("/browse")
                         .with(user(user.getId().toString()).password(user.getPassword())))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
-                .andReturn();
+                .andReturn());
     }
 
     @Then("they should see a public renovation created by {string}, titled {string}")
     public void they_should_see_a_public_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
-        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
     }
@@ -160,14 +159,14 @@ public class PublicRenovationFeature {
     public void they_should_not_see_a_private_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
-        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertFalse(pagination.getItems().contains(renovation));
     }
 
     @Then("the renovations should be displayed in descending order by timestamp")
     public void the_renovations_should_be_displayed_in_descending_order_by_timestamp() {
-        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         List<Renovation> sortedRenovations = pagination.getItems().stream()
                 .sorted(Comparator.comparing(Renovation::getCreatedTimestamp).reversed())

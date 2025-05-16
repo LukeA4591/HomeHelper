@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -75,9 +78,6 @@ public class Pagination<T> {
     public Pagination(Page<T> page, String baseUrl) {
         //
         this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
-    }
-
-    public static <T> void handlePagination(T any, T any1, T any2) {
     }
 
     /**

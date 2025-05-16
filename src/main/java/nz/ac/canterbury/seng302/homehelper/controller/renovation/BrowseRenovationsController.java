@@ -3,10 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -25,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -41,12 +45,14 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final CalendarService calendarService;
+    private final PaginationService paginationService;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, PaginationService paginationService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -92,14 +98,14 @@ public class BrowseRenovationsController {
             }
         } catch (UnauthenticatedException ignored) {}
 
-        String redirect = Pagination.handlePagination(page,
-                gotoPage,
-                "/myRenovations/" + id,
-                (pageable) -> renovationService.getTaskList(renovation.getId(), pageable),
-                model,
-                redirectAttributes, Map.of("search", ""));
-        if (redirect != null) {
-            return redirect;
+        try {
+            Pagination<Task> paginate = paginationService.paginate(page,
+                    gotoPage,
+                    "/browse/" + id,
+                    pageable -> renovationService.getTaskList(renovation.getId(), pageable));
+            model.addAttribute("pagination", paginate);
+        } catch (PaginationException e) {
+            return paginationService.handlePaginationException(request, redirectAttributes, e, gotoPage, page);
         }
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]

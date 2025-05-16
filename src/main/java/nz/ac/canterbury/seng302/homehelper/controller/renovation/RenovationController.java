@@ -320,10 +320,17 @@ public class RenovationController {
     @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id,
                               @RequestParam(name = "taskDueDate", required = false) String dueDate,
+                              @RequestHeader(value = "Referer", required = false) String referer,
                               Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+
+        if (referer != null && referer.contains("tab=calendar")) {
+            model.addAttribute("tab", "calendar");
+        } else {
+            model.addAttribute("tab", "task");
+        }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");

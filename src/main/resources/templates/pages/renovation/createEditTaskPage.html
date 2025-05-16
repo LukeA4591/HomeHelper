@@ -89,8 +89,20 @@
                 <input name="pageNumber" th:value="${pageNumber}" type="hidden">
 
                 <div class="d-flex justify-content-end align-items-center gap-2">
+                    <!-- If tab is 'calendar', include both tab and dateStr -->
                     <a class="button button-secondary"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${task.getDueDate()})}">Cancel</a>
+                       th:if="${tab == 'calendar'}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${#dates.format(task.getDueDate(), 'yyyy-MM-dd')})}">
+                        Cancel
+                    </a>
+
+                    <!-- Otherwise, only include page -->
+                    <a class="button button-secondary"
+                       th:if="${tab != 'calendar'}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">
+                        Cancel
+                    </a>
+
                     <button autofocus class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewTask ? 'Create' : 'Submit'}"
                             type="submit"></button>

@@ -66,8 +66,12 @@ const loadCalendar = (year, month, day) => {
     const ajax = new AjaxHelper(/^(.*\/myRenovations\/\d+)/, "/tasks-calendar");
     ajax.setParam("month", month);
     ajax.setParam("year", year);
-
-    ajax.setParam("day", day);
+    if(day == null) {
+        ajax.removeParam("day", day);
+    }
+    else {
+        ajax.setParam("day", day);
+    }
 
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();

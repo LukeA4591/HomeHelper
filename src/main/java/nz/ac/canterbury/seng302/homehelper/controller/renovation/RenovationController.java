@@ -209,7 +209,6 @@ public class RenovationController {
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                 @RequestParam(name = "month", required = false) Integer monthId,
                                 @RequestParam(name = "year", required = false) Integer yearId,
-                                @RequestHeader(value="Referer", required=false) String referer,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
 
@@ -229,15 +228,6 @@ public class RenovationController {
                 redirectAttributes, Map.of("search", ""));
         if (redirect != null) {
             return redirect;
-        }
-        if (referer != null && referer.contains("editTask/")) {
-            int taskId = Integer.parseInt(referer.replaceAll(".*editTask/(\\d+).*", "$1"));
-             logger.info(String.valueOf(taskId));
-             Task referedTask = renovationService.getTask(taskId);
-             model.addAttribute("highlightedCalenderDate", referedTask.getDueDate());
-            model.addAttribute("TEST", "1392189321389213921382138921839021390213921903821903801");
-
-            logger.info(String.valueOf(referedTask.getDueDate()));
         }
         if (monthId == null)
             monthId = LocalDate.now().getMonthValue();

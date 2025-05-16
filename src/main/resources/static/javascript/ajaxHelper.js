@@ -38,6 +38,16 @@ class AjaxHelper {
         return this.searchParams.get(key);
     }
 
+
+    /**
+     * Removes a query param from the request.
+     *
+     * @param key - The param name to remove.
+     */
+    removeParam(key) {
+        this.searchParams.delete(key);
+    }
+
     /**
      * Builds the full URL for the AJAX request.
      *

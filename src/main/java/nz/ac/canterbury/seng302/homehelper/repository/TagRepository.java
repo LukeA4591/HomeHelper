@@ -58,7 +58,8 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
             "AND (:searchTerm IS NULL OR :searchTerm = '' " +
             "OR LOWER(t.renovation.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
             "OR LOWER(t.renovation.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')))" +
-            "GROUP BY t.renovation HAVING COUNT(DISTINCT t.tag) = :tagCount")
+            "GROUP BY t.renovation HAVING COUNT(DISTINCT t.tag) = :tagCount " +
+            "ORDER BY t.renovation.createdTimestamp DESC")
     Page<Renovation> findPublicRenovationByTags(List<String> tags, Integer tagCount, String searchTerm, Pageable pageable);
 
 }

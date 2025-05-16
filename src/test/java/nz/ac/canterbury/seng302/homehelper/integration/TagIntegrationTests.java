@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -273,10 +274,12 @@ public class TagIntegrationTests {
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(true);
         testRenovationOne.setUser(mockUser);
+        testRenovationOne.setCreatedTimestamp(LocalDateTime.of(2024, 1, 5, 5, 1));
 
         Renovation testRenovationTwo = new Renovation("Reno2", "Description");
         testRenovationTwo.setPublic(true);
         testRenovationTwo.setUser(mockUser);
+        testRenovationTwo.setCreatedTimestamp(LocalDateTime.of(2025, 1, 5, 5, 1));
 
         renovationRepository.save(testRenovationOne);
         renovationRepository.save(testRenovationTwo);
@@ -294,8 +297,8 @@ public class TagIntegrationTests {
 
 
         assertEquals(2, tagSearchResult.getTotalElements());
-        assertEquals("Reno1", tagSearchResult.getContent().get(0).getName());
-        assertEquals("Reno2", tagSearchResult.getContent().get(1).getName());
+        assertEquals("Reno2", tagSearchResult.getContent().get(0).getName());
+        assertEquals("Reno1", tagSearchResult.getContent().get(1).getName());
     }
 
     @Test

@@ -242,7 +242,7 @@ public class RenovationControllerIntegrationTests {
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .with(csrf())
-                        .with(user(String.valueOf(anotherMockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(anotherMockUser.getId())).password(anotherMockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/notFound"));
     }

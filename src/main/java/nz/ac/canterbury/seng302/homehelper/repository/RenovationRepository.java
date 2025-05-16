@@ -107,6 +107,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
         SELECT r FROM Renovation r WHERE r.isPublic = true AND (
         LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
         OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
-        )""")
+        ) ORDER BY r.createdTimestamp DESC""")
     Page<Renovation> findPublicBySearchKeywordsIgnoreCase(String search, Pageable pageable);
 }

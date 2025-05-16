@@ -1,0 +1,80 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
+import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.stereotype.Component;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+@AutoConfigureMockMvc
+@Transactional
+public class SearchByTagsFeature {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private final TestContext testContext;
+
+    private List<String> tags = new ArrayList<>();
+
+    private MvcResult result;
+    private String searchString = "";
+
+    @Autowired
+    public SearchByTagsFeature(TestContext context) {
+        this.testContext = context;
+    }
+
+    @Given("a user with email {string} adds a tag named {string} to renovation with title {string}")
+    public void a_user_with_email_adds_a_tag_named_to_renovation_with_title(String email, String tagName, String renovationTitle) {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Tag newTag = new Tag(tagName, renovation);
+        testContext.tagRepository.save(newTag);
+    }
+
+    @Given("an anonymous user adds {string} to the search bar")
+    public void an_anonymous_user_adds_to_the_search_bar(String tagName) {
+        tags.add(tagName);
+    }
+
+    @When("an anonymous user presses the search icon")
+    public void an_anonymous_user_presses_the_search_icon() throws Exception {
+        String query = String.join(",", tags);
+        result = mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query))
+                .andReturn();
+    }
+
+    @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
+    public void they_should_see_a_public_renovation_created_by_titled_with_tag(String email, String renovationTitle, String tagName) {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());
+        assertTrue(tagsForRenovations.stream().anyMatch( tag -> tag.getTag().equals(tagName)));
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        assertTrue(pagination.getItems().contains(renovation));
+    }
+
+}

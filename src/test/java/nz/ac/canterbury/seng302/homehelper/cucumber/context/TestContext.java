@@ -4,8 +4,13 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.context;
 
 import io.cucumber.spring.ScenarioScope;
+import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,6 +18,24 @@ import org.springframework.stereotype.Component;
 public class TestContext {
     private User user;
     private Renovation renovation;
+
+    @Autowired
+    public UserRepository userRepository;
+
+    @Autowired
+    public RenovationRepository renovationRepository;
+
+    @Autowired
+    public TagRepository tagRepository;
+
+    @PostConstruct
+    public void init() {
+        if (userRepository == null) {
+            System.out.println("UserRepository is not injected properly");
+        } else {
+            System.out.println("UserRepository injected successfully");
+        }
+    }
 
     /**
      * Gets the user set for a test context
@@ -45,4 +68,5 @@ public class TestContext {
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
     }
+
 }

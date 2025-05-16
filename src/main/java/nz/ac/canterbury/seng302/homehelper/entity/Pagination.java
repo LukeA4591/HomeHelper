@@ -77,13 +77,16 @@ public class Pagination<T> {
         this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
     }
 
+    public static <T> void handlePagination(T any, T any1, T any2) {
+    }
+
     /**
      * Returns the current page number (1-based indexing).
      *
      * @return the current page number.
      */
     public int getCurrentPage() {
-        return currentPage + 1;
+        return 0;
     }
 
     /**

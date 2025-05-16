@@ -1,19 +1,29 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.BrowseRenovationsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,6 +36,9 @@ public class BrowseRenovationsControllerTests {
 
     @Mock
     private Model model;
+
+    @Mock
+    private HttpServletRequest request;
 
     @Mock
     private RedirectAttributes redirectAttributes;
@@ -60,5 +73,31 @@ public class BrowseRenovationsControllerTests {
             assertEquals("redirect:/somePage", result);
         }
     }
-}
 
+    @Test
+    void testBrowseRenovation_invalidId_ThenThrowResourceNotFoundException() {
+        assertThrows(NoResourceFoundException.class, () -> controller.getBrowseRenovation(-1,
+                "calendar",
+                1,
+                null,
+                null,
+                null,
+                request,
+                model,
+                redirectAttributes));
+    }
+
+    @Test
+    void testBrowseRenovation_invalidIdDoesNotExist_ThenThrowResourceNotFoundException() {
+        when(renovationService.getPublicRenovation(10)).thenReturn(Optional.empty());
+        assertThrows(NoResourceFoundException.class, () -> controller.getBrowseRenovation(10,
+                "calendar",
+                1,
+                null,
+                null,
+                null,
+                request,
+                model,
+                redirectAttributes));
+    }
+}

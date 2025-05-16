@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public class LocationValidation {
 
     // Enforce a maximum allowed length of inputs
-    public static final int MAXIMUM_LENGTH = 64;
+    public static final int MAXIMUM_LENGTH = 128;
     public static final String STREET_LENGTH_EXCEEDED_MESSAGE = "Street address cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String SUBURB_LENGTH_EXCEEDED_MESSAGE = "Suburb cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String CITY_LENGTH_EXCEEDED_MESSAGE = "City cannot be more than " + MAXIMUM_LENGTH + " characters.";

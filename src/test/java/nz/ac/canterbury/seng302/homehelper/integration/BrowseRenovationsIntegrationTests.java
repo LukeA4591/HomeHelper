@@ -19,18 +19,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.web.servlet.ModelAndView;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -165,5 +161,29 @@ public class BrowseRenovationsIntegrationTests {
         renovation.setPublic(isPublic);
         renovation.setCreatedTimestamp(date);
         return renovationRepository.save(renovation);
+    }
+
+    @Test
+    void browseRenovation_ValidIdOfPublicRenovation_ReturnRenovationPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 1, "Description 1", true, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/individualPublicRenovationPage"));
+    }
+
+    @Test
+    void browseRenovation_ValidIdOfPrivateRenovation_ReturnNotFoundPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notFound"));
+    }
+
+    @Test
+    void browseRenovation_InvalidId_ReturnNotFoundPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId() + 1))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notFound"));
     }
 }

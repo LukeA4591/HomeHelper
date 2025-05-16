@@ -83,81 +83,84 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Fill in the suggestions
         tags.forEach(tag => {
-            const idx = tag.toLowerCase().indexOf(q.toLowerCase());
-            let display;
-            //highlight matching substring of each tag
-            if (idx > -1) {
-                const before = tag.slice(0, idx);
-                const match  = tag.slice(idx, idx + q.length);
-                const after  = tag.slice(idx + q.length);
-                display = `${before}<strong>${match}</strong>${after}`;
-            } else {
-                display = tag;
-            }
-            //create html for each tag
-            const item = document.createElement('div');
-            item.innerHTML = display + `<input type="hidden" value="${tag}">`;
-            item.setAttribute('tabindex', '0'); // Make it focusable with Tab
-
-            // Mouse click selection
-            item.addEventListener('click', () => {
-                const tagValue = item.querySelector('input').value;
-                addSelectedTag(tagValue)
-                console.log(selectedTagList)
-                input.value = "";
-                closeAllLists();
-            });
-
-            item.addEventListener('keydown', (e) => {
-                const items = Array.from(container.getElementsByTagName('div'));
-                //arrow key navigation
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    const next = (items.indexOf(item) + 1) % items.length;
-                    items[next].focus();
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    const prev = (items.indexOf(item) - 1 + items.length) % items.length;
-                    items[prev].focus();
-                    //focus down one item when tab pressed
-                } else if (e.key === 'Tab' && !e.shiftKey) {
-                    const next = items.indexOf(item) + 1;
-                    if (next < items.length) {
-                        e.preventDefault();
-                        items[next].focus();
-                    } else {
-                        closeAllLists(); // move to next focusable element
-                    }
-                    // focus up when pushing shift + tab
-                } else if (e.key === 'Tab' && e.shiftKey) {
-                    const prev = items.indexOf(item) - 1;
-                    if (prev >= 0) {
-                        e.preventDefault();
-                        items[prev].focus();
-                    } else {
-                        input.focus();
-                        e.preventDefault();
-                    }
-                    // put tag in search bar and close autocomplete when enter pushed
-                } else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addSelectedTag(item.textContent)
-                    console.log(selectedTagList)
-                    input.value = ""
-                    closeAllLists();
-                    input.focus();
+            if (!selectedTagList.includes(tag)) {
+                const idx = tag.toLowerCase().indexOf(q.toLowerCase());
+                let display;
+                //highlight matching substring of each tag
+                if (idx > -1) {
+                    const before = tag.slice(0, idx);
+                    const match  = tag.slice(idx, idx + q.length);
+                    const after  = tag.slice(idx + q.length);
+                    display = `${before}<strong>${match}</strong>${after}`;
+                } else {
+                    display = tag;
                 }
-            });
+                //create html for each tag
+                const item = document.createElement('div');
+                item.innerHTML = display + `<input type="hidden" value="${tag}">`;
+                item.setAttribute('tabindex', '0'); // Make it focusable with Tab
 
-            // highlights the focussed item when navigating through items with keyboard
-            item.addEventListener('focus', () => {
-                const items = Array.from(container.getElementsByTagName('div'));
-                items.forEach(i => i.classList.remove('autocomplete-active'));
-                item.classList.add('autocomplete-active');
-                currentFocus = items.indexOf(item);
-            });
+                // Mouse click selection
+                item.addEventListener('click', () => {
+                    const tagValue = item.querySelector('input').value;
+                    addSelectedTag(tagValue)
+                    console.log(selectedTagList)
+                    input.value = "";
+                    closeAllLists();
+                });
 
-            container.appendChild(item);
+                item.addEventListener('keydown', (e) => {
+                    const items = Array.from(container.getElementsByTagName('div'));
+                    //arrow key navigation
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const next = (items.indexOf(item) + 1) % items.length;
+                        items[next].focus();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prev = (items.indexOf(item) - 1 + items.length) % items.length;
+                        items[prev].focus();
+                        //focus down one item when tab pressed
+                    } else if (e.key === 'Tab' && !e.shiftKey) {
+                        const next = items.indexOf(item) + 1;
+                        if (next < items.length) {
+                            e.preventDefault();
+                            items[next].focus();
+                        } else {
+                            closeAllLists(); // move to next focusable element
+                        }
+                        // focus up when pushing shift + tab
+                    } else if (e.key === 'Tab' && e.shiftKey) {
+                        const prev = items.indexOf(item) - 1;
+                        if (prev >= 0) {
+                            e.preventDefault();
+                            items[prev].focus();
+                        } else {
+                            input.focus();
+                            e.preventDefault();
+                        }
+                        // put tag in search bar and close autocomplete when enter pushed
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSelectedTag(item.textContent)
+                        console.log(selectedTagList)
+                        input.value = ""
+                        closeAllLists();
+                        input.focus();
+                    }
+                });
+
+                // highlights the focussed item when navigating through items with keyboard
+                item.addEventListener('focus', () => {
+                    const items = Array.from(container.getElementsByTagName('div'));
+                    items.forEach(i => i.classList.remove('autocomplete-active'));
+                    item.classList.add('autocomplete-active');
+                    currentFocus = items.indexOf(item);
+                });
+
+                container.appendChild(item);
+            }
+
         });
         currentFocus = -1;
     }

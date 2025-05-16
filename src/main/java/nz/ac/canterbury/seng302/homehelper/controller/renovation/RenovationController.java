@@ -162,7 +162,6 @@ public class RenovationController {
             User user = userService.findUserById(id);
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
-                renovation.setUser(user);
                 renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
@@ -664,7 +663,7 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Tag newTag = new Tag(tagName, renovation);
+        Tag newTag = new Tag(tagName.toLowerCase(), renovation);
         try {
             tagService.save(newTag);
             logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());

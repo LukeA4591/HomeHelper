@@ -274,6 +274,7 @@ body {
     border: 0;
     margin-left: 10px;
     margin-right: 5px;
+    background-color: transparent;
 }
 
 .tag-input {

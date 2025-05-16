@@ -105,7 +105,7 @@ public class BrowseRenovationsController {
                     pageable -> renovationService.getTaskList(renovation.getId(), pageable));
             model.addAttribute("pagination", paginate);
         } catch (PaginationException e) {
-            return paginationService.handlePaginationException(request, redirectAttributes, e, gotoPage, page);
+            return paginationService.handlePaginationException(request, redirectAttributes, e, page);
         }
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]

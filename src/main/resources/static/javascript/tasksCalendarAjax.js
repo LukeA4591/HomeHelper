@@ -62,7 +62,9 @@ const bindShowMoreItemsButton = () => {
  * @param month - The month to load.
  */
 const loadCalendar = (year, month) => {
-    const ajax = new AjaxHelper(/^(.*\/myRenovations\/\d+)/, "/tasks-calendar");
+    const endpoint = window.location.pathname.toLowerCase().includes("myrenovations") ? "myRenovations" : "browse"
+
+    const ajax = new AjaxHelper(endpoint + "/" + id, "tasks-calendar/" + id);
     ajax.setParam("month", month);
     ajax.setParam("year", year);
 

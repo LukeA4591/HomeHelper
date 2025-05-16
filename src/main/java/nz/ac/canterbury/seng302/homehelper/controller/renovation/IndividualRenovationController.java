@@ -55,7 +55,7 @@ public class IndividualRenovationController {
      * @throws UnauthenticatedException if the user is not unauthenticated.
      * @throws NoResourceFoundException if the renovation with the given ID was not found.
      */
-    @GetMapping("/myRenovations/{id}/tasks-calendar")
+    @GetMapping("/tasks-calendar/{id}")
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
@@ -63,9 +63,16 @@ public class IndividualRenovationController {
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
         logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+        Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        // prevent users access to a private renovations task calendar if they have not created it
+        try {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            if (!renovation.getIsPublic() && renovation.getUser() != user) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            }
+        } catch (UnauthenticatedException ignored) {}
 
         try {
             Calendar calendar = calendarService.generateTasksCalendar(

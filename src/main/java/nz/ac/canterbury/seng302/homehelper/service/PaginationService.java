@@ -29,6 +29,35 @@ public class PaginationService {
      * @param gotoPage     A user-submitted page number as a string. Can be null if not entered.
      * @param baseUrl      The base URL for generating pagination links.
      * @param pageSupplier A function that takes a Pageable and returns a Page of type T.
+     * @param pageSize     The number of items to show on a page.
+     * @return A Pagination object wrapping the current page and metadata.
+     * @throws PaginationException if the resolved page number is out of bounds.
+     */
+    public <T> Pagination<T> paginate(
+            int page,
+            String gotoPage,
+            String baseUrl,
+            Function<Pageable, Page<T>> pageSupplier,
+            int pageSize
+    ) throws PaginationException {
+        Page<T> firstPage = pageSupplier.apply(PageRequest.of(0, pageSize));
+        int totalPages = Math.max(1, firstPage.getTotalPages()); // when there are 0 pages, default to 1
+        int resolvedPage = resolvePage(page, gotoPage, totalPages);
+
+        Pageable pageable = PageRequest.of(resolvedPage - 1, pageSize);
+        Page<T> resultPage = (resolvedPage == 1) ? firstPage : pageSupplier.apply(pageable);
+        return new Pagination<>(resultPage, baseUrl);
+    }
+
+    /**
+     * Paginates a collection of entities using the provided PageRequest and returns a Pagination object. Uses the
+     * default items per page value.
+     *
+     * @param <T>          The type of the items being paginated.
+     * @param page         The current page number (1-based indexing).
+     * @param gotoPage     A user-submitted page number as a string. Can be null if not entered.
+     * @param baseUrl      The base URL for generating pagination links.
+     * @param pageSupplier A function that takes a Pageable and returns a Page of type T.
      * @return A Pagination object wrapping the current page and metadata.
      * @throws PaginationException if the resolved page number is out of bounds.
      */
@@ -38,18 +67,7 @@ public class PaginationService {
             String baseUrl,
             Function<Pageable, Page<T>> pageSupplier
     ) throws PaginationException {
-        Page<T> firstPage = pageSupplier.apply(PageRequest.of(0, Pagination.DEFAULT_PAGE_SIZE));
-        int totalPages = firstPage.getTotalPages();
-        int resolvedPage = resolvePage(page, gotoPage, totalPages);
-
-        Pageable pageable = PageRequest.of(resolvedPage - 1, Pagination.DEFAULT_PAGE_SIZE);
-        Page<T> resultPage = (resolvedPage == 1) ? firstPage : pageSupplier.apply(pageable);
-
-        if (resultPage.isEmpty() && resolvedPage > 1) {
-            throw new PaginationException(PAGE_OUT_OF_BOUNDS_MESSAGE, true);
-        }
-
-        return new Pagination<T>(resultPage, baseUrl);
+        return paginate(page, gotoPage, baseUrl, pageSupplier, Pagination.DEFAULT_PAGE_SIZE);
     }
 
     /**
@@ -100,14 +118,12 @@ public class PaginationService {
                 }
                 return gotoPageInt;
             } catch (NumberFormatException e) {
-                throw new PaginationException(INVALID_PAGE_MESSAGE, false);
+                throw new PaginationException(INVALID_PAGE_MESSAGE, true);
             }
         }
-
         if (page < 1 || page > totalPages) {
             throw new PaginationException(PAGE_OUT_OF_BOUNDS_MESSAGE, false);
         }
-
         return page;
     }
 }

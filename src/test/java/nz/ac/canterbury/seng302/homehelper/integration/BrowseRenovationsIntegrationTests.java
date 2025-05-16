@@ -69,7 +69,7 @@ public class BrowseRenovationsIntegrationTests {
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().isEmpty());
-        assertEquals(0, pagination.getNumberOfPages());
+        assertEquals(1, pagination.getNumberOfPages());
     }
 
     /*Chat GPT helped write this test*/
@@ -86,7 +86,6 @@ public class BrowseRenovationsIntegrationTests {
         List<Renovation> publicRenovations = createdRenovations.stream()
                 .filter(Renovation::getIsPublic)
                 .toList();
-
 
         MvcResult result = mockMvc.perform(get("/browse"))
                 .andExpect(status().isOk())

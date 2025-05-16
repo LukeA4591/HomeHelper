@@ -58,6 +58,10 @@ public class Pagination<T> {
      * @param pagesAroundCurrent the amount of pages to show around the current page number.
      */
     public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent) {
+        this(page, baseUrl, pagesAroundCurrent, DEFAULT_PAGE_SIZE);
+    }
+
+    public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent, int pageSize) {
         this.currentPage = page.getNumber();
         this.numberOfPages = page.getTotalPages();
         this.nextPage = page.hasNext();
@@ -76,7 +80,6 @@ public class Pagination<T> {
      * @param baseUrl the base URL which will have the page param appended.
      */
     public Pagination(Page<T> page, String baseUrl) {
-        //
         this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
     }
 
@@ -86,7 +89,7 @@ public class Pagination<T> {
      * @return the current page number.
      */
     public int getCurrentPage() {
-        return 0;
+        return currentPage + 1;
     }
 
     /**
@@ -95,7 +98,8 @@ public class Pagination<T> {
      * @return the number of pages.
      */
     public int getNumberOfPages() {
-        return numberOfPages;
+        // when there are 0 pages, act as if there is 1
+        return Math.max(1, numberOfPages);
     }
 
     /**

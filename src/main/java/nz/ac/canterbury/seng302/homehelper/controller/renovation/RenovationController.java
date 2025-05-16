@@ -40,21 +40,18 @@ public class RenovationController {
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
-    private final LocationService locationService;
 
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
     public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
-                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
-                                LocationService locationService) {
+                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
-        this.locationService = locationService;
     }
 
     /**

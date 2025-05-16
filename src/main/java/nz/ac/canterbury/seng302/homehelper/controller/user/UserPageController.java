@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.user;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;

@@ -46,5 +46,7 @@
                 Delete
             </button>
         </div>
-        <div th:if="${myRenovationsPage}" th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+    <div th:if="${myRenovationsPage}">
+        <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+    </div>
 </div>

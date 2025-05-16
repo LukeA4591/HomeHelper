@@ -119,4 +119,14 @@ public class TagService {
         return matches.subList(0, end);
     }
 
+
+    /**
+     * Gets a list of renovations from the tag repository that matches a list of tags
+     * @param tags the tags the renovation must have
+     * @param numTag the length of the list tags
+     * @return a list of public renovations that match the given tags
+     */
+    public List<Renovation> getPublicRenovationsByTags (List<String> tags, int numTag) {
+        return tagRepository.findPublicRenovationByTags(tags, numTag);
+    }
 }

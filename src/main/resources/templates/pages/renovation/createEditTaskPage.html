@@ -4,6 +4,7 @@
 <head>
     <title class="form-label">Add Task</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/css/task.css}"/>
     <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
    </th:block> /*/-->
 </head>
@@ -58,31 +59,42 @@
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
-
-                <div class="form-group mb-3">
-                    <label class="form-label">Add Rooms</label>
-                    <div class="dropdown">
-                        <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
-                                data-bs-auto-close="outside"
-                                data-bs-toggle="dropdown" id="roomDropdown" type="button">
-                            Select rooms
-                        </button>
-                        <ul class="dropdown-menu w-100 p-1">
-                            <li class="d-flex align-items-center" th:each="room : ${renovation.rooms}">
-                                <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
-                                    <input class="form-check-input" name="roomId"
-                                           th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
-                                           th:data-room-name="${room.getName()}"
-                                           th:id="${room.getId()}"
-                                           th:value="${room.getId()}" type="checkbox">
-                                </label>
-                                <span class="text-break" th:text="${room.getName()}">
-                                                        Room Name
-                                            </span>
-                            </li>
-                        </ul>
+                <div class="d-flex justify-content-center align-items-start gap-3 mb-3 w-100">
+                    <div class="form-group mb-0 flex-fill">
+                        <label class="form-label d-block mb-1">Add Rooms</label>
+                        <div class="dropdown">
+                            <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
+                                    data-bs-auto-close="outside"
+                                    data-bs-toggle="dropdown" id="roomDropdown" type="button">
+                                Select rooms
+                            </button>
+                            <ul class="dropdown-menu w-100 p-1">
+                                <li class="d-flex align-items-center" th:each="room : ${renovation.rooms}">
+                                    <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
+                                        <input class="form-check-input" name="roomId"
+                                               th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
+                                               th:data-room-name="${room.getName()}"
+                                               th:id="${room.getId()}"
+                                               th:value="${room.getId()}" type="checkbox">
+                                    </label>
+                                    <span class="text-break" th:text="${room.getName()}">
+                                                        Room Name</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group mb-0 flex-fill">
+                        <label for="stateSelect" class="form-label mb-1 d-block">State</label>
+                        <select id="stateSelect" name="taskState" class="form-select w-100" autocomplete="off" th:value="${taskState}">
+                            <option th:value="NOT_STARTED"    th:selected="${taskState == 'NOT_STARTED'}">Not Started</option>
+                            <option th:value="IN_PROGRESS"    th:selected="${taskState == 'IN_PROGRESS'}">In Progress</option>
+                            <option th:value="BLOCKED"        th:selected="${taskState == 'BLOCKED'}">Blocked</option>
+                            <option th:value="COMPLETED"      th:selected="${taskState == 'COMPLETED'}">Completed</option>
+                            <option th:value="CANCELLED"      th:selected="${taskState == 'CANCELLED'}">Cancelled</option>
+                        </select>
                     </div>
                 </div>
+
                 <div class="renovation-rooms" id="addedRooms">
 
                 </div>
@@ -99,7 +111,7 @@
         </form>
     </div>
 </div>
-
+<script th:src="@{/javascript/setStateColour.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitTaskForm.js}"></script>
 <script th:src="@{/javascript/taskRoomBadges.js}"></script>

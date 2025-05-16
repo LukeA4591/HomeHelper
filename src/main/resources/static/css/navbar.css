@@ -207,6 +207,15 @@ input[type=submit] {
     background-color: DodgerBlue;
     color: #fff;
 }
+
+input[type="checkbox"] {
+    padding: 0;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    border: 1px solid #6c757d;
+}
+
 .autocomplete-items {
     position: absolute;
     border: 1px solid #d4d4d4;

@@ -15,6 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -255,10 +258,11 @@ public class TagIntegrationTests {
         tagService.save(new Tag("tile", testRenovationThree));
         tagService.save(new Tag("modern", testRenovationThree));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
 
-        assertEquals(1, tagSearchResult.size());
-        assertEquals("Reno1", tagSearchResult.get(0).getName());
+        assertEquals(1, tagSearchResult.getTotalElements());
+        assertEquals("Reno1", tagSearchResult.getContent().get(0).getName());
     }
 
     @Test
@@ -285,11 +289,13 @@ public class TagIntegrationTests {
         tagService.save(new Tag("tile", testRenovationTwo));
         tagService.save(new Tag("rustic", testRenovationTwo));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2, "", pageable);
 
-        assertEquals(2, tagSearchResult.size());
-        assertEquals("Reno1", tagSearchResult.get(0).getName());
-        assertEquals("Reno2", tagSearchResult.get(1).getName());
+
+        assertEquals(2, tagSearchResult.getTotalElements());
+        assertEquals("Reno1", tagSearchResult.getContent().get(0).getName());
+        assertEquals("Reno2", tagSearchResult.getContent().get(1).getName());
     }
 
     @Test
@@ -306,9 +312,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("kitchen", testRenovationOne));
         tagService.save(new Tag("tile", testRenovationOne));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
 
-        assertEquals(0, tagSearchResult.size());
+        assertEquals(0, tagSearchResult.getTotalElements());
     }
 
     @Test
@@ -324,8 +331,9 @@ public class TagIntegrationTests {
 
         tagService.save(new Tag("kitchen", testRenovationOne));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1, "", pageable);
 
-        assertEquals(0, tagSearchResult.size());
+        assertEquals(0, tagSearchResult.getTotalElements());
     }
 }

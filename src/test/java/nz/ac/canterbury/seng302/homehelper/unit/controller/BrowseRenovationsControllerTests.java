@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -40,7 +41,9 @@ public class BrowseRenovationsControllerTests {
                     any(), eq(model), eq(redirectAttributes), anyMap()
             )).thenReturn(null);
 
-            String result = controller.getBrowseRenovations(1, null, model, redirectAttributes);
+            MockHttpServletRequest request = new MockHttpServletRequest();
+
+            String result = controller.getBrowseRenovations(1, null, "", null,  model, redirectAttributes, request);
             assertEquals("pages/renovation/browseRenovationsPage", result);
             verify(model).addAttribute("activeLink", "Browse Renovations");
         }
@@ -56,7 +59,9 @@ public class BrowseRenovationsControllerTests {
                     any(), eq(model), eq(redirectAttributes), anyMap()
             )).thenReturn("redirect:/somePage");
 
-            String result = controller.getBrowseRenovations(1, "2", model, redirectAttributes);
+            MockHttpServletRequest request = new MockHttpServletRequest();
+
+            String result = controller.getBrowseRenovations(1, "2", "", null, model, redirectAttributes, request);
             assertEquals("redirect:/somePage", result);
         }
     }

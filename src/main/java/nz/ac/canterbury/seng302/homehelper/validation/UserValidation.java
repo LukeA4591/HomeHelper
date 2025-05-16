@@ -19,7 +19,7 @@ public class UserValidation {
     /* Email and password error messages as per the acceptance criteria */
     public static final String EMAIL_INVALID_FORMAT = "Email address must be in the form 'jane@doe.nz'";
     public static final String EMAIL_IN_USE = "This email address is already in use";
-    public static final String EMAIL_UNKNOWN_OR_PASSWORD_INVALID = "The email address is unknown, or the password is invalid.";
+    public static final String EMAIL_UNKNOWN_OR_PASSWORD_INVALID = "The email address is unknown, or the password is invalid";
     public static final String PASSWORD_LOW_STRENGTH = "Your password must be at least 8 characters long and include at " +
             "least one uppercase letter, one lowercase letter, one number, and one special character.";
     public static final String PASSWORD_RETYPE_NO_MATCH = "Passwords do not match";

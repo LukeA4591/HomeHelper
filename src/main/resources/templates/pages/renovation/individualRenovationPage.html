@@ -5,8 +5,9 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <link th:href="@{/css/calendar.css}" rel="stylesheet" />
     <link th:href="@{/css/tabs.css}" rel="stylesheet" />
-    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-           </th:block> /*/-->
+    <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
 
 </head>
 <body style="padding-top:70px">
@@ -74,24 +75,12 @@
                 <div style="margin-top: 5px">
                     <h6>Tags:</h6>
                 </div>
-                <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}"
-                      method="post" th:if="${numberOfTags < 5}">
-                    <div class="row input-row align-items-start">
-                        <div class="col-md-10 mb-1">
-                            <input class="tag-input form-control" autocomplete="off" placeholder="Enter New Tag"
-                                   th:value="${tagName}" name="tagName" type="text">
-                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
-                        </div>
-                        <div class="col-md-2 mb-1 d-grid">
-                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add Tag</button>
-                        </div>
-                    </div>
-                </form>
+
                 <div class="renovation-rooms">
-                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
+                    <span class="room-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="${tag.tag}">Tag</span>
-                        <form class="tag-form" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
+                        <form class="tag-display" th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}" method="post">
                             <input type="hidden" th:value="${tag.tag}" name="tag">
                             <button class="button tag-remove" id="remove-tag-button" type="submit">
                                x
@@ -101,6 +90,23 @@
                     </span>
                 </div>
                 <!-- End tag display -->
+                <!-- Tag input -->
+                <form class="tag-form" th:action="@{/myRenovations/{id}(id=${renovation.id})}"
+                      method="post" th:if="${numberOfTags < 5}">
+                    <div class="row input-row align-items-start">
+                        <div class="col-md-10 mb-1">
+                            <div class="autocomplete" style="width: 100%">
+                                <input id="tagAutocomplete" class="tag-input form-control" autocomplete="off" placeholder="Enter New Tag"
+                                       th:value="${tagName}" name="tagName" type="text">
+                                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-1 d-grid">
+                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add Tag</button>
+                        </div>
+                    </div>
+                </form>
+                <!-- End tag input -->
                 <div class="d-flex flex-column justify-content-start align-items-start gap-2">
                     <i class="my-auto renovation-date" th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></i>
                 </div>
@@ -228,8 +234,7 @@
     </div>
 </div>
 
-
-
+<div id="app-data" th:data-base-url="@{/}" style="display: none"></div>
 
 <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
 <div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
@@ -244,5 +249,7 @@
 <script th:src="@{/javascript/tabs.js}"></script>
 <script th:src="@{/javascript/ajaxHelper.js}"></script>
 <script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
+<script th:src="@{/javascript/tagAutocomplete.js}"></script>
+
 </body>
 </html>

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.component.BaseUrl;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
@@ -32,6 +33,9 @@ public class EmailServiceTests {
     @Mock
     private SpringTemplateEngine templateEngine;
 
+    @Mock
+    private BaseUrl baseUrl;
+
     @InjectMocks
     private EmailService emailService;
 
@@ -61,11 +65,12 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Forgotten Password</h1></body></html>";
         when(templateEngine.process(eq("email/forgottenPasswordMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
+        when(baseUrl.getBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendResetPasswordMail(testUser, testForgottenPasswordToken);
 
-        String resetLink = "http://localhost:8080/reset-password?token=" + testForgottenPasswordToken.getId().toString();
+        String resetLink = "https://home-helper.nz/reset-password?token=" + testForgottenPasswordToken.getId().toString();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         verify(spyEmailService, times(1)).sendHtmlTemplateEmail(
                 eq("email/forgottenPasswordMailTemplate.html"),
@@ -79,11 +84,12 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Registration Verification</h1></body></html>";
         when(templateEngine.process(eq("email/registerVerificationMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
+        when(baseUrl.getBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendRegistrationVerificationMail(testUser, testVerificationToken);
 
-        String verifyLink = "http://localhost:8080/verification";
+        String verifyLink = "https://home-helper.nz/verification";
         Map<String, Object> model = Map.of(
                 "verificationCode", testVerificationToken.getToken(),
                 "verifyLink", verifyLink

@@ -278,6 +278,10 @@ body {
 
 .tag-input {
     width: 88%;
+    border: 1px solid transparent;
+    background-color: #ffffff;
+    padding: 10px;
+    font-size: 16px;
 }
 
 .date-badge {

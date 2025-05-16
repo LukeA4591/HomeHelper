@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
@@ -19,6 +21,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagVal
 @Service
 public class TagService {
 
+    final int MAX_SUGGESTIONS = 10;
     private final TagRepository tagRepository;
     private final RenovationRepository renovationRepository;
     private final ProfanityService profanityService;
@@ -67,9 +70,14 @@ public class TagService {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-        if (renovation.getTags().contains(newTag)) {
+
+        // Needs this to check for duplicates, contains() doesn't always work for how the Tags are set up
+        boolean tagExists = renovation.getTags().stream()
+                .anyMatch(tag -> tag.getTag().equalsIgnoreCase(newTag.getTag()));
+        if (tagExists) {
             throw new TagException("Can't create a duplicate tag.");
         }
+
         if (profanityService.containsProfanity(newTag.getTag())) {
             throw new TagException("Tag does not follow the system language standards");
         }
@@ -88,4 +96,27 @@ public class TagService {
             renovationRepository.save(reno);
         }
     }
+
+    /**
+     * Gets all distinct tag names from tags owned by the user
+     * @param searchTerm the search input from the user
+     * @return a list of the tag names
+     */
+    public List<String> getDistinctTagsBySearchTerm(String searchTerm) {
+        return tagRepository.getDistinctTagsBySearchTerm(searchTerm);
+    }
+
+    /**
+     * Search for tags that match the search string, only tags that belong to public renovations,
+     * or renovation owned by logged-in user
+     *
+     * @param query the search string
+     * @param id the user id that is making the search
+     */
+    public List<String> search(String query, Long id) {
+        List<String> matches = tagRepository.searchForOwnedAndPublicTags(query, id);
+        int end = Math.min(matches.size(), MAX_SUGGESTIONS);
+        return matches.subList(0, end);
+    }
+
 }

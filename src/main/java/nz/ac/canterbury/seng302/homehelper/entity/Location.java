@@ -2,6 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.Embeddable;
 
+/**
+ * Location class to be stored and embedded in other classes.
+ * Values are initialized as empty strings for thymeleaf injection.
+ */
 @Embeddable
 public class Location {
     private String streetAddress = "";
@@ -9,7 +13,6 @@ public class Location {
     private String postcode = "";
     private String city = "";
     private String suburb = "";
-
     private String region = "";
 
     public Location(){}

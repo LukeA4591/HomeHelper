@@ -13,16 +13,15 @@ async function fetchSuggestions() {
     }
     document.getElementById("results").display = "block"
 
-    //Not a long term solution but should work for now
     const contextPath = window.location.pathname.split('/')[1] === "test" ? window.location.pathname.split('/')[1]   : ''
 
     const response = await fetch("/" + contextPath + "/" + "autocomplete?query=" + encodeURIComponent(query));
     const data = await response.json();
     const resultsDiv = document.getElementById("results");
 
-
     resultsDiv.innerHTML = "";
 
+    // No locations found message
     if (!data.features || data.features.length === 0) {
         const noResultMessage = document.createElement("p");
         noResultMessage.textContent = "No locations found.";
@@ -32,68 +31,76 @@ async function fetchSuggestions() {
         return;
     }
 
+    // Loop through each location feature returned from  ata source
     data.features.forEach(location => {
+        // Create a new paragraph element to display the full address
         const p = document.createElement("p");
         p.textContent = location.properties.full_address;
-        p.onclick = () => {
 
+        // Add click handler to populate form fields when the address is selected
+        p.onclick = () => {
             const context = location.properties.context;
 
+            // Set street address based on available context keys
             if ("address" in context) {
-                document.getElementById("streetAddress").value = context.address.name
+                document.getElementById("streetAddress").value = context.address.name;
             } else if ("street" in context) {
-                document.getElementById("streetAddress").value = context.street.name
+                document.getElementById("streetAddress").value = context.street.name;
             } else {
-                document.getElementById("streetAddress").value = ""
+                document.getElementById("streetAddress").value = "";
             }
 
+            // Set postcode if available
             if ("postcode" in context) {
-                document.getElementById("postcode").value = context.postcode.name
-            }
-            else {
-                document.getElementById("postcode").value = ""
-            }
-
-            if ("country" in context) {
-                document.getElementById("country").value = context.country.name
+                document.getElementById("postcode").value = context.postcode.name;
             } else {
-                document.getElementById("country").value = ""
+                document.getElementById("postcode").value = "";
             }
 
-            if("region" in context) {
+            // Set country if available
+            if ("country" in context) {
+                document.getElementById("country").value = context.country.name;
+            } else {
+                document.getElementById("country").value = "";
+            }
+
+            // Set region/state if available
+            if ("region" in context) {
                 document.getElementById("region").value = context.region.name;
             } else {
                 document.getElementById("region").value = "";
             }
 
+            // Set suburb: check for locality first, fall back to district if needed
             if (!("locality" in context)) {
-                // If no suburb found, try using district
                 if ("district" in context) {
-                    document.getElementById("suburb").value = context.district.name
+                    document.getElementById("suburb").value = context.district.name;
                 } else {
-                    document.getElementById("suburb").value = ""
+                    document.getElementById("suburb").value = "";
                 }
             } else {
                 document.getElementById("suburb").value = context.locality.name;
             }
 
+            // Set city: check for place first, fall back to district if needed
             if (!("place" in context)) {
-                // If no suburb found, try using district
                 if ("district" in context) {
-                    document.getElementById("city").value = context.district.name
+                    document.getElementById("city").value = context.district.name;
                 } else {
-                    document.getElementById("city").value = ""
+                    document.getElementById("city").value = "";
                 }
             } else {
                 document.getElementById("city").value = context.place.name;
             }
 
+            // Clear the results list after selecting an address
             resultsDiv.innerHTML = "";
-
-
         };
+
+        // Add the paragraph element to the results container
         resultsDiv.appendChild(p);
     });
+
 
     entryBox.addEventListener('focus', () => {
         if (query.length >= 3) {

@@ -84,14 +84,43 @@
                         </div>
                     </div>
                     <div class="form-group mb-0 flex-fill">
-                        <label for="stateSelect" class="form-label mb-1 d-block">State</label>
-                        <select id="stateSelect" name="taskState" class="form-select w-100" autocomplete="off" th:value="${taskState}">
-                            <option th:value="NOT_STARTED"    th:selected="${taskState == 'NOT_STARTED'}">Not Started</option>
-                            <option th:value="IN_PROGRESS"    th:selected="${taskState == 'IN_PROGRESS'}">In Progress</option>
-                            <option th:value="BLOCKED"        th:selected="${taskState == 'BLOCKED'}">Blocked</option>
-                            <option th:value="COMPLETED"      th:selected="${taskState == 'COMPLETED'}">Completed</option>
-                            <option th:value="CANCELLED"      th:selected="${taskState == 'CANCELLED'}">Cancelled</option>
-                        </select>
+                        <label class="form-label d-block mb-1">State</label>
+
+                        <div class="dropdown">
+                            <!-- Toggler button -->
+                            <button
+                                    class="btn dropdown-toggle button-width"
+                                    type="button"
+                                    id="stateDropdown"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                Not Started
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="stateDropdown">
+                                <div class="dropdown-item top-item">
+                                    <div class="position-absolute start-30">Not Started</div>
+                                    <div class="position-absolute end-0" id="state-not-started"></div>
+                                </div>
+                                <div class="dropdown-item">
+                                    <div class="position-absolute start-30">In Progress</div>
+                                    <div class="position-absolute end-0" id="state-in-progress"></div>
+                                </div>
+                                <div class="dropdown-item position-relative">
+                                    <div class="position-absolute start-30">Blocked</div>
+                                    <div class="position-absolute end-0" id="state-blocked"></div>
+                                </div>
+                                <div class="dropdown-item">
+                                    <div class="position-absolute start-30">Completed</div>
+                                    <div class="position-absolute end-0" id="state-completed"></div>
+                                </div>
+                                <div class="dropdown-item bottom-item">
+                                    <div class="position-absolute start-30">Cancelled</div>
+                                    <div class="position-absolute end-0" id="state-cancelled"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Hidden real value for your form -->
+                        <input type="hidden" name="taskState" id="taskStateInput" value="NOT_STARTED"/>
                     </div>
                 </div>
 

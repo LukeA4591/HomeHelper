@@ -1,24 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const select = document.getElementById('stateSelect');
-    const mapClass = {
-        NOT_STARTED:  'state-not-started',
-        IN_PROGRESS:  'state-in-progress',
-        BLOCKED:      'state-blocked',
-        COMPLETED:    'state-completed',
-        CANCELLED:    'state-cancelled'
-    };
+    let state = "Not Started";
+    //state Divs
+    const notStartedDiv = document.getElementById('state-not-started');
+    const inProgressDiv = document.getElementById('state-in-progress');
+    const blockedDiv = document.getElementById('state-blocked');
+    const completedDiv = document.getElementById('state-completed');
+    const cancelledDiv = document.getElementById('state-cancelled');
 
-    function refreshStateColor() {
-        // remove any of our state-classes
-        Object.values(mapClass).forEach(c => select.classList.remove(c));
-        // add the one for the current value
-        const c = mapClass[ select.value ];
-        if (c) select.classList.add(c);
-    }
+    //dropdown button
+    const dropdownButton = document.getElementById('stateDropdown');
 
-    // on change…
-    select.addEventListener('change', refreshStateColor);
-    // …and once at startup to catch the default
-    refreshStateColor();
+    //set button to not started colour
+    dropdownButton.style.backgroundColor = window.getComputedStyle(notStartedDiv).backgroundColor;
+
+    const divList = [notStartedDiv, inProgressDiv, blockedDiv, completedDiv, cancelledDiv];
+    divList.forEach((div) => {
+        const computedStyle = window.getComputedStyle(div);
+        const colour = computedStyle.backgroundColor;
+        div.addEventListener('click', () => {
+            state = div.textContent;
+            dropdownButton.textContent = div.textContent;
+            dropdownButton.style.backgroundColor = colour;
+        })
+    })
 });
-

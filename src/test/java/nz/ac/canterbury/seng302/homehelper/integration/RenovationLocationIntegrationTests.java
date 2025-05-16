@@ -25,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 public class RenovationLocationIntegrationTests {
 
     @Autowired
@@ -40,15 +41,8 @@ public class RenovationLocationIntegrationTests {
 
     @BeforeEach
     void setUpDatabase() {
-        renovationRepository.deleteAll();
         User user = new User("John", "Test", "john@dude.com", "Abc123!!", "Abc123!!");
         userRepository.save(user);
-    }
-
-    @AfterEach
-    void cleanupDatabase() {
-        renovationRepository.deleteAll();
-        userRepository.deleteAll();
     }
 
     @Test

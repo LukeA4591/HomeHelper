@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.controller.auth.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;

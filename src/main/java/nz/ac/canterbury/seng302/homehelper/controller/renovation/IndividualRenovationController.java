@@ -17,6 +17,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -59,10 +60,11 @@ public class IndividualRenovationController {
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
+                                                      @RequestParam(required = false) Integer day,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}, day={}", id, month, year,day);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
@@ -74,6 +76,13 @@ public class IndividualRenovationController {
                     requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
             model.addAttribute("renovation", renovation);
+            // Convert strings to integers
+            if(month != null) {
+                LocalDate date = LocalDate.of(year, month, day);
+                model.addAttribute("highlightedDate", date.toString());
+            }
+
+
         } catch (DateTimeException exception) {
             logger.error("Generate calendar error: {}", exception.getMessage());
         }

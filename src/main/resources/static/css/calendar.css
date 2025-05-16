@@ -153,3 +153,7 @@
     white-space: pre-wrap;  /* preserves intentional line breaks */
     word-wrap: break-word;
 }
+
+.calendar-cell-highlight {
+    background-color: #ff0000;
+}

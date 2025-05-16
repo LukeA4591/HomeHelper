@@ -90,7 +90,7 @@
 
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <a class="button button-secondary"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">Cancel</a>
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, day=${task.getDueDate().getDayOfMonth()})}">Cancel</a>
                     <button autofocus class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewTask ? 'Create' : 'Submit'}"
                             type="submit"></button>

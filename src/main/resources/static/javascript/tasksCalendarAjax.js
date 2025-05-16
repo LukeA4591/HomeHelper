@@ -60,11 +60,14 @@ const bindShowMoreItemsButton = () => {
  *
  * @param year - The year to load.
  * @param month - The month to load.
+ * @param day - The day of month to highlight
  */
-const loadCalendar = (year, month) => {
+const loadCalendar = (year, month, day) => {
     const ajax = new AjaxHelper(/^(.*\/myRenovations\/\d+)/, "/tasks-calendar");
     ajax.setParam("month", month);
     ajax.setParam("year", year);
+
+    ajax.setParam("day", day);
 
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();
@@ -83,7 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchParams = new URLSearchParams(window.location.search);
     const year = searchParams.get("year");
     const month = searchParams.get("month");
-    loadCalendar(year, month);
+    const day = searchParams.get("day");
+    loadCalendar(year, month, day);
 });
 
 
@@ -103,10 +107,8 @@ const modalOpeners = () => {
             }, 200);
         })
         button.addEventListener('dblclick', function (e) {
-            console.log("hi")
             e.stopPropagation();
             e.preventDefault();
-
             const modalTarget = button.getAttribute("data-bs-target");
             if (modalTarget) {
                 const editUrl = button.getAttribute('data-edit-task-url')

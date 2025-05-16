@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="../../../static/css/styles.css">
 <th:block th:fragment="individualRenovationTasksCalendarFragment">
+    <h1 th:value="${TEST}"></h1>
     <h3 class="m-0">Task Calendar</h3>
     <div class="calendar">
         <div class="calendar-header">
@@ -30,7 +31,11 @@
                     <!-- Chatgpt helped form the href link -->
                 <div th:if="${cell != null}"
                      class="calendar-cell"
-                     th:classappend="${cell != null and cell.isCurrentDay()} ? ' calendar-cell-today' : ''"
+                     th:classappend="
+                          ${cell != null and cell.isCurrentDay()} ? 'calendar-cell-today' : ''
+                          + ' ' +
+                          (${cell != null and cell.cellDate() == highlightedDate} ? 'calendar-cell-highlight' : '')
+                        "
                      th:attr="data-new-tag-url=@{/myRenovations/{id}/newTask(id=${renovation.id}, taskDueDate=${cell.cellDate()})}">
                     <div class="calendar-item-container">
                         <span th:id="${cell.isCurrentDay}  ? 'current-date-number' : '' " class="calendar-date-text" th:text="${cell.dayOfMonth()}"></span>
@@ -46,8 +51,9 @@
                             </div>
                             <!-- other items that are toggleable -->
                             <div   th:each="task, iterStat : ${cell.items()}" th:if="${iterStat.index >= 3}">
-                                <button class="calendar-item d-none" data-bs-toggle="modal"
-                                        th:attr="data-day=${cell.dayOfMonth()}, data-bs-target='#taskModal' + ${task.getId()}"
+                                <button class="calendar-item d-none"
+                                        th:attr="data-day=${cell.dayOfMonth()}, data-bs-target='#taskModal' + ${task.getId()},
+                                    data-edit-task-url=@{/myRenovations/{renovationId}/editTask/{taskId}(renovationId=${renovation.id}, taskId=${task.getId()})}"
                                    th:classappend="' extra-item-' + ${cell.dayOfMonth()}">
                                     <span th:text="${task.getName()}"></span>
                                 </button>

@@ -673,7 +673,7 @@ public class RenovationController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Tag newTag = new Tag(tagName, renovation);
+        Tag newTag = new Tag(tagName.toLowerCase(), renovation);
         try {
             tagService.save(newTag);
             logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());

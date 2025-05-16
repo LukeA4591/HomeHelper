@@ -70,9 +70,14 @@ public class TagService {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-        if (renovation.getTags().contains(newTag)) {
+
+        // Needs this to check for duplicates, contains() doesn't always work for how the Tags are set up
+        boolean tagExists = renovation.getTags().stream()
+                .anyMatch(tag -> tag.getTag().equalsIgnoreCase(newTag.getTag()));
+        if (tagExists) {
             throw new TagException("Can't create a duplicate tag.");
         }
+
         if (profanityService.containsProfanity(newTag.getTag())) {
             throw new TagException("Tag does not follow the system language standards");
         }
@@ -90,6 +95,15 @@ public class TagService {
             reno.getTags().remove(tag);
             renovationRepository.save(reno);
         }
+    }
+
+    /**
+     * Gets all distinct tag names from tags owned by the user
+     * @param searchTerm the search input from the user
+     * @return a list of the tag names
+     */
+    public List<String> getDistinctTagsBySearchTerm(String searchTerm) {
+        return tagRepository.getDistinctTagsBySearchTerm(searchTerm);
     }
 
     /**

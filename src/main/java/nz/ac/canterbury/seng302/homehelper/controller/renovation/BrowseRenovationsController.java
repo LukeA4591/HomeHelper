@@ -1,26 +1,52 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controller responsible for handling browsing of renovation requests.
  */
 @Controller
 public class BrowseRenovationsController {
+    private final Logger logger = LogManager.getLogger(getClass());
+    private final UserService userService;
     private final RenovationService renovationService;
+    private final CalendarService calendarService;
 
     @Autowired
-    public BrowseRenovationsController(RenovationService renovationService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService) {
+        this.userService = userService;
         this.renovationService = renovationService;
+        this.calendarService = calendarService;
     }
 
     /**
@@ -45,5 +71,55 @@ public class BrowseRenovationsController {
         }
         model.addAttribute("activeLink", "Browse Renovations");
         return "pages/renovation/browseRenovationsPage";
+    }
+
+    @GetMapping("/browse/{id}")
+    public String getBrowseRenovation(@PathVariable(name = "id") long id,
+                                      @RequestParam(name = "tab", required = false) String tab,
+                                      @RequestParam(name = "page", defaultValue = "1") int page,
+                                      @RequestParam(name = "gotoPage", required = false) String gotoPage,
+                                      @RequestParam(name = "month", required = false) Integer monthId,
+                                      @RequestParam(name = "year", required = false) Integer yearId,
+                                      HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
+        Renovation renovation = renovationService.getPublicRenovation(id)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        // redirect the user to the renovation page if it is theirs
+        try {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            if (renovation.getUser().equals(user)) {
+                return "redirect:/myRenovations/" + id;
+            }
+        } catch (UnauthenticatedException ignored) {}
+
+        String redirect = Pagination.handlePagination(page,
+                gotoPage,
+                "/myRenovations/" + id,
+                (pageable) -> renovationService.getTaskList(renovation.getId(), pageable),
+                model,
+                redirectAttributes, Map.of("search", ""));
+        if (redirect != null) {
+            return redirect;
+        }
+
+        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
+        try {
+            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
+            model.addAttribute("calendar", calendar);
+        } catch (DateTimeException exception) {
+            logger.error("Generate calendar error: {}", exception.getMessage());
+
+            // redirect the user to the same page they are on, but it will use the current month and year
+            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+                    .replaceQueryParam("year")
+                    .replaceQueryParam("month")
+                    .toUriString();
+
+            return "redirect:" + redirectUrl;
+        }
+
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("tab", tab);
+        return "pages/renovation/individualPublicRenovationPage";
     }
 }

@@ -1,4 +1,4 @@
-<div class="tasks-container" th:fragment="tasksContainer(renovation, pagination)">
+<div class="tasks-container" th:fragment="tasksContainer(renovation, pagination, canEdit)">
     <div th:if="${pagination.items.empty}">
         <p style="font-size: 20px">No tasks have been made yet.</p>
     </div>
@@ -11,7 +11,7 @@
                              style="margin-bottom: 7px; margin-right: 3px; cursor: pointer"
                              th:src="@{'/images/task_icons/' + ${task.iconFileName}}"
                              width="30" data-bs-target="#iconModal" data-bs-toggle="modal">
-                        <button class="add-image-button" data-bs-target="#iconModal" data-bs-toggle="modal"
+                        <button th:if="${canEdit}" class="add-image-button" data-bs-target="#iconModal" data-bs-toggle="modal"
                                 th:data-icon="${task.iconFileName}" th:data-task-id="${task.id}"
                                 type="button">
                             +
@@ -30,7 +30,7 @@
                         th:text="${room.name}">Room Name</span></span>
             </div>
         </div>
-        <div class="task-actions">
+        <div th:if="${canEdit}" class="task-actions">
             <a class="button button-transparent-primary"
                th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
                 Edit

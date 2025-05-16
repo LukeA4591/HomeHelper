@@ -96,4 +96,13 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      */
     @Query("SELECT r FROM Renovation r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
     Page<Renovation> findPublic(Pageable pageable);
+
+    /**
+     * Finds a public renovation by its id.
+     *
+     * @param id the id of the renovation.
+     * @return an optional of a renovation.
+     */
+    @Query("SELECT r from Renovation r WHERE r.id = :id AND r.isPublic = true ")
+    Optional<Renovation> findPublicById(long id);
 }

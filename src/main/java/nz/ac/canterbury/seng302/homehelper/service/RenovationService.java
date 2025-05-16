@@ -168,6 +168,10 @@ public class RenovationService {
         return renovationRepository.findPublic(pageable);
     }
 
+    public Optional<Renovation> getPublicRenovation(long id) {
+        return renovationRepository.findPublicById(id);
+    }
+
     /**
      * Adds a room to a specified renovation. If the room does not exist, it is created and saved before being added
      * to the renovation.

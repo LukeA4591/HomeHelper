@@ -19,12 +19,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
@@ -209,16 +211,12 @@ public class RenovationController {
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                 @RequestParam(name = "month", required = false) Integer monthId,
                                 @RequestParam(name = "year", required = false) Integer yearId,
-                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
-        if (renovations.isEmpty()) {
-            return "redirect:/notFound";
-        }
-        Renovation renovation = renovations.get(0);
-        model.addAttribute("renovation", renovation);
+        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         String redirect = Pagination.handlePagination(page,
                 gotoPage,
@@ -229,11 +227,6 @@ public class RenovationController {
         if (redirect != null) {
             return redirect;
         }
-
-        if (monthId == null)
-            monthId = LocalDate.now().getMonthValue();
-        if (yearId == null)
-            yearId = LocalDate.now().getYear();
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
         try {
@@ -251,9 +244,8 @@ public class RenovationController {
             return "redirect:" + redirectUrl;
         }
 
+        model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
-        model.addAttribute("tags", renovation.getTags());
-        model.addAttribute("numberOfTags", renovation.getTags().size());
         return "pages/renovation/individualRenovationPage";
     }
 

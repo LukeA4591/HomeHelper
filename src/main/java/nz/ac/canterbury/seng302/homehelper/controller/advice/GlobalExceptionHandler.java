@@ -60,9 +60,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public void handleNotFound(NoResourceFoundException ex, HttpServletResponse response, Model model) throws IOException {
+    public void handleNotFound(NoResourceFoundException ex, HttpServletRequest request, HttpServletResponse response, Model model) throws IOException {
         model.addAttribute("error", ex.getMessage());
-        response.sendRedirect("/notFound");
+        String contextPath = request.getContextPath();
+        response.sendRedirect(contextPath + "/notFound");
     }
 
     /**

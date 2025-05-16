@@ -3,6 +3,7 @@ const form = document.getElementById('searchForm');
 const outsideDiv = document.getElementById('outsideDiv');
 const searchBar = document.querySelector('.search-bar');
 
+// Stop enter from submitting search form if search string is empty
 form.addEventListener("keydown", function (e) {
     if (e.key === 'Enter' && input.value.trim().length === 0) {
         e.preventDefault();
@@ -10,6 +11,7 @@ form.addEventListener("keydown", function (e) {
     }
 });
 
+// If search string is not empty submit the form otherwise show error
 function searchButtonPressed() {
     let searchString = document.getElementById('tagSearch').value.trim();
     if (searchString.length !== 0) {
@@ -19,6 +21,7 @@ function searchButtonPressed() {
     }
 }
 
+// Display error message, highlight search bar red and show red error message below with error string
 function errorMessage() {
     closeError();
     outsideDiv.classList.add('emptySearchError');
@@ -28,6 +31,7 @@ function errorMessage() {
     input.parentNode.appendChild(container);
 }
 
+// Close the error
 function closeError() {
     outsideDiv.classList.remove('emptySearchError');
     let errorDiv = document.getElementsByClassName('errorMessage');
@@ -158,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     // put tag in search bar and close autocomplete when enter pushed
                 } else if (e.key === 'Enter') {
-                    console.log(2)
                     e.preventDefault();
                     input.value = item.textContent;
                     closeAllLists();

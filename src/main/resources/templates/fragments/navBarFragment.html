@@ -76,36 +76,36 @@
         </div>
 
         <div class="d-flex align-items-center">
-            <form th:action="@{/myRenovations}" method="get" class="search-bar me-2" id="searchForm">
-                <input type="text" name="search" class="search-input"
-                       placeholder="Search Renovations... " th:value="${search}">
+            <div class="autocomplete">
+                <form th:action="@{/myRenovations}" method="get" class="search-bar me-2" id="searchForm" autocomplete="off">
+                    <input type="text" name="search" class="search-input" id="tagSearch"
+                               placeholder="Search Renovations... " th:value="${search}">
+                    <button
+                            type="button"
+                            class="search-btn expand-btn"
+                            onclick="
+                          this.closest('form').classList.add('expanded');
+                          this.closest('form').querySelector('.search-input').focus();"
+                            aria-label="Expand search">
+                        <img alt="Search Icon"
+                             class="d-inline-block align-top"
+                             height="35"
+                             th:src="@{/images/searchIcon.png}"
+                             width="35"/>
+                    </button>
 
-                <button
-                        type="button"
-                        class="search-btn expand-btn"
-                        onclick="
-                      this.closest('form').classList.add('expanded');
-                      this.closest('form').querySelector('.search-input').focus();"
-                        aria-label="Expand search">
-                    <img alt="Search Icon"
-                         class="d-inline-block align-top"
-                         height="35"
-                         th:src="@{/images/searchIcon.png}"
-                         width="35"/>
-                </button>
-
-                <!-- ▶ Button B: SUBMIT only -->
-                <button type="submit"
-                        class="search-btn submit-btn"
-                        aria-label="Submit search">
-                    <img alt="Search Icon"
-                         class="d-inline-block align-top"
-                         height="35"
-                         th:src="@{/images/searchIcon.png}"
-                         width="35"/>
-                </button>
-            </form>
-
+                    <!-- ▶ Button B: SUBMIT only -->
+                    <button type="submit"
+                            class="search-btn submit-btn"
+                            aria-label="Submit search">
+                        <img alt="Search Icon"
+                             class="d-inline-block align-top"
+                             height="35"
+                             th:src="@{/images/searchIcon.png}"
+                             width="35"/>
+                    </button>
+                </form>
+            </div>
             <!-- Auth Buttons -->
             <div class="d-flex align-items-center">
                 <th:block th:switch="${isAuthenticated}">
@@ -138,5 +138,6 @@
             </div>
         </div>
     </div>
+    <div id="app-data" th:data-base-url="@{/}" style="display:none"></div>
     <script th:src="@{/javascript/navBar.js}"></script>
 </nav>

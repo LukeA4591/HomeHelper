@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
@@ -33,7 +34,6 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TagService tagService;
 
     /**
      * DataInitializer constructor.
@@ -41,15 +41,13 @@ public class DataInitializer implements CommandLineRunner {
      * @param userRepository            UserRepository object
      * @param roomRepository            RoomRepository object
      * @param passwordEncoder           PasswordEncoder object
-     * @param tagService                TagService object
      */
     @Autowired
-    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder, TagService tagService) {
+    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
-        this.tagService = tagService;
     }
 
     /**
@@ -124,11 +122,8 @@ public class DataInitializer implements CommandLineRunner {
 
         // Create tags
         for (String tagName : tagList) {
-            try {
-                tagService.save(new Tag(tagName, renovation));
-            } catch (Exception e) {
-                logger.info(e.getMessage());
-            }
+            Tag tag = new Tag(tagName, renovation);
+            renovation.addTag(tag);
         }
 
         // Finalize
@@ -178,8 +173,14 @@ public class DataInitializer implements CommandLineRunner {
                         tasks.add(new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim()));
                     }
 
+                    // Make sure all tags are lowercase
+                    List<String> lowercaseTags = new ArrayList<>();
+                    for (String tag: tags) {
+                        lowercaseTags.add(tag.toLowerCase());
+                    }
+
                     //Insert data as a Renovation
-                    insertRenovation(user, name, description, tasks, rooms, tags, isPublic);
+                    insertRenovation(user, name, description, tasks, rooms, lowercaseTags, isPublic);
                 } catch (ArrayIndexOutOfBoundsException e) {
                     logger.info(e.getMessage());
                 }

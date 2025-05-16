@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.TagKey;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,12 +47,18 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
     List<String> searchForOwnedAndPublicTags(String searchTerm, Long userId);
 
     /**
-     * Find renovations that match a list of tags and only return them if they are public, and match all the tags
+     * Find renovations that match a list of tags and only return them if they are public, and match all the tags and search term
      * @param tags the tags to match
      * @param tagCount the amount of tags being handed in
+     * @param searchTerm the term to search by
      * @return a list of public renovations that match all tags passed in
      */
-    @Query("SELECT t.renovation FROM Tag t WHERE t.tag IN :tags AND t.renovation.isPublic = true GROUP BY t.renovation HAVING COUNT(DISTINCT t.tag) = :tagCount")
-    List<Renovation> findPublicRenovationByTags(List<String> tags, Integer tagCount);
+    // ChatGPT helped write this query
+    @Query("SELECT t.renovation FROM Tag t WHERE t.tag IN :tags AND t.renovation.isPublic = true " +
+            "AND (:searchTerm IS NULL OR :searchTerm = '' " +
+            "OR LOWER(t.renovation.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
+            "OR LOWER(t.renovation.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')))" +
+            "GROUP BY t.renovation HAVING COUNT(DISTINCT t.tag) = :tagCount")
+    Page<Renovation> findPublicRenovationByTags(List<String> tags, Integer tagCount, String searchTerm, Pageable pageable);
 
 }

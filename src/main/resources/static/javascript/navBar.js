@@ -1,12 +1,12 @@
 // Wait until the DOM is fully loaded before executing the script
 document.addEventListener('DOMContentLoaded', () => {
+    let selectedTagList = []
     const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     const input = document.getElementById('tagSearch');
     const searchBar = document.querySelector('.search-bar');
     const selectedTagContainer = document.getElementById('selectedTagContainer')
     let currentFocus = -1; // Index of the currently focused suggestion
     let debounceTimer; // Timer for debouncing user input
-    let selectedTagList = [];
 
     // Collapse the search bar when it loses focus (after a short delay)
     searchBar.addEventListener('focusout', (e) => {
@@ -103,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
             item.addEventListener('click', () => {
                 const tagValue = item.querySelector('input').value;
                 addSelectedTag(tagValue)
-                console.log(selectedTagList)
                 input.value = "";
                 closeAllLists();
             });
@@ -142,10 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (e.key === 'Enter') {
                     e.preventDefault();
                     addSelectedTag(item.textContent)
-                    console.log(selectedTagList)
                     input.value = ""
                     closeAllLists();
                     input.focus();
+                    currentFocus = -1;
                 }
             });
 
@@ -211,7 +210,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const tags = document.querySelectorAll('#selectedTagContainer .tag-badge');
         tags.forEach(tag => {
             const tagText = tag.textContent.trim().substring(1, tag.textContent.length - 1)
-            console.log(tagText)
             if (tagText === removeTag) {
                 tag.remove()
             }
@@ -223,4 +221,8 @@ document.addEventListener('DOMContentLoaded', () => {
             searchBar.classList.remove('expanded');
         }
     }
+
+    document.getElementById('searchForm').addEventListener('submit', function () {
+        document.getElementById('selectedTagInput').value = selectedTagList.join(",")
+    })
 });

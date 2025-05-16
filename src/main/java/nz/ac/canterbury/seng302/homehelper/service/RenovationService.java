@@ -87,6 +87,15 @@ public class RenovationService {
     }
 
     /**
+     * Gets a list of public renovations that name or description partially match a search string
+     * @param search the search term
+     * @return list of public renovations that name or description partially match a search string
+     */
+    public Page<Renovation> getPublicRenovationsBySearch(String search, Pageable pageable) {
+        return renovationRepository.findPublicBySearchKeywordsIgnoreCase(search, pageable);
+    }
+
+    /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      *

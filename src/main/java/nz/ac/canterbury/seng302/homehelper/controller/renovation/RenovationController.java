@@ -164,7 +164,6 @@ public class RenovationController {
             User user = userService.findUserById(id);
             try {
                 Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
-                renovation.setUser(user);
                 renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {

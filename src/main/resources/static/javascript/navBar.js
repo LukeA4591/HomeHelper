@@ -20,16 +20,16 @@ function searchButtonPressed() {
 }
 
 function errorMessage() {
+    closeError();
     outsideDiv.classList.add('emptySearchError');
-    searchBar.classList.add('drop');
     const container = document.createElement('div');
     container.className = 'errorMessage';
+    container.textContent = 'Your search is blank! Please enter a term to continue';
     input.parentNode.appendChild(container);
 }
 
 function closeError() {
     outsideDiv.classList.remove('emptySearchError');
-    searchBar.classList.remove('drop');
     let errorDiv = document.getElementsByClassName('errorMessage');
     Array.from(errorDiv).forEach(error => error.remove());
 }

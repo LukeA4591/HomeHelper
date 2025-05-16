@@ -70,6 +70,8 @@
     --padding: 3px;
     --expanded-width: 280px;
 
+    box-sizing: border-box;
+    align-items: center;
     display: flex;
     justify-content: flex-end;
     background-color: #fff;
@@ -112,6 +114,7 @@
     border-radius: 50%;
     border: none;
     width: 34px;
+    height: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -126,6 +129,7 @@
     border-radius: 50%;
     border: none;
     width: 34px;
+    height: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -140,7 +144,7 @@
 /* Default (collapsed) */
 .search-bar {
     transition: width 0.5s;
-    width: var(--size); /* Set this */
+    width: var(--size);
 }
 
 /* When any child (input or button) has focus */
@@ -237,19 +241,24 @@ input[type=submit] {
 
 .emptySearchError .search-bar {
     border: 1px solid #dc3545;
-    border-bottom: none;
+    padding: calc(var(--padding) - 1px);
 }
 
+
+
+/* CSS */
 .errorMessage {
     position: absolute;
-    border: 1px solid #dc3545;
-    border-top: none;
-    border-bottom-left-radius: 20px;
-    border-bottom-right-radius: 20px;
-    /*position the autocomplete items to be the same width as the container:*/
+    top: calc(100% + 6px);
     left: 0;
     right: 0;
-    top: 100%;
     width: 280px;
-    height: 70px;
+    background-color: #fff;
+    border: 1px solid #dc3545;
+    border-radius: 20px;
+    padding: 8px 12px;
+    color: #dc3545;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 10;
 }

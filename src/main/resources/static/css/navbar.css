@@ -239,14 +239,29 @@ input[type=submit] {
     color: #ffffff;
 }
 
+.tag-container {
+    padding-left: 10px;
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    background-color: #ffffff;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+
+.open {
+    border-bottom: 1px solid #d4d4d4;
+}
+
 .emptySearchError .search-bar {
     border: 1px solid #dc3545;
     padding: calc(var(--padding) - 1px);
 }
 
-
-
-/* CSS */
 .errorMessage {
     position: absolute;
     top: calc(100% + 6px);

@@ -70,9 +70,14 @@ public class TagService {
         if (newTag.getRenovation().getTags().size() >= 5) {
             throw new TagException("Renovations can't have more than 5 tags.");
         }
-        if (renovation.getTags().contains(newTag)) {
+
+        // Needs this to check for duplicates, contains() doesn't always work for how the Tags are set up
+        boolean tagExists = renovation.getTags().stream()
+                .anyMatch(tag -> tag.getTag().equalsIgnoreCase(newTag.getTag()));
+        if (tagExists) {
             throw new TagException("Can't create a duplicate tag.");
         }
+
         if (profanityService.containsProfanity(newTag.getTag())) {
             throw new TagException("Tag does not follow the system language standards");
         }
@@ -93,6 +98,15 @@ public class TagService {
     }
 
     /**
+     * Gets all distinct tag names from tags owned by the user
+     * @param searchTerm the search input from the user
+     * @return a list of the tag names
+     */
+    public List<String> getDistinctTagsBySearchTerm(String searchTerm) {
+        return tagRepository.getDistinctTagsBySearchTerm(searchTerm);
+    }
+
+    /**
      * Search for tags that match the search string, only tags that belong to public renovations,
      * or renovation owned by logged-in user
      *
@@ -105,4 +119,14 @@ public class TagService {
         return matches.subList(0, end);
     }
 
+
+    /**
+     * Gets a list of renovations from the tag repository that matches a list of tags
+     * @param tags the tags the renovation must have
+     * @param numTag the length of the list tags
+     * @return a list of public renovations that match the given tags
+     */
+    public List<Renovation> getPublicRenovationsByTags (List<String> tags, int numTag) {
+        return tagRepository.findPublicRenovationByTags(tags, numTag);
+    }
 }

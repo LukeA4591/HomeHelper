@@ -80,6 +80,7 @@
                 <form th:action="@{/myRenovations}" method="get" class="search-bar me-2" id="searchForm" autocomplete="off">
                     <input type="text" name="search" class="search-input" id="tagSearch"
                                placeholder="Search Renovations... " th:value="${search}">
+
                     <button
                             type="button"
                             class="search-btn expand-btn"
@@ -105,7 +106,11 @@
                              th:src="@{/images/searchIcon.png}"
                              width="35"/>
                     </button>
+
                 </form>
+                <div class="tag-container" id="selectedTagContainer">
+
+                </div>
             </div>
             <!-- Auth Buttons -->
             <div class="d-flex align-items-center">

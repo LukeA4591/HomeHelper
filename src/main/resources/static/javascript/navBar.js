@@ -52,10 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
     searchBar.addEventListener('focusout', (e) => {
         setTimeout(() => {
             const active = document.activeElement;
+            if (active.id !== 'searchButton') { closeError(); }
             const inSearch = searchBar.contains(active);
             const inAutocomplete = active && active.closest('.autocomplete-items');
             if (!inSearch && !inAutocomplete && selectedTagList.length === 0) {
-                closeError();
+                //currentFocus = -1;
                 searchBar.classList.remove('expanded');
                 searchBar.classList.remove('drop');
                 closeAllLists();
@@ -72,18 +73,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Keyboard navigation for autocomplete suggestions set autocomplete item active when no item currently active
     input.addEventListener('keydown', e => {
-        const list = document.getElementById(input.id + 'autocomplete-list');
+        const list = document.getElementById('autocomplete-list');
         const items = list ? Array.from(list.getElementsByTagName('div')) : [];
-        if (e.key === 'ArrowDown') {
-            currentFocus = (currentFocus + 1) % items.length;
-            setActive(items);
+        if (e.key === 'ArrowDown' || e.key === 'Tab') {
+            e.preventDefault();
+            if (items.length >= 1) {
+                currentFocus = 0;
+                items[0].focus();
+            }
         } else if (e.key === 'ArrowUp') {
-            currentFocus = (currentFocus - 1 + items.length) % items.length;
-            setActive(items);
+            if (items.length >= 1) { currentFocus = items.length - 1; }
+            items[items.length - 1].focus()
         } else if (e.key === 'Enter' && currentFocus > -1) {
+            console.log('enter');
             e.preventDefault();
             selectedTagList.push(items[currentFocus].value)
             items[currentFocus].click();
+            currentFocus = -1;
         }
     });
 
@@ -119,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create a new container for the autocomplete items
         const container = document.createElement('div');
         container.className = 'autocomplete-items';
+        container.id = 'autocomplete-list';
         selectedTagContainer.appendChild(container);
 
         // Fill in the suggestions
@@ -144,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.addEventListener('click', () => {
                     const tagValue = item.querySelector('input').value;
                     addSelectedTag(tagValue)
-                    console.log(selectedTagList)
                     input.value = "";
                     closeAllLists();
                 });
@@ -183,8 +189,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (e.key === 'Enter') {
                         e.preventDefault();
                         addSelectedTag(item.textContent)
-                        console.log(selectedTagList)
                         input.value = ""
+                        currentFocus = -1;
                         closeAllLists();
                         input.focus();
                     }
@@ -206,18 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Highlights the currently focused suggestion.
-     * @param {HTMLElement[]} items - List of suggestion elements.
-     */
-    function setActive(items) {
-        items.forEach(i => i.classList.remove('autocomplete-active'));
-        if (currentFocus > -1 && items[currentFocus]) {
-            items[currentFocus].classList.add('autocomplete-active');
-            items[currentFocus].focus(); // sync visual focus and DOM focus
-        }
-    }
-
-    /**
      * Closes all autocomplete suggestion lists in the document.
      */
     function closeAllLists() {
@@ -226,9 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (selectedTagList.length === 0) {
             searchBar.classList.remove('drop');
         }
-
     }
-
 
     // Close suggestion lists when clicking elsewhere in the document
     document.addEventListener('click', e => closeAllLists(e.target));

@@ -67,6 +67,7 @@ public class TaskController {
         model.addAttribute("formTitle", "Add Task");
         model.addAttribute("buttonName", "Create");
         model.addAttribute("taskDueDate", dueDate);
+        model.addAttribute("taskState", Task.State.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
     }
@@ -95,8 +96,8 @@ public class TaskController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
         try {
-            Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
             Task task = new Task(renovation, name.trim(), description.trim(), state, "house.png");
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
             if (roomIds != null) {
@@ -125,6 +126,7 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
+            model.addAttribute("taskState", state);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -165,6 +167,7 @@ public class TaskController {
         model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         model.addAttribute("pageNumber", page);
+        model.addAttribute("taskState", task.getState());
         return "pages/renovation/createEditTaskPage";
     }
 
@@ -233,6 +236,7 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
+            model.addAttribute("taskState", state);
             return "pages/renovation/createEditTaskPage";
         }
     }

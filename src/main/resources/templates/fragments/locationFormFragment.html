@@ -5,36 +5,36 @@
             <div class="col">
                 <label class="form-label small-label" for="streetAddress">Street Address</label>
                 <input type="text" class="form-control" id="streetAddress" name="streetAddress"
-                       th:field="*{location.streetAddress}" placeholder="Street Address" oninput="fetchSuggestions()">
+                       autocomplete="off" th:field="*{location.streetAddress}" placeholder="Street Address" oninput="fetchSuggestions()">
                 <div id="results"></div>
             </div>
         </div>
         <div class="row pt-4">
             <div class="col-md-6">
                 <label class="form-label small-label" for="suburb">Suburb</label>
-                <input type="text" class="form-control" id="suburb" name="suburb" th:field="*{location.suburb}"
+                <input type="text" class="form-control" id="suburb" name="suburb" autocomplete="off" th:field="*{location.suburb}"
                        placeholder="Suburb">
             </div>
             <div class="col-md-6">
                 <label class="form-label small-label" for="city">City</label>
-                <input type="text" class="form-control" id="city" name="city" th:field="*{location.city}" placeholder="City">
+                <input type="text" class="form-control" id="city" name="city" autocomplete="off" th:field="*{location.city}" placeholder="City">
             </div>
         </div>
         <div class="row pt-4 pb-2">
             <div class="col-md-6">
                 <label class="form-label small-label" for="region">Region</label>
-                <input type="text" class="form-control" id="region" name="region" th:field="*{location.region}" placeholder="Region">
+                <input type="text" class="form-control" id="region" name="region" autocomplete="off" th:field="*{location.region}" placeholder="Region">
             </div>
             <div class="col-md-6">
                 <label class="form-label small-label" for="postcode">Postal Code</label>
-                <input type="text" class="form-control" id="postcode" name="postcode" th:field="*{location.postcode}"
+                <input type="text" class="form-control" id="postcode" name="postcode"  autocomplete="off" th:field="*{location.postcode}"
                        placeholder="Postal Code">
             </div>
         </div>
         <div class="row pt-3 pb-2">
             <div class="col-md-6">
                 <label class="form-label small-label" for="country">Country</label>
-                <input type="text" class="form-control" id="country" th:field="*{location.country}" name="country"
+                <input type="text" class="form-control" id="country" autocomplete="off" th:field="*{location.country}" name="country"
                        placeholder="Country">
             </div>
         </div>

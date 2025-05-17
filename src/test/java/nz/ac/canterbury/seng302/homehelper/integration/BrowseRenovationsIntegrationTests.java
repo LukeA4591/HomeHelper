@@ -53,10 +53,8 @@ public class BrowseRenovationsIntegrationTests {
 
     @BeforeEach
     void setUp() {
-        testUser1 = new User("John", "Smith", "john.smith@gmail.com", "password", "password");
-        userRepository.save(testUser1);
-        testUser2 = new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!");
-        userRepository.save(testUser2);
+        testUser1 = userRepository.save(new User("John", "Smith", "john.smith@gmail.com", "password", "password"));
+        testUser2 = userRepository.save(new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!"));
     }
 
     @Test

@@ -91,9 +91,9 @@ public class BrowseRenovationsController {
                 if (renovation.getUser().equals(user)) {
                     return "redirect:/myRenovations/" + id;
                 }
-                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             } catch (UnauthenticatedException ignored) {
             }
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
         try {

@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Entity class representing a task object.
@@ -24,6 +25,10 @@ public class Task implements CalendarItem {
 
     @Column
     private LocalDate dueDate;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private State state;
 
     @Column(nullable = false)
     private String iconFileName;
@@ -46,7 +51,7 @@ public class Task implements CalendarItem {
     }
 
     /**
-     * Creates a new Task object
+     * Creates a new Task object with default state
      *
      * @param renovation  The renovation this task belongs to.
      * @param name        The name of the task
@@ -56,6 +61,25 @@ public class Task implements CalendarItem {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
+        this.state = State.NOT_STARTED;
+        this.iconFileName = iconFileName;
+        this.rooms = new ArrayList<>();
+    }
+
+    /**
+     * Creates a new Task object with state set in constructor
+     *
+     * @param renovation   Renovation the task belongs to
+     * @param name         Name of the task
+     * @param description  Description of the task
+     * @param state        Task state
+     * @param iconFileName Task icon
+     */
+    public Task(Renovation renovation, String name, String description, State state, String iconFileName) {
+        this.renovation = renovation;
+        this.name = name;
+        this.description = description;
+        this.state = state;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
     }
@@ -113,6 +137,20 @@ public class Task implements CalendarItem {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    /**
+     * Set the state for a task
+     *
+     * @param state the state for the task
+     */
+    public void setState(State state) { this.state = state; }
+
+    /**
+     * Get the state for the task
+     *
+     * @return the current task state
+     */
+    public State getState() { return this.state; }
 
     /**
      * Gets the due date of the task
@@ -209,7 +247,27 @@ public class Task implements CalendarItem {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
-                ", dueDate='" + dueDate + '\'' +
-                ", renovation=" + renovation.getId() + '}';
+                ", dueDate=" + dueDate +
+                ", state=" + state +
+                ", iconFileName='" + iconFileName + '\'' +
+                ", renovation=" + renovation +
+                ", rooms=" + rooms +
+                '}';
+    }
+
+    public enum State {
+        NOT_STARTED,
+        IN_PROGRESS,
+        BLOCKED,
+        COMPLETED,
+        CANCELLED;
+
+        public static Optional<State> fromString(String state) {
+            try {
+                return Optional.of(State.valueOf(state.toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                return Optional.empty();
+            }
+        }
     }
 }

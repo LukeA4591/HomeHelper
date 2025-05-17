@@ -6,6 +6,7 @@
 */
 
 async function fetchSuggestions() {
+    const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     const entryBox = document.getElementById("streetAddress")
     const query = entryBox.value;
     if (query.length < 3) {
@@ -15,7 +16,7 @@ async function fetchSuggestions() {
 
     const contextPath = window.location.pathname.split('/')[1] === "test" ? window.location.pathname.split('/')[1]   : ''
 
-    const response = await fetch("/" + contextPath + "/" + "autocomplete?query=" + encodeURIComponent(query));
+    const response = await fetch(`${baseUrl}autocomplete?query=${encodeURIComponent(query)}`);
     const data = await response.json();
     const resultsDiv = document.getElementById("results");
 

@@ -61,7 +61,7 @@
                 </div>
                 <div class="d-flex gap-4">
                     <div class="w-50">
-                        <label for="dropdownMenuButton" class="form-label">Rooms</label>
+                        <label for="roomDropdown" class="form-label">Rooms</label>
                         <div class="dropdown">
                             <button id="roomDropdown" class="btn btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -83,9 +83,10 @@
                         </div>
                     </div>
                     <div class="w-50">
-                        <label for="dropdownMenuButton" class="form-label">Status</label>
+                        <label for="taskStateDropdownButton" class="form-label">State</label>
                         <div class="dropdown">
                             <button id="dropdownMenuButton" class="btn btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
+                            <button id="taskStateDropdownButton" class="btn btn-white border dropdown-toggle w-100" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
                             </button>
@@ -103,7 +104,7 @@
                                         class="badge bg-danger">Cancelled</span></a></li>
                             </ul>
                         </div>
-                        <input type="hidden" name="status" id="statusInput">
+                        <input type="hidden" name="status" id="stateInput">
                     </div>
                 </div>
 
@@ -126,8 +127,8 @@
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const updateSelectedStatus = (status, badgeHtml) => {
-            document.getElementById('dropdownMenuButton').innerHTML = badgeHtml;
-            document.getElementById('statusInput').value = status;
+            document.getElementById('taskStateDropdownButton').innerHTML = badgeHtml;
+            document.getElementById('stateInput').value = status;
         };
 
         // Set default selection

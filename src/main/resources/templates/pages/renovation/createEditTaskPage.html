@@ -59,7 +59,7 @@
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
-                <div class="d-flex gap-4">
+                <div class="d-flex gap-4 mb-3">
                     <div class="w-50">
                         <label for="roomDropdown" class="form-label">Rooms</label>
                         <div class="dropdown">
@@ -85,8 +85,7 @@
                     <div class="w-50">
                         <label for="taskStateDropdownButton" class="form-label">State</label>
                         <div class="dropdown">
-                            <button id="dropdownMenuButton" class="btn btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
-                            <button id="taskStateDropdownButton" class="btn btn-white border dropdown-toggle w-100" type="button"
+                            <button id="taskStateDropdownButton" class="btn btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
                             </button>
@@ -126,9 +125,9 @@
 </div>
 <script>
     document.addEventListener("DOMContentLoaded", () => {
-        const updateSelectedStatus = (status, badgeHtml) => {
+        const updateSelectedState = (state, badgeHtml) => {
             document.getElementById('taskStateDropdownButton').innerHTML = badgeHtml;
-            document.getElementById('stateInput').value = status;
+            document.getElementById('stateInput').value = state;
         };
 
         // Set default selection
@@ -136,7 +135,7 @@
         if (defaultItem) {
             const selectedValue = defaultItem.getAttribute('data-value');
             const badgeHtml = defaultItem.innerHTML;
-            updateSelectedStatus(selectedValue, badgeHtml);
+            updateSelectedState(selectedValue, badgeHtml);
         }
 
         // Handle clicks
@@ -145,7 +144,7 @@
                 event.preventDefault();
                 const selectedValue = item.getAttribute('data-value');
                 const badgeHtml = item.innerHTML;
-                updateSelectedStatus(selectedValue, badgeHtml);
+                updateSelectedState(selectedValue, badgeHtml);
             });
         });
     });

@@ -90,6 +90,7 @@ public class TaskController {
                                  @RequestParam(name = "taskDueDate", required = false) String dueDate,
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
+                                 @RequestParam(name = "")
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),

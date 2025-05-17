@@ -3,7 +3,6 @@
 <head>
     <title class="form-label">Add Task</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
-    <link rel="stylesheet" th:href="@{/css/task.css}"/>
     <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
    </th:block> /*/-->
 </head>
@@ -123,32 +122,7 @@
         </form>
     </div>
 </div>
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const updateSelectedState = (state, badgeHtml) => {
-            document.getElementById('taskStateDropdownButton').innerHTML = badgeHtml;
-            document.getElementById('stateInput').value = state;
-        };
-
-        // Set default selection
-        const defaultItem = document.querySelector('.default-task-status');
-        if (defaultItem) {
-            const selectedValue = defaultItem.getAttribute('data-value');
-            const badgeHtml = defaultItem.innerHTML;
-            updateSelectedState(selectedValue, badgeHtml);
-        }
-
-        // Handle clicks
-        document.querySelectorAll('.badge-select').forEach(item => {
-            item.addEventListener('click', event => {
-                event.preventDefault();
-                const selectedValue = item.getAttribute('data-value');
-                const badgeHtml = item.innerHTML;
-                updateSelectedState(selectedValue, badgeHtml);
-            });
-        });
-    });
-</script>
+<script> const isNewTask = /*[[${isNewTask}]]*/ false; </script>
 <script th:src="@{/javascript/setStateColour.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitTaskForm.js}"></script>

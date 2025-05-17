@@ -92,37 +92,52 @@ document.addEventListener("DOMContentLoaded", () => {
     const month = searchParams.get("month");
     const day = searchParams.get("day");
     loadCalendar(year, month, day);
-});
+    const modals = document.querySelectorAll('.modal.show');
 
+})
 
 const modalOpeners = () => {
     const buttons = document.querySelectorAll(".calendar-item");
-    console.log(buttons);
-    console.log(2932840832943204)
+    // GPT'd the idea to use a global array to track any timers
+    window.__modalTimers = window.__modalTimers || [];
+
     buttons.forEach(function (button) {
-        console.log(123)
+        let modalTimer = null;
+
         button.addEventListener('click', function (e) {
-            const targetId = button.getAttribute('data-bs-target'); // e.g., "#myModal"
-            console.log(`${targetId}`);
-            const modalElement = document.querySelector(targetId);  // get element by selector
-            const taskModal = new bootstrap.Modal(modalElement);
-            setTimeout(function () {
+            const targetId = button.getAttribute('data-bs-target');
+            const modalElement = document.querySelector(targetId);
+
+            modalTimer = setTimeout(() => {
+                const taskModal = new bootstrap.Modal(modalElement);
                 taskModal.show();
-            }, 200);
-        })
+            }, 250);
+
+            window.__modalTimers.push(modalTimer);
+        });
+
         button.addEventListener('dblclick', function (e) {
             e.stopPropagation();
             e.preventDefault();
-            const modalTarget = button.getAttribute("data-bs-target");
-            if (modalTarget) {
-                const editUrl = button.getAttribute('data-edit-task-url')
-                console.log(editUrl)
-                if (editUrl !== undefined) {
-                    window.location = editUrl;
-                }
+
+            if (modalTimer !== null) {
+                clearTimeout(modalTimer);
+                modalTimer = null;
             }
 
-
+            const editUrl = button.getAttribute('data-edit-task-url');
+            if (editUrl !== undefined && editUrl !== null) {
+                window.location = editUrl;
+            }
         });
-    })
+    });
 }
+
+window.addEventListener('pageshow', (event) => {
+    // Clear all modal timers globally
+    if (window.__modalTimers && window.__modalTimers.length > 0) {
+        window.__modalTimers.forEach(timeoutId => clearTimeout(timeoutId));
+        window.__modalTimers = [];
+    }
+});
+

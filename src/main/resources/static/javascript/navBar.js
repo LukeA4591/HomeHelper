@@ -156,6 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Mouse click selection
                 item.addEventListener('click', () => {
                     const tagValue = item.querySelector('input').value;
+                    currentFocus = -1;
                     addSelectedTag(tagValue)
                     input.value = "";
                     closeAllLists();

@@ -320,17 +320,10 @@ public class RenovationController {
     @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id,
                               @RequestParam(name = "taskDueDate", required = false) String dueDate,
-                              @RequestHeader(value = "Referer", required = false) String referer,
                               Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-
-        if (referer != null && referer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else {
-            model.addAttribute("tab", "task");
-        }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
@@ -455,23 +448,22 @@ public class RenovationController {
         if (pageReferer != null && pageReferer.contains("page=")) {
             try {
                 page = Integer.parseInt(pageReferer.replaceAll(".*page=(\\d+).*", "$1"));
-                model.addAttribute("tab", "tasks");
 
             } catch (NumberFormatException e) {
                 // Leave page as 1
             }
         }
         if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            try {
-                model.addAttribute("tab", "calendar");
-            } catch (NumberFormatException e) {
-
-            }
+            model.addAttribute("tab", "calendar");
+        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
+            model.addAttribute("tab", "tasks");
+        }
+        if(task.getDueDate() != null) {
+            model.addAttribute("taskDueDate", task.getDueDate().toString());
         }
         model.addAttribute("task", task);
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription", task.getDescription().trim());
-        model.addAttribute("taskDueDate", task.getDueDate());
         List<Long> roomIds = task.getRooms().stream().map(Room::getId).toList();
         model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);

@@ -91,14 +91,14 @@
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <!-- If tab is 'calendar', include both tab and dateStr -->
                     <a class="button button-secondary"
-                       th:if="${tab == 'calendar'}"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${#dates.format(task.getDueDate(), 'yyyy-MM-dd')})}">
+                       th:if="${tab == 'calendar' && taskDueDate != null}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${taskDueDate})}">
                         Cancel
                     </a>
 
                     <!-- Otherwise, only include page -->
                     <a class="button button-secondary"
-                       th:if="${tab != 'calendar'}"
+                       th:if="${tab == 'tasks'}"
                        th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">
                         Cancel
                     </a>

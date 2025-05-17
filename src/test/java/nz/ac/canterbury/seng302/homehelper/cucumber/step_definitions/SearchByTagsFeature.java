@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
@@ -53,10 +54,16 @@ public class SearchByTagsFeature {
         testContext.tagRepository.save(newTag);
     }
 
-    @Given("an anonymous user adds {string} to the search bar")
+    @Given("an anonymous user adds tag {string} to the search bar")
     public void an_anonymous_user_adds_to_the_search_bar(String tagName) {
         tags.add(tagName);
     }
+
+    @Given("an anonymous user adds text {string} to the search bar")
+    public void an_anonymous_user_adds_text_to_the_search_bar(String searchString) {
+        this.searchString = searchString;
+    }
+
 
     @When("an anonymous user presses the search icon")
     public void an_anonymous_user_presses_the_search_icon() throws Exception {
@@ -75,5 +82,12 @@ public class SearchByTagsFeature {
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
     }
+    @Then("there is a total of {int} results")
+    public void there_is_a_total_of_results_on_page(Integer numResults) {
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        assertEquals((long) numResults, pagination.getTotalItems());
+    }
+
 
 }

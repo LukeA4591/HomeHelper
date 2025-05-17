@@ -70,10 +70,13 @@
     --padding: 3px;
     --expanded-width: 280px;
 
+    box-sizing: border-box;
+    align-items: center;
     display: flex;
     justify-content: flex-end;
     background-color: #fff;
     border-radius: 100px;
+    overflow: hidden;
 
     padding: var(--padding);
     margin-inline: auto;
@@ -110,7 +113,8 @@
     background-color: oklch(0.424 0.199 265.638);
     border-radius: 50%;
     border: none;
-    width: calc(var(--size) - var(--padding) - var(--padding));
+    width: 34px;
+    height: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -124,7 +128,8 @@
     background-color: oklch(0.424 0.199 265.638);
     border-radius: 50%;
     border: none;
-    width: calc(var(--size) - var(--padding)*2);
+    width: 34px;
+    height: 34px;
     aspect-ratio: 1;
     cursor: pointer;
 }
@@ -139,7 +144,7 @@
 /* Default (collapsed) */
 .search-bar {
     transition: width 0.5s;
-    width: var(--size); /* Set this */
+    width: var(--size);
 }
 
 /* When any child (input or button) has focus */
@@ -232,4 +237,57 @@ input[type=submit] {
     /*when navigating through the items using the arrow keys:*/
     background-color: var(--color-primary-light) !important;
     color: #ffffff;
+}
+
+.tag-container {
+    display: block;
+    margin-bottom: 5px;
+    padding-left: 10px;
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    background-color: #ffffff;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+
+.open {
+    border-bottom: 1px solid #d4d4d4;
+}
+
+.emptySearchError .search-bar {
+    border: 1px solid #dc3545;
+    padding: calc(var(--padding) - 1px);
+}
+
+.emptyTagSearchError .search-bar {
+    border-left: 1px solid #dc3545;
+    border-right: 1px solid #dc3545;
+    border-top: 1px solid #dc3545;
+}
+
+
+.emptyTagSearchError .tag-container {
+    border-left: 1px solid #dc3545;
+    border-right: 1px solid #dc3545;
+    border-bottom: 1px solid #dc3545;
+}
+
+.errorMessage {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: 280px;
+    background-color: #fff;
+    border: 1px solid #dc3545;
+    border-radius: 20px;
+    padding: 8px 12px;
+    color: #dc3545;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }

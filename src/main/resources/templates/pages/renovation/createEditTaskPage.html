@@ -59,13 +59,12 @@
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
-                <div class="d-flex gap-4 p-4">
+                <div class="d-flex gap-4">
                     <div class="w-50">
-                        <label class="form-label d-block mb-1">Add Rooms</label>
+                        <label for="dropdownMenuButton" class="form-label">Rooms</label>
                         <div class="dropdown">
-                            <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
-                                    data-bs-auto-close="outside"
-                                    data-bs-toggle="dropdown" id="roomDropdown" type="button">
+                            <button id="roomDropdown" class="btn btn-white border dropdown-toggle w-100" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
                                 Select rooms
                             </button>
                             <ul class="dropdown-menu w-100 p-1">
@@ -90,7 +89,7 @@
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
                             </button>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu w-100">
                                 <li><a class="dropdown-item badge-select default-task-status" href="#"
                                        data-value="Not Started"><span class="badge bg-secondary">Not Started</span></a>
                                 </li>

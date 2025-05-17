@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -19,7 +18,8 @@
               method="post"
               th:with="formAction=${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}"
               th:action="@{${formAction}}"
-              th:object="${user}"> <!-- ChatGPT helped figure out why this wasn't posting on the test server, it wrote the th:with and th:action-->
+              th:object="${user}">
+            <!-- ChatGPT helped figure out why this wasn't posting on the test server, it wrote the th:with and th:action-->
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">
@@ -59,8 +59,8 @@
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
-                <div class="d-flex justify-content-center align-items-start gap-3 mb-3 w-100">
-                    <div class="form-group mb-0 flex-fill">
+                <div class="d-flex gap-4 p-4">
+                    <div class="w-50">
                         <label class="form-label d-block mb-1">Add Rooms</label>
                         <div class="dropdown">
                             <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
@@ -83,44 +83,28 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="form-group mb-0 flex-fill">
-                        <label class="form-label d-block mb-1">State</label>
-
+                    <div class="w-50">
+                        <label for="dropdownMenuButton" class="form-label">Status</label>
                         <div class="dropdown">
-                            <!-- Toggler button -->
-                            <button
-                                    class="btn dropdown-toggle button-width"
-                                    type="button"
-                                    id="stateDropdown"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false">
-                                Not Started
+                            <button id="dropdownMenuButton" class="btn btn-white border dropdown-toggle w-100" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <!-- Badge will appear here -->
                             </button>
-                            <div class="dropdown-menu" aria-labelledby="stateDropdown">
-                                <div class="dropdown-item top-item">
-                                    <div class="position-absolute start-30">Not Started</div>
-                                    <div class="position-absolute end-0" id="state-not-started"></div>
-                                </div>
-                                <div class="dropdown-item">
-                                    <div class="position-absolute start-30">In Progress</div>
-                                    <div class="position-absolute end-0" id="state-in-progress"></div>
-                                </div>
-                                <div class="dropdown-item position-relative">
-                                    <div class="position-absolute start-30">Blocked</div>
-                                    <div class="position-absolute end-0" id="state-blocked"></div>
-                                </div>
-                                <div class="dropdown-item">
-                                    <div class="position-absolute start-30">Completed</div>
-                                    <div class="position-absolute end-0" id="state-completed"></div>
-                                </div>
-                                <div class="dropdown-item bottom-item">
-                                    <div class="position-absolute start-30">Cancelled</div>
-                                    <div class="position-absolute end-0" id="state-cancelled"></div>
-                                </div>
-                            </div>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item badge-select default-task-status" href="#"
+                                       data-value="Not Started"><span class="badge bg-secondary">Not Started</span></a>
+                                </li>
+                                <li><a class="dropdown-item badge-select" href="#" data-value="In Progress"><span
+                                        class="badge bg-primary">In Progress</span></a></li>
+                                <li><a class="dropdown-item badge-select" href="#" data-value="Blocked"><span
+                                        class="badge bg-warning">Blocked</span></a></li>
+                                <li><a class="dropdown-item badge-select" href="#" data-value="Completed"><span
+                                        class="badge bg-success">Completed</span></a></li>
+                                <li><a class="dropdown-item badge-select" href="#" data-value="Cancelled"><span
+                                        class="badge bg-danger">Cancelled</span></a></li>
+                            </ul>
                         </div>
-                        <!-- Hidden real value for your form -->
-                        <input type="hidden" name="taskState" id="taskStateInput" value="NOT_STARTED"/>
+                        <input type="hidden" name="status" id="statusInput">
                     </div>
                 </div>
 
@@ -140,6 +124,32 @@
         </form>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const updateSelectedStatus = (status, badgeHtml) => {
+            document.getElementById('dropdownMenuButton').innerHTML = badgeHtml;
+            document.getElementById('statusInput').value = status;
+        };
+
+        // Set default selection
+        const defaultItem = document.querySelector('.default-task-status');
+        if (defaultItem) {
+            const selectedValue = defaultItem.getAttribute('data-value');
+            const badgeHtml = defaultItem.innerHTML;
+            updateSelectedStatus(selectedValue, badgeHtml);
+        }
+
+        // Handle clicks
+        document.querySelectorAll('.badge-select').forEach(item => {
+            item.addEventListener('click', event => {
+                event.preventDefault();
+                const selectedValue = item.getAttribute('data-value');
+                const badgeHtml = item.innerHTML;
+                updateSelectedStatus(selectedValue, badgeHtml);
+            });
+        });
+    });
+</script>
 <script th:src="@{/javascript/setStateColour.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitTaskForm.js}"></script>

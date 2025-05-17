@@ -18,6 +18,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
+
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -87,21 +89,46 @@ public class TaskIntegrationTests {
     void submitTaskForm_ValidDetails_CreatesNewTask() throws Exception {
         int numTasksBefore = renovation.getTasks().size();
         mockMvc.perform(post("/myRenovations/{id}/newTask", renovationId).session(authenticationSession).with(csrf())
-                .param("taskName", "Test Task 2")
-                .param("taskDescription", "Test Description")
-                .param("taskDueDate", "")
-                .param("dateInvalid", "")
-                .param("state", "In_Progress"))
+                        .param("taskName", "Test Task 2")
+                        .param("taskDescription", "Test Description")
+                        .param("taskDueDate", "")
+                        .param("dateInvalid", "")
+                        .param("state", "In_Progress"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovationId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore + 1);
+
         Task findTask = renovation.getTasks().stream().filter(t -> "Test Task 2".equals(t.getName())).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Task 'Test Task 2' not found"));
 
         assertEquals("Test Task 2", findTask.getName());
         assertEquals("Test Description", findTask.getDescription());
         assertEquals(Task.State.IN_PROGRESS, findTask.getState());
+    }
+
+    @Test
+    void submitEditTaskForm_ValidDetails_UpdatesExistingTask() throws Exception {
+        int numTasksBefore = renovation.getTasks().size();
+        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
+                        .param("taskName", "New Name")
+                        .param("taskDescription", "New Description")
+                        .param("taskDueDate", "2026-07-01")
+                        .param("dateInvalid", "")
+                        .param("state", "Blocked")
+                        .param("pageNumber", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+
+        assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
+
+        Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
+
+        assertEquals("New Name", findTask.getName());
+        assertEquals("New Description", findTask.getDescription());
+        assertEquals(Task.State.BLOCKED, findTask.getState());
+        assertEquals(LocalDate.of(2026, 7, 1), findTask.getDueDate());
     }
 
     @Test
@@ -122,5 +149,6 @@ public class TaskIntegrationTests {
                 .andExpect(model().attributeExists("task", "taskName", "taskDescription", "roomIds", "isNewTask", "pageNumber", "taskState"))
                 .andExpect(model().attribute("isNewTask", false));
     }
+
 
 }

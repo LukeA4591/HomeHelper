@@ -1,7 +1,8 @@
 const input = document.getElementById('tagSearch');
 const form = document.getElementById('searchForm');
 const outsideDiv = document.getElementById('outsideDiv');
-const searchBar = document.querySelector('.search-bar');
+const selectedTagContainer = document.getElementById('selectedTagContainer')
+let selectedTagList = [];
 
 // Stop enter from submitting search form if search string is empty
 form.addEventListener("keydown", function (e) {
@@ -21,19 +22,26 @@ function searchButtonPressed() {
     }
 }
 
+
 // Display error message, highlight search bar red and show red error message below with error string
 function errorMessage() {
     closeError();
-    outsideDiv.classList.add('emptySearchError');
     const container = document.createElement('div');
     container.className = 'errorMessage';
     container.textContent = 'Your search is blank! Please enter a term to continue';
-    input.parentNode.appendChild(container);
+    if (selectedTagList.length === 0) {
+        outsideDiv.classList.add('emptySearchError');
+        input.parentNode.appendChild(container);
+    } else {
+        outsideDiv.classList.add('emptyTagSearchError');
+        selectedTagContainer.appendChild(container);
+    }
 }
 
 // Close the error
 function closeError() {
     outsideDiv.classList.remove('emptySearchError');
+    outsideDiv.classList.remove('emptyTagSearchError');
     let errorDiv = document.getElementsByClassName('errorMessage');
     Array.from(errorDiv).forEach(error => error.remove());
 }
@@ -43,10 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     const input = document.getElementById('tagSearch');
     const searchBar = document.querySelector('.search-bar');
-    const selectedTagContainer = document.getElementById('selectedTagContainer')
     let currentFocus = -1; // Index of the currently focused suggestion
     let debounceTimer; // Timer for debouncing user input
-    let selectedTagList = [];
 
     // Collapse the search bar when it loses focus (after a short delay)
     searchBar.addEventListener('focusout', (e) => {

@@ -36,6 +36,9 @@ const preventNewTaskDirect = () => {
     })
 }
 
+/**
+ * Controls the show more items button on the calendar when there are more than 3 tasks
+ */
 const bindShowMoreItemsButton = () => {
     document.querySelectorAll(".calendar-items-show-more").forEach(showMoreButton => {
         showMoreButton.addEventListener("click", () => {
@@ -66,11 +69,11 @@ const loadCalendar = (year, month, day) => {
     const ajax = new AjaxHelper(/^(.*\/myRenovations\/\d+)/, "/tasks-calendar");
     ajax.setParam("month", month);
     ajax.setParam("year", year);
-    if(day == null) {
-        ajax.removeParam("day", day);
-    }
-    else {
+
+    if (day != null) {
         ajax.setParam("day", day);
+    } else {
+        ajax.removeParam("day");
     }
 
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
@@ -92,10 +95,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const month = searchParams.get("month");
     const day = searchParams.get("day");
     loadCalendar(year, month, day);
-    const modals = document.querySelectorAll('.modal.show');
 
 })
 
+/**
+ * Controls what happens when clicking/double-clicking on a task in the calendar
+ */
 const modalOpeners = () => {
     const buttons = document.querySelectorAll(".calendar-item");
     // GPT'd the idea to use a global array to track any timers
@@ -133,6 +138,9 @@ const modalOpeners = () => {
     });
 }
 
+/**
+ * When the page is loaded from cache, removes the modal timers to prevent them from appearing when they shouldn't
+ */
 window.addEventListener('pageshow', (event) => {
     // Clear all modal timers globally
     if (window.__modalTimers && window.__modalTimers.length > 0) {

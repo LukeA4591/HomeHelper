@@ -64,13 +64,13 @@ public class IndividualRenovationController {
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}, day={}", id, month, year,dateStr);
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}, day={}", id, month, year, dateStr);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         try {
-            if (dateStr != null) {
+            if ((month == null || year == null) && dateStr != null) {
                 LocalDate date = LocalDate.parse(dateStr);
                 year = date.getYear();
                 month = date.getMonthValue();

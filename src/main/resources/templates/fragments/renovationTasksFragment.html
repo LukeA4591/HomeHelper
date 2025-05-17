@@ -1,124 +1,64 @@
 <link rel="stylesheet" href="../../static/css/styles.css">
+
 <div class="tasks-container" th:fragment="tasksContainer(renovation, pagination)">
     <div th:if="${pagination.items.empty}">
-        <p style="font-size: 20px">No tasks have been made yet.</p>
+        <p class="fs-4 text-muted text-center">No tasks have been made yet.</p>
     </div>
-    <div class="task-card w-100" th:each="task : ${pagination.items}">
-        <!-- Title, status, due date -->
-        <div class="d-flex flex-column w-100">
-            <div class="d-flex justify-content-between align-items-center w-100">
-                <!-- icon and task name -->
-                <div class="d-flex gap-2 justify-content-center align-items-center">
-                    <!-- icon -->
-                    <img alt="Task Icon" class="d-line-block align-top" height="30"
-                         style="margin-bottom: 7px; margin-right: 3px; cursor: pointer"
+
+    <div th:each="task : ${pagination.items}" class="card mb-4 shadow-sm renovation-card">
+        <div class="card-body">
+            <!-- Header: Icon + Name | Status + Due -->
+            <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                <!-- Left side: Icon + Title -->
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <img alt="Task Icon"
+                         class="d-inline-block"
+                         height="30"
+                         width="30"
                          th:src="@{'/images/task_icons/' + ${task.iconFileName}}"
-                         width="30" data-bs-target="#iconModal" data-bs-toggle="modal">
-                    <!--                todo fix this not showing in the right place-->
-                    <!--                <button class="add-image-button" data-bs-target="#iconModal" data-bs-toggle="modal"-->
-                    <!--                        th:data-icon="${task.iconFileName}" th:data-task-id="${task.id}"-->
-                    <!--                        type="button">-->
-                    <!--                    +-->
-                    <!--                </button>-->
-                    <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
+                         style="cursor: pointer"
+                         data-bs-toggle="modal"
+                         data-bs-target="#iconModal">
+                    <h5 class="mb-0 task-title" th:text="${task.name}">Task Name</h5>
                 </div>
 
-                <!-- status and due date badge -->
-                <div class="d-flex align-items-center gap-2">
+                <!-- Right side: Status & Due Date -->
+                <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
                     <span class="badge"
                           th:classappend="${task.state.getBadgeClassName()}"
-                          th:text="${task.state.getDisplayName()}"></span>
+                          th:text="${task.state.getDisplayName()}">
+                    </span>
                     <span class="badge bg-secondary"
-                          th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
+                          th:if="${task.getDueDate() != null}"
+                          th:text="'Due ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(task.getDueDate())}">
+                    </span>
                 </div>
             </div>
 
-            <div class="d-flex">
-                <div class="flex-grow-1 d-flex flex-column gap-2">
-                    <!-- description -->
-                    <!-- todo - prob remove bottom margin from task desc -->
-                    <p class="task-description mb-0"><span th:text="${task.description}">Task Description</span></p>
+            <!-- Description -->
+            <p class="mb-3 text-muted" th:text="${task.description}">Task Description</p>
 
-                    <!-- task rooms -->
-                    <div class="d-flex gap-2">
-                        <span class="room-badge" th:each="room: ${task.rooms}" th:text="${room.name}">
-<!--                            <span th:text="${room.name}">Room Name</span>-->
-                        </span>
-                    </div>
+            <!-- Bottom: Rooms and Edit button -->
+            <div class="d-flex justify-content-between align-items-center">
+                <!-- Rooms -->
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="room-badge"
+                          th:each="room : ${task.rooms}"
+                          th:text="${room.name}">
+                    </span>
                 </div>
-                <div class="d-flex gap-2 flex-column my-auto">
-                    <a class="button button-outline-primary"
-                       th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
-                        Edit
-                    </a>
-                </div>
+
+                <!-- Edit Button -->
+                <a class="button button-outline-primary mt-2 mt-sm-0"
+                   th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                    Edit
+                </a>
             </div>
-
-            <!-- task description, rooms, actions -->
         </div>
-
-        <!--        <div class="d-flex align-items-center justify-content-between">-->
-        <!--            <div class="d-flex align-items-center justify-content-between gap-2 w-100">-->
-        <!--                <div class="d-flex gap-2">-->
-        <!--                    <div class="image-wrap">-->
-        <!--                        <img alt="Task Icon" class="d-line-block align-top" height="30"-->
-        <!--                             style="margin-bottom: 7px; margin-right: 3px; cursor: pointer"-->
-        <!--                             th:src="@{'/images/task_icons/' + ${task.iconFileName}}"-->
-        <!--                             width="30" data-bs-target="#iconModal" data-bs-toggle="modal">-->
-        <!--                        &lt;!&ndash;                        <button class="add-image-button" data-bs-target="#iconModal" data-bs-toggle="modal"&ndash;&gt;-->
-        <!--                        &lt;!&ndash;                                th:data-icon="${task.iconFileName}" th:data-task-id="${task.id}"&ndash;&gt;-->
-        <!--                        &lt;!&ndash;                                type="button">&ndash;&gt;-->
-        <!--                        &lt;!&ndash;                            +&ndash;&gt;-->
-        <!--                        &lt;!&ndash;                        </button>&ndash;&gt;-->
-        <!--                    </div>-->
-        <!--                    <div class="d-flex justify-content-between w-100">-->
-        <!--                        <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>-->
-        <!--                    </div>-->
-        <!--                </div>-->
-        <!--                <div class="d-flex align-items-center gap-2">-->
-        <!--                    <span class="badge bg-primary">In Progress</span>-->
-        <!--                    <span class="badge bg-secondary"-->
-        <!--                          th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </div>-->
-        <!--            <p class="task-description"><span th:text="${task.description}">Task Description</span></p>-->
-        <!--            <div class="task-rooms">-->
-        <!--                <span class="room-badge" th:each="room: ${task.rooms}">-->
-        <!--                    <span th:text="${room.name}">Room Name</span>-->
-        <!--                </span>-->
-        <!--            </div>-->
-        <!--        <div class="d-flex justify-content-between">-->
-        <!--            <div>-->
-        <!--                <p class="task-description"><span th:text="${task.description}">Task Description</span></p>-->
-        <!--                <div class="task-rooms">-->
-        <!--                    <span class="room-badge" th:each="room: ${task.rooms}">-->
-        <!--                        <span th:text="${room.name}">Room Name</span>-->
-        <!--                    </span>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--            <div class="task-actions">-->
-        <!--                <a class="button button-outline-primary"-->
-        <!--                   th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">-->
-        <!--                    Edit-->
-        <!--                </a>-->
-        <!--            </div>-->
-        <!--        </div>-->
-        <!--        <div class="d-flex justify-content-center flex-column align-items-end gap-4">-->
-        <!--            &lt;!&ndash;            <div class="d-flex align-items-center gap-2">&ndash;&gt;-->
-        <!--            &lt;!&ndash;                <span class="badge bg-primary">In Progress</span>&ndash;&gt;-->
-        <!--            &lt;!&ndash;                <span class="badge bg-secondary"&ndash;&gt;-->
-        <!--            &lt;!&ndash;                      th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>&ndash;&gt;-->
-        <!--            &lt;!&ndash;            </div>&ndash;&gt;-->
-        <!--            <div class="task-actions">-->
-        <!--                <a class="button button-outline-primary"-->
-        <!--                   th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">-->
-        <!--                    Edit-->
-        <!--                </a>-->
-        <!--            </div>-->
-        <!--        </div>-->
-        <!--        </div>-->
     </div>
+
+    <!-- Pagination -->
     <div class="mt-4"
-         th:insert="~{fragments/paginationFragment.html :: paginationbar(pagination=${pagination})}"></div>
+         th:insert="~{fragments/paginationFragment.html :: paginationbar(pagination=${pagination})}">
+    </div>
 </div>

@@ -6,7 +6,7 @@ let selectedTagList = [];
 
 // Stop enter from submitting search form if search string is empty
 form.addEventListener("keydown", function (e) {
-    if (e.key === 'Enter' && input.value.trim().length === 0) {
+    if (e.key === 'Enter' && input.value.trim().length === 0 && selectedTagList.length === 0) {
         e.preventDefault();
         errorMessage();
     }
@@ -14,11 +14,11 @@ form.addEventListener("keydown", function (e) {
 
 // If search string is not empty submit the form otherwise show error
 function searchButtonPressed() {
-    let searchString = document.getElementById('tagSearch').value.trim();
-    if (searchString.length !== 0) {
-        form.submit();
-    } else {
+    let searchString = input.value.trim();
+    if (searchString.length === 0 && selectedTagList.length === 0) {
         errorMessage();
+    } else {
+        form.submit();
     }
 }
 
@@ -29,19 +29,13 @@ function errorMessage() {
     const container = document.createElement('div');
     container.className = 'errorMessage';
     container.textContent = 'Your search is blank! Please enter a term to continue';
-    if (selectedTagList.length === 0) {
-        outsideDiv.classList.add('emptySearchError');
-        input.parentNode.appendChild(container);
-    } else {
-        outsideDiv.classList.add('emptyTagSearchError');
-        selectedTagContainer.appendChild(container);
-    }
+    outsideDiv.classList.add('emptySearchError');
+    input.parentNode.appendChild(container);
 }
 
 // Close the error
 function closeError() {
     outsideDiv.classList.remove('emptySearchError');
-    outsideDiv.classList.remove('emptyTagSearchError');
     let errorDiv = document.getElementsByClassName('errorMessage');
     Array.from(errorDiv).forEach(error => error.remove());
 }
@@ -90,12 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.key === 'ArrowUp') {
             if (items.length >= 1) { currentFocus = items.length - 1; }
             items[items.length - 1].focus()
-        } else if (e.key === 'Enter' && currentFocus > -1) {
-            console.log('enter');
-            e.preventDefault();
-            selectedTagList.push(items[currentFocus].value)
-            items[currentFocus].click();
-            currentFocus = -1;
         }
     });
 
@@ -180,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             e.preventDefault();
                             items[next].focus();
                         } else {
+                            currentFocus = -1;
                             closeAllLists(); // move to next focusable element
                         }
                         // focus up when pushing shift + tab
@@ -189,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             e.preventDefault();
                             items[prev].focus();
                         } else {
+                            currentFocus = -1;
                             input.focus();
                             e.preventDefault();
                         }

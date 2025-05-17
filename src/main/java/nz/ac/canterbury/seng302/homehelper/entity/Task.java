@@ -256,11 +256,27 @@ public class Task implements CalendarItem {
     }
 
     public enum State {
-        NOT_STARTED,
-        IN_PROGRESS,
-        BLOCKED,
-        COMPLETED,
-        CANCELLED;
+        NOT_STARTED("Not Started", "bg-secondary"),
+        IN_PROGRESS("In Progress", "bg-primary"),
+        BLOCKED("Blocked", "bg-warning"),
+        COMPLETED("Completed", "bg-success"),
+        CANCELLED("Cancelled", "bg-danger");
+
+        private final String displayName;
+        private final String badgeClassName;
+
+        State(String displayName, String badgeClassName) {
+            this.displayName = displayName;
+            this.badgeClassName = badgeClassName;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public String getBadgeClassName() {
+            return badgeClassName;
+        }
 
         public static Optional<State> fromString(String state) {
             try {

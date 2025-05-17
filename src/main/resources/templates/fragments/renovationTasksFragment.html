@@ -25,7 +25,9 @@
 
                 <!-- status and due date badge -->
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary">In Progress</span>
+                    <span class="badge"
+                          th:classappend="${task.state.getBadgeClassName()}"
+                          th:text="${task.state.getDisplayName()}"></span>
                     <span class="badge bg-secondary"
                           th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
                 </div>
@@ -50,9 +52,9 @@
                         Edit
                     </a>
                 </div>
-        </div>
+            </div>
 
-        <!-- task description, rooms, actions -->
+            <!-- task description, rooms, actions -->
         </div>
 
         <!--        <div class="d-flex align-items-center justify-content-between">-->

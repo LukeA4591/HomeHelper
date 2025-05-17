@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Entity class representing a task object.
@@ -26,7 +27,8 @@ public class Task implements CalendarItem {
     private LocalDate dueDate;
 
     @Column(nullable = false)
-    private String state;
+    @Enumerated(EnumType.STRING)
+    private State state;
 
     @Column(nullable = false)
     private String iconFileName;
@@ -59,7 +61,7 @@ public class Task implements CalendarItem {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
-        this.state = "Not Started";
+        this.state = State.NOT_STARTED;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
     }
@@ -73,7 +75,7 @@ public class Task implements CalendarItem {
      * @param state        Task state
      * @param iconFileName Task icon
      */
-    public Task(Renovation renovation, String name, String description, String state, String iconFileName) {
+    public Task(Renovation renovation, String name, String description, State state, String iconFileName) {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
@@ -141,14 +143,14 @@ public class Task implements CalendarItem {
      *
      * @param state the state for the task
      */
-    public void setState(String state) { this.state = state; }
+    public void setState(State state) { this.state = state; }
 
     /**
      * Get the state for the task
      *
      * @return the current task state
      */
-    public String getState() { return this.state; }
+    public State getState() { return this.state; }
 
     /**
      * Gets the due date of the task
@@ -245,7 +247,27 @@ public class Task implements CalendarItem {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
-                ", dueDate='" + dueDate + '\'' +
-                ", renovation=" + renovation.getId() + '}';
+                ", dueDate=" + dueDate +
+                ", state=" + state +
+                ", iconFileName='" + iconFileName + '\'' +
+                ", renovation=" + renovation +
+                ", rooms=" + rooms +
+                '}';
+    }
+
+    public enum State {
+        NOT_STARTED,
+        IN_PROGRESS,
+        BLOCKED,
+        COMPLETED,
+        CANCELLED;
+
+        public static Optional<State> fromString(String state) {
+            try {
+                return Optional.of(State.valueOf(state.toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                return Optional.empty();
+            }
+        }
     }
 }

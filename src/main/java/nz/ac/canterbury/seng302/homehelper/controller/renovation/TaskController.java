@@ -90,13 +90,14 @@ public class TaskController {
                                  @RequestParam(name = "taskDueDate", required = false) String dueDate,
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
-                                 @RequestParam(name = "")
+                                 @RequestParam(name = "state") String stateName,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
-            Task task = new Task(renovation, name.trim(), description.trim(), "house.png");
+            Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
+            Task task = new Task(renovation, name.trim(), description.trim(), state, "house.png");
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
             if (roomIds != null) {
                 for (long roomId : roomIds) {
@@ -190,15 +191,18 @@ public class TaskController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
+                                     @RequestParam(name = "state") String stateName,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
+        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
         try {
             task.setName(name);
             task.setDescription(description);
+            task.setState(state);
             if (roomIds != null) {
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)

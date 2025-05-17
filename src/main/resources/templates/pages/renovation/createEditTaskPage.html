@@ -62,7 +62,9 @@
                     <div class="w-50">
                         <label for="roomDropdown" class="form-label">Rooms</label>
                         <div class="dropdown">
-                            <button id="roomDropdown" class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
+                            <button id="roomDropdown"
+                                    class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 Select rooms
                             </button>
@@ -84,25 +86,38 @@
                     <div class="w-50">
                         <label for="taskStateDropdownButton" class="form-label">State</label>
                         <div class="dropdown">
-                            <button id="taskStateDropdownButton" class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button"
+                            <button id="taskStateDropdownButton"
+                                    class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
                             </button>
                             <ul class="dropdown-menu w-100">
-                                <li><a class="dropdown-item badge-select default-task-status" href="#"
-                                       data-value="Not Started"><span class="badge bg-secondary">Not Started</span></a>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${task.state.name()} == 'NOT_STARTED' ? ' default-task-status' : ''"
+                                       href="#"
+                                       data-value="NOT_STARTED"><span class="badge bg-secondary">Not Started</span></a>
                                 </li>
-                                <li><a class="dropdown-item badge-select" href="#" data-value="In Progress"><span
-                                        class="badge bg-primary">In Progress</span></a></li>
-                                <li><a class="dropdown-item badge-select" href="#" data-value="Blocked"><span
-                                        class="badge bg-warning">Blocked</span></a></li>
-                                <li><a class="dropdown-item badge-select" href="#" data-value="Completed"><span
-                                        class="badge bg-success">Completed</span></a></li>
-                                <li><a class="dropdown-item badge-select" href="#" data-value="Cancelled"><span
-                                        class="badge bg-danger">Cancelled</span></a></li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${task.state.name()} == 'IN_PROGRESS' ? ' default-task-status' : ''"
+                                       href="#"
+                                       data-value="IN_PROGRESS"><span class="badge bg-primary">In Progress</span></a>
+                                </li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${task.state.name()} == 'BLOCKED' ? ' default-task-status' : ''"
+                                       href="#"
+                                       data-value="BLOCKED"><span class="badge bg-warning">Blocked</span></a></li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${task.state.name()} == 'COMPLETED' ? ' default-task-status' : ''"
+                                       href="#"
+                                       data-value="COMPLETED"><span class="badge bg-success">Completed</span></a></li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${task.state.name()} == 'CANCELLED' ? ' default-task-status' : ''"
+                                       href="#"
+                                       data-value="CANCELLED"><span class="badge bg-danger">Cancelled</span></a></li>
                             </ul>
                         </div>
-                        <input type="hidden" name="status" id="stateInput">
+                        <input type="hidden" name="state" id="stateInput">
                     </div>
                 </div>
 

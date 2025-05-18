@@ -99,19 +99,50 @@
 
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="tab">
-        <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
-        <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
-        <div class="dropdown"
-             data-bs-toggle="dropdown"
-             data-bs-boundary="viewport"
-             data-bs-display="static">
-            <button class="btn btn-white" type="button" id="filterStatesBtn"
+    <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
+        <div>
+            <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
+            <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
+        </div>
+
+        <div class="dropdown">
+            <button class="btn dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                    type="button" id="filterStatesBtn"
                     data-bs-toggle="dropdown" aria-expanded="false">
-                Filter States:
+                <span>Filter States</span>
+                <span class="dropdown-toggle-icon"></span>
             </button>
             <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
-                <li><a class="dropdown-item"><span class="badge bg-secondary">Not Started</span></a></li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="NOT_STARTED" checked>
+                        <span class="badge bg-secondary">Not Started</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="IN_PROGRESS" checked>
+                        <span class="badge bg-primary">In Progress</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="BLOCKED" checked>
+                        <span class="badge bg-warning">Blocked</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="COMPLETED" checked>
+                        <span class="badge bg-success">Completed</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="CANCELLED" checked>
+                        <span class="badge bg-danger">Cancelled</span>
+                    </label>
+                </li>
             </ul>
         </div>
     </div>

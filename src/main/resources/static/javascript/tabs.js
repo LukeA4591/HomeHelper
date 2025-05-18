@@ -41,4 +41,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     document.getElementById("defaultOpen").click();
+
+    const filterBtn = document.getElementById('filterStatesBtn');
+    const dropdown = bootstrap.Dropdown.getOrCreateInstance(filterBtn);
+
+    // Add class when dropdown is shown
+    filterBtn.addEventListener('show.bs.dropdown', () => {
+        filterBtn.classList.add('active');
+    });
+
+    // Remove class when dropdown is hidden
+    filterBtn.addEventListener('hide.bs.dropdown', () => {
+        filterBtn.classList.remove('active');
+    });
 });

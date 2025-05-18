@@ -15,9 +15,12 @@ form.addEventListener("keydown", function (e) {
 // If search string is not empty submit the form otherwise show error
 function searchButtonPressed() {
     let searchString = input.value.trim();
-    if (searchString.length === 0 && selectedTagList.length === 0) {
+    console.log(selectedTagList)
+    if (searchString.length === 0 && selectedTagList.length === 0 && selectedTagList.length === 0) {
         errorMessage();
     } else {
+        console.log(selectedTagList)
+        document.getElementById('selectedTagInput').value = selectedTagList.join(",")
         form.submit();
     }
 }
@@ -42,11 +45,9 @@ function closeError() {
 
 // Wait until the DOM is fully loaded before executing the script
 document.addEventListener('DOMContentLoaded', () => {
-    let selectedTagList = []
     const baseUrl = document.getElementById('app-data').dataset.baseUrl;
     const input = document.getElementById('tagSearch');
     const searchBar = document.querySelector('.search-bar');
-    const selectedTagContainer = document.getElementById('selectedTagContainer')
     let currentFocus = -1; // Index of the currently focused suggestion
     let debounceTimer; // Timer for debouncing user input
 
@@ -257,7 +258,4 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.getElementById('searchForm').addEventListener('submit', function () {
-        document.getElementById('selectedTagInput').value = selectedTagList.join(",")
-    })
 });

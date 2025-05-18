@@ -102,12 +102,15 @@
     <div class="tab">
         <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
         <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
-        <div class="dropdown">
-            <button class="btn btn-white" type="button"
+        <div class="dropdown"
+             data-bs-toggle="dropdown"
+             data-bs-boundary="viewport"
+             data-bs-display="static">
+            <button class="btn btn-white" type="button" id="filterStatesBtn"
                     data-bs-toggle="dropdown" aria-expanded="false">
                 Filter States:
             </button>
-            <ul class="dropdown-menu">
+            <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
                 <li><a class="dropdown-item"><span class="badge bg-secondary">Not Started</span></a></li>
             </ul>
         </div>

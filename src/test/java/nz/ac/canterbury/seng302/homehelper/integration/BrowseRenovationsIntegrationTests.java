@@ -453,4 +453,81 @@ public class BrowseRenovationsIntegrationTests {
                 .andExpect(view().name("redirect:/myRenovations?search=Kitchen"))
                 .andReturn();
     }
+
+    @Test
+    void testBrowseRenovations_NoPublicRenovationsFound() throws Exception {
+            createRenovation(testUser1, "Modern Kitchen", "Description 1", false, LocalDateTime.of(2025, 1, 5, 5, 1));
+            createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30));
+            createRenovation(testUser1, "Kitchen Renovation", "Description 3", false, LocalDateTime.of(2025, 3, 15, 8, 45));
+            createRenovation(testUser2, "Bathroom", "Description 4", false, LocalDateTime.of(2025, 4, 20, 15, 20));
+            createRenovation(testUser1, "Open living and dining", "Kitchen", false, LocalDateTime.of(2025, 5, 25, 11, 10));
+
+
+        MvcResult result = mockMvc.perform(get("/browse")
+                        .with(csrf())
+                        .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn();
+
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        String noRenovationsFoundError = (String) model.get("searchError");
+        assertEquals(noRenovationsFoundError, "No renovations match your search");
+    }
+
+    @Test
+    void testBrowseRenovations_WhenSearchWithSearchString_NoPublicRenovationsFound() throws Exception {
+        List<Renovation> createdRenovations = List.of(
+                createRenovation(testUser1, "Modern Kitchen", "Description 1", true, LocalDateTime.of(2025, 1, 5, 5, 1)),
+                createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30)),
+                createRenovation(testUser1, "Kitchen Renovation", "Description 3", true, LocalDateTime.of(2025, 3, 15, 8, 45)),
+                createRenovation(testUser2, "Bathroom", "Description 4", true, LocalDateTime.of(2025, 4, 20, 15, 20)),
+                createRenovation(testUser1, "Open living and dining", "Kitchen", true, LocalDateTime.of(2025, 5, 25, 11, 10))
+        );
+
+        Tag kitchenTag1 = new Tag("Kitchen", createdRenovations.get(0));
+        Tag kitchenTag2 = new Tag("Kitchen", createdRenovations.get(2));
+
+        tagService.save(kitchenTag1);
+        tagService.save(kitchenTag2);
+
+        // There are tests on SearchBarIntegrationTests that verify that searching on myRenovations works, so don't
+        // need to test here
+        MvcResult result = mockMvc.perform(get("/browse?search=Closed"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn();
+
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        String noRenovationsFoundError = (String) model.get("searchError");
+        assertEquals(noRenovationsFoundError, "No renovations match your search");
+    }
+
+    @Test
+    void testBrowseRenovations_WhenSearchWithOneTag_NoPublicRenovationsFound() throws Exception {
+        List<Renovation> createdRenovations = List.of(
+                createRenovation(testUser1, "Modern Kitchen", "Description 1", true, LocalDateTime.of(2025, 1, 5, 5, 1)),
+                createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30)),
+                createRenovation(testUser1, "Kitchen Renovation", "Description 3", true, LocalDateTime.of(2025, 3, 15, 8, 45)),
+                createRenovation(testUser2, "Bathroom", "Description 4", true, LocalDateTime.of(2025, 4, 20, 15, 20)),
+                createRenovation(testUser1, "Open living and dining", "Kitchen", true, LocalDateTime.of(2025, 5, 25, 11, 10))
+        );
+
+        Tag kitchenTag1 = new Tag("Kitchen", createdRenovations.get(0));
+        Tag kitchenTag2 = new Tag("Kitchen", createdRenovations.get(2));
+        tagService.save(kitchenTag1);
+        tagService.save(kitchenTag2);
+
+
+
+        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Bathroom"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn();
+
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        String noRenovationsFoundError = (String) model.get("searchError");
+        assertEquals(noRenovationsFoundError, "No renovations match your search");
+
+    }
 }

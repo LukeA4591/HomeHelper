@@ -94,7 +94,7 @@ public class BrowseRenovationsController {
             }
         }
 
-        if (renovations.isEmpty()) {
+        if (renovations != null && renovations.isEmpty()) {
             // No search results
             model.addAttribute("searchError", "No renovations match your search");
         }

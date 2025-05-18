@@ -108,6 +108,9 @@ public class RenovationService {
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
 
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
+            // fix to prevent spring automatically saving the renovation before we do manually
+            // only connect the renovation to the user when we are ready to save
+            renovation.setUser(user);
             renovationRepository.save(renovation);
         } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);

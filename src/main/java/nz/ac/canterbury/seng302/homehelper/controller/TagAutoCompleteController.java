@@ -2,8 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,7 +18,6 @@ import java.util.List;
 @RestController
 public class TagAutoCompleteController {
 
-    Logger logger = LoggerFactory.getLogger(TagAutoCompleteController.class);
     private final TagService tagService;
 
     /**
@@ -29,7 +26,9 @@ public class TagAutoCompleteController {
      * @param tagService the TagService used to perform tag searches
      */
     @Autowired
-    public TagAutoCompleteController(TagService tagService) { this.tagService = tagService; }
+    public TagAutoCompleteController(TagService tagService) {
+        this.tagService = tagService;
+    }
 
     /**
      * Endpoint for fetching tag suggestions based on a partial input string.
@@ -49,5 +48,18 @@ public class TagAutoCompleteController {
             tags = tagService.search(tag, (long) -1);
         }
         return tags;
+    }
+
+    /**
+     * Gets a list of autocompleted suggestions when the user searches for a tag
+     * @param searchTerm the search input from the user
+     * @return a list of the tag names which is used by the frontend
+     */
+    @GetMapping("/tagAutoCompleteRenovation")
+    public List<String> tagAutoCompleteRenovation(@RequestParam("term") String searchTerm) {
+        if (searchTerm == null || searchTerm.trim().isEmpty()) {
+            return List.of();
+        }
+        return tagService.getDistinctTagsBySearchTerm(searchTerm);
     }
 }

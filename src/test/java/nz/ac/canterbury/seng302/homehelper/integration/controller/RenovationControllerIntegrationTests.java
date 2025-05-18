@@ -27,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.hamcrest.Matchers.*;
 
+@Transactional
 @SpringBootTest
 @AutoConfigureMockMvc
 public class RenovationControllerIntegrationTests {
@@ -71,7 +72,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(redirectedUrl("/notFound"));
     }
 
-    @Transactional
     @WithMockUser(username = "1")
     @Test
     void testGetTaskForm_DefaultValues() throws Exception {
@@ -163,7 +163,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationNameError", "Renovation record name cannot be empty"));
     }
 
-    @Transactional
     @Test
     void postNewRenovationForm_InvalidInput_RenovationNameNotUnique() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -200,7 +199,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationNameError", "Renovation record name must be 64 characters or less"));
     }
 
-    @Transactional
     @Test
     void showEditRenovationForm_whenUserAuthenticated_andRenovationBelongsToThem() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -224,7 +222,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationDescription", testRenovation.getDescription()));
     }
 
-    @Transactional
     @Test
     void showNotFound_whenUserAuthenticated_andRenovationDoesntBelongsToThem() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -247,7 +244,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(redirectedUrl("/notFound"));
     }
 
-    @Transactional
     @Test
     void showLogin_whenUserUnauthenticated_whenAccessingEditRenovationForm() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -265,7 +261,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
-    @Transactional
     @Test
     void postEditRenovationForm_allValidInputs() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -294,7 +289,6 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByName(renovationName).isEmpty());
     }
 
-    @Transactional
     @Test
     void postEditRenovationForm_InvalidInput_RenovationDescriptionTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -325,7 +319,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationDescriptionError", "Renovation record description must be 512 characters or less"));
     }
 
-    @Transactional
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -349,7 +342,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationNameError", "Renovation record name cannot be empty"));
     }
 
-    @Transactional
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameNotUnique() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -377,7 +369,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationNameError", "Renovation record name is not unique"));
     }
 
-    @Transactional
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -401,7 +392,6 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("renovationNameError", "Renovation record name must be 64 characters or less"));
     }
 
-    @Transactional
     @Test
     void postVisibilityForm_SetToFalse() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -425,7 +415,6 @@ public class RenovationControllerIntegrationTests {
         assertEquals(false, editedRenovation.get().getIsPublic());
     }
 
-    @Transactional
     @Test
     void postVisibilityForm_SetToTrue() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
@@ -449,7 +438,6 @@ public class RenovationControllerIntegrationTests {
         assertEquals(true, editedRenovation.get().getIsPublic());
     }
 
-    @Transactional
     @Test
     @WithMockUser(username = "1")
     void getNewTaskForm_withDatePreFilled() throws Exception {

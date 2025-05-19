@@ -140,8 +140,7 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     * @param renovationName        name of Renovation
-     * @param renovationDescription Renovation Description
+     *
      * @param location Renovation Location
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
@@ -323,7 +322,7 @@ public class RenovationController {
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
             model.addAttribute("renovation", new Renovation("",""));
-
+            model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -352,6 +351,7 @@ public class RenovationController {
             }
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
+            model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
@@ -370,8 +370,6 @@ public class RenovationController {
      * Posts a renovation form from editing
      *
      * @param id                    the id of the renovation that has been edited
-     * @param renovationName        the new name for the renovation
-     * @param renovationDescription the new description for the renovation
      * @param roomNames             a new list of room names for the renovation
      * @param roomIds               a list of roomIds with -1 if the room is a new room
      * @param model                 the model give the html if updating renovation is not successful
@@ -394,7 +392,7 @@ public class RenovationController {
             User user = userService.findUserById(userId);
             renovationFromDB.setName(renovation.getName().trim());
             renovationFromDB.setDescription(renovation.getDescription().trim());
-            renovationFromDB.setLocation(renovation.getLocation());
+            renovationFromDB.setLocation(location);
             renovationService.saveRenovation(renovationFromDB, user);
             List<Room> rooms = renovationFromDB.getRooms();
             if (roomIds != null) {

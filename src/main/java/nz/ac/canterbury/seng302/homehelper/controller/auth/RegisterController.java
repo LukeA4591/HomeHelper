@@ -56,6 +56,7 @@ public class RegisterController {
         }
 
         model.addAttribute("user", new User());
+        model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";
     }
@@ -70,10 +71,12 @@ public class RegisterController {
      */
     @PostMapping("/register")
     public String submitRegisterForm(@ModelAttribute User user,
+                                     @ModelAttribute("location") Location location,
                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
         try {
             user.setActivated(false);
+            user.setLocation(location);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());

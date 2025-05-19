@@ -71,9 +71,7 @@
 }
 
 .calendar-item:hover {
-    color: var(--color-primary);
-    background-color: color-mix(in oklch, white 80%, var(--color-primary));
-    border: 1px solid var(--color-primary);
+    filter: brightness(125%);
 }
 
 .NOT_STARTED {

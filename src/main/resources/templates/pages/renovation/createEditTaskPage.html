@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -17,7 +16,8 @@
               method="post"
               th:with="formAction=${isNewTask == true} ?  '/myRenovations/' + ${renovation.id} + '/newTask' : '/myRenovations/' + ${renovation.id} + '/editTask/' + ${task.id}"
               th:action="@{${formAction}}"
-              th:object="${user}"> <!-- ChatGPT helped figure out why this wasn't posting on the test server, it wrote the th:with and th:action-->
+              th:object="${user}">
+            <!-- ChatGPT helped figure out why this wasn't posting on the test server, it wrote the th:with and th:action-->
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">
@@ -57,31 +57,69 @@
                     <input id="dateInvalid" name="dateInvalid" type="hidden">
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
-
-                <div class="form-group mb-3">
-                    <label class="form-label">Add Rooms</label>
-                    <div class="dropdown">
-                        <button aria-expanded="false" class="btn btn-primary dropdown-toggle"
-                                data-bs-auto-close="outside"
-                                data-bs-toggle="dropdown" id="roomDropdown" type="button">
-                            Select rooms
-                        </button>
-                        <ul class="dropdown-menu w-100 p-1">
-                            <li class="d-flex align-items-center" th:each="room : ${renovation.rooms}">
-                                <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
-                                    <input class="form-check-input" name="roomId"
-                                           th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
-                                           th:data-room-name="${room.getName()}"
-                                           th:id="${room.getId()}"
-                                           th:value="${room.getId()}" type="checkbox">
-                                </label>
-                                <span class="text-break" th:text="${room.getName()}">
-                                                        Room Name
-                                            </span>
-                            </li>
-                        </ul>
+                <div class="d-flex gap-4 mb-3">
+                    <div class="w-50">
+                        <label for="roomDropdown" class="form-label">Rooms</label>
+                        <div class="dropdown">
+                            <button id="roomDropdown"
+                                    class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                Select rooms
+                            </button>
+                            <ul class="dropdown-menu w-100 p-1">
+                                <li class="d-flex align-items-center" th:each="room : ${renovation.rooms}">
+                                    <label class="form-check-label text-break" th:for="'room' + ${room.getId()}">
+                                        <input class="form-check-input" name="roomId"
+                                               th:checked="${roomIds != null and #lists.contains(roomIds, room.id)}"
+                                               th:data-room-name="${room.getName()}"
+                                               th:id="${room.getId()}"
+                                               th:value="${room.getId()}" type="checkbox">
+                                    </label>
+                                    <span class="text-break" th:text="${room.getName()}">
+                                                        Room Name</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-50">
+                        <label for="taskStateDropdownButton" class="form-label">State</label>
+                        <div class="dropdown">
+                            <button id="taskStateDropdownButton"
+                                    class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <!-- Badge will appear here -->
+                            </button>
+                            <ul class="dropdown-menu w-100">
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${taskState.name() == 'NOT_STARTED' ? ' default-task-status' : ''}"
+                                       href="#"
+                                       data-value="NOT_STARTED"><span class="badge bg-secondary">Not Started</span></a>
+                                </li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${taskState.name() == 'IN_PROGRESS' ? ' default-task-status' : ''}"
+                                       href="#"
+                                       data-value="IN_PROGRESS"><span class="badge bg-primary">In Progress</span></a>
+                                </li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${taskState.name() == 'BLOCKED' ? ' default-task-status' : ''}"
+                                       href="#"
+                                       data-value="BLOCKED"><span class="badge bg-warning">Blocked</span></a></li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${taskState.name() == 'COMPLETED' ? ' default-task-status' : ''}"
+                                       href="#"
+                                       data-value="COMPLETED"><span class="badge bg-success">Completed</span></a></li>
+                                <li><a class="dropdown-item badge-select"
+                                       th:classappend="${taskState.name() == 'CANCELLED' ? ' default-task-status' : ''}"
+                                       href="#"
+                                       data-value="CANCELLED"><span class="badge bg-danger">Cancelled</span></a></li>
+                            </ul>
+                        </div>
+                        <input type="hidden" name="state" id="stateInput">
                     </div>
                 </div>
+
                 <div class="renovation-rooms" id="addedRooms">
 
                 </div>
@@ -114,7 +152,8 @@
         </form>
     </div>
 </div>
-
+<script> const isNewTask = /*[[${isNewTask}]]*/ false; </script>
+<script th:src="@{/javascript/setStateColour.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitTaskForm.js}"></script>
 <script th:src="@{/javascript/taskRoomBadges.js}"></script>

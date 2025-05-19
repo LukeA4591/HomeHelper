@@ -142,29 +142,22 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     * @param renovationName        name of Renovation
-     * @param renovationDescription Renovation Description
-     * @param location Renovation Location
+     * @param renovation            the new renovation
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations/newRenovation")
-    public String submitRenovation(@RequestParam(name = "renovationName") String renovationName,
-                                   @RequestParam(name = "renovationDescription") String renovationDescription,
+    public String submitRenovation(@ModelAttribute("renovation") Renovation renovation,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
-                                   @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
-        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
-                Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
-                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -174,10 +167,8 @@ public class RenovationController {
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
             } catch (RenovationDetailsException e) {
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("renovation", renovation);
                 model.addAttribute("roomNames", roomNames);
-                model.addAttribute("location", location);
                 if (!e.getNameErrorMessage().isEmpty()) {
                     model.addAttribute("renovationNameError", e.getNameErrorMessage());
                 }
@@ -331,7 +322,8 @@ public class RenovationController {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
-            model.addAttribute("location", new Location());
+            model.addAttribute("renovation", new Renovation("",""));
+
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -360,9 +352,6 @@ public class RenovationController {
             }
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationName", renovation.getName());
-            model.addAttribute("renovationDescription", renovation.getDescription());
-            model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
             roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
@@ -381,8 +370,7 @@ public class RenovationController {
      * Posts a renovation form from editing
      *
      * @param id                    the id of the renovation that has been edited
-     * @param renovationName        the new name for the renovation
-     * @param renovationDescription the new description for the renovation
+     * @param renovation            the new renovation object
      * @param roomNames             a new list of room names for the renovation
      * @param roomIds               a list of roomIds with -1 if the room is a new room
      * @param model                 the model give the html if updating renovation is not successful
@@ -391,24 +379,22 @@ public class RenovationController {
      */
     @PostMapping("myRenovations/{id}/editRenovation")
     public String submitEditRenovation(@PathVariable(name = "id") long id,
-                                       @RequestParam(name = "renovationName") String renovationName,
-                                       @RequestParam(name = "renovationDescription") String renovationDescription,
+                                       @ModelAttribute(name = "renovation") Renovation renovation,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
-                                       @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
-        Renovation renovation = renovationService.getRenovation(id)
+        Renovation renovationFromDB = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovation.setName(renovationName.trim());
-            renovation.setDescription(renovationDescription.trim());
-            renovation.setLocation(location);
-            renovationService.saveRenovation(renovation, user);
-            List<Room> rooms = renovation.getRooms();
+            renovationFromDB.setName(renovation.getName().trim());
+            renovationFromDB.setDescription(renovation.getDescription().trim());
+            renovationFromDB.setLocation(renovation.getLocation());
+            renovationService.saveRenovation(renovationFromDB, user);
+            List<Room> rooms = renovationFromDB.getRooms();
             if (roomIds != null) {
                 List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
                 List<Long> roomsToRemove = rooms.stream()
@@ -429,11 +415,8 @@ public class RenovationController {
             }
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationName", renovationName.trim());
-            model.addAttribute("renovationDescription", renovationDescription.trim());
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
-            model.addAttribute("location", location);
             if (!e.getNameErrorMessage().isEmpty()) {
                 model.addAttribute("renovationNameError", e.getNameErrorMessage());
             }

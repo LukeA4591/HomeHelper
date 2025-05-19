@@ -111,7 +111,7 @@ public class IndividualRenovationController {
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                 @RequestParam(name = "month", required = false) Integer monthId,
                                 @RequestParam(name = "year", required = false) Integer yearId,
-                                @RequestParam(name = "states", required = false) List<Task.State> states,
+                                @RequestParam(name = "states", required = false) List<TaskState> states,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
 
@@ -157,6 +157,7 @@ public class IndividualRenovationController {
         model.addAttribute("tab", tab);
         model.addAttribute("tags", renovation.getTags());
         model.addAttribute("numberOfTags", renovation.getTags().size());
+        model.addAttribute("states", states);
         return "pages/renovation/individualRenovationPage";
     }
 

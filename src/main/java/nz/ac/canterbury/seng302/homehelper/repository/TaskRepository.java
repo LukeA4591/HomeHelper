@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -35,7 +36,7 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      */
     Page<Task> findByRenovationId(Long renovationId, Pageable pageable);
 
-    Page<Task> findByRenovationIdAndStateIn(long renovation_id, Collection<Task.State> state, Pageable pageable);
+    Page<Task> findByRenovationIdAndStateIn(long renovation_id, Collection<TaskState> state, Pageable pageable);
 
 
     /**

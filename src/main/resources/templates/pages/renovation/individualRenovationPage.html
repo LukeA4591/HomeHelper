@@ -119,6 +119,7 @@
                         <input class="form-check-input task-filter-checkbox"
                                type="checkbox"
                                th:value="${state.name()}"
+                               th:checked="${states == null or states.contains(state)}"
                                >
                         <span class="badge" th:classappend="${state.getBadgeClassName()}" th:text="${state.getDisplayName}"></span>
                     </label>

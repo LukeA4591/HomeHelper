@@ -63,6 +63,7 @@ public class TaskController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+
         if(pageReferer != null && pageReferer.contains("tab=calendar")) {
             model.addAttribute("tab", "calendar");
         } else if(pageReferer != null && pageReferer.contains("tab=task")) {
@@ -99,7 +100,6 @@ public class TaskController {
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
                                  @RequestParam(name = "tab", required = false) String tab,
-                                 @RequestParam(name = "dateStr", required = false) String dateStr,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -123,8 +123,8 @@ public class TaskController {
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
             String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dateStr != null && !dateStr.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dateStr;
+            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
             } else {
                 redirectUrl += "?page=1";
             }
@@ -144,7 +144,6 @@ public class TaskController {
             model.addAttribute("isNewTask", true);
             model.addAttribute("taskState", state);
             model.addAttribute("tab", tab);
-            model.addAttribute("dateStr", dateStr);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -211,7 +210,6 @@ public class TaskController {
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model       the model of the task information to display if there is an error in the form
      * @param tab         the tab that the user was on before going to the edit task page (tasks or calendar)
-     * @param dateStr     the due date of the task in string format
      * @param stateName   the name of the state/status the task is in
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
@@ -225,7 +223,6 @@ public class TaskController {
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
                                      @RequestParam(name = "tab", required = false) String tab,
-                                     @RequestParam(name = "dateStr", required = false) String dateStr,
                                      @RequestParam(name = "state") String stateName,
                                      Model model) {
 
@@ -255,8 +252,8 @@ public class TaskController {
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
             String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dateStr != null && !dateStr.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dateStr;
+            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
             } else {
                 redirectUrl += "?page=" + pageNumber;
             }
@@ -279,7 +276,6 @@ public class TaskController {
             model.addAttribute("isNewTask", false);
             model.addAttribute("taskState", state);
             model.addAttribute("tab", tab);
-            model.addAttribute("dateStr", dateStr);
             return "pages/renovation/createEditTaskPage";
         }
     }

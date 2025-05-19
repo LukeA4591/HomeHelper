@@ -165,6 +165,7 @@ public class TaskController {
         } else if(pageReferer != null && pageReferer.contains("tab=task")) {
             model.addAttribute("tab", "tasks");
         }
+
         if(task.getDueDate() != null) {
             model.addAttribute("taskDueDate", task.getDueDate().toString());
         }
@@ -259,6 +260,8 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
             model.addAttribute("taskState", state);
+            model.addAttribute("tab", tab);
+            model.addAttribute("dateStr", dateStr);
             return "pages/renovation/createEditTaskPage";
         }
     }

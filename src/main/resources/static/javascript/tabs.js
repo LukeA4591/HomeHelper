@@ -31,6 +31,15 @@ function openTab(tabName) {
  * tab is not defined in the query string, then the tab which is marked as the default is opened.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('filterStatesBtn');
+    // document listener as dropdown can be closed by clicking anywhere on the document,
+    document.addEventListener('click', (e) => {
+        if (button.classList.contains('show')) {
+            button.classList.add('active');
+        } else {
+            button.classList.remove('active')
+        }
+    });
     const params = new URLSearchParams(window.location.search);
     const tabName = params.get('tab');
     if (tabName !== null) {

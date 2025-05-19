@@ -60,6 +60,7 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      * @param tags the tags to match
      * @param tagCount the amount of tags being handed in
      * @param searchTerm the term to search by
+     * @param pageable to allow the renovations to be returned in a pageable form
      * @return a list of public renovations that match all tags passed in
      */
     // ChatGPT helped write this query

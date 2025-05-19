@@ -15,11 +15,9 @@ form.addEventListener("keydown", function (e) {
 // If search string is not empty submit the form otherwise show error
 function searchButtonPressed() {
     let searchString = input.value.trim();
-    console.log(selectedTagList)
     if (searchString.length === 0 && selectedTagList.length === 0 && selectedTagList.length === 0) {
         errorMessage();
     } else {
-        console.log(selectedTagList)
         document.getElementById('selectedTagInput').value = selectedTagList.join(",")
         form.submit();
     }

@@ -1,6 +1,7 @@
 //ChatGPT helped in how to write these as I was really unsure on how to write them myself with mocking, everything I tried wasn't working
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -46,6 +47,16 @@ public class PublicRenovationFeature {
     public PublicRenovationFeature(TestContext testContext) {
         this.testContext = testContext;
     }
+
+    /**
+     * Ensures that the database is fully reset between scenario outline examples
+     */
+    @Before
+    public void resetDatabase() {
+        testContext.renovationRepository.deleteAll();
+        testContext.userRepository.deleteAll();
+    }
+
 
     @Given("A user with the email {string} is logged in")
     public void a_user_with_the_email_is_logged_in(String email) {
@@ -163,7 +174,7 @@ public class PublicRenovationFeature {
         assertFalse(pagination.getItems().contains(renovation));
     }
 
-    @Then("the renovations should be displayed in descending order by timestamp")
+    @Then("the renovations are displayed in descending order by timestamp")
     public void the_renovations_should_be_displayed_in_descending_order_by_timestamp() {
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
@@ -172,5 +183,13 @@ public class PublicRenovationFeature {
                 .toList();
 
         assertEquals(sortedRenovations, pagination.getItems());
+    }
+
+    @Then("There are {int} renovations on page {int}")
+    public void there_are_renovations_on_page(int expectedNumRenovations, int pageNumber) {
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        assertEquals(expectedNumRenovations, pagination.getItems().size());
+        assertEquals(pageNumber, pagination.getCurrentPage());
     }
 }

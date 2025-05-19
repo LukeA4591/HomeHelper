@@ -13,7 +13,7 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
     When an anonymous user presses the search icon
     Then they should see a public renovation created by "<user_email>", titled "<title1>" with tag "<tag_name1>"
     And they should see a public renovation created by "<user_email>", titled "<title2>" with tag "<tag_name1>"
-    And the renovations should be displayed in descending order by timestamp
+    And the renovations are displayed in descending order by timestamp
 
     Examples:
       | first_name | last_name | user_email           | password  | title1              | description1           | timestamp1          | title2               | description2          | timestamp2          | tag_name1     |
@@ -34,7 +34,7 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
     And an anonymous user adds text "<search_string>" to the search bar
     When an anonymous user presses the search icon
     Then they should see a public renovation created by "<user_email>", titled "<title1>" with tag "<tag_name1>"
-    And the renovations should be displayed in descending order by timestamp
+    And the renovations are displayed in descending order by timestamp
 
     Examples:
       | first_name | last_name | user_email           | password  | title1               | description1           | timestamp1          | title2               | description2          | timestamp2          | tag_name1     | search_string |
@@ -55,7 +55,7 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
       When a logged in user with email "<user_email2>" searches using the tag named "<tag_name1>"
       Then they should see a public renovation created by "<user_email1>", titled "<title1>" with tag "<tag_name1>"
       And they should see a public renovation created by "<user_email1>", titled "<title2>" with tag "<tag_name1>"
-      And the renovations should be displayed in descending order by timestamp
+      And the renovations are displayed in descending order by timestamp
 
       Examples:
         | first_name1 | last_name1 | user_email1        | password1 | title1           | description1                   | timestamp1          | title2           | description2                      | timestamp2          | tag_name1 | first_name2 | last_name2 | user_email2          | password2 |

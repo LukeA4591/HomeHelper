@@ -20,6 +20,7 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
       | Alice      | Johnson   | alice@example.com    | Test@1234 | Kitchen Remodel     | Updated kitchen layout | 2025-05-10 10:00    | Bathroom Upgrade     | New tiles installed   | 2025-05-12 14:30    | Modern        |
       | Bob        | Smith     | bobsmith@example.com | Pass123!  | Basement Finishing  | Added home theater     | 2025-04-01 09:15    | Garage Overhaul      | Organized space       | 2025-04-02 11:45    | DIY           |
       | Clara      | Lee       | clara.lee@test.com   | SecurePwd | Garden Landscaping  | Eco-friendly design    | 2025-03-20 08:00    | Patio Extension      | Installed pergola     | 2025-03-22 18:00    | OutdoorLiving |
+      | Susan      | Susanson  | susan@susan.com      | Susan1!   | Baby Room Decoration | New baby on the way   | 2024-09-06 16:20    | Wine Cellar Addition | The good drink        | 2024-05-20 15:09    | SusanStuff    |
 
   Scenario Outline: AC4.2 - A user that is not logged in can search using tags  and search string in the search bar
     Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"

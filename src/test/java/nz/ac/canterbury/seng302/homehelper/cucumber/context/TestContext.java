@@ -3,8 +3,6 @@
 
 package nz.ac.canterbury.seng302.homehelper.cucumber.context;
 
-import io.cucumber.spring.ScenarioScope;
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -12,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @Component
@@ -64,12 +61,15 @@ public class TestContext {
         this.renovation = renovation;
     }
 
-    public MvcResult getResult() {
-        return result;
-    }
+    /**
+     * Set a MvcResult for a test context
+     * @param result        The MvcResult for the test context
+     */
+    public void setResult(MvcResult result) { this.result = result; }
 
-    public void setResult(MvcResult result) {
-        this.result = result;
-    }
-
+    /**
+     * Gets the MvcResult for a test context
+     * @return              MvcResult
+     */
+    public MvcResult getResult() { return result; }
 }

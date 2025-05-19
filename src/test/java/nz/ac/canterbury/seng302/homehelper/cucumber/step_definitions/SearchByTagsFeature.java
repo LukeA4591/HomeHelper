@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -93,19 +95,26 @@ public class SearchByTagsFeature {
         tags.add(tagName);
         String query = String.join(",", tags);
         testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query)
-                        .with(user(user.getId().toString()).password(user.getPassword())))
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn());
     }
 
     @When("a user with email {string} searches with the search {string}")
-    public void a_user_with_email_searches_with_the_search(String email, String searchString) {
-
+    public void a_user_with_email_searches_with_the_search(String email, String searchString) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        this.searchString = searchString;
+        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString)
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                        .andReturn());
     }
 
     @Then("they are redirected to the my renovations page")
     public void they_are_redirected_to_the_my_renovations_page() {
-
+        String expectedUrl = "redirect:/myRenovations?search=" + searchString;
+        assertEquals(expectedUrl, Objects.requireNonNull(testContext.getResult().getModelAndView()).getViewName());
     }
 }

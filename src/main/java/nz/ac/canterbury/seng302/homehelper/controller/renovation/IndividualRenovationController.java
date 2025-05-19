@@ -114,7 +114,6 @@ public class IndividualRenovationController {
                                 @RequestParam(name = "states", required = false) List<TaskState> states,
                                 Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
-
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
         if (renovations.isEmpty()) {
@@ -122,6 +121,8 @@ public class IndividualRenovationController {
         }
         Renovation renovation = renovations.get(0);
         model.addAttribute("renovation", renovation);
+        model.addAttribute("states", states);
+
 
         String redirect = Pagination.handlePagination(page,
                 gotoPage,
@@ -157,7 +158,6 @@ public class IndividualRenovationController {
         model.addAttribute("tab", tab);
         model.addAttribute("tags", renovation.getTags());
         model.addAttribute("numberOfTags", renovation.getTags().size());
-        model.addAttribute("states", states);
         return "pages/renovation/individualRenovationPage";
     }
 

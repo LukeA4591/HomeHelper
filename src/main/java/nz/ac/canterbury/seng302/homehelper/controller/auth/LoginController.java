@@ -62,7 +62,7 @@ public class LoginController {
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }
-        return "redirect:/login";
+        return "redirect:/home";
     }
 
     /**

@@ -89,5 +89,10 @@ public class SearchByTagsFeature {
         assertEquals((long) numResults, pagination.getTotalItems());
     }
 
-
+    @Then("they should see an error that says {string}")
+    public void they_should_see_an_error_that(String errorMessage) {
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
+        String noRenovationsFoundError = (String) model.get("searchError");
+        assertEquals("No renovations match your search", noRenovationsFoundError);
+    }
 }

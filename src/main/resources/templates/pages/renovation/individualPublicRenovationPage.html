@@ -28,9 +28,11 @@
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
+    const states = /*[[${states}]]*/ [];
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>
+<script th:src="@{/javascript/stateFilter.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
 <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
 <script th:src="@{/javascript/tabs.js}"></script>

@@ -103,8 +103,9 @@
                     data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="me-4">Filter States</span>
             </button>
-            <form th:action="@{/myRenovations/{id}(id=${renovation.id})}"
-                  method="get">
+            <form method="get"
+                  th:with="formAction=${canEdit} ? '/myRenovations/' + ${renovation.id} : '/browse/' + ${renovation.id}"
+                  th:action="@{${formAction}}">
                 <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
                     <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.entity.TaskState).values()}"
                         class="dropdown-item mb-2">
@@ -113,7 +114,7 @@
                                    type="checkbox"
                                    th:id="${state.getDisplayName}"
                                    name="states"
-                                   th:value="${state}"/>
+                                   th:value="${state}">
                             <span class="badge" th:classappend="${state.getBadgeClassName()}" th:text="${state.getDisplayName}"></span>
                         </label>
                     </li>

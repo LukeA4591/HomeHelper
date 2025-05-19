@@ -24,6 +24,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.DateTimeException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -77,11 +78,11 @@ public class BrowseRenovationsController {
                                       @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                       @RequestParam(name = "month", required = false) Integer monthId,
                                       @RequestParam(name = "year", required = false) Integer yearId,
-                                      @RequestParam(name = "states", required = false) List<TaskState> states,
+                                      @RequestParam(name = "states", required = false ) List<TaskState> states,
                                       HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        model.addAttribute("states", states);
+        model.addAttribute("states", states == null ? new ArrayList<>() : states);
 
         // redirect the user to the renovation page if it is theirs
         if (!renovation.getIsPublic()) {
@@ -99,7 +100,7 @@ public class BrowseRenovationsController {
             Pagination<Task> paginate = paginationService.paginate(page,
                     gotoPage,
                     "/browse/" + id,
-                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable));
+                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states == null ? new ArrayList<>() : states, pageable));
             model.addAttribute("pagination", paginate);
         } catch (PaginationException e) {
             return paginationService.handlePaginationException(request, redirectAttributes, e, page);

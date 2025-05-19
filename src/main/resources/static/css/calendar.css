@@ -71,7 +71,7 @@
 }
 
 .calendar-item:hover {
-    filter: brightness(125%);
+    filter: brightness(75%);
 }
 
 .NOT_STARTED {

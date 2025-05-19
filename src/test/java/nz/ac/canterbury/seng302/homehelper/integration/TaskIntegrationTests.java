@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -104,7 +101,7 @@ public class TaskIntegrationTests {
 
         assertEquals("Test Task 2", findTask.getName());
         assertEquals("Test Description", findTask.getDescription());
-        assertEquals(Task.State.IN_PROGRESS, findTask.getState());
+        assertEquals(TaskState.IN_PROGRESS, findTask.getState());
     }
 
     @Test
@@ -127,7 +124,7 @@ public class TaskIntegrationTests {
 
         assertEquals("New Name", findTask.getName());
         assertEquals("New Description", findTask.getDescription());
-        assertEquals(Task.State.BLOCKED, findTask.getState());
+        assertEquals(TaskState.BLOCKED, findTask.getState());
         assertEquals(LocalDate.of(2026, 7, 1), findTask.getDueDate());
     }
 
@@ -138,7 +135,7 @@ public class TaskIntegrationTests {
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attributeExists("renovation", "isNewTask", "formTitle", "buttonName", "taskState"))
                 .andExpect(model().attribute("isNewTask", true))
-                .andExpect(model().attribute("taskState", Task.State.NOT_STARTED));
+                .andExpect(model().attribute("taskState", TaskState.NOT_STARTED));
     }
 
     @Test

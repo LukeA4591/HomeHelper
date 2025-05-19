@@ -273,19 +273,6 @@ input[type="checkbox"] {
     padding: calc(var(--padding) - 1px);
 }
 
-.emptyTagSearchError .search-bar {
-    border-left: 1px solid #dc3545;
-    border-right: 1px solid #dc3545;
-    border-top: 1px solid #dc3545;
-}
-
-
-.emptyTagSearchError .tag-container {
-    border-left: 1px solid #dc3545;
-    border-right: 1px solid #dc3545;
-    border-bottom: 1px solid #dc3545;
-}
-
 .errorMessage {
     position: absolute;
     top: calc(100% + 6px);

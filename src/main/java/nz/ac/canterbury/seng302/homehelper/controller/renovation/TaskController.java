@@ -175,6 +175,7 @@ public class TaskController {
         model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         model.addAttribute("pageNumber", page);
+        model.addAttribute("taskState", task.getState());
         return "pages/renovation/createEditTaskPage";
     }
 

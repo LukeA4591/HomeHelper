@@ -59,7 +59,7 @@ public class SearchByTagsFeature {
         tags.add(tagName);
     }
 
-    @Given("an anonymous user adds {string} to the search bar")
+    @Given("an anonymous user adds text {string} to the search bar")
     public void an_anonymous_user_adds_text_to_the_search_bar(String searchString) {
         this.searchString = searchString;
     }

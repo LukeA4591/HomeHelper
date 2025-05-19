@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,7 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
@@ -122,17 +122,16 @@ public class TaskCalendarFeature {
     @When("The user clicks the submit button on the edit task form")
     public void the_user_clicks_the_submit_button_on_the_edit_task_form() throws Exception {
         result = mockMvc.perform(
-                org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/myRenovations/{id}/editTask/{taskId}", testRenovation.getId(), testTask.getId())
-                        .param("taskName", testTask.getName())
-                        .param("taskDescription", testTask.getDescription())
-                        .param("taskDueDate", testTask.getDueDate().toString())
-                        .param("pageNumber", "1")
-                        .param("dateInvalid", "")
-                        .param("tab", "calendar")
-                        .param("state", testTask.getState().name())
-                        .with(csrf())
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER"))
+                    post("/myRenovations/{id}/editTask/{taskId}", testRenovation.getId(), testTask.getId())
+                    .param("taskName", testTask.getName())
+                    .param("taskDescription", testTask.getDescription())
+                    .param("taskDueDate", testTask.getDueDate().toString())
+                    .param("pageNumber", "1")
+                    .param("dateInvalid", "")
+                    .param("tab", "calendar")
+                    .param("state", testTask.getState().name())
+                    .with(csrf())
+                    .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER"))
         ).andReturn();
     }
 

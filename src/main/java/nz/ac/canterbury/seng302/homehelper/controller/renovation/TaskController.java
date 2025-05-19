@@ -65,6 +65,9 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
 
+        if (dueDate != null) {
+            model.addAttribute("taskDueDate", dueDate);
+        }
         if(pageReferer != null && pageReferer.contains("tab=calendar")) {
             model.addAttribute("tab", "calendar");
         } else if(pageReferer != null && pageReferer.contains("tab=task")) {
@@ -73,8 +76,7 @@ public class TaskController {
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
-        model.addAttribute("buttonName", "Create");
-        model.addAttribute("taskDueDate", dueDate);
+        model.addAttribute("buttonName", "Create");;
         model.addAttribute("taskState", TaskState.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
@@ -258,7 +260,6 @@ public class TaskController {
             } else {
                 redirectUrl += "?page=" + pageNumber;
             }
-
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);

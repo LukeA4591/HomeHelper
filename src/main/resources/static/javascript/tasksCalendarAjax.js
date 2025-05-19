@@ -27,8 +27,7 @@ const preventNewTaskDirect = () => {
         calendarCell.addEventListener('dblclick', function (event) {
             event.preventDefault();
             const url = calendarCell.getAttribute('data-new-tag-url')
-            console.log(url)
-            if (url !== undefined) {
+            if (url) {
                 window.location = url;
             }
 

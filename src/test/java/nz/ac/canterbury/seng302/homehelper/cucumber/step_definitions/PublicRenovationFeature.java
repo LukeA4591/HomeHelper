@@ -56,7 +56,6 @@ public class PublicRenovationFeature {
         testUser = new User("Test", "user", email, "Password123!", "Password123!");
         userRepository.save(testUser);
         testContext.setUser(testUser);
-
     }
 
     @And("They own a renovation titled {string}")
@@ -111,6 +110,7 @@ public class PublicRenovationFeature {
         User user = new User(firstName, lastName, email, password, retypePassword);
         user.setActivated(true);
         userRepository.save(user);
+        testContext.setUser(user);
     }
 
     @Given("a user with email {string} creates a renovation with title {string}, description {string}, timestamp {string}")

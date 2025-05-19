@@ -32,6 +32,7 @@ function openTab(tabName) {
  */
 document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('filterStatesBtn');
+    // document listener as dropdown can be closed by clicking anywhere on the document,
     document.addEventListener('click', (e) => {
         if (button.classList.contains('show')) {
             button.classList.add('active');

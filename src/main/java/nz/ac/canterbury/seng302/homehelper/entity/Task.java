@@ -255,6 +255,9 @@ public class Task implements CalendarItem {
                 '}';
     }
 
+    /**
+     * Represents the various possible states a task can be in.
+     */
     public enum State {
         NOT_STARTED,
         IN_PROGRESS,
@@ -262,6 +265,13 @@ public class Task implements CalendarItem {
         COMPLETED,
         CANCELLED;
 
+        /**
+         * Converts a string to a corresponding {@link State} enum value.
+         * The comparison is case-insensitive.
+         *
+         * @param state the string representation of the state
+         * @return an {@link Optional} containing the matching {@code State} if valid, otherwise {@link Optional#empty()}
+         */
         public static Optional<State> fromString(String state) {
             try {
                 return Optional.of(State.valueOf(state.toUpperCase()));

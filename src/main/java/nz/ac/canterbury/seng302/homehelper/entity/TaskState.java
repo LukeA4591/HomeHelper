@@ -72,7 +72,7 @@ public enum TaskState {
      */
     public static Optional<TaskState> fromString(String state) {
         try {
-            return Optional.of(TaskState.valueOf(state.toUpperCase()));
+            return Optional.of(TaskState.valueOf(state.toUpperCase().replace(" ", "_")));
         } catch (IllegalArgumentException e) {
             return Optional.empty();
         }

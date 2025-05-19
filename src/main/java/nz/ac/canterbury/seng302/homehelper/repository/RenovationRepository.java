@@ -101,6 +101,7 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      * Finds renovations whose names contain the given string (case-insensitive) .
      *
      * @param search The partial keywords to search for.
+     * @param pageable to allow the renovations to be returned in a pageable form
      * @return A list of renovations that match the search criteria.
      */
     @Query("""

@@ -26,8 +26,6 @@ public class BrowseRenovationsController {
 
     private final TagService tagService;
 
-    Logger logger = LoggerFactory.getLogger(RenovationController.class);
-
     @Autowired
     public BrowseRenovationsController(RenovationService renovationService, TagService tagService) {
         this.renovationService = renovationService;
@@ -49,10 +47,8 @@ public class BrowseRenovationsController {
                                        @RequestParam(name = "search", required = false, defaultValue = "") String search,
                                        @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
                                        Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        logger.info(search);
-        logger.info(String.valueOf(selectedTagList));
         Principal userPrincipal = request.getUserPrincipal();
-        String redirect = null;
+        String redirect;
         if (userPrincipal == null) {
             if (search.isEmpty() && (selectedTagList == null || selectedTagList.isEmpty())) {
                 redirect = Pagination.handlePagination(page, gotoPage, "/browse",

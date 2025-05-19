@@ -89,6 +89,7 @@ public class RenovationService {
     /**
      * Gets a list of public renovations that name or description partially match a search string
      * @param search the search term
+     * @param pageable to ensure renovations are returned in a page format
      * @return list of public renovations that name or description partially match a search string
      */
     public Page<Renovation> getPublicRenovationsBySearch(String search, Pageable pageable) {

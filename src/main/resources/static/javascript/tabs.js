@@ -31,6 +31,14 @@ function openTab(tabName) {
  * tab is not defined in the query string, then the tab which is marked as the default is opened.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('filterStatesBtn');
+    button.addEventListener('click', (e) => {
+        if (button.classList.contains('active')) {
+            button.classList.remove('active');
+        } else {
+            button.classList.add('active')
+        }
+    });
     const params = new URLSearchParams(window.location.search);
     const tabName = params.get('tab');
     if (tabName !== null) {
@@ -41,17 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     document.getElementById("defaultOpen").click();
-
-    const filterBtn = document.getElementById('filterStatesBtn');
-    const dropdown = bootstrap.Dropdown.getOrCreateInstance(filterBtn);
-
-    // Add class when dropdown is shown
-    filterBtn.addEventListener('show.bs.dropdown', () => {
-        filterBtn.classList.add('active');
-    });
-
-    // Remove class when dropdown is hidden
-    filterBtn.addEventListener('hide.bs.dropdown', () => {
-        filterBtn.classList.remove('active');
-    });
 });

@@ -64,12 +64,15 @@ public class TestContext {
         this.renovation = renovation;
     }
 
-    public MvcResult getResult() {
-        return result;
-    }
+    /**
+     * Set a MvcResult for a test context
+     * @param result        The MvcResult for the test context
+     */
+    public void setResult(MvcResult result) { this.result = result; }
 
-    public void setResult(MvcResult result) {
-        this.result = result;
-    }
-
+    /**
+     * Gets the MvcResult for a test context
+     * @return              MvcResult
+     */
+    public MvcResult getResult() { return result; }
 }

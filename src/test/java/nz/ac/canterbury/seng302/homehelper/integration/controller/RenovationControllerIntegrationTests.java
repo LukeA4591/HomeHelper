@@ -108,8 +108,8 @@ public class RenovationControllerIntegrationTests {
         assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
 
         MvcResult mvcResult = mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "Test Description")
+                        .param("name", renovationName)
+                        .param("description", "Test Description")
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -128,8 +128,8 @@ public class RenovationControllerIntegrationTests {
         String renovationName = "New Renovation";
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
+                        .param("name", renovationName)
+                        .param("description", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
                                 "VHI\"<Q=sFMlXim9E/]]HFf^S8j8,%8[>\"e7uDxU9s6R%4e&nRImDx&.Z)JNfqAC_y5_Qh.LuG9" +
                                 "('Gixd]yy_ZcJ}u/N'uZ`oQrtyr:|Q7`t`6v;AYrG7w_>Gdr)Za}%<CV6`]@{&J\\LqcOk1AY~SR(qt0)" +
                                 "x6[Rou|--PFR72m:vg49#\"l]aH^fI[E`.vI;+^|mD!Vi?_6R52;i]]mwhE;yhY^!:3*#<,~HLRB=xb;" +
@@ -153,8 +153,8 @@ public class RenovationControllerIntegrationTests {
         String renovationName = "";
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "Description")
+                        .param("name", renovationName)
+                        .param("description", "Description")
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -171,8 +171,8 @@ public class RenovationControllerIntegrationTests {
         String renovationName = "TestRenovationName";
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "Description")
+                        .param("name", renovationName)
+                        .param("description", "Description")
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -187,10 +187,11 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         String renovationName = "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw";
+        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "Description")
+                        .param("name", renovationName)
+                        .param("description", "Description")
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -217,9 +218,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
                 .andExpect(model().attribute("isNewRenovation", false))
-                .andExpect(model().attribute("renovation", testRenovation))
-                .andExpect(model().attribute("renovationName", testRenovation.getName()))
-                .andExpect(model().attribute("renovationDescription", testRenovation.getDescription()));
+                .andExpect(model().attribute("renovation", testRenovation));
     }
 
     @Test
@@ -278,8 +277,8 @@ public class RenovationControllerIntegrationTests {
         assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                        .param("renovationName", renovationName)
-                        .param("renovationDescription", "Test Description")
+                        .param("name", renovationName)
+                        .param("description", "Test Description")
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -302,8 +301,8 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                        .param("renovationName", testRenovation.getName())
-                        .param("renovationDescription", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
+                        .param("name", testRenovation.getName())
+                        .param("description", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
                                 "VHI\\\"<Q=sFMlXim9E/]]HFf^S8j8,%8[>\\\"e7uDxU9s6R%4e&nRImDx&.Z)JNfqAC_y5_Qh.LuG9" +
                                 "('Gixd]yy_ZcJ}u/N'uZ`oQrtyr:|Q7`t`6v;AYrG7w_>Gdr)Za}%<CV6`]@{&J\\\\LqcOk1AY~SR(qt0)" +
                                 "x6[Rou|--PFR72m:vg49#\\\"l]aH^fI[E`.vI;+^|mD!Vi?_6R52;i]]mwhE;yhY^!:3*#<,~HLRB=xb;" +
@@ -332,8 +331,8 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                        .param("renovationName", "")
-                        .param("renovationDescription", testRenovation.getDescription())
+                        .param("name", "")
+                        .param("description", testRenovation.getDescription())
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -359,8 +358,8 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                        .param("renovationName", anotherTestRenovation.getName())
-                        .param("renovationDescription", testRenovation.getDescription())
+                        .param("name", anotherTestRenovation.getName())
+                        .param("description", testRenovation.getDescription())
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
@@ -382,8 +381,8 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
-                        .param("renovationName", "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw")
-                        .param("renovationDescription", testRenovation.getDescription())
+                        .param("name", "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw")
+                        .param("description", testRenovation.getDescription())
                         .param("roomName[]", "Living Room", "Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))

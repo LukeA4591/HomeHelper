@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -62,7 +62,7 @@ public class LoginController {
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }
-        return "redirect:/login";
+        return "redirect:/home";
     }
 
     /**

@@ -43,6 +43,37 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
       | Clara      | Lee       | clara.lee@test.com   | SecurePwd | Garden Landscaping   | Eco-friendly design    | 2025-03-20 08:00    | Patio Extension      | Installed pergola     | 2025-03-22 18:00    | OutdoorLiving | eco           |
       | Susan      | Susanson  | susan@susan.com      | Susan1!   | Baby Room Decoration | New baby on the way    | 2024-09-06 16:20    | Wine Cellar Addition | The good drink        | 2024-05-20 15:09    | SusanStuff    | Baby          |
 
+    Scenario Outline: AC4.3 - A user that is logged in can search using tags
+      Given a user registers with first name "<first_name1>", last name "<last_name1>", email "<user_email1>", password "<password1>", retype password "<password1>"
+      And a user with email "<user_email1>" creates a renovation with title "<title1>", description "<description1>", timestamp "<timestamp1>"
+      And a user with email "<user_email1>" makes the renovation with title "<title1>" public
+      And a user with email "<user_email1>" adds a tag named "<tag_name1>" to renovation with title "<title1>"
+      And a user with email "<user_email1>" creates a renovation with title "<title2>", description "<description2>", timestamp "<timestamp2>"
+      And a user with email "<user_email1>" makes the renovation with title "<title2>" public
+      And a user with email "<user_email1>" adds a tag named "<tag_name1>" to renovation with title "<title2>"
+      And a user registers with first name "<first_name2>", last name "<last_name2>", email "<user_email2>", password "<password2>", retype password "<password2>"
+      When a logged in user with email "<user_email2>" searches using the tag named "<tag_name1>"
+      Then they should see a public renovation created by "<user_email1>", titled "<title1>" with tag "<tag_name1>"
+      And they should see a public renovation created by "<user_email1>", titled "<title2>" with tag "<tag_name1>"
+      And the renovations should be displayed in descending order by timestamp
+
+      Examples:
+        | first_name1 | last_name1 | user_email1        | password1 | title1           | description1                   | timestamp1          | title2           | description2                      | timestamp2          | tag_name1 | first_name2 | last_name2 | user_email2          | password2 |
+        | Alice       | Smith      | alice@example.com  | Pass123!  | Kitchen Remodel  | Upgrading cabinets and lights  | 2024-05-01 10:00    | Bathroom Redo    | Installing new tiles and sink     | 2024-05-10 14:00    | modern    | Bob         | Johnson    | bob@example.com      | Pass123!  |
+        | Mark        | Brown      | mark@example.com   | Secret!   | Garage Upgrade   | Adding storage shelves         | 2024-04-10 08:00    | Garden Makeover  | New flower beds and path lights   | 2024-04-15 16:30    | outdoor   | Carol       | White      | carol@example.com    | Secret!   |
+
+    Scenario Outline: AC4.4 - A user that is logged in searches using a string and no tags and gets redirected to their My Renovations page
+      Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"
+      When a user with email "<user_email>" searches with the search "<search_string>"
+      Then they are redirected to the my renovations page
+
+      Examples:
+        | first_name | last_name | user_email             | password    | search_string       |
+        | John       | Doe       | john.doe@example.com   | Password123 | kitchen remodel     |
+        | Alice      | Smith     | alice.smith@example.com| Secret456!  | bathroom upgrade    |
+        | Bob        | Brown     | bob.brown@example.com  | MyPass789#  | attic renovation    |
+
+
 
   Scenario Outline: AC5 - A user that is not logged in searches using tags, but no renovations match
     Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"

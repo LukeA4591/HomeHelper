@@ -9,13 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -26,7 +21,11 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @AutoConfigureMockMvc
 @Transactional
@@ -82,6 +81,7 @@ public class SearchByTagsFeature {
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
     }
+
     @Then("there is a total of {int} results")
     public void there_is_a_total_of_results_on_page(Integer numResults) {
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
@@ -94,5 +94,34 @@ public class SearchByTagsFeature {
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         String noRenovationsFoundError = (String) model.get("searchError");
         assertEquals("No renovations match your search", noRenovationsFoundError);
+    }
+
+    @When("a logged in user with email {string} searches using the tag named {string}")
+    public void a_logged_in_user_with_email_searches_using_the_tag_named(String email, String tagName) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        tags.add(tagName);
+        String query = String.join(",", tags);
+        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query)
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn());
+    }
+
+    @When("a user with email {string} searches with the search {string}")
+    public void a_user_with_email_searches_with_the_search(String email, String searchString) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        this.searchString = searchString;
+        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString)
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                        .andReturn());
+    }
+
+    @Then("they are redirected to the my renovations page")
+    public void they_are_redirected_to_the_my_renovations_page() {
+        String expectedUrl = "redirect:/myRenovations?search=" + searchString;
+        assertEquals(expectedUrl, Objects.requireNonNull(testContext.getResult().getModelAndView()).getViewName());
     }
 }

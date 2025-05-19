@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
@@ -80,9 +77,11 @@ public class BrowseRenovationsController {
                                       @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                       @RequestParam(name = "month", required = false) Integer monthId,
                                       @RequestParam(name = "year", required = false) Integer yearId,
+                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                       HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("states", states);
 
         // redirect the user to the renovation page if it is theirs
         if (!renovation.getIsPublic()) {
@@ -100,7 +99,7 @@ public class BrowseRenovationsController {
             Pagination<Task> paginate = paginationService.paginate(page,
                     gotoPage,
                     "/browse/" + id,
-                    pageable -> renovationService.getTaskList(renovation.getId(), pageable));
+                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable));
             model.addAttribute("pagination", paginate);
         } catch (PaginationException e) {
             return paginationService.handlePaginationException(request, redirectAttributes, e, page);

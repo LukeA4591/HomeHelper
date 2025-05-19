@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -240,9 +237,14 @@ public class RenovationService {
      * @param pageable the amount you want on a page
      * @return the tasks which will fit on the page
      */
-    public Page<Task> getTaskList(long renoId, Pageable pageable) {
-        return taskRepository.findByRenovationId(renoId, pageable);
+    public Page<Task> getTaskListFiltered(long renoId, List<TaskState> states, Pageable pageable) {
+        if (states == null || states.isEmpty()) {
+            return taskRepository.findByRenovationId(renoId, pageable);
+        } else {
+            return taskRepository.findByRenovationIdAndStateIn(renoId, states, pageable);
+        }
     }
+
 
     /**
      * Gets a task

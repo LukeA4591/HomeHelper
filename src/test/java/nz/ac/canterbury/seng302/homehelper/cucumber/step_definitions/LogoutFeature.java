@@ -14,10 +14,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -39,6 +41,8 @@ public class LogoutFeature {
 
     private final TestContext testContext;
 
+    private User testUser;
+
     public LogoutFeature(TestContext testContext) {
         this.testContext = testContext;
     }
@@ -50,6 +54,7 @@ public class LogoutFeature {
         user.setActivated(true);
         userRepository.save(user);
         testContext.setUser(user);
+        testUser = user;
     }
 
     @When("A user logs in with the email {string} and password {string}")
@@ -68,7 +73,7 @@ public class LogoutFeature {
         assertFalse(session.isInvalid());
         // ChatGPT helped figure out how to actually get the page content after redirect
         MvcResult redirected = mockMvc.perform(
-                            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/home")
+                            get("/home")
                             .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -100,7 +105,7 @@ public class LogoutFeature {
     @Then("The user is logged out of their account")
     public void the_user_is_logged_out_of_their_account() throws Exception {
         MvcResult redirected = mockMvc.perform(
-                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/home")
+                        get("/home")
                                 .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -117,5 +122,26 @@ public class LogoutFeature {
                 Pattern.CASE_INSENSITIVE
         );
         assertFalse(pattern.matcher(content).find());
+    }
+
+    @When("The anonymous user attempts to view the My Profile page")
+    public void the_anonymous_user_attempts_to_view_the_my_profile_page() throws Exception {
+        MvcResult result = mockMvc.perform(get("/myProfile"))
+                .andReturn();
+        testContext.setResult(result);
+    }
+
+    @When("The anonymous user attempts to view the My Renovations page")
+    public void the_anonymous_user_attempts_to_view_the_my_renovations_page() throws Exception {
+        MvcResult result = mockMvc.perform(get("/myRenovations"))
+                .andReturn();
+        testContext.setResult(result);
+    }
+
+    @Then("They are redirected to the sign in page")
+    public void they_are_redirected_to_the_sign_in_page() {
+        String redirected = testContext.getResult().getResponse().getRedirectedUrl();
+        assert redirected != null;
+        assertEquals("/login", URI.create(redirected).getPath());
     }
 }

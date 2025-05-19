@@ -1,6 +1,7 @@
 //ChatGPT helped in how to write these as I was really unsure on how to write them myself with mocking, everything I tried wasn't working
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -172,5 +173,13 @@ public class PublicRenovationFeature {
                 .toList();
 
         assertEquals(sortedRenovations, pagination.getItems());
+    }
+
+    @Then("There are {int} renovations on page {int}")
+    public void there_are_renovations_on_page(int expectedNumRenovations, int pageNumber) {
+        Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
+        assertEquals(expectedNumRenovations, pagination.getItems().size());
+        assertEquals(pageNumber, pagination.getCurrentPage());
     }
 }

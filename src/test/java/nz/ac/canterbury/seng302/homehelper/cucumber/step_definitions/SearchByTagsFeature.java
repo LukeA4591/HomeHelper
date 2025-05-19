@@ -9,15 +9,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +20,10 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @AutoConfigureMockMvc
 @Transactional
@@ -82,6 +79,7 @@ public class SearchByTagsFeature {
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
     }
+
     @Then("there is a total of {int} results")
     public void there_is_a_total_of_results_on_page(Integer numResults) {
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
@@ -89,5 +87,15 @@ public class SearchByTagsFeature {
         assertEquals((long) numResults, pagination.getTotalItems());
     }
 
-
+    @When("a logged in user with email {string} searches using the tag named {string}")
+    public void a_logged_in_user_with_email_searches_using_the_tag_named(String email, String tagName) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
+        tags.add(tagName);
+        String query = String.join(",", tags);
+        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query)
+                        .with(user(user.getId().toString()).password(user.getPassword())))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/browseRenovationsPage"))
+                .andReturn());
+    }
 }

@@ -16,7 +16,7 @@
               method="post"
               th:with="formAction=${isNewRenovation == true} ? '/myRenovations/newRenovation' : '/myRenovations/' + ${renovation.id} + '/editRenovation'"
               th:action="@{${formAction}}"
-              th:object="${user}">
+              th:object="${renovation}">
             <div class="w-100">
                 <div class="form-group mb-3">
                     <label class="form-label" for="nameInput">
@@ -25,7 +25,7 @@
                     </label>
                     <input autocomplete="off" class="form-control" id="nameInput" name="renovationName"
                            placeholder="Enter Renovation Name"
-                           th:classappend="${renovationNameError} != null ? ' error' : ''" th:value="${renovationName}"
+                           th:classappend="${renovationNameError} != null ? ' error' : ''" th:field="*{name}"
                            type="text">
                     <th:block
                             th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationNameError})}"/>
@@ -39,7 +39,7 @@
                         <textarea class="char-counter form-control" data-char-max="512" id="descriptionInput"
                                   name="renovationDescription" placeholder="Enter Your Renovations Description" rows="5"
                                   th:classappend="${renovationDescriptionError} != null ? ' error' : ''"
-                                  th:text="${renovationDescription}"></textarea>
+                                  th:field="*{description}"></textarea>
                         <div class="d-flex">
                             <th:block
                                     th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${renovationDescriptionError})}"/>
@@ -77,9 +77,7 @@
                     </div>
                 </div>
                 <!-- Location form-->
-                <div class="form-group mb-3">
-                    <nav th:replace="~{fragments/locationFormFragment.html}"></nav>
-                </div>
+                <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <span th:if="${isNewRenovation}">
                         <a class="button button-secondary"  onclick="goBack()">Cancel</a>

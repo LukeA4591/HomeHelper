@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="">
 <head>
     <title th:text="${renovation.name}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
@@ -44,11 +44,25 @@
                     </label>
                 </div>
                 <h1 th:text="${renovation.name}"></h1>
-                <p th:if="${!#strings.isEmpty(renovation.location.suburb)}"
-                   th:text="${renovation.location.streetAddress + ', ' + renovation.location.suburb + ', ' + renovation.location.city  + ' ' + renovation.location.postcode + ', ' + renovation.location.country}"></p>
-                <p th:if="${#strings.isEmpty(renovation.location.suburb) && !#strings.isEmpty(renovation.location.streetAddress)}"
-                   th:text="${renovation.location.streetAddress + ', ' + renovation.location.city  + ' ' + renovation.location.postcode + ', ' + renovation.location.country}"></p>
-                <p class="renovation-description" th:text="${renovation.description}"></p>
+                <div class="location-text" th:if="${renovation.location}">
+                    <div>
+                        <span th:text="${renovation.location.streetAddress}"></span>
+                    </div>
+                    <div>
+                        <span th:text="${renovation.location.suburb}"></span>
+                    </div>
+                    <div>
+                        <span th:text="${renovation.location.city}"></span>
+                        <span th:text="${renovation.location.postcode}"></span>
+                    </div>
+                    <div>
+                        <span th:text="${renovation.location.country}"></span>
+                    </div>
+                </div>
+
+                <div style="padding-top: 0.3rem">
+                    <p class="renovation-description" th:text="${renovation.description}"></p>
+                </div>
                 <!-- Room display-->
                 <div>
                     <h6 th:if="${renovation.rooms.size > 0}">Rooms:</h6>
@@ -103,9 +117,51 @@
 
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="tab">
-        <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
-        <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
+    <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
+        <div>
+            <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
+            <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
+        </div>
+
+        <div class="dropdown">
+            <button class="btn dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                    type="button" id="filterStatesBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="me-4">Filter States</span>
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="NOT_STARTED" checked>
+                        <span class="badge bg-secondary">Not Started</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="IN_PROGRESS" checked>
+                        <span class="badge bg-primary">In Progress</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="BLOCKED" checked>
+                        <span class="badge bg-warning">Blocked</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="COMPLETED" checked>
+                        <span class="badge bg-success">Completed</span>
+                    </label>
+                </li>
+                <li class="dropdown-item">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" value="CANCELLED" checked>
+                        <span class="badge bg-danger">Cancelled</span>
+                    </label>
+                </li>
+            </ul>
+        </div>
     </div>
 
     <div id="tasks" class="tab-content">

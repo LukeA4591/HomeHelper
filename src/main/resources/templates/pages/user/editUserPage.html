@@ -92,7 +92,7 @@
                             ${emailError},
                             true
                         )}"/>
-                    <th:block th:insert="~{fragments/locationFormFragment}"/>
+                    <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>
                     <div class="d-flex justify-content-end align-items-center gap-2">
                         <a class="button button-secondary" th:href="@{/userPage}">Cancel</a>
                         <button class="button button-primary" type="submit">Submit</button>

@@ -155,19 +155,26 @@ public class TaskController {
         if (pageReferer != null && pageReferer.contains("page=")) {
             try {
                 page = Integer.parseInt(pageReferer.replaceAll(".*page=(\\d+).*", "$1"));
+
             } catch (NumberFormatException e) {
                 // Leave page as 1
             }
         }
+        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
+            model.addAttribute("tab", "calendar");
+        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
+            model.addAttribute("tab", "tasks");
+        }
+        if(task.getDueDate() != null) {
+            model.addAttribute("taskDueDate", task.getDueDate().toString());
+        }
         model.addAttribute("task", task);
         model.addAttribute("taskName", task.getName().trim());
         model.addAttribute("taskDescription", task.getDescription().trim());
-        model.addAttribute("taskDueDate", task.getDueDate());
         List<Long> roomIds = task.getRooms().stream().map(Room::getId).toList();
         model.addAttribute("roomIds", roomIds);
         model.addAttribute("isNewTask", false);
         model.addAttribute("pageNumber", page);
-        model.addAttribute("taskState", task.getState());
         return "pages/renovation/createEditTaskPage";
     }
 
@@ -194,18 +201,17 @@ public class TaskController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
-                                     @RequestParam(name = "state") String stateName,
+                                     @RequestParam(name = "tab", required = false) String tab,
+                                     @RequestParam(name = "dateStr", required = false) String dateStr,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
-        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
         try {
             task.setName(name);
             task.setDescription(description);
-            task.setState(state);
             if (roomIds != null) {
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)
@@ -220,7 +226,16 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-            return "redirect:/myRenovations/" + id + "?page=" + pageNumber;
+
+            // Changes the URL to return to based on if the user came from the task or calendar tab
+            String redirectUrl = "redirect:/myRenovations/" + id;
+            if ("calendar".equals(tab) && dateStr != null && !dateStr.isEmpty()) {
+                redirectUrl += "?tab=calendar&dateStr=" + dateStr;
+            } else {
+                redirectUrl += "?page=" + pageNumber;
+            }
+
+            return redirectUrl;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("task", task);
@@ -236,7 +251,6 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
-            model.addAttribute("taskState", state);
             return "pages/renovation/createEditTaskPage";
         }
     }

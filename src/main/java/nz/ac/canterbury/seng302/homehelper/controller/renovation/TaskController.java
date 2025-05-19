@@ -190,6 +190,9 @@ public class TaskController {
      * @param pageNumber  the page number the task the user edited was on
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model       the model of the task information to display if there is an error in the form
+     * @param tab         the tab that the user was on before going to the edit task page (tasks or calendar)
+     * @param dateStr     the due date of the task in string format
+     * @param stateName   the name of the state/status the task is in
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -203,15 +206,18 @@ public class TaskController {
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
                                      @RequestParam(name = "tab", required = false) String tab,
                                      @RequestParam(name = "dateStr", required = false) String dateStr,
+                                     @RequestParam(name = "state") String stateName,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
+        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
         try {
             task.setName(name);
             task.setDescription(description);
+            task.setState(state);
             if (roomIds != null) {
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)
@@ -251,6 +257,7 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
+            model.addAttribute("taskState", state);
             return "pages/renovation/createEditTaskPage";
         }
     }

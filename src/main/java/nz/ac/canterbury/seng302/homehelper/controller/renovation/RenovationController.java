@@ -158,7 +158,6 @@ public class RenovationController {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
-                renovation.setUser(user);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);

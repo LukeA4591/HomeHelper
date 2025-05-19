@@ -187,6 +187,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         String renovationName = "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw";
+        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", renovationName)

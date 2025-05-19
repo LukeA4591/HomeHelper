@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -74,7 +75,7 @@ public class TaskController {
         model.addAttribute("formTitle", "Add Task");
         model.addAttribute("buttonName", "Create");
         model.addAttribute("taskDueDate", dueDate);
-        model.addAttribute("taskState", Task.State.NOT_STARTED);
+        model.addAttribute("taskState", TaskState.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
     }
@@ -104,7 +105,7 @@ public class TaskController {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
-        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
+        TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
             Task task = new Task(renovation, name.trim(), description.trim(), state, "house.png");
             // ChatGPT was used to understand how the passing of the roomIds work with checkboxes, but it did not code this
@@ -230,7 +231,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         Task task = renovationService.getTask(taskId);
-        Task.State state = Task.State.fromString(stateName).orElse(Task.State.NOT_STARTED);
+        TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
             task.setName(name);
             task.setDescription(description);

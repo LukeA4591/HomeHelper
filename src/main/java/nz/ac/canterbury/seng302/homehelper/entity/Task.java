@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Entity class representing a task object.
@@ -28,7 +27,7 @@ public class Task implements CalendarItem {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private State state;
+    private TaskState state;
 
     @Column(nullable = false)
     private String iconFileName;
@@ -61,7 +60,7 @@ public class Task implements CalendarItem {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
-        this.state = State.NOT_STARTED;
+        this.state = TaskState.NOT_STARTED;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
     }
@@ -75,7 +74,7 @@ public class Task implements CalendarItem {
      * @param state        Task state
      * @param iconFileName Task icon
      */
-    public Task(Renovation renovation, String name, String description, State state, String iconFileName) {
+    public Task(Renovation renovation, String name, String description, TaskState state, String iconFileName) {
         this.renovation = renovation;
         this.name = name;
         this.description = description;
@@ -143,14 +142,14 @@ public class Task implements CalendarItem {
      *
      * @param state the state for the task
      */
-    public void setState(State state) { this.state = state; }
+    public void setState(TaskState state) { this.state = state; }
 
     /**
      * Get the state for the task
      *
      * @return the current task state
      */
-    public State getState() { return this.state; }
+    public TaskState getState() { return this.state; }
 
     /**
      * Gets the due date of the task
@@ -253,31 +252,5 @@ public class Task implements CalendarItem {
                 ", renovation=" + renovation +
                 ", rooms=" + rooms +
                 '}';
-    }
-
-    /**
-     * Represents the various possible states a task can be in.
-     */
-    public enum State {
-        NOT_STARTED,
-        IN_PROGRESS,
-        BLOCKED,
-        COMPLETED,
-        CANCELLED;
-
-        /**
-         * Converts a string to a corresponding {@link State} enum value.
-         * The comparison is case-insensitive.
-         *
-         * @param state the string representation of the state
-         * @return an {@link Optional} containing the matching {@code State} if valid, otherwise {@link Optional#empty()}
-         */
-        public static Optional<State> fromString(String state) {
-            try {
-                return Optional.of(State.valueOf(state.toUpperCase()));
-            } catch (IllegalArgumentException e) {
-                return Optional.empty();
-            }
-        }
     }
 }

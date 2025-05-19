@@ -112,36 +112,53 @@
                 <span class="me-4">Filter States</span>
             </button>
             <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
-                <li class="dropdown-item">
+
+                <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.entity.TaskState).values()}"
+                    class="dropdown-item">
                     <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="NOT_STARTED" checked>
-                        <span class="badge bg-secondary">Not Started</span>
+                        <input class="form-check-input task-filter-checkbox"
+                               type="checkbox"
+                               th:value="${state.name()}"
+                               >
+                        <span class="badge" th:classappend="${state.getBadgeClassName()}" th:text="${state.getDisplayName}"></span>
                     </label>
                 </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="IN_PROGRESS" checked>
-                        <span class="badge bg-primary">In Progress</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="BLOCKED" checked>
-                        <span class="badge bg-warning">Blocked</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="COMPLETED" checked>
-                        <span class="badge bg-success">Completed</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="CANCELLED" checked>
-                        <span class="badge bg-danger">Cancelled</span>
-                    </label>
-                </li>
+
+<!--                <li class="dropdown-item">-->
+<!--                    <label class="form-check d-flex align-items-center gap-2">-->
+<!--                        <input class="form-check-input task-filter-checkbox" type="checkbox" value="NOT_STARTED"-->
+<!--                               th:checked="${selectedStates == null or selectedStates.contains(T(nz.ac.canterbury.seng302.homehelper.entity.Task.State).NOT_STARTED)}">-->
+<!--                        <span class="badge bg-secondary">Not Started</span>-->
+<!--                    </label>-->
+<!--                </li>-->
+<!--                <li class="dropdown-item">-->
+<!--                    <label class="form-check d-flex align-items-center gap-2">-->
+<!--                        <input class="form-check-input task-filter-checkbox" type="checkbox" value="IN_PROGRESS"-->
+<!--                               th:checked="${selectedStates == null or selectedStates.contains(T(nz.ac.canterbury.seng302.homehelper.entity.Task.State).IN_PROGRESS)}">-->
+<!--                        <span class="badge bg-primary">In Progress</span>-->
+<!--                    </label>-->
+<!--                </li>-->
+<!--                <li class="dropdown-item">-->
+<!--                    <label class="form-check d-flex align-items-center gap-2">-->
+<!--                        <input class="form-check-input task-filter-checkbox" type="checkbox" value="BLOCKED"-->
+<!--                               th:checked="${selectedStates == null or selectedStates.contains(T(nz.ac.canterbury.seng302.homehelper.entity.Task.State).BLOCKED)}">-->
+<!--                        <span class="badge bg-warning">Blocked</span>-->
+<!--                    </label>-->
+<!--                </li>-->
+<!--                <li class="dropdown-item">-->
+<!--                    <label class="form-check d-flex align-items-center gap-2">-->
+<!--                        <input class="form-check-input task-filter-checkbox" type="checkbox" value="COMPLETED"-->
+<!--                               th:checked="${selectedStates == null or selectedStates.contains(T(nz.ac.canterbury.seng302.homehelper.entity.Task.State).COMPLETED)}">-->
+<!--                        <span class="badge bg-success">Completed</span>-->
+<!--                    </label>-->
+<!--                </li>-->
+<!--                <li class="dropdown-item">-->
+<!--                    <label class="form-check d-flex align-items-center gap-2">-->
+<!--                        <input class="form-check-input task-filter-checkbox" type="checkbox" value="CANCELLED"-->
+<!--                               th:checked="${selectedStates == null or selectedStates.contains(T(nz.ac.canterbury.seng302.homehelper.entity.Task.State).CANCELLED)}">-->
+<!--                        <span class="badge bg-danger">Cancelled</span>-->
+<!--                    </label>-->
+<!--                </li>-->
             </ul>
         </div>
     </div>
@@ -266,6 +283,7 @@
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
 </script>
+<script th:src="@{/javascript/stateFilter.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/submitFocus.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
@@ -274,6 +292,5 @@
 <script th:src="@{/javascript/ajaxHelper.js}"></script>
 <script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
 <script th:src="@{/javascript/tagAutocomplete.js}"></script>
-
 </body>
 </html>

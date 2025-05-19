@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +34,9 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      * @return a Page containing the tasks associated with the specified renovation id.
      */
     Page<Task> findByRenovationId(Long renovationId, Pageable pageable);
+
+    Page<Task> findByRenovationIdAndStateIn(long renovation_id, Collection<Task.State> state, Pageable pageable);
+
 
     /**
      * Finds a task by its id

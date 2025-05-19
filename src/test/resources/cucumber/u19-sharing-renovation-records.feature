@@ -50,9 +50,9 @@ Feature: U19 - As Inaya, I want to be able to make my renovation record public s
     And the renovations are displayed in descending order by timestamp
 
     Examples:
-      | first_name  | last_name  | user_email        | password  | title1     | description1         | timestamp1       | title2     | description2         | timestamp2       | title3      | description3         | timestamp3       | title4      | description4         | timestamp4       |
-      | Jimmy       | Smith     | jimmy@gmail.com  | Abc123!!  | Bathroom   | Bathroom Makeover    | 2004-12-20 07:30 | Kitchen    | Kitchen Makeover     | 2007-12-20 07:30 | Bedroom     | Bedroom Redesign     | 2010-06-15 09:45 | Living Room | Living Room Upgrade | 2015-09-10 14:20 |
-      | Sarah       | Johnson   | sarah@gmail.com  | Xyz789!!  | Garage     | Garage Renovation    | 2012-08-25 11:15 | Office     | Office Redesign      | 2016-03-18 16:50 | Garden      | Backyard Landscaping | 2019-07-22 10:00 | Basement    | Basement Makeover    | 2023-01-05 18:30 |
+      | first_name  | last_name  | user_email        | password  | title1     | description1         | timestamp1       | title2     | description2         | timestamp2       | title3      | description3         | timestamp3       | title4      | description4         | timestamp4     | first_name2 | last_name2 | user_email2       | password2 |
+      | Jimmy       | Smith     | jimmy@gmail.com  | Abc123!!  | Bathroom   | Bathroom Makeover    | 2004-12-20 07:30 | Kitchen    | Kitchen Makeover     | 2007-12-20 07:30 | Bedroom     | Bedroom Redesign     | 2010-06-15 09:45 | Living Room | Living Room Upgrade | 2015-09-10 14:20  | Susan       | Susanson   | myemail@email.com | secure!2  |
+      | Sarah       | Johnson   | sarah@gmail.com  | Xyz789!!  | Garage     | Garage Renovation    | 2012-08-25 11:15 | Office     | Office Redesign      | 2016-03-18 16:50 | Garden      | Backyard Landscaping | 2019-07-22 10:00 | Basement    | Basement Makeover    | 2023-01-05 18:30 | Harry       | Harryson   | another@email.com | secrure3% |
 
   Scenario Outline: AC3.3 - An anonymous user cannot browse private renovations
     Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"

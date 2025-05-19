@@ -98,4 +98,14 @@ public class SearchByTagsFeature {
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn());
     }
+
+    @When("a user with email {string} searches with the search {string}")
+    public void a_user_with_email_searches_with_the_search(String email, String searchString) {
+
+    }
+
+    @Then("they are redirected to the my renovations page")
+    public void they_are_redirected_to_the_my_renovations_page() {
+
+    }
 }

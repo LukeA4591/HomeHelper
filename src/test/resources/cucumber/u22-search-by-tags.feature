@@ -61,3 +61,17 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
         | first_name1 | last_name1 | user_email1        | password1 | title1           | description1                   | timestamp1          | title2           | description2                      | timestamp2          | tag_name1 | first_name2 | last_name2 | user_email2          | password2 |
         | Alice       | Smith      | alice@example.com  | Pass123!  | Kitchen Remodel  | Upgrading cabinets and lights  | 2024-05-01 10:00    | Bathroom Redo    | Installing new tiles and sink     | 2024-05-10 14:00    | modern    | Bob         | Johnson    | bob@example.com      | Pass123!  |
         | Mark        | Brown      | mark@example.com   | Secret!   | Garage Upgrade   | Adding storage shelves         | 2024-04-10 08:00    | Garden Makeover  | New flower beds and path lights   | 2024-04-15 16:30    | outdoor   | Carol       | White      | carol@example.com    | Secret!   |
+
+    Scenario Outline: AC4.4 - A user that is logged in searches using a string and no tags and gets redirected to their My Renovations page
+      Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"
+      When a user with email "<user_email>" searches with the search "<search_string>"
+      Then they are redirected to the my renovations page
+
+      Examples:
+        | first_name | last_name | user_email             | password    | search_string       |
+        | John       | Doe       | john.doe@example.com   | Password123 | kitchen remodel     |
+        | Alice      | Smith     | alice.smith@example.com| Secret456!  | bathroom upgrade    |
+        | Bob        | Brown     | bob.brown@example.com  | MyPass789#  | attic renovation    |
+
+
+

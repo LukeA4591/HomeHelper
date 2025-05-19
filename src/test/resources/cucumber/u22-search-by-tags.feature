@@ -9,7 +9,7 @@ Feature: U22 - As Sarah, I want to be able to search for public renovation recor
     And a user with email "<user_email>" creates a renovation with title "<title2>", description "<description2>", timestamp "<timestamp2>"
     And a user with email "<user_email>" makes the renovation with title "<title2>" public
     And a user with email "<user_email>" adds a tag named "<tag_name1>" to renovation with title "<title2>"
-    And an anonymous user adds "<tag_name1>" to the search bar
+    And an anonymous user adds tag "<tag_name1>" to the search bar
     When an anonymous user presses the search icon
     Then they should see a public renovation created by "<user_email>", titled "<title1>" with tag "<tag_name1>"
     And they should see a public renovation created by "<user_email>", titled "<title2>" with tag "<tag_name1>"

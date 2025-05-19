@@ -32,17 +32,6 @@ public class TestContext {
     @Autowired
     public TagRepository tagRepository;
 
-
-
-    @PostConstruct
-    public void init() {
-        if (userRepository == null) {
-            System.out.println("UserRepository is not injected properly");
-        } else {
-            System.out.println("UserRepository injected successfully");
-        }
-    }
-
     /**
      * Gets the user set for a test context
      * @return a user

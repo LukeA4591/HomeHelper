@@ -32,11 +32,11 @@ function openTab(tabName) {
  */
 document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('filterStatesBtn');
-    button.addEventListener('click', (e) => {
-        if (button.classList.contains('active')) {
-            button.classList.remove('active');
+    document.addEventListener('click', (e) => {
+        if (button.classList.contains('show')) {
+            button.classList.add('active');
         } else {
-            button.classList.add('active')
+            button.classList.remove('active')
         }
     });
     const params = new URLSearchParams(window.location.search);

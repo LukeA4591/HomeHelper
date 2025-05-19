@@ -259,11 +259,27 @@ public class Task implements CalendarItem {
      * Represents the various possible states a task can be in.
      */
     public enum State {
-        NOT_STARTED,
-        IN_PROGRESS,
-        BLOCKED,
-        COMPLETED,
-        CANCELLED;
+        NOT_STARTED("Not Started", "bg-secondary"),
+        IN_PROGRESS("In Progress", "bg-primary"),
+        BLOCKED("Blocked", "bg-warning"),
+        COMPLETED("Completed", "bg-success"),
+        CANCELLED("Cancelled", "bg-danger");
+
+        private final String displayName;
+        private final String badgeClassName;
+
+        State(String displayName, String badgeClassName) {
+            this.displayName = displayName;
+            this.badgeClassName = badgeClassName;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public String getBadgeClassName() {
+            return badgeClassName;
+        }
 
         /**
          * Converts a string to a corresponding {@link State} enum value.

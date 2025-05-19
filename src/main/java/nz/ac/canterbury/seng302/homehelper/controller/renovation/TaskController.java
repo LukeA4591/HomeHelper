@@ -58,10 +58,16 @@ public class TaskController {
     @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id,
                               @RequestParam(name = "taskDueDate", required = false) String dueDate,
+                              @RequestHeader(value = "Referer", required = false) String pageReferer,
                               Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
+        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
+            model.addAttribute("tab", "calendar");
+        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
+            model.addAttribute("tab", "tasks");
+        }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
@@ -92,6 +98,8 @@ public class TaskController {
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
+                                 @RequestParam(name = "tab", required = false) String tab,
+                                 @RequestParam(name = "dateStr", required = false) String dateStr,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -112,7 +120,15 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-            return "redirect:/myRenovations/{id}";
+
+            // Changes the URL to return to based on if the user came from the task or calendar tab
+            String redirectUrl = "redirect:/myRenovations/" + id;
+            if ("calendar".equals(tab) && dateStr != null && !dateStr.isEmpty()) {
+                redirectUrl += "?tab=calendar&dateStr=" + dateStr;
+            } else {
+                redirectUrl += "?page=1";
+            }
+            return redirectUrl;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("taskName", name.trim());
@@ -127,6 +143,8 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
             model.addAttribute("taskState", state);
+            model.addAttribute("tab", tab);
+            model.addAttribute("dateStr", dateStr);
             return "pages/renovation/createEditTaskPage";
         }
     }

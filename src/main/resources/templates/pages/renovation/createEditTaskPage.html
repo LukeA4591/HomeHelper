@@ -4,8 +4,7 @@
 <head>
     <title class="form-label">Add Task</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
-    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-   </th:block> /*/-->
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
@@ -86,7 +85,11 @@
                 <div class="renovation-rooms" id="addedRooms">
 
                 </div>
+                <!-- Carries over information we need to determine where to send user after editing a task -->
                 <input name="pageNumber" th:value="${pageNumber}" type="hidden">
+                <input name="tab" th:value="${tab}" type="hidden">
+                <input name="dateStr" th:value="${taskDueDate}" type="hidden">
+
 
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <!-- If tab is 'calendar', include both tab and dateStr -->

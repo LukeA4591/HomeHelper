@@ -158,7 +158,6 @@ public class RenovationController {
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
-        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
@@ -494,6 +493,8 @@ public class RenovationController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
+                                     @RequestParam(name = "tab", required = false) String tab,
+                                     @RequestParam(name = "dateStr", required = false) String dateStr,
                                      Model model) {
 
         Renovation renovation = renovationService.getRenovation(id)
@@ -517,7 +518,16 @@ public class RenovationController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-            return "redirect:/myRenovations/" + id + "?page=" + pageNumber;
+
+            // Changes the URL to return to based on if the user came from the task or calendar tab
+            String redirectUrl = "redirect:/myRenovations/" + id;
+            if ("calendar".equals(tab) && dateStr != null && !dateStr.isEmpty()) {
+                redirectUrl += "?tab=calendar&dateStr=" + dateStr;
+            } else {
+                redirectUrl += "?page=" + pageNumber;
+            }
+
+            return redirectUrl;
         } catch (TaskDetailsExceptions e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("task", task);

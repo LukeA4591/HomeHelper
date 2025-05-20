@@ -219,7 +219,6 @@ public class RenovationController {
         if (redirect != null) {
             return redirect;
         }
-
         if (monthId == null)
             monthId = LocalDate.now().getMonthValue();
         if (yearId == null)

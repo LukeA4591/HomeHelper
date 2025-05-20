@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-public class TaskIntegrationTests {
+class TaskIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
@@ -92,7 +92,7 @@ public class TaskIntegrationTests {
                         .param("dateInvalid", "")
                         .param("state", "In_Progress"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId));
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=1"));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore + 1);
 

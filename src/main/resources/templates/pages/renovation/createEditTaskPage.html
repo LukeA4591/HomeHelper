@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title class="form-label">Add Task</title>
+    <title th:text="${isNewTask ? 'Add Task' : 'Edit Task'}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
-    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
-   </th:block> /*/-->
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
@@ -124,11 +123,34 @@
                 <div class="renovation-rooms" id="addedRooms">
 
                 </div>
+                <!-- Carries over information we need to determine where to send user after editing a task -->
                 <input name="pageNumber" th:value="${pageNumber}" type="hidden">
+                <input name="tab" th:value="${tab}" type="hidden">
+                <input name="dateStr" th:value="${isNewTask ? '' : taskDueDate}" type="hidden">
 
+                <!-- These cancel buttons only appear in certain circumstances so that only one appears at any given time -->
                 <div class="d-flex justify-content-end align-items-center gap-2">
+                    <!-- If tab is 'calendar', include both tab and dateStr -->
                     <a class="button button-secondary"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">Cancel</a>
+                       th:if="${tab == 'calendar' && taskDueDate != null && !isNewTask}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${taskDueDate})}">
+                        Cancel
+                    </a>
+
+                    <!-- Otherwise, only include page -->
+                    <a class="button button-secondary"
+                       th:if="${tab == 'tasks'}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">
+                        Cancel
+                    </a>
+
+                    <!-- If adding a new task from the calendar, don't return a date to highlight -->
+                    <a class="button button-secondary"
+                       th:if="${tab == 'calendar' && isNewTask}"
+                       th:href="@{/myRenovations/{id}(id=${renovation.id}, tab=${tab})}">
+                        Cancel
+                    </a>
+
                     <button autofocus class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewTask ? 'Create' : 'Submit'}"
                             type="submit"></button>

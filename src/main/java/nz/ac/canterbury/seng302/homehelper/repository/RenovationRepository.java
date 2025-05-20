@@ -98,6 +98,20 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     Page<Renovation> findPublic(Pageable pageable);
 
     /**
+     * Finds renovations whose names contain the given string (case-insensitive) .
+     *
+     * @param search The partial keywords to search for.
+     * @param pageable to allow the renovations to be returned in a pageable form
+     * @return A list of renovations that match the search criteria.
+     */
+    @Query("""
+        SELECT r FROM Renovation r WHERE r.isPublic = true AND (
+        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
+        ) ORDER BY r.createdTimestamp DESC""")
+    Page<Renovation> findPublicBySearchKeywordsIgnoreCase(String search, Pageable pageable);
+
+    /**
      * Finds a public renovation by its id.
      *
      * @param id the id of the renovation.

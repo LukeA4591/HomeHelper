@@ -8,10 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +38,7 @@ import java.util.*;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final TaskRepository taskRepository;
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
@@ -48,9 +46,11 @@ public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
+                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
@@ -142,7 +142,8 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     * @param renovation            the new renovation
+     *
+     * @param location Renovation Location
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
@@ -151,13 +152,16 @@ public class RenovationController {
     @PostMapping("/myRenovations/newRenovation")
     public String submitRenovation(@ModelAttribute("renovation") Renovation renovation,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                   @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
+        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
+                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -169,13 +173,10 @@ public class RenovationController {
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovation", renovation);
                 model.addAttribute("roomNames", roomNames);
-                if (!e.getNameErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationNameError", e.getNameErrorMessage());
-                }
-                if (!e.getDescriptionErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
-                }
                 model.addAttribute("isNewRenovation", true);
+
+                // Add error messages to model:
+                renovationService.populateErrors(location, model, e);
                 return "pages/renovation/createEditRenovationPage";
             }
         }
@@ -229,8 +230,11 @@ public class RenovationController {
             model.addAttribute("isNewRenovation", true);
             model.addAttribute("renovation", new Renovation("",""));
             model.addAttribute("location", new Location());
+            model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
     }
+
+
 }

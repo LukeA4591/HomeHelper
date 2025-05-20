@@ -71,6 +71,7 @@ public class IndividualRenovationController {
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
+                                                      @RequestParam(required = false) String dateStr,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
@@ -87,12 +88,25 @@ public class IndividualRenovationController {
         } catch (UnauthenticatedException ignored) {}
 
         try {
+            if ((month == null || year == null) && dateStr != null) {
+                LocalDate date = LocalDate.parse(dateStr);
+                year = date.getYear();
+                month = date.getMonthValue();
+                logger.info("YEAR={}, MONTH={}", year, month);
+            }
             Calendar calendar = calendarService.generateTasksCalendar(
                     renovation,
                     requireNonNullElse(year, LocalDate.now().getYear()),
                     requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
             model.addAttribute("renovation", renovation);
+
+            // Convert strings to integers
+            if(dateStr != null) {
+                model.addAttribute("highlightedDate", dateStr);
+            }
+
+
         } catch (DateTimeException exception) {
             logger.error("Generate calendar error: {}", exception.getMessage());
         }
@@ -209,8 +223,6 @@ public class IndividualRenovationController {
             }
             Renovation renovation = renovations.get(0);
             model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationName", renovation.getName());
-            model.addAttribute("renovationDescription", renovation.getDescription());
             model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();
             roomNames.add("");
@@ -230,8 +242,6 @@ public class IndividualRenovationController {
      * Posts a renovation form from editing
      *
      * @param id                    the id of the renovation that has been edited
-     * @param renovationName        the new name for the renovation
-     * @param renovationDescription the new description for the renovation
      * @param roomNames             a new list of room names for the renovation
      * @param roomIds               a list of roomIds with -1 if the room is a new room
      * @param model                 the model give the html if updating renovation is not successful
@@ -240,24 +250,23 @@ public class IndividualRenovationController {
      */
     @PostMapping("myRenovations/{id}/editRenovation")
     public String submitEditRenovation(@PathVariable(name = "id") long id,
-                                       @RequestParam(name = "renovationName") String renovationName,
-                                       @RequestParam(name = "renovationDescription") String renovationDescription,
+                                       @ModelAttribute(name = "renovation") Renovation renovation,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
                                        @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
-        Renovation renovation = renovationService.getRenovation(id)
+        Renovation renovationFromDB = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
         try {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovation.setName(renovationName.trim());
-            renovation.setDescription(renovationDescription.trim());
-            renovation.setLocation(location);
-            renovationService.saveRenovation(renovation, user);
-            List<Room> rooms = renovation.getRooms();
+            renovationFromDB.setName(renovation.getName().trim());
+            renovationFromDB.setDescription(renovation.getDescription().trim());
+            renovationFromDB.setLocation(location);
+            renovationService.saveRenovation(renovationFromDB, user);
+            List<Room> rooms = renovationFromDB.getRooms();
             if (roomIds != null) {
                 List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
                 List<Long> roomsToRemove = rooms.stream()
@@ -278,18 +287,13 @@ public class IndividualRenovationController {
             }
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
-            model.addAttribute("renovationName", renovationName.trim());
-            model.addAttribute("renovationDescription", renovationDescription.trim());
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("location", location);
-            if (!e.getNameErrorMessage().isEmpty()) {
-                model.addAttribute("renovationNameError", e.getNameErrorMessage());
-            }
-            if (!e.getDescriptionErrorMessage().isEmpty()) {
-                model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
-            }
             model.addAttribute("isNewRenovation", false);
+
+            // Add errors to model
+            renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/myRenovations/" + id;

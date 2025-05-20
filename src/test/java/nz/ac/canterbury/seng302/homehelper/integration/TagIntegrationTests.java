@@ -15,8 +15,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -255,10 +260,11 @@ public class TagIntegrationTests {
         tagService.save(new Tag("tile", testRenovationThree));
         tagService.save(new Tag("modern", testRenovationThree));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
 
-        assertEquals(1, tagSearchResult.size());
-        assertEquals("Reno1", tagSearchResult.get(0).getName());
+        assertEquals(1, tagSearchResult.getTotalElements());
+        assertEquals("Reno1", tagSearchResult.getContent().get(0).getName());
     }
 
     @Test
@@ -269,10 +275,12 @@ public class TagIntegrationTests {
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(true);
         testRenovationOne.setUser(mockUser);
+        testRenovationOne.setCreatedTimestamp(LocalDateTime.of(2024, 1, 5, 5, 1));
 
         Renovation testRenovationTwo = new Renovation("Reno2", "Description");
         testRenovationTwo.setPublic(true);
         testRenovationTwo.setUser(mockUser);
+        testRenovationTwo.setCreatedTimestamp(LocalDateTime.of(2025, 1, 5, 5, 1));
 
         renovationRepository.save(testRenovationOne);
         renovationRepository.save(testRenovationTwo);
@@ -285,11 +293,13 @@ public class TagIntegrationTests {
         tagService.save(new Tag("tile", testRenovationTwo));
         tagService.save(new Tag("rustic", testRenovationTwo));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2, "", pageable);
 
-        assertEquals(2, tagSearchResult.size());
-        assertEquals("Reno1", tagSearchResult.get(0).getName());
-        assertEquals("Reno2", tagSearchResult.get(1).getName());
+
+        assertEquals(2, tagSearchResult.getTotalElements());
+        assertEquals("Reno2", tagSearchResult.getContent().get(0).getName());
+        assertEquals("Reno1", tagSearchResult.getContent().get(1).getName());
     }
 
     @Test
@@ -306,9 +316,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("kitchen", testRenovationOne));
         tagService.save(new Tag("tile", testRenovationOne));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
 
-        assertEquals(0, tagSearchResult.size());
+        assertEquals(0, tagSearchResult.getTotalElements());
     }
 
     @Test
@@ -324,8 +335,9 @@ public class TagIntegrationTests {
 
         tagService.save(new Tag("kitchen", testRenovationOne));
 
-        List<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1, "", pageable);
 
-        assertEquals(0, tagSearchResult.size());
+        assertEquals(0, tagSearchResult.getTotalElements());
     }
 }

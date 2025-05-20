@@ -1,11 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.exceptions;
 
-public class RenovationDetailsException extends Exception {
+/**
+ * Exception for errors in Renovation details. Extends LocationException.
+ */
+public class RenovationDetailsException extends LocationException {
 
     private final String nameErrorMessage;
     private final String descriptionErrorMessage;
 
     public RenovationDetailsException(String nameErrorMessage, String descriptionErrorMessage) {
+        super();
         this.nameErrorMessage = nameErrorMessage;
         this.descriptionErrorMessage = descriptionErrorMessage;
     }
@@ -27,4 +31,5 @@ public class RenovationDetailsException extends Exception {
     public String getDescriptionErrorMessage() {
         return descriptionErrorMessage;
     }
+
 }

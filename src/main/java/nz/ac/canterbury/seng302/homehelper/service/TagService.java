@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,9 +126,11 @@ public class TagService {
      * Gets a list of renovations from the tag repository that matches a list of tags
      * @param tags the tags the renovation must have
      * @param numTag the length of the list tags
+     * @param searchTerm the term the user is searching by
+     * @param pageable to ensure the renovations are returned in a pageable form
      * @return a list of public renovations that match the given tags
      */
-    public List<Renovation> getPublicRenovationsByTags (List<String> tags, int numTag) {
-        return tagRepository.findPublicRenovationByTags(tags, numTag);
+    public Page<Renovation> getPublicRenovationsByTags (List<String> tags, int numTag, String searchTerm, Pageable pageable) {
+        return tagRepository.findPublicRenovationByTags(tags, numTag, searchTerm, pageable);
     }
 }

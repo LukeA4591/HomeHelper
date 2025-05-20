@@ -1,9 +1,8 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
@@ -17,7 +16,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -58,6 +56,7 @@ public class RegisterController {
         }
 
         model.addAttribute("user", new User());
+        model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";
     }
@@ -72,19 +71,18 @@ public class RegisterController {
      */
     @PostMapping("/register")
     public String submitRegisterForm(@ModelAttribute User user,
+                                     @ModelAttribute("location") Location location,
                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /register");
         try {
             user.setActivated(false);
+            user.setLocation(location);
             userService.addUser(user);
             verificationTokenService.sendVerificationEmail(user);
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
-            model.addAttribute("firstNameError", e.getFirstNameError());
-            model.addAttribute("lastNameError", e.getLastNameError());
-            model.addAttribute("emailError", e.getEmailError());
-            model.addAttribute("passwordError", e.getPasswordError());
+            userService.populateErrors(location, model, e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);

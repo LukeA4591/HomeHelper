@@ -49,6 +49,8 @@ public class Pagination<T> {
     private final Function<Integer, String> urlSupplier;
     private final int pagesAroundCurrent;
 
+    private final long totalItems;
+
     /**
      * Constructs a Pagination object based on the provided Spring Data Page, the URL supplier function, and the pages
      * around current page value.
@@ -68,6 +70,7 @@ public class Pagination<T> {
         this.previousPage = page.hasPrevious();
         this.items = page.getContent();
         this.baseUrl = baseUrl;
+        this.totalItems = page.getTotalElements();
         // may need to change this depending on if we need extra params to be considered
         this.urlSupplier = pageNum -> baseUrl + "?page=" + pageNum;
         this.pagesAroundCurrent = pagesAroundCurrent;
@@ -291,5 +294,14 @@ public class Pagination<T> {
         }
 
         return "redirect:" + redirectUrl.toString();
+    }
+
+    /**
+     * Returns the total number of items available for pagination.
+     *
+     * @return the total number of items across all pages.
+     */
+    public long getTotalItems() {
+        return totalItems;
     }
 }

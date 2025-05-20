@@ -27,15 +27,16 @@ const preventNewTaskDirect = () => {
         calendarCell.addEventListener('dblclick', function (event) {
             event.preventDefault();
             const url = calendarCell.getAttribute('data-new-tag-url')
-            console.log(url)
-            if (url !== undefined) {
+            if (url) {
                 window.location = url;
             }
-
         })
     })
 }
 
+/**
+ * Controls the show more items button on the calendar when there are more than 3 tasks
+ */
 const bindShowMoreItemsButton = () => {
     document.querySelectorAll(".calendar-items-show-more").forEach(showMoreButton => {
         showMoreButton.addEventListener("click", () => {
@@ -60,18 +61,27 @@ const bindShowMoreItemsButton = () => {
  *
  * @param year - The year to load.
  * @param month - The month to load.
+ * @param day - The day of month to highlight
  */
-const loadCalendar = (year, month) => {
+const loadCalendar = (year, month, day) => {
     const endpoint = window.location.pathname.toLowerCase().includes("myrenovations") ? "myRenovations" : "browse"
 
     const ajax = new AjaxHelper(endpoint + "/" + id, "tasks-calendar/" + id);
     ajax.setParam("month", month);
     ajax.setParam("year", year);
 
+    if (day != null) {
+        ajax.setParam("day", day);
+    } else {
+        ajax.removeParam("day");
+    }
+
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
         preventNewTaskDirect();
+        modalOpeners()
+
     });
 }
 
@@ -82,7 +92,59 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchParams = new URLSearchParams(window.location.search);
     const year = searchParams.get("year");
     const month = searchParams.get("month");
-    loadCalendar(year, month);
-});
+    const day = searchParams.get("day");
+    loadCalendar(year, month, day);
 
+})
+
+/**
+ * Controls what happens when clicking/double-clicking on a task in the calendar
+ */
+const modalOpeners = () => {
+    const buttons = document.querySelectorAll(".calendar-item");
+    // GPT'd the idea to use a global array to track any timers
+    window.__modalTimers = window.__modalTimers || [];
+
+    buttons.forEach(function (button) {
+        let modalTimer = null;
+
+        button.addEventListener('click', function (e) {
+            const targetId = button.getAttribute('data-bs-target');
+            const modalElement = document.querySelector(targetId);
+
+            modalTimer = setTimeout(() => {
+                const taskModal = new bootstrap.Modal(modalElement);
+                taskModal.show();
+            }, 250);
+
+            window.__modalTimers.push(modalTimer);
+        });
+
+        button.addEventListener('dblclick', function (e) {
+            e.stopPropagation();
+            e.preventDefault();
+
+            if (modalTimer !== null) {
+                clearTimeout(modalTimer);
+                modalTimer = null;
+            }
+
+            const editUrl = button.getAttribute('data-edit-task-url');
+            if (editUrl !== undefined && editUrl !== null) {
+                window.location = editUrl;
+            }
+        });
+    });
+}
+
+/**
+ * When the page is loaded from cache, removes the modal timers to prevent them from appearing when they shouldn't
+ */
+window.addEventListener('pageshow', (event) => {
+    // Clear all modal timers globally
+    if (window.__modalTimers && window.__modalTimers.length > 0) {
+        window.__modalTimers.forEach(timeoutId => clearTimeout(timeoutId));
+        window.__modalTimers = [];
+    }
+});
 

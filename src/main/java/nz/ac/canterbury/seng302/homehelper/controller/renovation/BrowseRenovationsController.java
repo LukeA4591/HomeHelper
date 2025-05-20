@@ -7,13 +7,22 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +34,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.DateTimeException;
 import java.util.ArrayList;
+import java.util.List;
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -38,13 +49,15 @@ public class BrowseRenovationsController {
     private final RenovationService renovationService;
     private final CalendarService calendarService;
     private final PaginationService paginationService;
+    private final TagService tagService;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, PaginationService paginationService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, PaginationService paginationService, TagService tagService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.paginationService = paginationService;
+        this.tagService = tagService;
     }
 
     /**
@@ -59,11 +72,52 @@ public class BrowseRenovationsController {
     @GetMapping("/browse")
     public String getBrowseRenovations(@RequestParam(name = "page", defaultValue = "1") int page,
                                        @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                       Model model, RedirectAttributes redirectAttributes) {
-        String redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                renovationService::getPublicRenovations, model,
-                redirectAttributes, Map.of());
+                                       @RequestParam(name = "search", required = false, defaultValue = "") String search,
+                                       @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
+                                       Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+        String redirect;
+        Page<Renovation> renovations = Page.empty();
+        if (selectedTagList != null && !selectedTagList.isEmpty()) {
+            String normalizedSearch = search.trim().toLowerCase();
+            redirect = Pagination.handlePagination(page, gotoPage, "/browse",
+                    pageable -> tagService.getPublicRenovationsByTags(selectedTagList, selectedTagList.size(), normalizedSearch, pageable), model,
+                    redirectAttributes, Map.of("search", normalizedSearch));
+            Pageable pageable = PageRequest.of(page - 1, 3);
+            renovations = tagService.getPublicRenovationsByTags(selectedTagList, selectedTagList.size(), normalizedSearch, pageable);
+        } else {
+            if (userPrincipal == null) {
+                if (search.isEmpty()) {
+                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
+                            renovationService::getPublicRenovations, model,
+                            redirectAttributes, Map.of());
+                    Pageable pageable = PageRequest.of(page - 1, 3);
+                    renovations = renovationService.getPublicRenovations(pageable);
+                } else {
+                    String normalizedSearch = search.trim().toLowerCase();
+                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
+                            pageable -> renovationService.getPublicRenovationsBySearch(normalizedSearch, pageable), model,
+                            redirectAttributes, Map.of("search", normalizedSearch));
+                    Pageable pageable = PageRequest.of(page - 1, 3);
+                    renovations = renovationService.getPublicRenovationsBySearch(normalizedSearch, pageable);
+                }
+            } else {
+                if (search.isEmpty()) {
+                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
+                            renovationService::getPublicRenovations, model,
+                            redirectAttributes, Map.of());
+                    Pageable pageable = PageRequest.of(page - 1, 3);
+                    renovations = renovationService.getPublicRenovations(pageable);
+                } else {
+                    redirect = "redirect:/myRenovations?search=" + search;
+                }
+            }
+        }
 
+        if (renovations != null && renovations.isEmpty()) {
+            // No search results
+            model.addAttribute("searchError", "No renovations match your search");
+        }
         if (redirect != null) {
             return redirect;
         }

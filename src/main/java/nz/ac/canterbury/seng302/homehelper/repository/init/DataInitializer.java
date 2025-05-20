@@ -1,13 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterController;
+import nz.ac.canterbury.seng302.homehelper.controller.auth.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

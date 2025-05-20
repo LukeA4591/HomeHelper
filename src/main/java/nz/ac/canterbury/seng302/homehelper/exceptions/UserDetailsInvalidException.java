@@ -2,9 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.exceptions;
 
 /**
  * Exception to be thrown when user details are invalid on registering, signing in or updating
- * user details
+ * user details. Extends LocationException.
  */
-public class UserDetailsInvalidException extends IllegalArgumentException {
+public class UserDetailsInvalidException extends LocationException {
+
     private String firstNameError;
     private String lastNameError;
     private String emailError;
@@ -12,6 +13,10 @@ public class UserDetailsInvalidException extends IllegalArgumentException {
 
     public UserDetailsInvalidException() {
         super();
+        this.firstNameError = "";
+        this.lastNameError = "";
+        this.emailError = "";
+        this.passwordError = "";
     }
 
     public String getFirstNameError() {
@@ -45,4 +50,5 @@ public class UserDetailsInvalidException extends IllegalArgumentException {
     public void setPasswordError(String passwordError) {
         this.passwordError = passwordError;
     }
+
 }

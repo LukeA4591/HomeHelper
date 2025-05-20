@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.user;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
@@ -53,6 +53,7 @@ public class UserPageController {
         long id = Long.parseLong(userPrincipal.getName());
         User authUser = userService.findUserById(id);
         model.addAttribute("editedUser", authUser);
+        model.addAttribute("location", authUser.getLocation());
         return "pages/user/editUserPage";
     }
 
@@ -66,6 +67,7 @@ public class UserPageController {
      */
     @PostMapping("/userPage")
     public String submitEditUserForm(@ModelAttribute("editedUser") User user,
+                                     @ModelAttribute("location") Location location,
                                      Model model, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
         //If userPage has been accessed then there must be an authenticated user present hence no null check
@@ -74,14 +76,11 @@ public class UserPageController {
         String email = user.getEmail();
         String fname = user.getFname();
         String lname = user.getLname();
-        authUser.setLocation(user.getLocation());
+        authUser.setLocation(location);
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
-            model.addAttribute("firstNameError", e.getFirstNameError());
-            model.addAttribute("lastNameError", e.getLastNameError());
-            model.addAttribute("emailError", e.getEmailError());
-            model.addAttribute("editedUser", user);
+            userService.populateErrors(location, model, e);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";

@@ -89,6 +89,13 @@ public class SearchByTagsFeature {
         assertEquals((long) numResults, pagination.getTotalItems());
     }
 
+    @Then("they should see an error that says {string}")
+    public void they_should_see_an_error_that(String errorMessage) {
+        Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
+        String noRenovationsFoundError = (String) model.get("searchError");
+        assertEquals("No renovations match your search", noRenovationsFoundError);
+    }
+
     @When("a logged in user with email {string} searches using the tag named {string}")
     public void a_logged_in_user_with_email_searches_using_the_tag_named(String email, String tagName) throws Exception {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();

@@ -67,6 +67,12 @@ public class LocationService {
             valid = false;
         }
 
+        String regionResult = validateRegion(location.getRegion());
+        if (!regionResult.isEmpty()) {
+            locationException.setRegionError(regionResult);
+            valid = false;
+        }
+
         String postcodeResult = validatePostcode(location.getPostcode());
         if (!postcodeResult.isEmpty()) {
             locationException.setPostcodeError(postcodeResult);
@@ -138,6 +144,12 @@ public class LocationService {
             valid = false;
         }
 
+        String regionResult = validateRegion(location.getRegion());
+        if (!regionResult.isEmpty()) {
+            locationException.setRegionError(regionResult);
+            valid = false;
+        }
+
         String postcodeResult = validatePostcode(location.getPostcode());
         if (!postcodeResult.isEmpty()) {
             locationException.setPostcodeError(postcodeResult);
@@ -175,6 +187,9 @@ public class LocationService {
         }
         if (!e.getCityError().isEmpty()) {
             model.addAttribute("cityError", e.getCityError());
+        }
+        if (!e.getRegionError().isEmpty()) {
+            model.addAttribute("regionError", e.getRegionError());
         }
         if (!e.getPostcodeError().isEmpty()) {
             model.addAttribute("postcodeError", e.getPostcodeError());

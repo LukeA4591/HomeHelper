@@ -29,7 +29,9 @@
         <div class="row pt-4 pb-2">
             <div class="col-md-6">
                 <label class="form-label small-label" for="region">Region</label>
-                <input type="text" class="form-control" id="region" name="region" autocomplete="off" th:field="*{region}" placeholder="Region">
+                <input type="text" class="form-control" id="region" name="region" autocomplete="off" th:field="*{region}" placeholder="Region"
+                       th:classappend="${regionError} != null ? ' error' : ''">
+                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${regionError})}"/>
             </div>
             <div class="col-md-6">
                 <label class="form-label small-label" for="postcode">Postal Code</label>

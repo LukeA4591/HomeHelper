@@ -11,6 +11,7 @@ public class LocationException extends IllegalArgumentException {
   private String postcodeError;
   private String countryError;
   private String fieldError;
+  private String regionError;
 
   public LocationException() {
     this.streetError = "";
@@ -19,6 +20,7 @@ public class LocationException extends IllegalArgumentException {
     this.postcodeError = "";
     this.countryError = "";
     this.fieldError = "";
+    this.regionError = "";
   }
 
   // Getters and Setters:
@@ -41,4 +43,6 @@ public class LocationException extends IllegalArgumentException {
   public String getFieldError() { return fieldError; }
   public void setFieldError(String fieldError) { this.fieldError = fieldError; }
 
+  public String getRegionError() { return regionError; }
+  public void setRegionError(String regionError) { this.regionError = regionError; }
 }

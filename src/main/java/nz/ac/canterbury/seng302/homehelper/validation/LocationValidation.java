@@ -14,6 +14,7 @@ public class LocationValidation {
     public static final String STREET_LENGTH_EXCEEDED_MESSAGE = "Street address cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String SUBURB_LENGTH_EXCEEDED_MESSAGE = "Suburb cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String CITY_LENGTH_EXCEEDED_MESSAGE = "City cannot be more than " + MAXIMUM_LENGTH + " characters.";
+    public static final String REGION_LENGTH_EXCEEDED_MESSAGE = "Region cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String POSTCODE_LENGTH_EXCEEDED_MESSAGE = "Postcode cannot be more than " + MAXIMUM_LENGTH + " characters.";
     public static final String COUNTRY_LENGTH_EXCEEDED_MESSAGE = "Country cannot be more than " + MAXIMUM_LENGTH + " characters.";
 
@@ -21,6 +22,7 @@ public class LocationValidation {
     public static final String STREET_INVALID_CHARACTERS_MESSAGE = "Street address contains invalid characters.";
     public static final String SUBURB_INVALID_CHARACTERS_MESSAGE = "Suburb contains invalid characters.";
     public static final String CITY_INVALID_CHARACTERS_MESSAGE = "City contains invalid characters.";
+    public static final String REGION_INVALID_CHARACTERS_MESSAGE = "Region contains invalid characters.";
     public static final String POSTCODE_INVALID_CHARACTERS_MESSAGE = "Postcode contains invalid characters.";
     public static final String COUNTRY_INVALID_CHARACTERS_MESSAGE = "Country contains invalid characters.";
 
@@ -28,6 +30,7 @@ public class LocationValidation {
     public static final String STREET_EMPTY_MESSAGE = "Street address cannot be empty.";
     public static final String SUBURB_EMPTY_MESSAGE = "Suburb contains invalid characters.";    // Suburb is optional?
     public static final String CITY_EMPTY_MESSAGE = "City cannot be empty.";
+    public static final String REGION_EMPTY_MESSAGE = "Region cannot be empty.";                  // Optional?
     public static final String POSTCODE_EMPTY_MESSAGE = "Postcode cannot be empty.";
     public static final String COUNTRY_EMPTY_MESSAGE = "Country cannot be empty.";
 
@@ -35,6 +38,7 @@ public class LocationValidation {
     private static final Pattern STREET_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .'/\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern SUBURB_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern CITY_VALIDATION_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern REGION_VALIDATION_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L} '\\-]+$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern POSTCODE_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})[\\p{L}\\p{N}]+( [\\p{L}\\p{N}]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern COUNTRY_VALIDATION_PATTERN = Pattern.compile("^(?!.* {2})(?=.*\\p{L})[\\p{L}\\p{N}'\\-]+( [\\p{L}\\p{N}'\\-]+)*$", Pattern.UNICODE_CHARACTER_CLASS);
 
@@ -97,6 +101,26 @@ public class LocationValidation {
     }
 
     /**
+     * Validate region input.
+     * @param region    User's region input
+     * @return          Error string if input is invalid; empty string if valid
+     */
+    public static String validateRegion(String region) {
+        if (region == null || region.isEmpty()) {
+            // May be empty
+            return "";
+        }
+        if (region.length() > MAXIMUM_LENGTH) {
+            return REGION_LENGTH_EXCEEDED_MESSAGE;
+        }
+        if (!REGION_VALIDATION_PATTERN.matcher(region).matches()) {
+            return REGION_INVALID_CHARACTERS_MESSAGE;
+        }
+        // Return empty string if input is valid
+        return "";
+    }
+
+    /**
      * Validate postcode input.
      * @param postcode  User's postcode input
      * @return          Error string if input is invalid; empty string if valid
@@ -152,6 +176,6 @@ public class LocationValidation {
     public static Boolean allFieldsEmpty(Location location) {
         return location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
                 && location.getCity().isEmpty() && location.getPostcode().isEmpty()
-                && location.getCountry().isEmpty();
+                && location.getCountry().isEmpty() &&location.getRegion().isEmpty();
     }
 }

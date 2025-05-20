@@ -15,9 +15,10 @@ form.addEventListener("keydown", function (e) {
 // If search string is not empty submit the form otherwise show error
 function searchButtonPressed() {
     let searchString = input.value.trim();
-    if (searchString.length === 0 && selectedTagList.length === 0) {
+    if (searchString.length === 0 && selectedTagList.length === 0 && selectedTagList.length === 0) {
         errorMessage();
     } else {
+        document.getElementById('selectedTagInput').value = selectedTagList.join(",")
         form.submit();
     }
 }
@@ -243,7 +244,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const tags = document.querySelectorAll('#selectedTagContainer .tag-badge');
         tags.forEach(tag => {
             const tagText = tag.textContent.trim().substring(1, tag.textContent.length - 1)
-            console.log(tagText)
             if (tagText === removeTag) {
                 tag.remove()
             }
@@ -255,4 +255,5 @@ document.addEventListener('DOMContentLoaded', () => {
             searchBar.classList.remove('expanded');
         }
     }
+
 });

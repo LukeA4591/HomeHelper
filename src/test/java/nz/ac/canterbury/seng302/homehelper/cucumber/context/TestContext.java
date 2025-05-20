@@ -3,18 +3,31 @@
 
 package nz.ac.canterbury.seng302.homehelper.cucumber.context;
 
-import io.cucumber.spring.ScenarioScope;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MvcResult;
 
 @Component
-@ScenarioScope
 public class TestContext {
     private User user;
     private Renovation renovation;
+
+
     private MvcResult result;
+
+    @Autowired
+    public UserRepository userRepository;
+
+    @Autowired
+    public RenovationRepository renovationRepository;
+
+    @Autowired
+    public TagRepository tagRepository;
 
     /**
      * Gets the user set for a test context

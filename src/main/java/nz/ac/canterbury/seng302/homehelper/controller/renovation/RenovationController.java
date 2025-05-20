@@ -8,10 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +36,7 @@ import java.util.*;
 public class RenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
+    private final TaskRepository taskRepository;
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
@@ -46,9 +44,11 @@ public class RenovationController {
     Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
+    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
+                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
@@ -140,7 +140,8 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     * @param renovation            the new renovation
+     *
+     * @param location Renovation Location
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
@@ -149,13 +150,16 @@ public class RenovationController {
     @PostMapping("/myRenovations/newRenovation")
     public String submitRenovation(@ModelAttribute("renovation") Renovation renovation,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                   @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
+        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
+                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -167,13 +171,10 @@ public class RenovationController {
             } catch (RenovationDetailsException e) {
                 model.addAttribute("renovation", renovation);
                 model.addAttribute("roomNames", roomNames);
-                if (!e.getNameErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationNameError", e.getNameErrorMessage());
-                }
-                if (!e.getDescriptionErrorMessage().isEmpty()) {
-                    model.addAttribute("renovationDescriptionError", e.getDescriptionErrorMessage());
-                }
                 model.addAttribute("isNewRenovation", true);
+
+                // Add error messages to model:
+                renovationService.populateErrors(location, model, e);
                 return "pages/renovation/createEditRenovationPage";
             }
         }
@@ -227,8 +228,154 @@ public class RenovationController {
             model.addAttribute("isNewRenovation", true);
             model.addAttribute("renovation", new Renovation("",""));
             model.addAttribute("location", new Location());
+            model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
+    }
+
+    /**
+     * Gets a renovation form for editing a renovation
+     *
+     * @param id      the id of the renovation to be edited
+     * @param model   the of the renovation with the prefilled information
+     * @param request the request that is made to the server to find if a user is currently authenticated
+     * @return the renovation form to edit a renovation, or a redirect to login if a user is not currently authenticated
+     * or a redirect to the not found page if the renovation doesn't exit or doesn't belong to the user currently logged in
+     */
+    @GetMapping("myRenovations/{id}/editRenovation")
+    public String editRenovation(@PathVariable(name = "id") long id,
+                                 Model model, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+
+        if (userPrincipal != null) {
+            long userId = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(userId);
+            List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+            if (renovations.isEmpty()) {
+                return "redirect:/notFound";
+            }
+            Renovation renovation = renovations.get(0);
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("location", renovation.getLocation());
+            List<String> roomNames = new ArrayList<>();
+            roomNames.add("");
+            roomNames.addAll(renovation.getRooms().stream().map(Room::getName).toList());
+            List<Long> roomIds = new ArrayList<>();
+            roomIds.add(-1L);
+            roomIds.addAll(renovation.getRooms().stream().map(Room::getId).toList());
+            model.addAttribute("roomNames", roomNames);
+            model.addAttribute("roomIds", roomIds);
+            model.addAttribute("isNewRenovation", false);
+            return "pages/renovation/createEditRenovationPage";
+        }
+        return "redirect:/login";
+    }
+
+    /**
+     * Posts a renovation form from editing
+     *
+     * @param id                    the id of the renovation that has been edited
+     * @param roomNames             a new list of room names for the renovation
+     * @param roomIds               a list of roomIds with -1 if the room is a new room
+     * @param model                 the model give the html if updating renovation is not successful
+     * @param request               the request sent by the browser to get the authenticated user from
+     * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
+     */
+    @PostMapping("myRenovations/{id}/editRenovation")
+    public String submitEditRenovation(@PathVariable(name = "id") long id,
+                                       @ModelAttribute(name = "renovation") Renovation renovation,
+                                       @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
+                                       @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
+                                       @ModelAttribute("location") Location location,
+                                       Model model, HttpServletRequest request) {
+        Renovation renovationFromDB = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        try {
+            Principal userPrincipal = request.getUserPrincipal();
+            long userId = Long.parseLong(userPrincipal.getName());
+            User user = userService.findUserById(userId);
+            renovationFromDB.setName(renovation.getName().trim());
+            renovationFromDB.setDescription(renovation.getDescription().trim());
+            renovationFromDB.setLocation(location);
+            renovationService.saveRenovation(renovationFromDB, user);
+            List<Room> rooms = renovationFromDB.getRooms();
+            if (roomIds != null) {
+                List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
+                List<Long> roomsToRemove = rooms.stream()
+                        .map(Room::getId)
+                        .filter(roomId -> !roomIdLongs.contains(roomId))
+                        .toList();
+                for (Long roomId : roomsToRemove) {
+                    renovationService.removeRoomFromRenovation(id, roomId);
+                }
+                if (!roomNames.isEmpty()) {
+                    for (int i = 0; i < roomIdLongs.size(); i++) {
+                        if (roomIdLongs.get(i) == -1L) {
+                            String roomName = roomNames.get(i);
+                            renovationService.addRoomToRenovation(id, roomName);
+                        }
+                    }
+                }
+            }
+        } catch (RenovationDetailsException e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("roomNames", roomNames);
+            model.addAttribute("roomIds", roomIds);
+            model.addAttribute("isNewRenovation", false);
+
+            // Add errors to model
+            renovationService.populateErrors(location, model, e);
+            return "pages/renovation/createEditRenovationPage";
+        }
+        return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * POST method to create a new tag and add it to a renovation
+     * @param id        Renovation ID
+     * @param tagName   Tag string
+     * @param model     Model object
+     * @param request   HttpServletRequest object
+     * @return          Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}")
+    public String submitTag(@PathVariable(name = "id") long id,
+                            @RequestParam(name = "tagName") String tagName,
+                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        Tag newTag = new Tag(tagName.toLowerCase(), renovation);
+        try {
+            tagService.save(newTag);
+            logger.info("Added tag '{}' to renovation {}", newTag.getTag(), newTag.getRenovation().getId());
+        } catch (TagException e) {
+            redirectAttributes.addFlashAttribute("tagError", e.getMessage());
+        }
+        return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * Delete a tag from renovation
+     * @param id            Renovation ID
+     * @param tagName       Tag text
+     * @param model         Model object
+     * @param request       HttpServletRequest object
+     * @return              Redirect to renovation page
+     */
+    @PostMapping("myRenovations/{id}/deleteTag/")
+    public String deleteTag(@PathVariable(name = "id") long id,
+                            @RequestParam(name = "tag") String tagName,
+                            Model model, HttpServletRequest request) {
+        logger.info("POST /myRenovations/{id}/deleteTag/");
+        List<Tag> tags = tagService.getByRenovationID(id);
+        Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
+        if (tag != null) {
+            tagService.remove(tag);
+            logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
+        }
+        return "redirect:/myRenovations/" + id;
     }
 }

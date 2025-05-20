@@ -71,21 +71,34 @@ public class IndividualRenovationController {
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
+                                                      @RequestParam(required = false) String dateStr,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}, day={}", id, month, year, dateStr);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         try {
+            if ((month == null || year == null) && dateStr != null) {
+                LocalDate date = LocalDate.parse(dateStr);
+                year = date.getYear();
+                month = date.getMonthValue();
+                logger.info("YEAR={}, MONTH={}", year, month);
+            }
             Calendar calendar = calendarService.generateTasksCalendar(
                     renovation,
                     requireNonNullElse(year, LocalDate.now().getYear()),
                     requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
             model.addAttribute("renovation", renovation);
+            // Convert strings to integers
+            if(dateStr != null) {
+                model.addAttribute("highlightedDate", dateStr);
+            }
+
+
         } catch (DateTimeException exception) {
             logger.error("Generate calendar error: {}", exception.getMessage());
         }

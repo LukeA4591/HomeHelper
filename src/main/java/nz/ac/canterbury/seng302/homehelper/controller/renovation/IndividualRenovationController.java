@@ -67,7 +67,7 @@ public class IndividualRenovationController {
      * @throws UnauthenticatedException if the user is not unauthenticated.
      * @throws NoResourceFoundException if the renovation with the given ID was not found.
      */
-    @GetMapping("/myRenovations/{id}/tasks-calendar")
+    @GetMapping("/tasks-calendar/{id}")
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
                                                       @RequestParam(required = false) Integer month,
                                                       @RequestParam(required = false) Integer year,
@@ -75,10 +75,17 @@ public class IndividualRenovationController {
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}, day={}", id, month, year, dateStr);
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
+        Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        // prevent users access to a private renovations task calendar if they have not created it
+        try {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            if (!renovation.getIsPublic() && renovation.getUser() != user) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            }
+        } catch (UnauthenticatedException ignored) {}
 
         try {
             if ((month == null || year == null) && dateStr != null) {
@@ -93,6 +100,7 @@ public class IndividualRenovationController {
                     requireNonNullElse(month, LocalDate.now().getMonthValue()));
             model.addAttribute("calendar", calendar);
             model.addAttribute("renovation", renovation);
+
             // Convert strings to integers
             if(dateStr != null) {
                 model.addAttribute("highlightedDate", dateStr);
@@ -125,17 +133,12 @@ public class IndividualRenovationController {
                                 @RequestParam(name = "month", required = false) Integer monthId,
                                 @RequestParam(name = "year", required = false) Integer yearId,
                                 @RequestParam(name = "states", required = false) List<TaskState> states,
-                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
         logger.info("GET /myRenovations/" + id + " - page {}", page);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
-        if (renovations.isEmpty()) {
-            return "redirect:/notFound";
-        }
-        Renovation renovation = renovations.get(0);
-        model.addAttribute("renovation", renovation);
+        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states);
-
 
         String redirect = Pagination.handlePagination(page,
                 gotoPage,
@@ -146,11 +149,6 @@ public class IndividualRenovationController {
         if (redirect != null) {
             return redirect;
         }
-
-        if (monthId == null)
-            monthId = LocalDate.now().getMonthValue();
-        if (yearId == null)
-            yearId = LocalDate.now().getYear();
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
         try {
@@ -168,9 +166,8 @@ public class IndividualRenovationController {
             return "redirect:" + redirectUrl;
         }
 
+        model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
-        model.addAttribute("tags", renovation.getTags());
-        model.addAttribute("numberOfTags", renovation.getTags().size());
         return "pages/renovation/individualRenovationPage";
     }
 
@@ -241,8 +238,6 @@ public class IndividualRenovationController {
         return "redirect:/login";
     }
 
-
-
     /**
      * Posts a renovation form from editing
      *
@@ -294,6 +289,7 @@ public class IndividualRenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
+            model.addAttribute("location", location);
             model.addAttribute("isNewRenovation", false);
 
             // Add errors to model
@@ -302,8 +298,6 @@ public class IndividualRenovationController {
         }
         return "redirect:/myRenovations/" + id;
     }
-
-
 
     /**
      * POST method to create a new tag and add it to a renovation

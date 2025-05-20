@@ -6,13 +6,13 @@ class AjaxHelper {
     /**
      * Constructs the helper with the matched base path and desired endpoint.
      *
-     * @param basePath - A regex to extract the base URL (e.g., `/myRenovations/{id}`).
-     * @param endpoint - The AJAX endpoint path (e.g., `/tasks-calendar`).
+     * @param endpoint - The endpoint to update the url with
+     * @param apiEndpoint - The AJAX endpoint path (e.g., `/tasks-calendar`).
      */
-    constructor(basePath, endpoint) {
-        const match = window.location.pathname.match(basePath);
-        this.baseUrl = match[1];
+    constructor(endpoint, apiEndpoint) {
+        this.baseUrl = document.getElementById('app-data').dataset.baseUrl;
         this.endpoint = endpoint;
+        this.apiEndpoint = apiEndpoint;
         this.searchParams = new URLSearchParams(window.location.search);
     }
 
@@ -53,6 +53,15 @@ class AjaxHelper {
      *
      * @returns {string} The full URL.
      */
+    getFullAPIUrl() {
+        return `${this.baseUrl}${this.apiEndpoint}?${this.searchParams.toString()}`;
+    }
+
+    /**
+     * Builds the full redirect URL.
+     *
+     * @returns {string} The full URL.
+     */
     getFullUrl() {
         return `${this.baseUrl}${this.endpoint}?${this.searchParams.toString()}`;
     }
@@ -65,11 +74,11 @@ class AjaxHelper {
      * @returns {Promise<void>} - A promise that resolves when the content is updated, so we can use await.
      */
     fetchHtmlAndUpdate(targetSelector) {
-        return fetch(this.getFullUrl())
+        return fetch(this.getFullAPIUrl())
             .then(response => response.text())
             .then(html => {
                 document.querySelector(targetSelector).innerHTML = html;
-                window.history.pushState({}, "", `${this.baseUrl}?${this.searchParams.toString()}`);
+                window.history.pushState({}, "", this.getFullUrl());
             });
     }
 }

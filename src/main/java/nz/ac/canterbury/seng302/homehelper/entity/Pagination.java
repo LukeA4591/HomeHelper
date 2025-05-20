@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +60,10 @@ public class Pagination<T> {
      * @param pagesAroundCurrent the amount of pages to show around the current page number.
      */
     public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent) {
+        this(page, baseUrl, pagesAroundCurrent, DEFAULT_PAGE_SIZE);
+    }
+
+    public Pagination(Page<T> page, String baseUrl, int pagesAroundCurrent, int pageSize) {
         this.currentPage = page.getNumber();
         this.numberOfPages = page.getTotalPages();
         this.nextPage = page.hasNext();
@@ -76,7 +83,6 @@ public class Pagination<T> {
      * @param baseUrl the base URL which will have the page param appended.
      */
     public Pagination(Page<T> page, String baseUrl) {
-        //
         this(page, baseUrl, DEFAULT_PAGES_AROUND_CURRENT);
     }
 
@@ -95,7 +101,8 @@ public class Pagination<T> {
      * @return the number of pages.
      */
     public int getNumberOfPages() {
-        return numberOfPages;
+        // when there are 0 pages, act as if there is 1
+        return Math.max(1, numberOfPages);
     }
 
     /**
@@ -167,7 +174,9 @@ public class Pagination<T> {
      * @return a URL string pointing to the last page.
      */
     public String getLastPageUrl() {
-        return urlSupplier.apply(numberOfPages);
+        return ServletUriComponentsBuilder.fromCurrentRequest()
+                .replaceQueryParam("page", numberOfPages)
+                .toUriString();
     }
 
     /**
@@ -176,7 +185,9 @@ public class Pagination<T> {
      * @return a URL string pointing to the next page.
      */
     public String getNextPageUrl() {
-        return urlSupplier.apply(getCurrentPage() + 1);
+        return ServletUriComponentsBuilder.fromCurrentRequest()
+                .replaceQueryParam("page", getCurrentPage() + 1)
+                .toUriString();
     }
 
     /**
@@ -185,7 +196,9 @@ public class Pagination<T> {
      * @return a URL string pointing to the previous page.
      */
     public String getPreviousPageUrl() {
-        return urlSupplier.apply(getCurrentPage() - 1);
+        return ServletUriComponentsBuilder.fromCurrentRequest()
+                .replaceQueryParam("page", getCurrentPage() - 1)
+                .toUriString();
     }
 
     /**
@@ -199,7 +212,9 @@ public class Pagination<T> {
         int maxPage = Math.min(numberOfPages, currentPage + pagesAroundCurrent + 1);
 
         return IntStream.range(minPage, maxPage)
-                .mapToObj(i -> new PageLink(i + 1, urlSupplier.apply(i + 1))) // create PageLink with 1-based index and URL
+                .mapToObj(i -> new PageLink(i + 1, ServletUriComponentsBuilder.fromCurrentRequest()
+                        .replaceQueryParam("page", i + 1)
+                        .toUriString())) // create PageLink with 1-based index and URL
                 .collect(Collectors.toList());
     }
 

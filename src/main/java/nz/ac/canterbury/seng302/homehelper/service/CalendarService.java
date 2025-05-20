@@ -50,7 +50,13 @@ public class CalendarService {
      * @return a Calendar object containing the calendar grid, month names, year, and items.
      * @throws DateTimeException if the given year and month are out of bounds.
      */
-    public Calendar generateCalendar(int year, int month, List<CalendarItem> items) throws DateTimeException {
+    public Calendar generateCalendar(Integer year, Integer month, List<CalendarItem> items) throws DateTimeException {
+        // set defaults if given year and month are null
+        if (month == null)
+            month = LocalDate.now().getMonthValue();
+        if (year == null)
+            year = LocalDate.now().getYear();
+
         LocalDate today = LocalDate.now();
         LocalDate firstOfMonth = LocalDate.of(year, month, 1);
         int daysOfMonth = firstOfMonth.lengthOfMonth();

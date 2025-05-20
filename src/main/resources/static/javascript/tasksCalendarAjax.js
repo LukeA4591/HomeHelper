@@ -30,7 +30,6 @@ const preventNewTaskDirect = () => {
             if (url) {
                 window.location = url;
             }
-
         })
     })
 }
@@ -65,7 +64,9 @@ const bindShowMoreItemsButton = () => {
  * @param day - The day of month to highlight
  */
 const loadCalendar = (year, month, day) => {
-    const ajax = new AjaxHelper(/^(.*\/myRenovations\/\d+)/, "/tasks-calendar");
+    const endpoint = window.location.pathname.toLowerCase().includes("myrenovations") ? "myRenovations" : "browse"
+
+    const ajax = new AjaxHelper(endpoint + "/" + id, "tasks-calendar/" + id);
     ajax.setParam("month", month);
     ajax.setParam("year", year);
 
@@ -82,7 +83,6 @@ const loadCalendar = (year, month, day) => {
         modalOpeners()
 
     });
-
 }
 
 /**

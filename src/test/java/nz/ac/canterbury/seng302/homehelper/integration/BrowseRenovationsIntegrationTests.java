@@ -29,6 +29,8 @@ import java.util.*;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -61,10 +63,8 @@ public class BrowseRenovationsIntegrationTests {
 
     @BeforeEach
     void setUp() {
-        testUser1 = new User("John", "Smith", "john.smith@gmail.com", "password", "password");
-        userRepository.save(testUser1);
-        testUser2 = new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!");
-        userRepository.save(testUser2);
+        testUser1 = userRepository.save(new User("John", "Smith", "john.smith@gmail.com", "password", "password"));
+        testUser2 = userRepository.save(new User("First", "Last", "t@e.st", "Abc123!!", "Abc123!!"));
     }
 
     @Test
@@ -77,7 +77,7 @@ public class BrowseRenovationsIntegrationTests {
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().isEmpty());
-        assertEquals(0, pagination.getNumberOfPages());
+        assertEquals(1, pagination.getNumberOfPages());
     }
 
     /*ChatGPT helped write this test*/
@@ -94,7 +94,6 @@ public class BrowseRenovationsIntegrationTests {
         List<Renovation> publicRenovations = createdRenovations.stream()
                 .filter(Renovation::getIsPublic)
                 .toList();
-
 
         MvcResult result = mockMvc.perform(get("/browse"))
                 .andExpect(status().isOk())
@@ -169,6 +168,30 @@ public class BrowseRenovationsIntegrationTests {
         renovation.setPublic(isPublic);
         renovation.setCreatedTimestamp(date);
         return renovationRepository.save(renovation);
+    }
+
+    @Test
+    void browseRenovation_ValidIdOfPublicRenovation_ReturnRenovationPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 1, "Description 1", true, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/individualPublicRenovationPage"));
+    }
+
+    @Test
+    void browseRenovation_ValidIdOfPrivateRenovation_ReturnNotFoundPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notFound"));
+    }
+
+    @Test
+    void browseRenovation_InvalidId_ReturnNotFoundPage() throws Exception {
+        Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
+        mockMvc.perform(get("/browse/" + renovation.getId() + 1))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notFound"));
     }
 
     @Test

@@ -152,16 +152,17 @@ public class BrowseRenovationsController {
         model.addAttribute("states", states == null ? new ArrayList<>() : states);
 
         // redirect the user to the renovation page if it is theirs
-        if (!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (renovation.getUser().equals(user)) {
                     return "redirect:/myRenovations/" + id;
                 }
             } catch (UnauthenticatedException ignored) {
+                if(!renovation.getIsPublic()) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");}
+
             }
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
+
 
         try {
             Pagination<Task> paginate = paginationService.paginate(page,

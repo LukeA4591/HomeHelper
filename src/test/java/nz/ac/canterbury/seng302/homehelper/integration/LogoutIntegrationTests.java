@@ -62,7 +62,7 @@ public class LogoutIntegrationTests {
     void testLogout_WhenLogoutWithNoSession_ThenRedirectToLoginPage() throws Exception {
         mockMvc.perform(get("/logout"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
     }
 
     @Test
@@ -73,7 +73,7 @@ public class LogoutIntegrationTests {
 
         mockMvc.perform(get("/logout").session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
 
         // make sure the session is still invalid
         assertTrue(authenticationSession.isInvalid());
@@ -84,7 +84,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
 
         assertTrue(authenticationSession.isInvalid());
     }
@@ -96,7 +96,7 @@ public class LogoutIntegrationTests {
             mockMvc.perform(get("/logout")
                             .session(authenticationSession))
                     .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/login"));
+                    .andExpect(redirectedUrl("/home"));
             assertTrue(authenticationSession.isInvalid());
         }
     }
@@ -106,7 +106,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
 
         mockMvc.perform(get("/userPage")
                         .session(authenticationSession))
@@ -120,7 +120,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
 
         mockMvc.perform(get(path)
                         .session(authenticationSession))
@@ -139,7 +139,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/home"));
 
         mockMvc.perform(get("/home")
                         .session(authenticationSession))

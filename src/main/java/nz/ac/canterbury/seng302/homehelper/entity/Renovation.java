@@ -63,6 +63,7 @@ public class Renovation {
     public Renovation(String name, String description) {
         this.name = name;
         this.description = description;
+        location = new Location();
     }
 
     /**

@@ -240,7 +240,7 @@ body {
 }
 
 .renovation-description, .task-description {
-    color: #6b7280;
+    color: #4b5563;
     word-break: break-word;
 }
 
@@ -532,4 +532,11 @@ textarea.error:focus {
     box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
 }
 
+.location-text {
+    color: #9ca3af;
+}
 
+.small-label {
+    font-size: 13px;
+    color: #4b5563;
+}

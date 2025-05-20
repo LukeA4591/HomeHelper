@@ -7,12 +7,14 @@ import io.cucumber.spring.ScenarioScope;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Component;
+import org.springframework.test.web.servlet.MvcResult;
 
 @Component
 @ScenarioScope
 public class TestContext {
     private User user;
     private Renovation renovation;
+    private MvcResult result;
 
     /**
      * Gets the user set for a test context
@@ -45,4 +47,16 @@ public class TestContext {
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
     }
+
+    /**
+     * Set a MvcResult for a test context
+     * @param result        The MvcResult for the test context
+     */
+    public void setResult(MvcResult result) { this.result = result; }
+
+    /**
+     * Gets the MvcResult for a test context
+     * @return              MvcResult
+     */
+    public MvcResult getResult() { return result; }
 }

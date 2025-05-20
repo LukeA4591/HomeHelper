@@ -53,12 +53,34 @@ public class RegisterIntegrationTests {
     @MockBean // prevent the email actually sending
     private EmailService emailService;
 
+    static Stream<String> invalidNames() {
+        return Stream.of(
+                "John123",
+                "John@Doe",
+                "John@Doe!",
+                "John#Doe",
+                "John_Doe",
+                "John!Doe",
+                "-",
+                "'",
+                "--",
+                "''",
+                "-'-",
+                "😊",
+                "Anna😊"
+        );
+    }
+
+    static Stream<String> invalidNamesEmpty() {
+        return Stream.of("", "   ", "\t", "\n");
+    }
+
     /* GET /register */
     @Test
     void testRegisterPage_WhenAccessedByAnonymousUser_ThenShowsRegisterView() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("register"));
+                .andExpect(view().name("pages/auth/registerPage"));
     }
 
     @Test
@@ -111,9 +133,13 @@ public class RegisterIntegrationTests {
     void testSubmitRegisterForm_WhenFirstNameIsInvalid_ThenShowRegisterWithError(String input) throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("fname", input))
+                        .param("fname", input)
+                        .param("lname", "Doe")
+                        .param("email", "test@test.com")
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", "First" + UserValidation.NAME_INVALID_CHARACTERS));
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_INVALID_CHARACTERS));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -124,9 +150,13 @@ public class RegisterIntegrationTests {
     void testSubmitRegisterForm_WhenFirstNameIsEmpty_ThenShowRegisterWithError(String input) throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("fname", input))
+                        .param("fname", input)
+                        .param("lname", "Doe")
+                        .param("email", "test@test.com")
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", "First" + UserValidation.NAME_EMPTY));
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_EMPTY));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -138,9 +168,12 @@ public class RegisterIntegrationTests {
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("fname", "John")
-                        .param("lname", input))
+                        .param("lname", input)
+                        .param("email", "test@test.com")
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", "Last" + UserValidation.NAME_INVALID_CHARACTERS));
+                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_INVALID_CHARACTERS));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -162,9 +195,11 @@ public class RegisterIntegrationTests {
                         .with(csrf())
                         .param("fname", "John")
                         .param("lname", "Doe")
-                        .param("email", input))
+                        .param("email", input)
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", UserValidation.EMAIL_INVALID_FORMAT));
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -177,9 +212,11 @@ public class RegisterIntegrationTests {
                         .with(csrf())
                         .param("fname", "John")
                         .param("lname", "Doe")
-                        .param("email", user.getEmail()))
+                        .param("email", user.getEmail())
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", UserValidation.EMAIL_IN_USE));
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_IN_USE));
         verify(userRepository, times(1)).save(any()); // only once for the test user
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -203,7 +240,7 @@ public class RegisterIntegrationTests {
                         .param("email", "test@test.com")
                         .param("password", input))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", UserValidation.PASSWORD_LOW_STRENGTH));
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_LOW_STRENGTH));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -219,24 +256,48 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "!!321cbA"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("registerError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
     }
 
-    static Stream<String> invalidNames() {
-        return Stream.of(
-                "John123",
-                "John@Doe",
-                "John@Doe!",
-                "John#Doe",
-                "John_Doe",
-                "John!Doe"
-        );
+    @Test
+    void testSubmitRegisterForm_WhenThereAreMultipleErrors_ThenShowRegisterWithErrors1() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fname", "")
+                        .param("lname", "Doe<3")
+                        .param("email", "test@test.")
+                        .param("password", "Abc123!!")
+                        .param("retypePassword", "!!321cbA"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_EMPTY))
+                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_INVALID_CHARACTERS))
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT))
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+        verify(userRepository, never()).save(any());
+        verify(verificationTokenRepository, never()).save(any());
+        verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
     }
 
-    static Stream<String> invalidNamesEmpty() {
-        return Stream.of("", "   ", "\t", "\n");
+    @Test
+    void testSubmitRegisterForm_WhenThereAreMultipleErrors_ThenShowRegisterWithErrors2() throws Exception {
+        User user = userRepository.save(new User("John", "Doe", "test@test.com", "password", "password"));
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fname", "Jane@")
+                        .param("lname", "ThisIsAReallyReallyLongNameThatExceedsSixtyFourCharactersForTesting")
+                        .param("email", "test@test.com")
+                        .param("password", "Abc1")
+                        .param("retypePassword", "!!321cbA"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_INVALID_CHARACTERS))
+                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_TOO_LONG))
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_IN_USE))
+                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_LOW_STRENGTH));
+        verify(userRepository, times(1)).save(any());
+        verify(verificationTokenRepository, never()).save(any());
+        verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
     }
 }

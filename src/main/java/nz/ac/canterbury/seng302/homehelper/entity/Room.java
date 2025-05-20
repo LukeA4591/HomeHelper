@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+
 import java.util.List;
 
 /**
@@ -21,7 +22,7 @@ public class Room {
 
     @ManyToMany
     @JoinTable(
-            name="task_room",
+            name = "task_room",
             joinColumns = @JoinColumn(name = "room_id"),
             inverseJoinColumns = @JoinColumn(name = "task_id"))
     private List<Task> tasks;
@@ -29,12 +30,14 @@ public class Room {
     /**
      * JPA required no-args constructor
      */
-    protected Room() {}
+    protected Room() {
+    }
 
     /**
      * Creates a new Room object.
+     *
      * @param renovation The renovation this room belongs to.
-     * @param name The name of the room.
+     * @param name       The name of the room.
      */
     public Room(Renovation renovation, String name) {
         this.renovation = renovation;
@@ -43,6 +46,7 @@ public class Room {
 
     /**
      * Gets the ID of the room.
+     *
      * @return The room ID.
      */
     public long getId() {
@@ -50,7 +54,17 @@ public class Room {
     }
 
     /**
+     * Sets the id of a room
+     *
+     * @param l the id to set for the room
+     */
+    public void setId(long l) {
+        this.id = l;
+    }
+
+    /**
      * Gets the name of the room.
+     *
      * @return The room name.
      */
     public String getName() {
@@ -59,6 +73,7 @@ public class Room {
 
     /**
      * Gets the renovation that this room is for.
+     *
      * @return The renovation.
      */
     public Renovation getRenovation() {
@@ -67,6 +82,7 @@ public class Room {
 
     /**
      * Sets the renovation that this room is for.
+     *
      * @param renovation The renovation.
      */
     public void setRenovation(Renovation renovation) {
@@ -78,10 +94,12 @@ public class Room {
 
     /**
      * Gets the tasks that this room is associated with
+     *
      * @return the list of tasks
      */
-    public List<Task> getTasks() {return tasks;}
-
+    public List<Task> getTasks() {
+        return tasks;
+    }
 
     @Override
     public String toString() {
@@ -90,13 +108,5 @@ public class Room {
                 ", name='" + name + '\'' +
                 ", renovation=" + renovation.getId() +
                 '}';
-    }
-
-    /**
-     * Sets the id of a room
-     * @param l the id to set for the room
-     */
-    public void setId(long l) {
-        this.id = l;
     }
 }

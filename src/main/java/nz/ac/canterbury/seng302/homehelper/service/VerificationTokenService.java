@@ -29,8 +29,8 @@ public class VerificationTokenService {
      * Constructs a @code{VerificationTokenService} using verificationTokenRepository
      *
      * @param verificationTokenRepository the repository for handling verification tokens
-     * @param userService the service for handling users
-     * @param emailService the service handling email related operations
+     * @param userService                 the service for handling users
+     * @param emailService                the service handling email related operations
      */
     @Autowired
     public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService, EmailService emailService) {
@@ -41,6 +41,7 @@ public class VerificationTokenService {
 
     /**
      * Sends a generated 6-digit code to a user's email
+     *
      * @param user The user that the code is sent to
      */
     public void sendVerificationEmail(User user) throws MessagingException {
@@ -52,35 +53,35 @@ public class VerificationTokenService {
         LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
         VerificationToken verificationToken = new VerificationToken(verificationCode, user, expiryDate);
         verificationTokenRepository.save(verificationToken);
+
         emailService.sendRegistrationVerificationMail(user, verificationToken);
     }
 
     /**
-     * Checks if the user's inputted code is the same as the one sent to the email
-     * @param userEnteredCode The code the user inputs on the verification page
-     * @param user The user being verified
-     * @return If the code sent to the user matches the inputted code
+     * Verifies a user based on the provided verification token. It retrieves the verification token associated with
+     * the given token, if the token is valid the associated user if marked as activated.
+     *
+     * @param token the verification token used to verify the user
+     * @return true if the user was successfully verified and activated, false is the token was invalid or expired.
      */
-    public boolean verifyVerificationCode(String userEnteredCode, User user) {
-        Optional<VerificationToken> repoToken = verificationTokenRepository.findByUser(user);
-        if (repoToken.isEmpty()) {
+    public boolean verifyUserByToken(String token) {
+        Optional<VerificationToken> optionalVerificationToken = verificationTokenRepository.findByToken(token);
+        if (optionalVerificationToken.isEmpty()) {
             return false;
         }
 
-        VerificationToken verificationToken = repoToken.get();
+        VerificationToken verificationToken = optionalVerificationToken.get();
         if (verificationToken.isTokenExpired()) {
             verificationTokenRepository.delete(verificationToken);
             return false;
         }
-        return verificationToken.getToken().equals(userEnteredCode);
-    }
 
-    /**
-     * Deletes a token based on the user it related to
-     * @param user the user the token relates to
-     */
-    public void deleteTokenByUser(User user) {
-        verificationTokenRepository.deleteByUser(user);
+        User user = verificationToken.getUser();
+        user.setActivated(true);
+        userService.saveUser(user);
+        verificationToken.setUser(user);
+        verificationTokenRepository.delete(verificationToken);
+        return true;
     }
 
     /**
@@ -104,12 +105,24 @@ public class VerificationTokenService {
     }
 
     /**
-     * Generates a random 6-digit number
+     * Generates a random 6-digit number that is not associated with an existing token.
      *
-     * @return a 6-digit code (e.g. 012345)
+     * @return a unique 6-digit code (e.g. 012345) formatted as a string
      */
     public String generateVerificationEmailCode() {
-        int verificationCode = ThreadLocalRandom.current().nextInt(999999);
-        return String.format("%06d", verificationCode);
+        String code;
+        do {
+            code = generateCode();
+        } while (verificationTokenRepository.findByToken(code).isPresent());
+        return code;
+    }
+
+    /**
+     * Generates a random 6-digit number formatted to a string of 6 characters long.
+     *
+     * @return a 6-digit code (e.g. 012345) formatted as a string
+     */
+    public String generateCode() {
+        return String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
     }
 }

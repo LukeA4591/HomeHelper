@@ -18,6 +18,7 @@ public class HomeController {
 
     /**
      * Redirects GET default url '/' to '/home'
+     *
      * @return redirect to /home
      */
     @GetMapping("/")
@@ -28,12 +29,13 @@ public class HomeController {
 
     /**
      * Gets the thymeleaf page representing the /home page (a basic welcome screen with a navbar)
+     *
      * @return thymeleaf home
      */
     @GetMapping("/home")
     public String getTemplate(Model model) {
         logger.info("GET /home");
         model.addAttribute("activeLink", "Home");
-        return "home";
+        return "pages/homePage";
     }
 }

@@ -3,14 +3,15 @@ package nz.ac.canterbury.seng302.homehelper.controller.advice;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.io.IOException;
@@ -24,14 +25,15 @@ public class GlobalExceptionHandler {
     private final UserService userService;
 
     @Autowired
-    public GlobalExceptionHandler( UserService userService) {
+    public GlobalExceptionHandler(UserService userService) {
         this.userService = userService;
     }
 
     /**
      * Handles bad request max upload exceptions
-     * @param ex the max upload exception
-     * @param model model to add to the return
+     *
+     * @param ex      the max upload exception
+     * @param model   model to add to the return
      * @param request the request that was sent by the site
      * @return the edit user page
      */
@@ -50,15 +52,27 @@ public class GlobalExceptionHandler {
 
     /**
      * Handles any instance of a 404 error
-     * @param ex the 404 exception
+     *
+     * @param ex       the 404 exception
      * @param response the response to send back to the site
-     * @param model the model to add to the return with the exception message
+     * @param model    the model to add to the return with the exception message
      * @throws IOException if an IO error occurs
      */
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public void handleNotFound(NoResourceFoundException ex, HttpServletResponse response, Model model) throws IOException {
+    public void handleNotFound(NoResourceFoundException ex, HttpServletRequest request, HttpServletResponse response, Model model) throws IOException {
         model.addAttribute("error", ex.getMessage());
-        response.sendRedirect("/notFound");
+        String contextPath = request.getContextPath();
+        response.sendRedirect(contextPath + "/notFound");
+    }
+
+    /**
+     * Handles when an unauthenticated exception is thrown. This will redirect the user to the login page.
+     *
+     * @return a redirection link to the login page.
+     */
+    @ExceptionHandler(UnauthenticatedException.class)
+    public String handleUnauthenticatedException() {
+        return "redirect:/login";
     }
 }

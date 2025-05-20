@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-
+import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.ImageValidation;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,12 +11,12 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.web.multipart.MultipartFile;
 
-import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 /**
  * Tests for user profile picture upload validation
@@ -27,11 +24,11 @@ import java.io.InputStream;
  */
 public class FileUploadValidationTests {
 
+    MultipartFile file = mock(MultipartFile.class);
     @Mock
     private UserRepository userRepository;
     private UploadController uploadController;
     private UserService userService;
-    MultipartFile file = mock(MultipartFile.class);
 
     /**
      * Run before each test

@@ -1,15 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.security;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
-
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 /**
  * Custom Authentication Provider class to handle authentication based on our existing User entity. This class verifies
@@ -42,6 +41,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) throws BadCredentialsException {
         String email = authentication.getName();
         User user = userService.findUserByEmail(email);
+        if (user == null) {
+            throw new BadCredentialsException("Invalid username or password.");
+        }
         return new UsernamePasswordAuthenticationToken(user.getId(), null, user.getAuthorities());
     }
 

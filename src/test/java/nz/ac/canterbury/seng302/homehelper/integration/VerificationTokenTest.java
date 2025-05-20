@@ -9,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepositor
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -36,8 +35,6 @@ public class VerificationTokenTest {
     private VerificationToken expiredVerificationToken;
     private User user;
     private User otherUser;
-
-
 
     @BeforeEach
     public void setUp() {

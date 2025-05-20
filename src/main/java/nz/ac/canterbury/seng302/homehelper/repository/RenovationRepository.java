@@ -3,8 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.PagingAndSortingRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,11 +15,12 @@ import java.util.Optional;
 /**
  * Renovation repository accessor using Spring's @link{CrudRepository}.
  */
-public interface RenovationRepository extends CrudRepository<Renovation, Long> {
+public interface RenovationRepository extends PagingAndSortingRepository<Renovation, Long>, CrudRepository<Renovation, Long> {
     List<Renovation> findAll();
 
     /**
      * Finds a renovation by its exact name (case-insensitive).
+     *
      * @param name The name of the renovation.
      * @return An Optional containing the renovation if found, otherwise empty.
      */
@@ -26,14 +30,21 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds renovations whose names contain the given string (case-insensitive) .
-     * @param name The partial name to search for.
+     *
+     * @param search The partial keywords to search for.
+     * @param user The user that the renovations belong to
      * @return A list of renovations that match the search criteria.
      */
-    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%'))")
-    List<Renovation> findByNameContainingIgnoreCase(String name);
+    @Query("""
+        SELECT r FROM Renovation r WHERE r.user = :user AND (
+        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
+        )""")
+    Page<Renovation> findBySearchKeywordsIgnoreCase(String search, User user, Pageable pageable);
 
     /**
      * Finds a renovation by its id
+     *
      * @param id the id of the renovation
      * @return an optional of the renovation
      */
@@ -42,6 +53,7 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds a task by its id
+     *
      * @param id the id of the task
      * @return An optional containing the task if found, otherwise empty.
      */
@@ -50,18 +62,61 @@ public interface RenovationRepository extends CrudRepository<Renovation, Long> {
 
     /**
      * Finds all renovations that match a user
+     *
      * @param user the user
      * @return a list of renovations that belong to the given user
      */
     @Query("SELECT r from Renovation r where r.user = :user")
-    List<Renovation> findByUserId(User user);
+    Page<Renovation> findByUserId(User user, Pageable pageable);
 
     /**
      * Finds renovation by id and the user
-     * @param user the user
+     *
+     * @param user         the user
      * @param renovationId the renovations id
      * @return a renovation or null
      */
     @Query("SELECT r from Renovation r where r.id = :renovationId and r.user = :user")
     List<Renovation> findByRenovationIdAndUser(long renovationId, User user);
+
+    /**
+     * Finds the renovation by name and the user
+     *
+     * @param name name of the renovation
+     * @param user the user who owns the renovation
+     * @return an optional of renovations which have the requested name and user
+     */
+    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
+    List<Renovation> findByNameandUser(String name, User user);
+
+    /**
+     * Finds renovation that are marked as public.
+     *
+     * @return a list of renovations marked as public.
+     */
+    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
+    Page<Renovation> findPublic(Pageable pageable);
+
+    /**
+     * Finds renovations whose names contain the given string (case-insensitive) .
+     *
+     * @param search The partial keywords to search for.
+     * @param pageable to allow the renovations to be returned in a pageable form
+     * @return A list of renovations that match the search criteria.
+     */
+    @Query("""
+        SELECT r FROM Renovation r WHERE r.isPublic = true AND (
+        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
+        ) ORDER BY r.createdTimestamp DESC""")
+    Page<Renovation> findPublicBySearchKeywordsIgnoreCase(String search, Pageable pageable);
+
+    /**
+     * Finds a public renovation by its id.
+     *
+     * @param id the id of the renovation.
+     * @return an optional of a renovation.
+     */
+    @Query("SELECT r from Renovation r WHERE r.id = :id AND r.isPublic = true ")
+    Optional<Renovation> findPublicById(long id);
 }

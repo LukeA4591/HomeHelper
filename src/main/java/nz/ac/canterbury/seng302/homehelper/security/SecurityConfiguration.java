@@ -25,14 +25,15 @@ public class SecurityConfiguration {
      * URLs that should bypass security.
      */
     public static final String[] PASSTHROUGH_URLS = {
-            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**"
+            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**",
     };
 
     /**
      * Publicly accessible URLs.
      */
     public static final String[] ALLOWED_URLS = {
-            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password"
+            "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password", "/tagAutoComplete",
+            "/browse/**", "/browse", "/autocomplete", "/tasks-calendar/**"
     };
 
     private final CustomAuthenticationProvider authProvider;
@@ -52,10 +53,10 @@ public class SecurityConfiguration {
      *
      * @param http the HttpSecurity configuration object.
      * @return an AuthenticationManager configured with the custom authentication provider.
-     * @throws Exception if there is an error building the {AuthenticationManager.
+     * @throws Exception if there is an error building the AuthenticationManager.
      */
     @Bean
-    public AuthenticationManager authManager(HttpSecurity http) throws Exception{
+    public AuthenticationManager authManager(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
         authenticationManagerBuilder.authenticationProvider(authProvider);
         return authenticationManagerBuilder.build();

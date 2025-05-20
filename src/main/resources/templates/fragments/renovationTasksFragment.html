@@ -1,39 +1,66 @@
-<th:block th:fragment="tasksContainer(renovation, tasks, page, numberOfPages)">
-    <div th:if="${tasks.empty}">
-        <p style="font-size: 20px">No tasks have been made yet.</p>
-    </div>
-    <div th:each="task : ${tasks}" class="task-card">
-        <div class="task-content">
-            <div class="d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center">
-                    <div class="image-wrap">
-                        <img th:src="@{'/images/task_icons/' + ${task.iconFileName}}" width="30" height="30" class="d-line-block align-top" alt="Task Icon" style="margin-bottom: 7px; margin-right: 3px">
-                        <button type="button" class="add-image-button" data-bs-toggle="modal" data-bs-target="#iconModal" th:data-icon = "${task.iconFileName}" th:data-task-id = "${task.id}">
-                            +
-                        </button>
+<div class="tasks-container" th:fragment="tasksContainer(renovation, pagination, canEdit)">
+    <link rel="stylesheet" href="../../static/css/styles.css">
+
+    <div class="tasks-container" th:fragment="tasksContainer(renovation, pagination)">
+        <div th:if="${pagination.items.empty}">
+            <p class="fs-4 text-muted text-center">No tasks have been made yet.</p>
+        </div>
+
+        <div th:each="task : ${pagination.items}" class="card mb-4 shadow-sm renovation-card">
+            <div class="card-body">
+                <!-- Header: Icon + Name | Status + Due -->
+                <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                    <!-- Left side: Icon + Title -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <img alt="Task Icon"
+                             class="d-inline-block"
+                             height="30"
+                             width="30"
+                             th:src="@{'/images/task_icons/' + ${task.iconFileName}}"
+                             style="cursor: pointer"
+                             data-bs-toggle="modal"
+                             data-bs-target="#iconModal">
+                        <h5 class="mb-0 task-title" th:text="${task.name}">Task Name</h5>
                     </div>
-                    <h1 class="task-title"><span th:text="${task.name}">Task Name</span></h1>
+
+                    <!-- Right side: Status & Due Date -->
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                    <span class="badge"
+                          th:classappend="${task.state.getBadgeClassName()}"
+                          th:text="${task.state.getDisplayName()}">
+                    </span>
+                        <span class="badge bg-secondary"
+                              th:if="${task.getDueDate() != null}"
+                              th:text="'Due ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(task.getDueDate())}">
+                    </span>
+                    </div>
                 </div>
-                <div th:if="${task.dueDate != null}">
-                    <span class="date-badge" th:text="'Due date: ' + ${task.dueDate.getDayOfMonth()} + '-' + ${task.dueDate.getMonthValue()} + '-' + ${task.dueDate.getYear()} ">Due Date: DD/MM/YY</span>
+
+                <!-- Description -->
+                <p class="mb-3 text-muted" th:text="${task.description}">Task Description</p>
+
+                <!-- Bottom: Rooms and Edit button -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Rooms -->
+                    <div class="d-flex flex-wrap gap-2">
+                    <span class="room-badge"
+                          th:each="room : ${task.rooms}"
+                          th:text="${room.name}">
+                    </span>
+                    </div>
+
+                    <!-- Edit Button -->
+                    <a th:if="${canEdit}" class="button button-outline-primary mt-2 mt-sm-0"
+                       th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                        Edit
+                    </a>
                 </div>
             </div>
-            <p class="task-description"><span th:text="${task.description}">Task Description</span></p>
-            <div class="task-rooms">
-                <span th:each="room: ${task.rooms}" class="room-badge"><span th:text="${room.name}">Room Name</span></span>
-            </div>
         </div>
-        <div class="task-actions">
-            <a class="button button-transparent-primary" th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}" >
-                Edit
-            </a>
+
+        <!-- Pagination -->
+        <div class="mt-4"
+             th:insert="~{fragments/paginationFragment.html :: paginationbar(pagination=${pagination})}">
         </div>
     </div>
-    <div th:if="${numberOfPages > 0}" class="mt-4" th:insert="~{fragments/paginationFragment.html :: paginationbar(renovation=${renovation},
-                                                                                                                   page=${page},
-                                                                                                                   numberOfPages=${numberOfPages},
-                                                                                                                   hasNextPage=${(page) < numberOfPages},
-                                                                                                                   hasPreviousPage=${page > 1}
-                                                                                                      )}">
-    </div>
-</th:block>
+</div>

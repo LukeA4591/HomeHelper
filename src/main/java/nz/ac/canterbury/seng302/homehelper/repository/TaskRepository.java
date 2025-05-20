@@ -1,24 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-
-import org.springframework.data.domain.Pageable;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Task repository accessor using Spring's @link{CrudRepository}.
  */
-public interface TaskRepository extends PagingAndSortingRepository<Task, Integer>{
+public interface TaskRepository extends PagingAndSortingRepository<Task, Integer> {
 
     /**
      * Finds a task by its exact name (case-insensitive) and its renovation id.
-     * @param name The name of the task.
+     *
+     * @param name         The name of the task.
      * @param renovationId The id of the renovation.
      * @return An optional containing the task if found, otherwise empty.
      */
@@ -26,18 +28,35 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     Optional<Task> findByNameAndRenovation(String name, Long renovationId);
 
     /**
-     * TODO
-     * @param renovationId
-     * @param pageable
-     * @return
+     * Retrieves a paginated list of Task entities associated with a given renovation id.
+     *
+     * @param renovationId the id of the renovation
+     * @param pageable     the pagination and sorting information
+     * @return a Page containing the tasks associated with the specified renovation id.
      */
     Page<Task> findByRenovationId(Long renovationId, Pageable pageable);
 
     /**
+     * Retrieves a paginated list of Task entities associated with a given renovation id and a list of task states.
+     *
+     * @param renovation_id
+     * @param state
+     * @param pageable
+     * @return
+     */
+    Page<Task> findByRenovationIdAndStateIn(long renovation_id, Collection<TaskState> state, Pageable pageable);
+
+
+    /**
      * Finds a task by its id
+     *
      * @param id the id of the task
      * @return An optional containing the task if found, otherwise empty.
      */
     @Query("SELECT t from Task  t WHERE t.id = :id")
     Optional<Task> findTaskById(long id);
+
+
+    @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId")
+    List<Task> findTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId);
 }

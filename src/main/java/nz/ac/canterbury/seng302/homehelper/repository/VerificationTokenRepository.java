@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -18,6 +18,7 @@ import java.util.Optional;
 public interface VerificationTokenRepository extends CrudRepository<VerificationToken, Long> {
     /**
      * Gets all expired tokens
+     *
      * @param time the current time
      * @return a list of expired verification tokens
      */
@@ -26,6 +27,7 @@ public interface VerificationTokenRepository extends CrudRepository<Verification
 
     /**
      * Finds a verification token by user
+     *
      * @param user the user whose token is being found
      * @return an optional containing the token if found
      */
@@ -33,7 +35,17 @@ public interface VerificationTokenRepository extends CrudRepository<Verification
     Optional<VerificationToken> findByUser(@Param("user") User user);
 
     /**
+     * Finds a verification token by the token
+     *
+     * @param token the token
+     * @return an optional containing the verification token if found
+     */
+    @Query("SELECT vt FROM VerificationToken vt WHERE vt.token = :token")
+    Optional<VerificationToken> findByToken(String token);
+
+    /**
      * Deletes a token given a user
+     *
      * @param user the user linked to the token
      */
     @Transactional

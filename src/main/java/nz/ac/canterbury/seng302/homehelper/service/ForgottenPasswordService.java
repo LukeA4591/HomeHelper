@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,13 +25,11 @@ import java.util.UUID;
 @Service
 public class ForgottenPasswordService {
 
-    private final Logger logger = LoggerFactory.getLogger(ForgottenPasswordService.class);
-
     /**
      * The duration for which a token remains valid before expiration.
      */
     private static final TemporalAmount TOKEN_EXPIRATION = Duration.ofMinutes(10);
-
+    private final Logger logger = LoggerFactory.getLogger(ForgottenPasswordService.class);
     private final EmailService emailService;
 
     private final UserService userService;
@@ -42,8 +39,8 @@ public class ForgottenPasswordService {
     /**
      * Constructs a new ForgottenPasswordService.
      *
-     * @param emailService The service responsible for sending emails.
-     * @param userService The service for user-related operations.
+     * @param emailService                     The service responsible for sending emails.
+     * @param userService                      The service for user-related operations.
      * @param forgottenPasswordTokenRepository The repository for managing forgotten password tokens.
      */
     @Autowired
@@ -77,13 +74,13 @@ public class ForgottenPasswordService {
     /**
      * Resets the user's password if the provided token is valid.
      *
-     * @param token The password reset token.
-     * @param newPassword The new password.
+     * @param token                The password reset token.
+     * @param newPassword          The new password.
      * @param confirmedNewPassword The confirmed new password.
-     * @throws TokenInvalidException If the token is invalid.
-     * @throws TokenExpiredException If the token has expired.
+     * @throws TokenInvalidException       If the token is invalid.
+     * @throws TokenExpiredException       If the token has expired.
      * @throws UserUpdatePasswordException if the old password is incorrect, the new password does not meet strength
-     *  requirements or the new passwords do not match.
+     *                                     requirements or the new passwords do not match.
      */
     public void resetPassword(String token, String newPassword, String confirmedNewPassword) {
         ForgottenPasswordToken forgottenPasswordToken = findForgottenPasswordToken(token);

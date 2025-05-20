@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Browse Public Renovations</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top:70px">
+    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+    <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+        <div class="d-flex align-content-center justify-content-between">
+            <h3 class="m-0">Browse Public Renovations</h3>
+        </div>
+        <div th:if="${searchError != null}">
+            <div style="font-size: 20px;">
+                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
+            </div>
+        </div>
+        <div class="d-flex flex-column gap-2 mt-3">
+            <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
+                                                                                                                        myRenovationsPage=${false})}"/>
+        </div>
+        <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
+
+    </div>
+
+</body>
+</html>

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.component.BaseUrl;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
@@ -10,10 +11,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -27,37 +29,37 @@ import java.util.concurrent.CompletableFuture;
 public class EmailService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final JavaMailSender mailSender;
+    private final SpringTemplateEngine templateEngine;
+    private final BaseUrl baseUrl;
 
     // Gets From email from application.properties
     @Value("${spring.mail.username}")
     private String fromEmail;
 
-    private final JavaMailSender mailSender;
-
-    private final SpringTemplateEngine templateEngine;
-
     /**
      * Constructs a {@code EmailService}
      *
-     * @param mailSender the Spring Mail object that handles email sending
+     * @param mailSender     the Spring Mail object that handles email sending
      * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
+     * @param baseUrl        component to get the base URL the app is running on
      */
     @Autowired
-    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine) {
+    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine, BaseUrl baseUrl) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
+        this.baseUrl = baseUrl;
     }
 
     /**
      * Sends a password reset email to the specified user with a password reset token.
      *
-     * @param user the user to send the email to.
+     * @param user  the user to send the email to.
      * @param token the password reset token associated with the user.
      */
     @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
-        // this link will need to be changed when we deploy
-        String resetLink = "http://localhost:8080/reset-password?token=" + token.getId().toString();
+        String resetLink = baseUrl.getBaseUrl() + "/reset-password?token=" + token.getId();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),
@@ -69,12 +71,15 @@ public class EmailService {
     /**
      * Sends a registration verification email to the specified user with a registration token.
      *
-     * @param user the user to send the email to.
+     * @param user  the user to send the email to.
      * @param token the verification token associated with the user.
      */
     @Async
     public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
-        Map<String, Object> model = Map.of("verificationCode", token.getToken());
+        String verifyLink = baseUrl.getBaseUrl() + "/verification";
+        Map<String, Object> model = Map.of(
+                "verificationCode", token.getToken(),
+                "verifyLink", verifyLink);
         sendHtmlTemplateEmail("email/registerVerificationMailTemplate.html",
                 user.getEmail(),
                 "HomeHelper Verification Code",
@@ -101,9 +106,9 @@ public class EmailService {
      * Sends a Html email using a template for styling
      *
      * @param emailTemplate The template the email uses
-     * @param to The email the message is sent to
-     * @param subject The subject of the email
-     * @param model The mapping of the variables from the service to the template
+     * @param to            The email the message is sent to
+     * @param subject       The subject of the email
+     * @param model         The mapping of the variables from the service to the template
      */
     public void sendHtmlTemplateEmail(String emailTemplate, String to, String subject, Map<String, Object> model) {
         try {

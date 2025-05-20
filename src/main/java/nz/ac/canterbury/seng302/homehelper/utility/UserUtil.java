@@ -2,14 +2,19 @@ package nz.ac.canterbury.seng302.homehelper.utility;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Utility class for user-related operations.
  */
 public class UserUtil {
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMMM, yyyy");
 
     /**
      * Retrieves the {@link User} object associated with the current HTTP request.
@@ -17,7 +22,7 @@ public class UserUtil {
      * @param userService The {@link UserService} used to fetch user details.
      * @param request     The {@link HttpServletRequest} containing the user principal.
      * @return The {@link User} object corresponding to the authenticated user.
-     * @throws RuntimeException if the user is unauthenticated.
+     * @throws UnauthenticatedException if the user is unauthenticated.
      */
     public static User getUserFromHttpServletRequest(UserService userService, HttpServletRequest request) {
         Principal userPrincipal = request.getUserPrincipal();
@@ -25,18 +30,24 @@ public class UserUtil {
             long id = Long.parseLong(userPrincipal.getName());
             return userService.findUserById(id);
         }
-        throw new RuntimeException("Unauthenticated");
+        throw new UnauthenticatedException();
     }
 
     /**
-     * Reformats date to a more readable form
-     * @param date          Date string in form YYYY-MM-DD
-     * @return              Date string in form DD/MM/YYYY
+     *  Formats a local date time in format 02 May, 2024
+     * @param  date LocateDateTime to be formatted
+     * @return String with the formatted date
      */
-    public static String formatDate(String date) {
-        String[] dateArray = date.split("-");
-        return dateArray[2] + "/" + dateArray[1] + "/" + dateArray[0];
+    public static String formatDate(LocalDateTime date) {
+        return formatter.format(date);
     }
 
-
+    /**
+     *  Formats a local date in format 02 May, 2024
+     * @param  date LocateDateTime to be formatted
+     * @return String with the formatted date
+     */
+    public static String formatDate(LocalDate date) {
+        return formatter.format(date);
+    }
 }

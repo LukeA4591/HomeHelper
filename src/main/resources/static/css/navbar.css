@@ -1,0 +1,289 @@
+#profile-dropdown .dropdown-menu {
+    /* need to know the dropdown border size so we can add it
+       to the margin top in order to get it in the correct position */
+    --dropdown-border-size: 1px;
+
+    background-color: white;
+    border: var(--dropdown-border-size) solid var(--color-card-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    margin-top: calc(0.75rem + var(--dropdown-border-size)) !important;
+    padding: 0.25rem 0;
+
+    /* animation styles */
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    display: block;
+}
+
+#profile-dropdown .show {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#profile-dropdown .dropdown-item {
+    padding: 0.5rem 1rem;
+    color: var(--color-text-dark);
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 0.5rem;
+}
+
+#profile-dropdown .dropdown-item:hover {
+    background-color: var(--color-gray-disabled);
+}
+
+#profile-dropdown .dropdown-item:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem var(--color-primary-translucent);
+}
+
+#profile-dropdown .dropdown-divider {
+    margin: 0.3rem 0;
+    border-top: 1px solid var(--color-card-border);
+}
+
+#profile-dropdown .dropdown-toggle::after {
+    margin-left: 0.5rem;
+    vertical-align: 0.15em;
+}
+
+.offcanvas-header {
+    background-color: oklch(0.424 0.199 265.638);
+}
+
+.offcanvas-title {
+    color: #FFFFFF;
+}
+
+#navbarOffcanvas .nav-link {
+    color: black !important;
+}
+
+
+.search-bar {
+    --size: 40px;
+    --padding: 3px;
+    --expanded-width: 280px;
+
+    box-sizing: border-box;
+    align-items: center;
+    display: flex;
+    justify-content: flex-end;
+    background-color: #fff;
+    border-radius: 100px;
+    overflow: hidden;
+
+    padding: var(--padding);
+    margin-inline: auto;
+    width: var(--size);
+    height: var(--size);
+    max-width: 100%;
+    transition: width 0.5s;
+}
+
+.search-bar.drop {
+    /* square off the bottom corners so the dropdown looks attached */
+    border-radius: 20px 20px 0 0;
+}
+
+.search-input {
+    font-size: 18px;
+    color: #3a3a3a;
+    background-color: transparent;
+    border: none;
+    flex: auto;
+    margin-inline: 1rem;
+    outline: none;
+
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.search-submit {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    background-color: oklch(0.424 0.199 265.638);
+    border-radius: 50%;
+    border: none;
+    width: 34px;
+    height: 34px;
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+/* both buttons share the same core style */
+.search-bar .search-btn {
+    flex: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background-color: oklch(0.424 0.199 265.638);
+    border-radius: 50%;
+    border: none;
+    width: 34px;
+    height: 34px;
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+.search-bar .search-input {
+    flex: 1 1 auto;      /* grow & shrink as needed */
+    min-width: 0;        /* allow it to get smaller than its content’s intrinsic width */
+    margin: 0;           /* ditch the margin-inline that was pushing it out */
+    padding: 0 0.75rem;  /* horizontal breathing room for the placeholder */
+}
+
+/* Default (collapsed) */
+.search-bar {
+    transition: width 0.5s;
+    width: var(--size);
+}
+
+/* When any child (input or button) has focus */
+.search-bar:focus-within {
+    width: var(--expanded-width);
+}
+
+/* Reveal input on focus-within */
+.search-bar:focus-within .search-input {
+    opacity: 1;
+}
+
+/* Swap buttons on focus-within */
+.search-bar .submit-btn {
+    display: none;
+}
+
+.search-bar .expand-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .submit-btn {
+    display: inline-flex;
+}
+
+.search-bar:focus-within .expand-btn {
+    display: none;
+}
+
+.search-bar.expanded {
+    width: var(--expanded-width);
+}
+
+.search-bar.expanded .search-input {
+    opacity: 1;
+}
+
+.search-bar.expanded .submit-btn {
+    display: inline-flex;
+}
+
+.search-bar.expanded .expand-btn {
+    display: none;
+}
+
+* { box-sizing: border-box; }
+body {
+    font: 16px Arial;
+}
+.autocomplete {
+    /*the container must be positioned relative:*/
+    margin-top: 3px;
+    position: relative;
+    display: inline-block;
+}
+input {
+    border: 1px solid transparent;
+    padding: 10px;
+    font-size: 16px;
+}
+input[type=text] {
+    width: 100%;
+}
+input[type=submit] {
+    background-color: DodgerBlue;
+    color: #fff;
+}
+
+input[type="checkbox"] {
+    padding: 0;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    border: 1px solid #6c757d;
+}
+
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+.autocomplete-items div {
+    padding: 10px;
+    cursor: pointer;
+    background-color: #fff;
+    border-bottom: 1px solid #d4d4d4;
+}
+.autocomplete-items div:hover {
+    /*when hovering an item:*/
+    background-color: #e9e9e9;
+}
+.autocomplete-active {
+    /*when navigating through the items using the arrow keys:*/
+    background-color: var(--color-primary-light) !important;
+    color: #ffffff;
+}
+
+.tag-container {
+    display: block;
+    margin-bottom: 5px;
+    padding-left: 10px;
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    background-color: #ffffff;
+    /*position the autocomplete items to be the same width as the container:*/
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 280px;
+}
+
+.open {
+    border-bottom: 1px solid #d4d4d4;
+}
+
+.emptySearchError .search-bar {
+    border: 1px solid #dc3545;
+    padding: calc(var(--padding) - 1px);
+}
+
+.errorMessage {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: 280px;
+    background-color: #fff;
+    border: 1px solid #dc3545;
+    border-radius: 20px;
+    padding: 8px 12px;
+    color: #dc3545;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}

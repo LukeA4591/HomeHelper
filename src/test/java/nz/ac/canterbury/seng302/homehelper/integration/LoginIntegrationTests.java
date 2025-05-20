@@ -11,12 +11,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -54,12 +52,12 @@ public class LoginIntegrationTests {
     void testLoginPage_WhenAccessedByAnonymousUser_ThenShowsLoginView() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login"));
+                .andExpect(view().name("pages/auth/loginPage"));
     }
 
     @Test
     @WithMockUser(username = "1")
-    void testRegisterPage_WhenAccessedByAuthenticatedUser_ThenRedirectsToHome() throws Exception {
+    void testLoginPage_WhenAccessedByAuthenticatedUser_ThenRedirectsToHome() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
@@ -77,35 +75,38 @@ public class LoginIntegrationTests {
             "invalid@.com",
             "invalid@email..com"
     })
-    void testSubmitRegisterForm_WhenEmailIsInvalid_ThenShowLoginWithError(String input) throws Exception {
+    void testSubmitLoginForm_WhenEmailIsInvalid_ThenShowLoginWithError(String input) throws Exception {
         mockMvc.perform(post("/do_login")
                         .with(csrf())
                         .param("email", input))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loginMessage", UserValidation.EMAIL_INVALID_FORMAT));
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT));
     }
 
     @Test
-    void testSubmitRegisterForm_WhenEmailIsNotInUse_ThenShowLoginWithError() throws Exception {
+    void testSubmitLoginForm_WhenEmailIsNotInUse_ThenShowLoginWithError() throws Exception {
         mockMvc.perform(post("/do_login")
                         .with(csrf())
                         .param("email", "ben.smith@example.com")
                         .param("password", "Strong$Pass1"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("loginMessage", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID));
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))
+                .andExpect(model().attribute("passwordError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID));
     }
 
     @Test
-    void testSubmitRegisterForm_WhenEmailInUseAndPasswordIsWrong_ThenShowLoginWithError() throws Exception {
+    void testSubmitLoginForm_WhenEmailInUseAndPasswordIsWrong_ThenShowLoginWithError() throws Exception {
         mockMvc.perform(post("/do_login")
                         .with(csrf())
                         .param("email", testUser.getEmail())
                         .param("password", "Cool-Pass5"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("emailError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))
+                .andExpect(model().attribute("passwordError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID));
     }
 
     @Test
-    void testSubmitRegisterForm_WhenEmailInUseAndPasswordIsCorrectAndUserIsNotVerified_ThenRedirectToVerificationPage() throws Exception {
+    void testSubmitLoginForm_WhenEmailInUseAndPasswordIsCorrectAndUserIsNotVerified_ThenRedirectToVerificationPage() throws Exception {
         testUser.setActivated(false);
         userRepository.save(testUser);
         mockMvc.perform(post("/do_login")
@@ -117,7 +118,7 @@ public class LoginIntegrationTests {
     }
 
     @Test
-    void testSubmitRegisterForm_WhenEmailInUseAndPasswordIsCorrectAndUserIsVerified_ThenLoginAndRedirectToUserPage() throws Exception {
+    void testSubmitLoginForm_WhenEmailInUseAndPasswordIsCorrectAndUserIsVerified_ThenLoginAndRedirectToUserPage() throws Exception {
         mockMvc.perform(post("/do_login")
                         .with(csrf())
                         .param("email", testUser.getEmail())

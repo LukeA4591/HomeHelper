@@ -17,10 +17,12 @@ body {
     --color-primary: oklch(0.424 0.199 265.638); /* blue-900 */
     --color-primary-dark: color-mix(in oklch, var(--color-primary) 75%, black);
     --color-primary-light: color-mix(in oklch, var(--color-primary) 75%, white);
+    --color-primary-translucent: color-mix(in oklch, var(--color-primary) 50%, transparent);
 
     --color-gray: oklch(0.556 0 0); /* neutral-500 */
     --color-gray-dark: color-mix(in oklch, var(--color-gray) 75%, black);
     --color-gray-light: color-mix(in oklch, var(--color-gray) 75%, white);
+    --color-gray-disabled: color-mix(in oklch, var(--color-gray) 25%, white);
 
     --color-red: oklch(0.505 0.213 27.518); /* red-700 */
     --color-red-dark: color-mix(in oklch, var(--color-red) 75%, black);
@@ -35,6 +37,10 @@ body {
     --color-primary-hover: #1447e6;
     --color-text-dark: #1e2939;
     --color-danger: oklch(0.637 0.237 25.331)
+}
+
+.disabled {
+    cursor: not-allowed;
 }
 
 .background-primary {
@@ -160,7 +166,7 @@ body {
 }
 
 .button-outline-primary {
-    transition: background-color 0.3s ease-in-out;
+    transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
     border: 1px solid var(--color-primary);
     color: var(--color-primary);
     background-color: white;
@@ -168,11 +174,14 @@ body {
 
 .button-outline-primary:hover {
     cursor: pointer;
-    background-color: color-mix(in oklch, white 90%, var(--color-primary));
+    background-color: var(--color-primary);
+    color: white;
 }
 
 .button-outline-primary:active {
-    background-color: color-mix(in oklch, white 80%, var(--color-primary));
+    cursor: pointer;
+    background-color: color-mix(in oklch, white 90%, var(--color-primary));
+    color: var(--color-primary);
 }
 
 .button-outline-danger {
@@ -205,6 +214,23 @@ body {
 
 .renovation-content, .task-content {
     flex-grow: 1;
+    position: relative;
+}
+
+.checkbox-wrapper {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.checkbox-wrapper .form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.form-check-label {
+    color: #6b7280;
+    word-break: break-word;
 }
 
 .renovation-title, .task-title {
@@ -214,13 +240,18 @@ body {
 }
 
 .renovation-description, .task-description {
-    color: #6b7280;
+    color: #4b5563;
     word-break: break-word;
 }
 
+.renovation-date {
+    color: #6b7280;
+    word-break: break-word;
+    font-size: 14px;
+}
+
 .renovation-rooms, .task-rooms {
-    gap: 8px;
-    margin-top: 8px;
+
 }
 
 .room-badge {
@@ -229,6 +260,32 @@ body {
     padding: 4px 8px;
     margin: 6px;
     display: inline-block;
+}
+
+.tag-badge {
+    font-size: 0.85rem;
+    border-radius: 0.375rem;
+    background-color: oklch(80.9% 0.105 251.813);
+    color: var(--color-primary);
+    padding: 4px 8px;
+    margin: 6px;
+    display: inline-block;
+}
+
+.tag-remove {
+    padding: 0;
+    border: 0;
+    margin-left: 10px;
+    margin-right: 5px;
+    background-color: transparent;
+}
+
+.tag-input {
+    width: 88%;
+    border: 1px solid transparent;
+    background-color: #ffffff;
+    padding: 10px;
+    font-size: 16px;
 }
 
 .date-badge {
@@ -241,6 +298,7 @@ body {
 .renovation-actions, .task-actions {
     display: flex;
     align-items: center;
+    gap:8px;
 }
 
 .breadcrumbs, .breadcrumbs a {
@@ -278,24 +336,15 @@ h1, h2, h3, h4, h5 {
     color: oklch(0.708 0 0);
 }
 
-#roomDropdown {
-    background-color: #1447e6;
-    font-family: 'Inter', sans-serif;
-}
 
 .form-check-input {
     transform: scale(1.5);
-    margin: 10px
+    margin-left: 10px;
 }
 
 .form-check-label {
-    font-family: 'Inter', sans-serif;
     font-size: 15px;
     margin-right: 10px;
-}
-
-.form-label {
-    font-family: 'Inter', sans-serif;
 }
 
 .add-image-button {
@@ -320,7 +369,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .image-wrap {
-    display:inline-block;
+    display: inline-block;
     position: relative;
 }
 
@@ -410,4 +459,84 @@ h1, h2, h3, h4, h5 {
     margin: auto;
     display: block;
 
+}
+
+/* Error highlighting styling found using chat gpt */
+input.error {
+    border: 1px solid var(--color-danger);
+    background-color: #ffebee;
+}
+
+input.error:focus {
+    border: 1px solid var(--color-danger);
+    box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
+}
+
+.pagination-container {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    list-style: none;
+}
+
+.pagination-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 2rem;
+    border-style: solid;
+    border-radius: 1rem;
+    border-width: 1px;
+    border-color: var(--color-primary);
+    transition: transform 100ms ease-in-out;
+    font-weight: 500;
+}
+
+.pagination-item:hover {
+    transform: scale(1.1);
+}
+
+.pagination-jump {
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-primary);
+}
+
+.pagination-button {
+    padding: 4px 8px;
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.pagination-button.disabled {
+    background-color: var(--color-gray-light);
+    border-color: var(--color-gray-light);
+    transform: none;
+}
+
+.pagination-number {
+    aspect-ratio: 1 / 1;
+}
+
+.pagination-current {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+textarea.error {
+    border: 1px solid var(--color-danger);
+    background-color: #ffebee;
+}
+
+textarea.error:focus {
+    border: 1px solid var(--color-danger);
+    box-shadow: 0 0 5px rgba(211, 47, 47, 0.6);
+}
+
+.location-text {
+    color: #9ca3af;
+}
+
+.small-label {
+    font-size: 13px;
+    color: #4b5563;
 }

@@ -361,7 +361,7 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb are required."));
+                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb and Region are required."));
     }
 
     @ParameterizedTest

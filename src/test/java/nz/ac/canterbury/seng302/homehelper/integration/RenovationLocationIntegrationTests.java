@@ -332,7 +332,7 @@ public class RenovationLocationIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
-                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb are required."));
+                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb and Region are required."));
     }
 
 }

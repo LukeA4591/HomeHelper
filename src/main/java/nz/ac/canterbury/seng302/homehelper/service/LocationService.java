@@ -43,7 +43,7 @@ public class LocationService {
 
         // Check all required fields were provided
         if (!allRequiredFields(location)) {
-            locationException.setFieldError("When providing an address, all fields except Suburb are required.");
+            locationException.setFieldError("When providing an address, all fields except Suburb and Region are required.");
             valid = false;
         }
 
@@ -120,7 +120,7 @@ public class LocationService {
 
         // Check all required fields were provided
         if (!allRequiredFields(location)) {
-            locationException.setFieldError("When providing an address, all fields except Suburb are required.");
+            locationException.setFieldError("When providing an address, all fields except Suburb and Region are required.");
             valid = false;
         }
 

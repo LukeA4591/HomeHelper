@@ -123,6 +123,21 @@ public class BrowseRenovationsController {
         return "pages/renovation/browseRenovationsPage";
     }
 
+    /**
+     * Get an individual Renovation from Browse Renovations
+     * @param id                        Renovation ID
+     * @param tab                       Task/calendar tab
+     * @param page                      Pagination page number
+     * @param gotoPage                  Pagination page to go to
+     * @param monthId                   Current calendar month
+     * @param yearId                    Current calendar year
+     * @param states                    Task states
+     * @param request                   HTTP Request object
+     * @param model                     Model object
+     * @param redirectAttributes        Redirect attributes
+     * @return                          Individual renovation page
+     * @throws NoResourceFoundException NoResourceFoundException
+     */
     @GetMapping("/browse/{id}")
     public String getBrowseRenovation(@PathVariable(name = "id") long id,
                                       @RequestParam(name = "tab", required = false) String tab,

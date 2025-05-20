@@ -6,9 +6,13 @@ let selectedTagList = [];
 
 // Stop enter from submitting search form if search string is empty
 form.addEventListener("keydown", function (e) {
-    if (e.key === 'Enter' && input.value.trim().length === 0 && selectedTagList.length === 0) {
-        e.preventDefault();
-        errorMessage();
+    if (e.key === 'Enter') {
+        if (input.value.trim().length === 0 && selectedTagList.length === 0) {
+            e.preventDefault();
+            errorMessage();
+        } else {
+            searchButtonPressed();
+        }
     }
 });
 

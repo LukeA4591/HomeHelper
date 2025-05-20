@@ -25,7 +25,7 @@ async function fetchSuggestions() {
     // No locations found message
     if (!data.features || data.features.length === 0) {
         const noResultMessage = document.createElement("p");
-        noResultMessage.textContent = "No locations found.";
+        noResultMessage.textContent = "No location suggestions are available.";
         noResultMessage.style.fontStyle = "italic";
         noResultMessage.style.color = "gray";
         resultsDiv.appendChild(noResultMessage);

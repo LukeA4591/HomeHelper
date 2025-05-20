@@ -119,48 +119,34 @@
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
         <div>
-            <button class="tab-links tab-tasks" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
-            <button class="tab-links tab-calendar" onClick="openTab('calendar')">Task Calendar</button>
+            <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
+            <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
         </div>
 
-        <div class="dropdown">
-            <button class="btn dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+        <div class="dropdown" >
+            <button class="dropdown-toggle w-100 d-flex justify-content-between align-items-center tab-button"
                     type="button" id="filterStatesBtn"
                     data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="me-4">Filter States</span>
             </button>
-            <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="NOT_STARTED" checked>
-                        <span class="badge bg-secondary">Not Started</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="IN_PROGRESS" checked>
-                        <span class="badge bg-primary">In Progress</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="BLOCKED" checked>
-                        <span class="badge bg-warning">Blocked</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="COMPLETED" checked>
-                        <span class="badge bg-success">Completed</span>
-                    </label>
-                </li>
-                <li class="dropdown-item">
-                    <label class="form-check d-flex align-items-center gap-2">
-                        <input class="form-check-input" type="checkbox" value="CANCELLED" checked>
-                        <span class="badge bg-danger">Cancelled</span>
-                    </label>
-                </li>
-            </ul>
+            <form th:action="@{/myRenovations/{id}(id=${renovation.id})}"
+                  method="get">
+                <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
+                    <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.entity.TaskState).values()}"
+                        class="dropdown-item mb-2">
+                        <label class="form-check d-flex align-items-center gap-2">
+                            <input class="form-check-input task-filter-checkbox"
+                                   type="checkbox"
+                                   th:id="${state.getDisplayName}"
+                                   name="states"
+                                   th:value="${state}"/>
+                            <span class="badge" th:classappend="${state.getBadgeClassName()}" th:text="${state.getDisplayName}"></span>
+                        </label>
+                    </li>
+                    <button class="button button-primary submit-button task-filter-button" type="submit"
+                            id="filterApply" style="margin-inline-start: 9px">Apply Filters</button>
+                </ul>
+            </form>
         </div>
     </div>
 
@@ -284,14 +270,15 @@
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
+    const states = /*[[${states}]]*/ [];
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>
+<script th:src="@{/javascript/stateFilter.js}"></script>
 <script th:src="@{/javascript/activateTaskIcon.js}"></script>
 <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
 <script th:src="@{/javascript/tabs.js}"></script>
 <script th:src="@{/javascript/ajaxHelper.js}"></script>
 <script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
 <script th:src="@{/javascript/tagAutocomplete.js}"></script>
-
 </body>
 </html>

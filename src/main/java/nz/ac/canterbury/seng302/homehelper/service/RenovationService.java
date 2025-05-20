@@ -250,9 +250,14 @@ public class RenovationService {
      * @param pageable the amount you want on a page
      * @return the tasks which will fit on the page
      */
-    public Page<Task> getTaskList(long renoId, Pageable pageable) {
-        return taskRepository.findByRenovationId(renoId, pageable);
+    public Page<Task> getTaskListFiltered(long renoId, List<TaskState> states, Pageable pageable) {
+        if (states == null || states.isEmpty()) {
+            return taskRepository.findByRenovationId(renoId, pageable);
+        } else {
+            return taskRepository.findByRenovationIdAndStateIn(renoId, states, pageable);
+        }
     }
+
 
     /**
      * Gets a task

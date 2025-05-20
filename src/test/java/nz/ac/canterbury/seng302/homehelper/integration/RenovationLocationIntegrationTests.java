@@ -52,8 +52,8 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
@@ -76,8 +76,8 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "")
                         .param("country", "")
@@ -100,8 +100,8 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
@@ -124,8 +124,8 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123! Fake Street")
                         .param("country", "New Zealand")
@@ -145,8 +145,8 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "")
                         .param("country", "New Zealand")
@@ -166,14 +166,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
                         .param("postcode", "8022")
                         .param("city", "Christchurch")
                         .param("suburb", "Cashmere!")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -187,14 +188,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
                         .param("postcode", "8022")
                         .param("city", "Christchurch!")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -208,14 +210,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
                         .param("postcode", "8022")
                         .param("city", "")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -229,14 +232,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
                         .param("postcode", "8022!")
                         .param("city", "Christchurch")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -250,14 +254,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand")
                         .param("postcode", "")
                         .param("city", "Christchurch")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -271,14 +276,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "New Zealand!")
                         .param("postcode", "8022")
                         .param("city", "Christchurch")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -292,14 +298,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "")
                         .param("postcode", "8022")
                         .param("city", "Christchurch")
                         .param("suburb", "Cashmere")
+                        .param("region", "Somewhere")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))
@@ -313,14 +320,15 @@ public class RenovationLocationIntegrationTests {
         Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("renovationName", "Test Renovation")
-                        .param("renovationDescription", "Test Description")
+                        .param("name", "Test Renovation")
+                        .param("description", "Test Description")
                         .param("roomName[]", "Test Room")
                         .param("streetAddress", "123 Fake Street")
                         .param("country", "")
                         .param("postcode", "")
                         .param("city", "")
                         .param("suburb", "")
+                        .param("region", "")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(view().name("pages/renovation/createEditRenovationPage"))

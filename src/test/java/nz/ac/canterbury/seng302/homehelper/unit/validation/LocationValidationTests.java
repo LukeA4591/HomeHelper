@@ -268,6 +268,76 @@ public class LocationValidationTests {
         Assertions.assertEquals("", LocationValidation.validateCity(city));
     }
 
+    /**
+     * Returns a stream of valid regions for testing.
+     * @return      Stream of valid region strings
+     */
+    static Stream<String> validRegions() {
+        return Stream.of(
+                "OwO",
+                "Hyphenated-Region",
+                "Apostrophe'd Region",
+                "This-Is-A-Valid-Region-Somehow",
+                "",
+                "é",
+                null
+        );
+    }
+
+    /**
+     * Returns a stream of invalid regions for testing.
+     * @return      Stream of invalid region strings
+     */
+    static Stream<String> invalidRegions() {
+        return Stream.of(
+                "---",
+                "Ampersand&Land",
+                "!@#$%^",
+                "No Dots.",
+                "Forward/Slash",
+                "é/Suburb",
+                "_",
+                "           ",
+                "Dollar$",
+                "\\Back\\Slash",
+                "\\/\\/\\/\\/",
+                "\uD83E\uDD8E",
+                "\uD83D\uDEAB OwO",
+                "😊",
+                "Smile 😊"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validRegions")
+    public void validateRegion_ValidEntries_ReturnsEmptyString(String region) {
+        Assertions.assertEquals("", LocationValidation.validateRegion(region));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidRegions")
+    public void validateRegion_InvalidEntries_ReturnsInvalidCharacterError(String region) {
+        Assertions.assertEquals(LocationValidation.REGION_INVALID_CHARACTERS_MESSAGE, LocationValidation.validateRegion(region));
+    }
+
+    @ParameterizedTest
+    @MethodSource("emptyInputs")
+    public void validateRegion_EmptyEntries_ReturnsEmptyString(String region) {
+        Assertions.assertEquals("", LocationValidation.validateRegion(region));
+    }
+
+    @ParameterizedTest
+    @MethodSource("longInputs")
+    public void validateRegion_LongEntries_ReturnsLengthError(String region) {
+        Assertions.assertEquals(LocationValidation.REGION_LENGTH_EXCEEDED_MESSAGE, LocationValidation.validateRegion(region));
+    }
+
+    @ParameterizedTest
+    @MethodSource("shortInputs")
+    public void validateRegion_ShortEntries_ReturnsEmptyString(String region) {
+        Assertions.assertEquals("", LocationValidation.validateRegion(region));
+    }
+
 
     /**
      * Returns a stream of valid postcodes for testing.
@@ -416,8 +486,8 @@ public class LocationValidationTests {
      */
     static Stream<Location> validFields() {
         return Stream.of(
-                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", ""),
-                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", "Coolsville")
+                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", "", ""),
+                new Location("123 Fake Street", "Old Zealand", "1234", "Auckland", "Coolsville", "Somewhere")
         );
     }
 
@@ -428,11 +498,16 @@ public class LocationValidationTests {
      */
     static Stream<Location> invalidFields() {
         return Stream.of(
-                new Location("", "", "", "", "Coolsville"),
-                new Location("", "Old Zealand", "1234", "Auckland", "Coolsville"),
-                new Location("123 Fake Street", "", "1234", "Auckland", "Coolsville"),
-                new Location("123 Fake Street", "Old Zealand", "", "Auckland", "Coolsville"),
-                new Location("123 Fake Street", "Old Zealand", "1234", "", "Coolsville")
+                new Location("", "", "", "", "Coolsville", ""),
+                new Location("", "", "", "", "", "Somewhere"),
+                new Location("", "Old Zealand", "1234", "Auckland", "Coolsville", "Somewhere"),
+                new Location("123 Fake Street", "", "1234", "Auckland", "Coolsville", "Somewhere"),
+                new Location("123 Fake Street", "Old Zealand", "", "Auckland", "Coolsville", "Somewhere"),
+                new Location("123 Fake Street", "Old Zealand", "1234", "", "Coolsville", "Somewhere"),
+                new Location("", "Old Zealand", "1234", "Auckland", "", "Somewhere"),
+                new Location("123 Fake Street", "", "1234", "Auckland", "", "Somewhere"),
+                new Location("123 Fake Street", "Old Zealand", "", "Auckland", "", "Somewhere"),
+                new Location("123 Fake Street", "Old Zealand", "1234", "", "", "Somewhere")
         );
     }
 
@@ -450,7 +525,7 @@ public class LocationValidationTests {
 
     @Test
     public void validateFields_AllEmpty_ReturnsTrue() {
-        Assertions.assertTrue(LocationValidation.allFieldsEmpty(new Location("", "", "", "", "")));
+        Assertions.assertTrue(LocationValidation.allFieldsEmpty(new Location("", "", "", "", "", "")));
     }
 
     @ParameterizedTest

@@ -16,8 +16,8 @@ Users can also view their profile and change their profile picture.
 - Spring Boot Starter Thymeleaf
 - Spring Boot Starter Web
 - Spring Boot Starter Data JPA
-- Spring Boot Starter Security
 - Spring Boot Starter Mail
+- Spring Boot Starter Security
 - H2 database
 - Apache Tika
 

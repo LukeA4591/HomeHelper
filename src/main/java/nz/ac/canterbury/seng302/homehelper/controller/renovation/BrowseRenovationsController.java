@@ -16,8 +16,6 @@ import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.data.domain.Page;

@@ -24,6 +24,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -96,6 +97,7 @@ public class BrowseRenovationsControllerTests {
                 null,
                 null,
                 null,
+                List.of(),
                 request,
                 model,
                 redirectAttributes));
@@ -110,6 +112,7 @@ public class BrowseRenovationsControllerTests {
                 null,
                 null,
                 null,
+                List.of(),
                 request,
                 model,
                 redirectAttributes));
@@ -133,6 +136,7 @@ public class BrowseRenovationsControllerTests {
                     null,
                     null,
                     null,
+                    List.of(),
                     request,
                     model,
                     redirectAttributes));
@@ -156,6 +160,7 @@ public class BrowseRenovationsControllerTests {
                     null,
                     null,
                     null,
+                    List.of(),
                     request,
                     model,
                     redirectAttributes));
@@ -176,6 +181,7 @@ public class BrowseRenovationsControllerTests {
                 null,
                 null,
                 null,
+                List.of(),
                 request,
                 model,
                 redirectAttributes));

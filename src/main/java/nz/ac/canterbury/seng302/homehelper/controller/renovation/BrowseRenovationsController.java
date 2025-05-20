@@ -125,17 +125,18 @@ public class BrowseRenovationsController {
 
     /**
      * Get an individual Renovation from Browse Renovations
-     * @param id                        Renovation ID
-     * @param tab                       Task/calendar tab
-     * @param page                      Pagination page number
-     * @param gotoPage                  Pagination page to go to
-     * @param monthId                   Current calendar month
-     * @param yearId                    Current calendar year
-     * @param states                    Task states
-     * @param request                   HTTP Request object
-     * @param model                     Model object
-     * @param redirectAttributes        Redirect attributes
-     * @return                          Individual renovation page
+     *
+     * @param id                 Renovation ID
+     * @param tab                Task/calendar tab
+     * @param page               Pagination page number
+     * @param gotoPage           Pagination page to go to
+     * @param monthId            Current calendar month
+     * @param yearId             Current calendar year
+     * @param states             Task states
+     * @param request            HTTP Request object
+     * @param model              Model object
+     * @param redirectAttributes Redirect attributes
+     * @return Individual renovation page
      * @throws NoResourceFoundException NoResourceFoundException
      */
     @GetMapping("/browse/{id}")
@@ -145,14 +146,13 @@ public class BrowseRenovationsController {
                                       @RequestParam(name = "gotoPage", required = false) String gotoPage,
                                       @RequestParam(name = "month", required = false) Integer monthId,
                                       @RequestParam(name = "year", required = false) Integer yearId,
-                                      @RequestParam(name = "states", required = false ) List<TaskState> states,
+                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                       HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states == null ? new ArrayList<>() : states);
 
-        // redirect the user to the renovation page if it is theirs
-        if (!renovation.getIsPublic()) {
+        if(!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (renovation.getUser().equals(user)) {

@@ -79,7 +79,7 @@ const loadCalendar = (year, month, day) => {
     ajax.fetchHtmlAndUpdate("#calendar").then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
-        preventNewTaskDirect();
+        if(canEdit) {preventNewTaskDirect();}
         modalOpeners()
 
     });
@@ -115,25 +115,32 @@ const modalOpeners = () => {
             modalTimer = setTimeout(() => {
                 const taskModal = new bootstrap.Modal(modalElement);
                 taskModal.show();
+
+                if (modalTimer !== null) {
+                    clearTimeout(modalTimer);
+                    modalTimer = null;
+                }
             }, 250);
 
             window.__modalTimers.push(modalTimer);
         });
+        if(canEdit) {
 
-        button.addEventListener('dblclick', function (e) {
-            e.stopPropagation();
-            e.preventDefault();
+            button.addEventListener('dblclick', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
 
-            if (modalTimer !== null) {
-                clearTimeout(modalTimer);
-                modalTimer = null;
-            }
+                if (modalTimer !== null) {
+                    clearTimeout(modalTimer);
+                    modalTimer = null;
+                }
 
-            const editUrl = button.getAttribute('data-edit-task-url');
-            if (editUrl !== undefined && editUrl !== null) {
-                window.location = editUrl;
-            }
-        });
+                const editUrl = button.getAttribute('data-edit-task-url');
+                if (editUrl !== undefined && editUrl !== null) {
+                    window.location = editUrl;
+                }
+            });
+        }
     });
 }
 

@@ -140,29 +140,22 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     * @param renovationName        name of Renovation
-     * @param renovationDescription Renovation Description
-     * @param location Renovation Location
+     * @param renovation            the new renovation
      * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *                              with values being set to relevant parameters provided
      * @param request               the request sent by the browser to get the authenticated user from
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations/newRenovation")
-    public String submitRenovation(@RequestParam(name = "renovationName") String renovationName,
-                                   @RequestParam(name = "renovationDescription") String renovationDescription,
+    public String submitRenovation(@ModelAttribute("renovation") Renovation renovation,
                                    @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
-                                   @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
         Principal userPrincipal = request.getUserPrincipal();
-        logger.info(String.valueOf(location));
         if (userPrincipal != null) {
             long id = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(id);
             try {
-                Renovation renovation = new Renovation(renovationName.trim().replaceAll("\s\s+", " "), renovationDescription);
-                renovation.setLocation(location);
                 renovationService.saveRenovation(renovation, user);
                 for (String room : roomNames) {
                     renovationService.addRoomToRenovation(renovation.getId(), room);
@@ -172,10 +165,8 @@ public class RenovationController {
                 model.addAttribute("activeLink", "My Renovations");
                 return "redirect:/myRenovations/" + renovation.getId();
             } catch (RenovationDetailsException e) {
-                model.addAttribute("renovationName", renovationName.trim());
-                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("renovation", renovation);
                 model.addAttribute("roomNames", roomNames);
-                model.addAttribute("location", location);
                 if (!e.getNameErrorMessage().isEmpty()) {
                     model.addAttribute("renovationNameError", e.getNameErrorMessage());
                 }
@@ -234,6 +225,7 @@ public class RenovationController {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
+            model.addAttribute("renovation", new Renovation("",""));
             model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }

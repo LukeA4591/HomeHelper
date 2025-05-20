@@ -81,9 +81,17 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 ### 2 - Using the application
 
-> Default user credentials to sign in with:
+#### Default user credentials to sign in with:
+
+> User with enough tasks and records for pagination, "Luxury Bathroom Remodel" has enough tasks for pagination
 > - Email: jane.doe@gmail.com
 > - Password: Abc123!!
+
+> User with all public renovation records
+> - Email: bob.smith@gmail.com
+> - Password: Abc123!!
+
+
 
 Everything should now be up and running, so you can load up your preferred browser and connect to the application at
 [http://localhost:8080](http://localhost:8080).

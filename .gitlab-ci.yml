@@ -89,15 +89,6 @@ deploy-staging:
     - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/staging/.env
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
     - echo "export MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" >> /home/gitlab-runner/staging/.env
-    - echo "export DB_USERNAME=${DB_USERNAME}" > /home/gitlab-runner/production/.env
-    - echo "export DB_PASSWORD=${DB_PASSWORD}" >> /home/gitlab-runner/production/.env
-    - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/production/.env
-    - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
-    - echo "export MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" >> /home/gitlab-runner/production/.env
-
-    - sed -i '1a source production/.env' /home/gitlab-runner/production.sh
-    - chmod u+x /home/gitlab-runner/production.sh
-    - sudo systemctl restart production
     - sudo systemctl restart staging
   artifacts:
     paths:
@@ -114,11 +105,11 @@ deploy-production:
     - cp -r ./build/libs /home/gitlab-runner/production
     - cp runner-scripts/production.sh /home/gitlab-runner/production.sh
     - chmod u+x /home/gitlab-runner/production.sh
-    - echo "export DB_USERNAME=${DB_USERNAME}" > /home/gitlab-runner/production/.env
-    - echo "export DB_PASSWORD=${DB_PASSWORD}" >> /home/gitlab-runner/production/.env
-    - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/production/.env
-    - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
-    - echo "export MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" >> /home/gitlab-runner/production/.env
+    - echo "export DB_USERNAME=${DB_USERNAME}" > /home/gitlab-runner/staging/.env
+    - echo "export DB_PASSWORD=${DB_PASSWORD}" >> /home/gitlab-runner/staging/.env
+    - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/staging/.env
+    - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
+    - echo "export MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart production
   artifacts:
     paths:

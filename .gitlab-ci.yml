@@ -94,12 +94,11 @@ deploy-staging:
     - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/production/.env
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
     - echo "export MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}" >> /home/gitlab-runner/production/.env
-    - sudo systemctl restart
+    - sudo systemctl restart staging
 
     - sed -i '1a source production/.env' /home/gitlab-runner/production.sh
     - chmod u+x /home/gitlab-runner/production.sh
-
-    - sudo systemctl restart staging
+    - sudo systemctl restart production
   artifacts:
     paths:
       - build/libs

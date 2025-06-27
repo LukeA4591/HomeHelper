@@ -1,7 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
@@ -12,9 +15,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,11 +27,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.security.Principal;
 import java.time.DateTimeException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Controller responsible for handling browsing of renovation requests.
@@ -61,57 +63,26 @@ public class BrowseRenovationsController {
      * @return the name of the browse renovation page template or a redirection link.
      */
     @GetMapping("/browse")
-    public String getBrowseRenovations(@RequestParam(name = "page", defaultValue = "1") int page,
-                                       @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                       @RequestParam(name = "search", required = false, defaultValue = "") String search,
-                                       @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
-                                       Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        Principal userPrincipal = request.getUserPrincipal();
-        String redirect;
-        Page<Renovation> renovations = Page.empty();
-        if (selectedTagList != null && !selectedTagList.isEmpty()) {
-            String normalizedSearch = search.trim().toLowerCase();
-            redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                    pageable -> tagService.getPublicRenovationsByTags(selectedTagList, selectedTagList.size(), normalizedSearch, pageable), model,
-                    redirectAttributes, Map.of("search", normalizedSearch));
-            Pageable pageable = PageRequest.of(page - 1, 3);
-            renovations = tagService.getPublicRenovationsByTags(selectedTagList, selectedTagList.size(), normalizedSearch, pageable);
-        } else {
-            if (userPrincipal == null) {
-                if (search.isEmpty()) {
-                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                            renovationService::getPublicRenovations, model,
-                            redirectAttributes, Map.of());
-                    Pageable pageable = PageRequest.of(page - 1, 3);
-                    renovations = renovationService.getPublicRenovations(pageable);
-                } else {
-                    String normalizedSearch = search.trim().toLowerCase();
-                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                            pageable -> renovationService.getPublicRenovationsBySearch(normalizedSearch, pageable), model,
-                            redirectAttributes, Map.of("search", normalizedSearch));
-                    Pageable pageable = PageRequest.of(page - 1, 3);
-                    renovations = renovationService.getPublicRenovationsBySearch(normalizedSearch, pageable);
-                }
-            } else {
-                if (search.isEmpty()) {
-                    redirect = Pagination.handlePagination(page, gotoPage, "/browse",
-                            renovationService::getPublicRenovations, model,
-                            redirectAttributes, Map.of());
-                    Pageable pageable = PageRequest.of(page - 1, 3);
-                    renovations = renovationService.getPublicRenovations(pageable);
-                } else {
-                    redirect = "redirect:/myRenovations?search=" + search;
-                }
+    public String getBrowseRenovations(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "gotoPage", required = false) String gotoPage,
+            @RequestParam(name = "search", required = false, defaultValue = "") String search,
+            @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
+            Model model, RedirectAttributes redirectAttributes, HttpServletRequest request
+    ) {
+        try {
+            Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
+                    renovationService.findPublicRenovations(search, selectedTagList, pageable);
+            NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+            model.addAttribute("pagination", pagination);
+
+            if (pagination.getItems().isEmpty()) {
+                model.addAttribute("searchError", "No renovations match your search");
             }
+        } catch (PaginationException e) {
+            return paginationService.handlePaginationException(request, redirectAttributes, e, page);
         }
 
-        if (renovations != null && renovations.isEmpty()) {
-            // No search results
-            model.addAttribute("searchError", "No renovations match your search");
-        }
-        if (redirect != null) {
-            return redirect;
-        }
         model.addAttribute("activeLink", "Browse Renovations");
         return "pages/renovation/browseRenovationsPage";
     }

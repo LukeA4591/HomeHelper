@@ -119,4 +119,21 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      */
     @Query("SELECT r from Renovation r WHERE r.id = :id AND r.isPublic = true ")
     Optional<Renovation> findPublicById(long id);
+
+    @Query("""
+        SELECT r
+        FROM Renovation r
+        JOIN r.tags t
+        WHERE r.isPublic = true
+            AND (
+                :query = '' OR
+                LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
+                LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
+            )
+            AND (:#{#tags.isEmpty()} = true OR t.tag IN :tags)
+        GROUP BY r
+        HAVING (:#{#tags.isEmpty()} = true OR COUNT(DISTINCT t.tag) = :#{#tags.size()})
+        ORDER BY r.createdTimestamp DESC
+    """)
+    Page<Renovation> findPublic(String query, List<String> tags, Pageable pageable);
 }

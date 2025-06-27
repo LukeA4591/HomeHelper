@@ -291,5 +291,12 @@ public class RenovationService {
         locationService.populateLocationErrors(location, model, e);
     }
 
-
+    public Page<Renovation> findPublicRenovations(String query, List<String> tags, Pageable pageable) {
+        String normalisedQuery = query.trim().toLowerCase();
+        List<String> normalisedSearchTags = tags == null ? List.of() : tags
+                .stream()
+                .map(tag -> tag.trim().toLowerCase())
+                .toList();
+        return renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
+    }
 }

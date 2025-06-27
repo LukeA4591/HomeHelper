@@ -59,30 +59,29 @@ public class RenovationController {
      */
     @GetMapping("/myRenovations")
     public String getTemplate(
-            @RequestParam(name = "search", required = false, defaultValue = "") String search,
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
+            @RequestParam(name = "search", required = false, defaultValue = "") String search,
+            @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
             Model model,
             HttpServletRequest request
     ) {
         logger.info("GET /myRenovations");
         model.addAttribute("activeLink", "My Renovations");
 
-        // do we need to be able to search by tags here?
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findUsersRenovations(user, search, List.of(), pageable);
-        NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
-        model.addAttribute("pagination", pagination);
-
-        if (pagination.getItems().isEmpty()) {
-            model.addAttribute("searchError", "No renovations match your search");
-        }
-
         String normalizedSearch = search.trim();
         if (!normalizedSearch.isEmpty()) {
             model.addAttribute("searchUrl", "&search=" + normalizedSearch);
             model.addAttribute("search", normalizedSearch);
+        }
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
+                renovationService.findUsersRenovations(user, search, selectedTagList, pageable);
+        NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+        model.addAttribute("pagination", pagination);
+        if (pagination.getItems().isEmpty()) {
+            model.addAttribute("searchError", "No renovations match your search");
         }
         return "pages/renovation/myRenovationsPage";
     }
@@ -102,32 +101,27 @@ public class RenovationController {
                                    @ModelAttribute("location") Location location,
                                    Model model, HttpServletRequest request) {
         logger.info("POST /myRenovations");
-        Principal userPrincipal = request.getUserPrincipal();
-        logger.info(String.valueOf(location));
-        if (userPrincipal != null) {
-            long id = Long.parseLong(userPrincipal.getName());
-            User user = userService.findUserById(id);
-            try {
-                renovation.setLocation(location);
-                renovationService.saveRenovation(renovation, user);
-                for (String room : roomNames) {
-                    renovationService.addRoomToRenovation(renovation.getId(), room);
-                }
-                Pageable page = PageRequest.of(1, 3);
-                model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
-                model.addAttribute("activeLink", "My Renovations");
-                return "redirect:/myRenovations/" + renovation.getId();
-            } catch (RenovationDetailsException e) {
-                model.addAttribute("renovation", renovation);
-                model.addAttribute("roomNames", roomNames);
-                model.addAttribute("isNewRenovation", true);
 
-                // Add error messages to model:
-                renovationService.populateErrors(location, model, e);
-                return "pages/renovation/createEditRenovationPage";
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        try {
+            renovation.setLocation(location);
+            renovationService.saveRenovation(renovation, user);
+            for (String room : roomNames) {
+                renovationService.addRoomToRenovation(renovation.getId(), room);
             }
+            Pageable page = PageRequest.of(1, 3);
+            model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
+            model.addAttribute("activeLink", "My Renovations");
+            return "redirect:/myRenovations/" + renovation.getId();
+        } catch (RenovationDetailsException e) {
+            model.addAttribute("renovation", renovation);
+            model.addAttribute("roomNames", roomNames);
+            model.addAttribute("isNewRenovation", true);
+
+            // Add error messages to model:
+            renovationService.populateErrors(location, model, e);
+            return "pages/renovation/createEditRenovationPage";
         }
-        return "redirect:/login"; // This should theoretically never happen, but in the odd case that it does a user is pushed back to log in
     }
 
     /**

@@ -68,16 +68,23 @@ public class BrowseRenovationsController {
             @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
             Model model, HttpServletRequest request
     ) {
+        logger.info("GET /browse");
+        model.addAttribute("activeLink", "Browse Renovations");
+
+        String normalizedSearch = search.trim();
+        if (!normalizedSearch.isEmpty()) {
+            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
+            model.addAttribute("search", normalizedSearch);
+        }
+
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);
         NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
-
         if (pagination.getItems().isEmpty()) {
             model.addAttribute("searchError", "No renovations match your search");
         }
 
-        model.addAttribute("activeLink", "Browse Renovations");
         return "pages/renovation/browseRenovationsPage";
     }
 

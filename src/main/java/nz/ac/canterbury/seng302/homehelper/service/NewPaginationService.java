@@ -17,11 +17,11 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 
 import static nz.ac.canterbury.seng302.homehelper.model.NewPagination.DEFAULT_PAGE_SIZE;
-import static nz.ac.canterbury.seng302.homehelper.service.PaginationService.INVALID_PAGE_MESSAGE;
-import static nz.ac.canterbury.seng302.homehelper.service.PaginationService.PAGE_OUT_OF_BOUNDS_MESSAGE;
 
 @Service
 public class NewPaginationService {
+    public static final String PAGE_OUT_OF_BOUNDS_MESSAGE = "The page number is outside the range of available pages.";
+    public static final String INVALID_PAGE_MESSAGE = "The page number is invalid.";
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final AppConfig appConfig;
 

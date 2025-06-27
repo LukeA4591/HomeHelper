@@ -1,73 +1,62 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
-import java.time.DateTimeException;
-import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controller for renovation form
  */
 @Controller
 public class RenovationController {
+    private final Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
     private final UserService userService;
-    private final TaskRepository taskRepository;
-    private final TagService tagService;
-    private final RenovationRepository renovationRepository;
-    private final CalendarService calendarService;
 
-    Logger logger = LoggerFactory.getLogger(RenovationController.class);
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
-                                TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
+    public RenovationController(RenovationService renovationService, UserService userService) {
         this.renovationService = renovationService;
         this.userService = userService;
-        this.taskRepository = taskRepository;
-        this.tagService = tagService;
-        this.renovationRepository = renovationRepository;
-        this.calendarService = calendarService;
     }
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * Also can limit displayed renovations based on search
-     * @param renovationName            previous name entered into form to be displayed
-     * @param renovationDescription     previous description entered into form to be displayed
-     * @param search                    search string
-     * @param page                      current page number
-     * @param gotoPage                  page to navigate to next
-     * @param model                     (map-like) representation of name, description for use in thymeleaf
-     * @param request                   the request sent by the browser to get the authenticated user from
-     * @param redirectAttributes        redirection attributes
-     * @return                          thymeleaf myRenovations
+     *
+     * @param renovationName        previous name entered into form to be displayed
+     * @param renovationDescription previous description entered into form to be displayed
+     * @param search                search string
+     * @param page                  current page number
+     * @param gotoPage              page to navigate to next
+     * @param model                 (map-like) representation of name, description for use in thymeleaf
+     * @param request               the request sent by the browser to get the authenticated user from
+     * @param redirectAttributes    redirection attributes
+     * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
     public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
@@ -142,11 +131,10 @@ public class RenovationController {
     /**
      * Posts a form response with name and description of renovation
      *
-     *
      * @param location Renovation Location
-     * @param model                 (map-like) representation of name, language and isJava boolean for use in thymeleaf,
-     *                              with values being set to relevant parameters provided
-     * @param request               the request sent by the browser to get the authenticated user from
+     * @param model    (map-like) representation of name, language and isJava boolean for use in thymeleaf,
+     *                 with values being set to relevant parameters provided
+     * @param request  the request sent by the browser to get the authenticated user from
      * @return thymeleaf ...
      */
     @PostMapping("/myRenovations/newRenovation")
@@ -228,7 +216,7 @@ public class RenovationController {
         Principal userPrincipal = request.getUserPrincipal();
         if (userPrincipal != null) {
             model.addAttribute("isNewRenovation", true);
-            model.addAttribute("renovation", new Renovation("",""));
+            model.addAttribute("renovation", new Renovation("", ""));
             model.addAttribute("location", new Location());
             model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";

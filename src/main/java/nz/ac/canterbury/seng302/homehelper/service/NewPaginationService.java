@@ -93,6 +93,7 @@ public class NewPaginationService {
         } else {
             builder.replaceQueryParam("page", page);
         }
+        logger.info("Handling pagination exception by redirecting to {}", builder.toUriString());
         return "redirect:" + builder.toUriString();
     }
 }

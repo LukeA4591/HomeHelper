@@ -5,22 +5,16 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpMethod;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,10 +24,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.security.Principal;
 import java.time.DateTimeException;
 import java.util.ArrayList;
-import java.util.List;
-import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -46,11 +39,11 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final CalendarService calendarService;
-    private final PaginationService paginationService;
+    private final NewPaginationService paginationService;
     private final TagService tagService;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, PaginationService paginationService, TagService tagService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, NewPaginationService paginationService, TagService tagService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
@@ -152,7 +145,7 @@ public class BrowseRenovationsController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states == null ? new ArrayList<>() : states);
 
-        if(!renovation.getIsPublic()) {
+        if (!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (renovation.getUser().equals(user)) {
@@ -164,11 +157,12 @@ public class BrowseRenovationsController {
         }
 
         try {
-            Pagination<Task> paginate = paginationService.paginate(page,
+            NewPagination<Task> pagination = paginationService.paginate(
+                    page,
                     gotoPage,
-                    "/browse/" + id,
-                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states == null ? new ArrayList<>() : states, pageable));
-            model.addAttribute("pagination", paginate);
+                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
+                    request);
+            model.addAttribute("pagination", pagination);
         } catch (PaginationException e) {
             return paginationService.handlePaginationException(request, redirectAttributes, e, page);
         }

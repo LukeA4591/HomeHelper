@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.component.BaseUrl;
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
@@ -34,7 +34,7 @@ public class EmailServiceTests {
     private SpringTemplateEngine templateEngine;
 
     @Mock
-    private BaseUrl baseUrl;
+    private AppConfig appConfig;
 
     @InjectMocks
     private EmailService emailService;
@@ -65,7 +65,7 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Forgotten Password</h1></body></html>";
         when(templateEngine.process(eq("email/forgottenPasswordMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
-        when(baseUrl.getBaseUrl()).thenReturn("https://home-helper.nz");
+        when(appConfig.getBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendResetPasswordMail(testUser, testForgottenPasswordToken);
@@ -84,7 +84,7 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Registration Verification</h1></body></html>";
         when(templateEngine.process(eq("email/registerVerificationMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
-        when(baseUrl.getBaseUrl()).thenReturn("https://home-helper.nz");
+        when(appConfig.getBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendRegistrationVerificationMail(testUser, testVerificationToken);

@@ -132,7 +132,7 @@ public class ProfanityService {
      *
      * @param input The message to be checked.
      * @param start The start index of the word.
-     * @param end The end index of the word.
+     * @param end   The end index of the word.
      * @return true if the word is standalone, false otherwise.
      */
     private boolean isStandaloneWord(String input, int start, int end) {
@@ -154,26 +154,25 @@ public class ProfanityService {
             jsonObject.put("message", "My tag is " + message);
             String body = objectMapper.writer().writeValueAsString(jsonObject);
 
-            try (HttpClient client = HttpClient.newHttpClient()) {
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(API_URL))
-                        .POST(HttpRequest.BodyPublishers.ofString(body))
-                        .header("Content-Type", "application/json")
-                        .build();
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(API_URL))
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .header("Content-Type", "application/json")
+                    .build();
 
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() == 200) {
-                    JsonNode jsonNode = objectMapper.readTree(response.body());
-                    boolean isProfanity = jsonNode.get("isProfanity").asBoolean();
-                    if (isProfanity) {
-                        logger.info("API Profanity check failed on message: '{}'", message);
-                    }
-                    return isProfanity;
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200) {
+                JsonNode jsonNode = objectMapper.readTree(response.body());
+                boolean isProfanity = jsonNode.get("isProfanity").asBoolean();
+                if (isProfanity) {
+                    logger.info("API Profanity check failed on message: '{}'", message);
                 }
-                logger.warn("Unable to detect profanity. Received response code {}: {}",
-                        response.statusCode(), response.body());
-                return false;
+                return isProfanity;
             }
+            logger.warn("Unable to detect profanity. Received response code {}: {}",
+                    response.statusCode(), response.body());
+            return false;
         } catch (IOException | InterruptedException e) {
             logger.error("Failed to detect profanity", e);
             return false;
@@ -183,6 +182,7 @@ public class ProfanityService {
     /**
      * Normalises the input message by lowercasing, replacing common leetspeak/symbols with letters, and removing
      * punctuation.
+     *
      * @param input The raw user input.
      * @return The normalized version of the input string.
      */

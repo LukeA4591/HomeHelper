@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.service.NewPaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +22,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Controller for renovation form
@@ -35,12 +35,14 @@ import java.util.Optional;
 public class RenovationController {
     private final Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
+    private final NewPaginationService paginationService;
     private final UserService userService;
 
 
     @Autowired
-    public RenovationController(RenovationService renovationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, NewPaginationService paginationService, UserService userService) {
         this.renovationService = renovationService;
+        this.paginationService = paginationService;
         this.userService = userService;
     }
 
@@ -48,84 +50,41 @@ public class RenovationController {
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * Also can limit displayed renovations based on search
      *
-     * @param renovationName        previous name entered into form to be displayed
-     * @param renovationDescription previous description entered into form to be displayed
-     * @param search                search string
-     * @param page                  current page number
-     * @param gotoPage              page to navigate to next
-     * @param model                 (map-like) representation of name, description for use in thymeleaf
-     * @param request               the request sent by the browser to get the authenticated user from
-     * @param redirectAttributes    redirection attributes
+     * @param search   search string
+     * @param page     current page number
+     * @param gotoPage page to navigate to next
+     * @param model    (map-like) representation of name, description for use in thymeleaf
+     * @param request  the request sent by the browser to get the authenticated user from
      * @return thymeleaf myRenovations
      */
     @GetMapping("/myRenovations")
-    public String getTemplate(@RequestParam(name = "renovationName", defaultValue = "") String renovationName,
-                              @RequestParam(name = "renovationDescription", required = false, defaultValue = "") String renovationDescription,
-                              @RequestParam(name = "search", required = false, defaultValue = "") String search,
-                              @RequestParam(name = "page", defaultValue = "1") int page,
-                              @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                              Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    public String getTemplate(
+            @RequestParam(name = "search", required = false, defaultValue = "") String search,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "gotoPage", required = false) String gotoPage,
+            Model model,
+            HttpServletRequest request
+    ) {
         logger.info("GET /myRenovations");
-        Principal userPrincipal = request.getUserPrincipal();
-        // Check user is logged in
-        if (userPrincipal != null) {
-            long id = Long.parseLong(userPrincipal.getName());
-            User user = userService.findUserById(id);
-            model.addAttribute("activeLink", "My Renovations");
-            model.addAttribute("renovationName", renovationName);
-            model.addAttribute("renovationDescription", renovationDescription);
-            model.addAttribute("errorMessage", "");
+        model.addAttribute("activeLink", "My Renovations");
 
-            Page<Renovation> renovations;
-            String normalizedSearch = search.trim().toLowerCase();
+        // do we need to be able to search by tags here?
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
+                renovationService.findUsersRenovations(user, search, List.of(), pageable);
+        NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+        model.addAttribute("pagination", pagination);
 
-            if (!normalizedSearch.isEmpty()) {
-                //Search string provided; show Renovations that match query
-
-                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
-                        pageable -> renovationService.getRenovationsBySearch(normalizedSearch, user, pageable),
-                        model, redirectAttributes, Map.of("search", normalizedSearch));
-
-                if (redirect != null) {
-                    // Something about request was wrong, return error message
-                    return redirect;
-                }
-
-                // Get Renovations
-                Pageable pageable = PageRequest.of(page - 1, 3);
-                renovations = renovationService.getRenovationsBySearch(normalizedSearch, user, pageable);
-                if (renovations.isEmpty()) {
-                    // No search results
-                    model.addAttribute("searchError", "No renovations match your search");
-                }
-
-                model.addAttribute("search", normalizedSearch);
-                model.addAttribute("searchUrl", "&search=" + normalizedSearch);
-
-            } else {
-                // Search string not provided; display all Renovations for user
-
-                String redirect = Pagination.handlePagination(page, gotoPage, "/myRenovations",
-                        (pageable) -> renovationService.getUserRenovations(user, pageable),
-                        model, redirectAttributes, Map.of("search", normalizedSearch));
-
-                if (redirect != null) {
-                    // Return error message
-                    return redirect;
-                }
-
-                // Get Renovations
-                Pageable pageable = PageRequest.of(page - 1, 3);
-                renovations = renovationService.getUserRenovations(user, pageable);
-            }
-
-            model.addAttribute("renovations", renovations);
-            model.addAttribute("roomNames", new ArrayList<>());
-            model.addAttribute("renovationId", null);
-            return "pages/renovation/myRenovationsPage";
+        if (pagination.getItems().isEmpty()) {
+            model.addAttribute("searchError", "No renovations match your search");
         }
-        // User not logged in
-        return "redirect:/login";
+
+        String normalizedSearch = search.trim();
+        if (!normalizedSearch.isEmpty()) {
+            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
+            model.addAttribute("search", normalizedSearch);
+        }
+        return "pages/renovation/myRenovationsPage";
     }
 
     /**

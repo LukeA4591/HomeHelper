@@ -292,11 +292,25 @@ public class RenovationService {
     }
 
     public Page<Renovation> findPublicRenovations(String query, List<String> tags, Pageable pageable) {
-        String normalisedQuery = query.trim().toLowerCase();
-        List<String> normalisedSearchTags = tags == null ? List.of() : tags
+        String normalisedQuery = normaliseQuery(query);
+        List<String> normalisedSearchTags = normaliseTags(tags);
+        return renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
+    }
+
+    public Page<Renovation> findUsersRenovations(User user, String query, List<String> tags, Pageable pageable) {
+        String normalisedQuery = normaliseQuery(query);
+        List<String> normalisedSearchTags = normaliseTags(tags);
+        return renovationRepository.findByUser(user, normalisedQuery, normalisedSearchTags, pageable);
+    }
+
+    private String normaliseQuery(String query) {
+        return query == null ? "" : query.trim().toLowerCase();
+    }
+
+    private List<String> normaliseTags(List<String> tags) {
+        return tags == null ? List.of() : tags
                 .stream()
                 .map(tag -> tag.trim().toLowerCase())
                 .toList();
-        return renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
     }
 }

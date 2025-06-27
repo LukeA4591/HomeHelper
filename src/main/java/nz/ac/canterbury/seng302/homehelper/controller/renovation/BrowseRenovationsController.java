@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
-import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -40,11 +39,11 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final CalendarService calendarService;
-    private final NewPaginationService paginationService;
+    private final PaginationService paginationService;
     private final TagService tagService;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, NewPaginationService paginationService, TagService tagService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, CalendarService calendarService, PaginationService paginationService, TagService tagService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;

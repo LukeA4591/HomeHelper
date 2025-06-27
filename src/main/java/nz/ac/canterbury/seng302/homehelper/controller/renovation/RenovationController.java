@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
-import nz.ac.canterbury.seng302.homehelper.service.NewPaginationService;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -35,12 +35,12 @@ import java.util.function.Function;
 public class RenovationController {
     private final Logger logger = LoggerFactory.getLogger(RenovationController.class);
     private final RenovationService renovationService;
-    private final NewPaginationService paginationService;
+    private final PaginationService paginationService;
     private final UserService userService;
 
 
     @Autowired
-    public RenovationController(RenovationService renovationService, NewPaginationService paginationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;

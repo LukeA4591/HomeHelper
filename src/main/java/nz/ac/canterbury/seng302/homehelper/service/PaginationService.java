@@ -19,14 +19,14 @@ import java.util.function.IntFunction;
 import static nz.ac.canterbury.seng302.homehelper.model.NewPagination.DEFAULT_PAGE_SIZE;
 
 @Service
-public class NewPaginationService {
+public class PaginationService {
     public static final String PAGE_OUT_OF_BOUNDS_MESSAGE = "The page number is outside the range of available pages.";
     public static final String INVALID_PAGE_MESSAGE = "The page number is invalid.";
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final AppConfig appConfig;
 
     @Autowired
-    public NewPaginationService(AppConfig appConfig) {
+    public PaginationService(AppConfig appConfig) {
         this.appConfig = appConfig;
     }
 

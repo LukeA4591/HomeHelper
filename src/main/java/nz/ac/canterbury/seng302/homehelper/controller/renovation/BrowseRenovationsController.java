@@ -58,7 +58,6 @@ public class BrowseRenovationsController {
      * @param page               current page number
      * @param gotoPage           page to navigate to next
      * @param model              the model to populate attributes for the view.
-     * @param redirectAttributes redirection attributes
      * @return the name of the browse renovation page template or a redirection link.
      */
     @GetMapping("/browse")
@@ -67,7 +66,7 @@ public class BrowseRenovationsController {
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
             @RequestParam(name = "search", required = false, defaultValue = "") String search,
             @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
-            Model model, RedirectAttributes redirectAttributes, HttpServletRequest request
+            Model model, HttpServletRequest request
     ) {
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);
@@ -122,16 +121,12 @@ public class BrowseRenovationsController {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
-        try {
-            NewPagination<Task> pagination = paginationService.paginate(
-                    page,
-                    gotoPage,
-                    pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
-                    request);
-            model.addAttribute("pagination", pagination);
-        } catch (PaginationException e) {
-            return paginationService.handlePaginationException(request, redirectAttributes, e, page);
-        }
+        NewPagination<Task> pagination = paginationService.paginate(
+                page,
+                gotoPage,
+                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
+                request);
+        model.addAttribute("pagination", pagination);
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
         try {

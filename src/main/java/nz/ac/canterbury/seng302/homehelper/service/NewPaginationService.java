@@ -75,25 +75,4 @@ public class NewPaginationService {
         }
         return page;
     }
-
-    public String handlePaginationException(
-            HttpServletRequest request,
-            RedirectAttributes redirectAttributes,
-            PaginationException exception,
-            int page
-    ) {
-        UriComponentsBuilder builder = UriBuilder
-                .fromRequest(appConfig, request)
-                .replaceQueryParam("gotoPage");
-
-        // if the error came from a gotoPage input, redirect back with an error message.
-        // otherwise, redirect to the valid resolved page (e.g., page 1).
-        if (exception.isGotoPage()) {
-            redirectAttributes.addFlashAttribute("pageError", exception.getMessage());
-        } else {
-            builder.replaceQueryParam("page", page);
-        }
-        logger.info("Handling pagination exception by redirecting to {}", builder.toUriString());
-        return "redirect:" + builder.toUriString();
-    }
 }

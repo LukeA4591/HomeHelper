@@ -36,6 +36,7 @@ public class PaginationExceptionHandler {
         // otherwise, redirect to the valid resolved page (e.g., page 1).
         if (exception.isGotoPage()) {
             redirectAttributes.addFlashAttribute("pageError", exception.getMessage());
+            builder.replaceQueryParam("gotoPage");
         } else {
             // cant remember what this was for :(
             builder.replaceQueryParam("page");

@@ -120,6 +120,17 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("SELECT r from Renovation r WHERE r.id = :id AND r.isPublic = true ")
     Optional<Renovation> findPublicById(long id);
 
+    /**
+     * Retrieves a paginated list of public Renovation entities that match the given search criteria.
+     * If the query is empty, all public renovations are considered.
+     * If tags are provided, only renovations that contain all the specified tags are returned.
+     *
+     * @param query    the search string to match against the renovation's name or description.
+     *                 If empty, this filter is ignored.
+     * @param tags     a list of tag names to filter renovations by. If empty, this filter is ignored.
+     * @param pageable the pagination and sorting information.
+     * @return a Page of public Renovation entities matching the criteria, sorted by creation timestamp descending.
+     */
     @Query("""
         SELECT r
         FROM Renovation r
@@ -143,6 +154,20 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
             Pageable pageable
     );
 
+    /**
+     * Retrieves a paginated list of public Renovation entities that are created by a specific user and match
+     * the given search criteria.
+     * If the query is empty, all public renovations are considered.
+     * If tags are provided, only renovations that contain all the specified tags are returned.
+     *
+     * @param user     the User who owns the renovations.
+     * @param query    the search string to match against the renovation's name or description.
+     *                 If empty, this filter is ignored.
+     * @param tags     a list of tag names to filter renovations by. If empty, this filter is ignored.
+     * @param pageable the pagination and sorting information.
+     * @return a Page of Renovation entities owned by the user and matching the criteria, sorted by creation
+     *         timestamp descending.
+     */
     @Query("""
         SELECT r
         FROM Renovation r

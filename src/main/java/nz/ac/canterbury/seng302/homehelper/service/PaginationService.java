@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
-import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.utility.UriBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 
-import static nz.ac.canterbury.seng302.homehelper.model.NewPagination.DEFAULT_PAGE_SIZE;
+import static nz.ac.canterbury.seng302.homehelper.model.Pagination.DEFAULT_PAGE_SIZE;
 
 @Service
 public class PaginationService {
@@ -30,7 +30,7 @@ public class PaginationService {
         this.appConfig = appConfig;
     }
 
-    public <T> NewPagination<T> paginate(
+    public <T> Pagination<T> paginate(
             int pageNumber,
             String gotoPage,
             Function<Pageable, Page<T>> pageSupplier,
@@ -50,7 +50,7 @@ public class PaginationService {
                 .fromRequest(appConfig, request)
                 .replaceQueryParam("page", i)
                 .toUriString();
-        return new NewPagination<>(page, pageUrlSupplier);
+        return new Pagination<>(page, pageUrlSupplier);
     }
 
     private int resolvePage(int page, String gotoPage, int totalPages) {

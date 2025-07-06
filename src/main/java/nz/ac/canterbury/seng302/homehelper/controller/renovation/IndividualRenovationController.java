@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -28,7 +28,6 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static java.util.Objects.requireNonNullElse;
 
@@ -140,7 +139,7 @@ public class IndividualRenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states);
 
-        NewPagination<Task> pagination = paginationService.paginate(
+        Pagination<Task> pagination = paginationService.paginate(
                 page,
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),

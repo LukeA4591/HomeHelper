@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
@@ -78,7 +78,7 @@ public class BrowseRenovationsController {
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);
-        NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+        Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         if (pagination.getItems().isEmpty()) {
             model.addAttribute("searchError", "No renovations match your search");
@@ -127,7 +127,7 @@ public class BrowseRenovationsController {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
-        NewPagination<Task> pagination = paginationService.paginate(
+        Pagination<Task> pagination = paginationService.paginate(
                 page,
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),

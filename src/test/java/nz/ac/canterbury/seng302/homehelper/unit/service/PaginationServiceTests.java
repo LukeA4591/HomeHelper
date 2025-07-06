@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -78,7 +78,7 @@ public class RenovationController {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findUsersRenovations(user, search, selectedTagList, pageable);
-        NewPagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+        Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         if (pagination.getItems().isEmpty()) {
             model.addAttribute("searchError", "No renovations match your search");

@@ -261,7 +261,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("modern", testRenovationThree));
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(
+                List.of("kitchen", "tile", "modern"),
+                "",
+                pageable);
 
         assertEquals(1, tagSearchResult.getTotalElements());
         assertEquals("Reno1", tagSearchResult.getContent().get(0).getName());
@@ -294,7 +297,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("rustic", testRenovationTwo));
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile"), 2, "", pageable);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(
+                List.of("kitchen", "tile"),
+                "",
+                pageable);
 
 
         assertEquals(2, tagSearchResult.getTotalElements());
@@ -317,7 +323,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("tile", testRenovationOne));
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen", "tile", "modern"), 3, "", pageable);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(
+                List.of("kitchen", "tile", "modern"),
+                "",
+                pageable);
 
         assertEquals(0, tagSearchResult.getTotalElements());
     }
@@ -336,7 +345,10 @@ public class TagIntegrationTests {
         tagService.save(new Tag("kitchen", testRenovationOne));
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(List.of("kitchen"), 1, "", pageable);
+        Page<Renovation> tagSearchResult = tagService.getPublicRenovationsByTags(
+                List.of("kitchen"),
+                "",
+                pageable);
 
         assertEquals(0, tagSearchResult.getTotalElements());
     }

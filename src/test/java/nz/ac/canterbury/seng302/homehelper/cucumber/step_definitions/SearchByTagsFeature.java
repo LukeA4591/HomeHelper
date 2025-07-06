@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
@@ -71,6 +72,8 @@ public class SearchByTagsFeature {
 
     @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
     public void they_should_see_a_public_renovation_created_by_titled_with_tag(String email, String renovationTitle, String tagName) {
+        testContext.renovationRepository.findAll().forEach(System.out::println);
+
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());

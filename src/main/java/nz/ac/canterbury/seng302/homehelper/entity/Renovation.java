@@ -235,6 +235,17 @@ public class Renovation {
     public boolean getIsPublic() {
         return isPublic;
     }
+//
+//    @Override
+//    public String toString() {
+//        return "Renovation{" +
+//                "id=" + id +
+//                ", name='" + name + '\'' +
+//                ", description='" + description + '\'' +
+//                ", rooms=" + rooms +
+//                '}';
+//    }
+
 
     @Override
     public String toString() {
@@ -243,6 +254,9 @@ public class Renovation {
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
                 ", rooms=" + rooms +
+                ", tags=" + tags.stream().map(Tag::getTag).toList() +
+                ", isPublic=" + isPublic +
+                ", createdTimestamp=" + createdTimestamp +
                 '}';
     }
 

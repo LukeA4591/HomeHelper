@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +29,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidatio
  */
 @Service
 public class RenovationService {
+    private final Logger logger = LoggerFactory.getLogger(getClass());
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
@@ -262,7 +265,6 @@ public class RenovationService {
         }
     }
 
-
     /**
      * Gets a task
      *
@@ -294,13 +296,21 @@ public class RenovationService {
     public Page<Renovation> findPublicRenovations(String query, List<String> tags, Pageable pageable) {
         String normalisedQuery = normaliseQuery(query);
         List<String> normalisedSearchTags = normaliseTags(tags);
-        return renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
+        Page<Renovation> renovations = renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
+        logger.info("Query '{}'", normalisedQuery);
+        logger.info("Tags '[{}]'", String.join(",", normalisedSearchTags));
+        logger.info("Found {} matching public renovations", renovations.getNumberOfElements());
+        renovations.forEach(renovation -> logger.info(" - {}", renovation.toString()));
+        return renovations;
     }
 
     public Page<Renovation> findUsersRenovations(User user, String query, List<String> tags, Pageable pageable) {
         String normalisedQuery = normaliseQuery(query);
         List<String> normalisedSearchTags = normaliseTags(tags);
-        return renovationRepository.findByUser(user, normalisedQuery, normalisedSearchTags, pageable);
+        Page<Renovation> renovations = renovationRepository.findByUser(user, normalisedQuery, normalisedSearchTags, pageable);
+        logger.info("Found {} matching public renovations for specific user:", renovations.getNumberOfElements());
+        renovations.forEach(renovation -> logger.info(" - {}", renovation.toString()));
+        return renovations;
     }
 
     private String normaliseQuery(String query) {

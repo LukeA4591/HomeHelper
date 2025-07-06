@@ -9,23 +9,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.Page;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-
-import java.util.List;
-
 import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // ChatGPT showed me these Hamcrest matchers
 
@@ -88,8 +85,8 @@ public class SearchBarIntegrationTests {
     void userHasMultipleRenovations_searchExactWordInName_returnTheOnlyMatchedEntry() throws Exception {
         mockMvc.perform(get("/myRenovations").param("search", "Bedroom").session(authenticationSession))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("renovations", hasProperty("content", hasSize(1))))
-                .andExpect(model().attribute("renovations", hasProperty("content",
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))))
+                .andExpect(model().attribute("pagination", hasProperty("items",
                         hasItem(hasProperty("name", is("Bedroom"))))));
     }
 
@@ -98,10 +95,12 @@ public class SearchBarIntegrationTests {
         mockMvc.perform(get("/myRenovations").param("search", "roo").session(authenticationSession))
                 .andExpect(status().isOk())
                 // Get renovations "Bedroom" and "Bathroom"
-                .andExpect(model().attribute("renovations", hasProperty("content", hasSize(2))))
-                .andExpect(model().attribute("renovations", hasProperty("content",
-                        hasItems(hasProperty("name", is("Bathroom")),
-                                hasProperty("name", is("Bedroom"))))));
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(2))))
+                .andExpect(model().attribute("pagination", hasProperty("items",
+                        hasItems(
+                                hasProperty("name", is("Bathroom")),
+                                hasProperty("name", is("Bedroom"))
+                        ))));
     }
 
     @Test
@@ -113,22 +112,24 @@ public class SearchBarIntegrationTests {
 
     @Test
     void userHasMultipleRenovations_searchWordInDescription_returnEntriesContainingInput() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("search", "Floor").session(authenticationSession))
-                .andDo(print())
+        mockMvc.perform(get("/myRenovations")
+                        .param("search", "Floor")
+                        .session(authenticationSession))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("renovations", hasItems(
-                        hasProperty("name", is("Bathroom")),
-                        hasProperty("name", is("Kitchen"))
+                .andExpect(model().attribute("pagination", hasProperty("items",
+                        hasItems(
+                                hasProperty("name", is("Bathroom")),
+                                hasProperty("name", is("Kitchen"))
+                        )
                 )));
-
     }
 
     @Test
     void userHasMultipleRenovations_searchWordWithRandomCapitalization_returnEntriesContainingInputIgnoringCase() throws Exception {
         mockMvc.perform(get("/myRenovations").param("search", "kItChEn").session(authenticationSession))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("renovations", hasProperty("content", hasSize(1))))
-                .andExpect(model().attribute("renovations", hasProperty("content",
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))))
+                .andExpect(model().attribute("pagination", hasProperty("items",
                         hasItem(hasProperty("name", is("Kitchen"))))));
     }
 
@@ -136,11 +137,10 @@ public class SearchBarIntegrationTests {
     void userHasMultipleRenovations_searchWordWithBlankSpaceEitherSide_returnEntriesContainingInputIgnoringSpaces() throws Exception {
         mockMvc.perform(get("/myRenovations").param("search", "       Kitchen     ").session(authenticationSession))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("renovations", hasProperty("content", hasSize(1))))
-                .andExpect(model().attribute("renovations", hasProperty("content",
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))))
+                .andExpect(model().attribute("pagination", hasProperty("items",
                         hasItem(hasProperty("name", is("Kitchen"))))));
     }
-
 
 
 }

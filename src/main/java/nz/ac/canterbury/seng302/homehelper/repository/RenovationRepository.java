@@ -123,33 +123,42 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("""
         SELECT r
         FROM Renovation r
-        JOIN r.tags t
         WHERE r.isPublic = true
-            AND (
-                :query = '' OR
-                LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
-                LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
-            )
-            AND (:#{#tags.isEmpty()} = true OR t.tag IN :tags)
-        GROUP BY r
-        HAVING (:#{#tags.isEmpty()} = true OR COUNT(DISTINCT t.tag) = :#{#tags.size()})
+          AND (
+              :query = '' OR
+              LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
+              LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
+          )
+          AND (
+              :#{#tags.isEmpty()} = true OR
+              (SELECT COUNT(DISTINCT t.tag)
+               FROM Tag t
+               WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+          )
         ORDER BY r.createdTimestamp DESC
     """)
-    Page<Renovation> findPublic(String query, List<String> tags, Pageable pageable);
+    Page<Renovation> findPublic(
+            String query,
+            List<String> tags,
+            Pageable pageable
+    );
 
     @Query("""
         SELECT r
         FROM Renovation r
-        JOIN r.tags t
+        LEFT JOIN r.tags t
         WHERE r.user = :user
             AND (
                 :query = '' OR
                 LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
             )
-            AND (:#{#tags.isEmpty()} = true OR t.tag IN :tags)
-        GROUP BY r
-        HAVING (:#{#tags.isEmpty()} = true OR COUNT(DISTINCT t.tag) = :#{#tags.size()})
+            AND (
+                :#{#tags.isEmpty()} = true OR
+                (SELECT COUNT(DISTINCT t.tag)
+                FROM Tag t
+                WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+            )
         ORDER BY r.createdTimestamp DESC
     """)
     Page<Renovation> findByUser(User user, String query, List<String> tags, Pageable pageable);

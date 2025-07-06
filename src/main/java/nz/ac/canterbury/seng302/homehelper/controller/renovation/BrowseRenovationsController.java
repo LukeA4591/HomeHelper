@@ -27,6 +27,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.DateTimeException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
@@ -76,10 +77,18 @@ public class BrowseRenovationsController {
             model.addAttribute("search", normalizedSearch);
         }
 
+        // corey debug
+        logger.debug("search = '{}'", search);
+        logger.debug("selectedTagList = '{}'", selectedTagList == null ? "null" : Arrays.toString(selectedTagList.toArray()));
+
+        if (selectedTagList != null)
+            selectedTagList.forEach(tag -> logger.debug("'{}'", tag));
+
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
+
         if (pagination.getItems().isEmpty()) {
             model.addAttribute("searchError", "No renovations match your search");
         }

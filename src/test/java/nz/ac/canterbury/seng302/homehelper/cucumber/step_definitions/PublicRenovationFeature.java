@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,7 +34,6 @@ public class PublicRenovationFeature {
     private MockMvc mockMvc;
 
     private final TestContext testContext;
-
 
     private User testUser;
     private Renovation testRenovation;

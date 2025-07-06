@@ -60,7 +60,7 @@ public class Pagination<T> {
      * @return the number of pages.
      */
     public int getTotalPages() {
-        return page.getTotalPages();
+        return Math.max(1, page.getTotalPages());
     }
 
     /**
@@ -97,6 +97,15 @@ public class Pagination<T> {
      */
     public boolean showJumpPageButtons() {
         return getTotalPages() >= MIN_TOTAL_PAGES_FOR_JUMP_CONTROLS;
+    }
+
+    /**
+     * Returns the total number of items available for pagination.
+     *
+     * @return the total number of items across all pages.
+     */
+    public long getTotalItems() {
+        return page.getTotalElements();
     }
 
     /**

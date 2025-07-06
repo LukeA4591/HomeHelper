@@ -27,21 +27,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name)")
     Optional<Renovation> findByName(String name);
 
-
-    /**
-     * Finds renovations whose names contain the given string (case-insensitive) .
-     *
-     * @param search The partial keywords to search for.
-     * @param user The user that the renovations belong to
-     * @return A list of renovations that match the search criteria.
-     */
-    @Query("""
-        SELECT r FROM Renovation r WHERE r.user = :user AND (
-        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
-        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
-        )""")
-    Page<Renovation> findBySearchKeywordsIgnoreCase(String search, User user, Pageable pageable);
-
     /**
      * Finds a renovation by its id
      *
@@ -50,15 +35,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      */
     @Query("SELECT r from Renovation  r WHERE r.id = :id")
     Optional<Renovation> findById(long id);
-
-    /**
-     * Finds a task by its id
-     *
-     * @param id the id of the task
-     * @return An optional containing the task if found, otherwise empty.
-     */
-    @Query("SELECT t from Task  t WHERE t.id = :id")
-    Optional<Task> findTaskById(long id);
 
     /**
      * Finds all renovations that match a user
@@ -88,37 +64,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      */
     @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
     List<Renovation> findByNameandUser(String name, User user);
-
-    /**
-     * Finds renovation that are marked as public.
-     *
-     * @return a list of renovations marked as public.
-     */
-    @Query("SELECT r FROM Renovation r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
-    Page<Renovation> findPublic(Pageable pageable);
-
-    /**
-     * Finds renovations whose names contain the given string (case-insensitive) .
-     *
-     * @param search The partial keywords to search for.
-     * @param pageable to allow the renovations to be returned in a pageable form
-     * @return A list of renovations that match the search criteria.
-     */
-    @Query("""
-        SELECT r FROM Renovation r WHERE r.isPublic = true AND (
-        LOWER(r.name) LIKE LOWER(CONCAT('%', :search, '%'))
-        OR LOWER(r.description) LIKE LOWER(CONCAT('%', :search, '%'))
-        ) ORDER BY r.createdTimestamp DESC""")
-    Page<Renovation> findPublicBySearchKeywordsIgnoreCase(String search, Pageable pageable);
-
-    /**
-     * Finds a public renovation by its id.
-     *
-     * @param id the id of the renovation.
-     * @return an optional of a renovation.
-     */
-    @Query("SELECT r from Renovation r WHERE r.id = :id AND r.isPublic = true ")
-    Optional<Renovation> findPublicById(long id);
 
     /**
      * Retrieves a paginated list of public Renovation entities that match the given search criteria.

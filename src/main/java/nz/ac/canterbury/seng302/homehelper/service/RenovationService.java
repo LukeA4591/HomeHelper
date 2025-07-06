@@ -50,15 +50,6 @@ public class RenovationService {
     }
 
     /**
-     * Get all renovations from persistence
-     *
-     * @return all renovations currently saved in persistence
-     */
-    public List<Renovation> getAllRenovations() {
-        return renovationRepository.findAll();
-    }
-
-    /**
      * Get all renovations that match a user
      *
      * @param user the user to find the renovations that belong to it
@@ -77,27 +68,6 @@ public class RenovationService {
      */
     public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {
         return renovationRepository.findByRenovationIdAndUser(renovationId, user);
-    }
-
-    /**
-     * Gets a list of renovations that contain the search string in either the name or description
-     *
-     * @param search the string that the user is searching for
-     * @param user the user that is searching for renovations
-     * @return list renovation that has the string the user is searching for in its name or description
-     */
-    public Page<Renovation> getRenovationsBySearch(String search, User user, Pageable pageable) {
-        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user, pageable);
-    }
-
-    /**
-     * Gets a list of public renovations that name or description partially match a search string
-     * @param search the search term
-     * @param pageable to ensure renovations are returned in a page format
-     * @return list of public renovations that name or description partially match a search string
-     */
-    public Page<Renovation> getPublicRenovationsBySearch(String search, Pageable pageable) {
-        return renovationRepository.findPublicBySearchKeywordsIgnoreCase(search, pageable);
     }
 
     /**
@@ -124,19 +94,6 @@ public class RenovationService {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }
-
-    /**
-     * Clears all rooms from renovation
-     *
-     * @param renovation renovation to clear rooms from
-     */
-    @Transactional
-    public void clearRoomsFromRenovation(Renovation renovation) {
-        renovation.clearRooms();
-        renovationRepository.save(renovation);
-    }
-
-
 
     /**
      * Returns Renovation by id
@@ -174,19 +131,6 @@ public class RenovationService {
      */
     public Optional<Renovation> getRenovation(long id) {
         return renovationRepository.findById(id);
-    }
-
-    /**
-     * Finds renovation that are marked as public.
-     *
-     * @return a page of renovations marked as public.
-     */
-    public Page<Renovation> getPublicRenovations(Pageable pageable) {
-        return renovationRepository.findPublic(pageable);
-    }
-
-    public Optional<Renovation> getPublicRenovation(long id) {
-        return renovationRepository.findPublicById(id);
     }
 
     /**
@@ -274,14 +218,16 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
-    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId)
-    {return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);}
+    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId) {
+        return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+    }
 
     /**
      * Add error messages to model if there are problems with the create/edit Renovation forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     RenovationDetailsException containing error messages
+     *
+     * @param location Location object
+     * @param model    Model object
+     * @param e        RenovationDetailsException containing error messages
      */
     public void populateErrors(@ModelAttribute("location") Location location, Model model, RenovationDetailsException e) {
         if (!e.getNameErrorMessage().isEmpty()) {

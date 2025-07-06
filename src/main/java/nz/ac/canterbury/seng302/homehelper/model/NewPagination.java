@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.model;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import org.springframework.data.domain.Page;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -64,12 +63,12 @@ public class NewPagination<T> {
         return pageUrlSupplier.apply(getCurrentPage() - 1);
     }
 
-    public List<Pagination.PageLink> getVisiblePageLinks() {
+    public List<PageLink> getVisiblePageLinks() {
         int minPage = Math.max(0, getCurrentPage() - DEFAULT_PAGES_AROUND_CURRENT);
         int maxPage = Math.min(getTotalPages(), getCurrentPage() + DEFAULT_PAGES_AROUND_CURRENT + 1);
 
         return IntStream.range(minPage, maxPage)
-                .mapToObj(i -> new Pagination.PageLink(i + 1, ServletUriComponentsBuilder.fromCurrentRequest()
+                .mapToObj(i -> new PageLink(i + 1, ServletUriComponentsBuilder.fromCurrentRequest()
                         .replaceQueryParam("page", i + 1)
                         .toUriString())) // create PageLink with 1-based index and URL
                 .toList();

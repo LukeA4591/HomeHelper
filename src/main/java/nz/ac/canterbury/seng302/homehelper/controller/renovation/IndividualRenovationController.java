@@ -6,11 +6,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.NewPagination;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,14 +43,16 @@ public class IndividualRenovationController {
     private final CalendarService calendarService;
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
+    private final PaginationService paginationService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -140,15 +140,12 @@ public class IndividualRenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states);
 
-        String redirect = Pagination.handlePagination(page,
+        NewPagination<Task> pagination = paginationService.paginate(
+                page,
                 gotoPage,
-                "/myRenovations/" + id,
-                (pageable) -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
-                model,
-                redirectAttributes, Map.of("search", ""));
-        if (redirect != null) {
-            return redirect;
-        }
+                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
+                request);
+        model.addAttribute("pagination", pagination);
 
         // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
         try {

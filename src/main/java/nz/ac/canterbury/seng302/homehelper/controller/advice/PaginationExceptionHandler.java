@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
+/**
+ * Global exception handler for pagination related errors.
+ */
 @ControllerAdvice
 public class PaginationExceptionHandler {
     private final Logger logger = LoggerFactory.getLogger(getClass());
@@ -22,6 +25,17 @@ public class PaginationExceptionHandler {
         this.appConfig = appConfig;
     }
 
+    /**
+     * Handles a PaginationException by redirecting the user to a safe fallback page with
+     * a default page number.
+     * If the exception was triggered by a goto page input, the user is redirected back to the
+     * page they were on, otherwise the user is redirected to the default page.
+     *
+     * @param exception          the pagination exception that was thrown.
+     * @param request            the current HTTP request.
+     * @param redirectAttributes attributes used to pass flash messages to the redirected view.
+     * @return a redirect URL to a safe fallback page.
+     */
     @ExceptionHandler(PaginationException.class)
     public String handlePaginationException(
             PaginationException exception,
@@ -32,13 +46,12 @@ public class PaginationExceptionHandler {
                 .fromRequest(appConfig, request)
                 .replaceQueryParam("gotoPage");
 
-        // if the error came from a gotoPage input, redirect back with an error message.
-        // otherwise, redirect to the valid resolved page (e.g., page 1).
+        // If the error came from a "gotoPage" input, redirect back with an error message.
         if (exception.isGotoPage()) {
             redirectAttributes.addFlashAttribute("pageError", exception.getMessage());
             builder.replaceQueryParam("gotoPage");
         } else {
-            // cant remember what this was for :(
+            // otherwise, redirect to a valid default page
             builder.replaceQueryParam("page");
         }
 

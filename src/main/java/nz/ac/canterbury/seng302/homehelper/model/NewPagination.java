@@ -7,6 +7,12 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
+/**
+ * Generic pagination help class that wraps a Page object from Spring Data and provides pagination utilities for
+ * rendering the page navigation.
+ *
+ * @param <T> The type of items in the paginated page.
+ */
 public class NewPagination<T> {
 
     /**
@@ -27,6 +33,13 @@ public class NewPagination<T> {
     private final Page<T> page;
     private final IntFunction<String> pageUrlSupplier;
 
+    /**
+     * Constructs a new NewPagination instance that wraps a @link Page object
+     * and provides a way to generate URLs for each page index.
+     *
+     * @param page            the Page object containing the paginated data and metadata.
+     * @param pageUrlSupplier a function that takes a page number and returns the corresponding URL as a String.
+     */
     public NewPagination(Page<T> page, IntFunction<String> pageUrlSupplier) {
         this.page = page;
         this.pageUrlSupplier = pageUrlSupplier;

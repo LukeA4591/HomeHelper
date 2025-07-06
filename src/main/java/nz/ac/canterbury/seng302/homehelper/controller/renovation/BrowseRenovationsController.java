@@ -27,7 +27,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.DateTimeException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
@@ -55,9 +54,9 @@ public class BrowseRenovationsController {
     /**
      * Handles GET requests to browse public renovations.
      *
-     * @param page               current page number
-     * @param gotoPage           page to navigate to next
-     * @param model              the model to populate attributes for the view.
+     * @param page     current page number
+     * @param gotoPage page to navigate to next
+     * @param model    the model to populate attributes for the view.
      * @return the name of the browse renovation page template or a redirection link.
      */
     @GetMapping("/browse")
@@ -76,13 +75,6 @@ public class BrowseRenovationsController {
             model.addAttribute("searchUrl", "&search=" + normalizedSearch);
             model.addAttribute("search", normalizedSearch);
         }
-
-        // corey debug
-        logger.debug("search = '{}'", search);
-        logger.debug("selectedTagList = '{}'", selectedTagList == null ? "null" : Arrays.toString(selectedTagList.toArray()));
-
-        if (selectedTagList != null)
-            selectedTagList.forEach(tag -> logger.debug("'{}'", tag));
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);

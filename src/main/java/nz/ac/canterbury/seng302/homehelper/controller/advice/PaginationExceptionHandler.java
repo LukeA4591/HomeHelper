@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.advice;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
-import nz.ac.canterbury.seng302.homehelper.utility.UriBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,8 +41,8 @@ public class PaginationExceptionHandler {
             HttpServletRequest request,
             RedirectAttributes redirectAttributes
     ) {
-        UriComponentsBuilder builder = UriBuilder
-                .fromRequest(appConfig, request)
+        UriComponentsBuilder builder = appConfig
+                .buildUriFromRequest(request)
                 .replaceQueryParam("gotoPage");
 
         // If the error came from a "gotoPage" input, redirect back with an error message.

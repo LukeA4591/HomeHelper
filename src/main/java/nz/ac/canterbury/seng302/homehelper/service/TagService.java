@@ -8,11 +8,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isTagValid;
@@ -31,8 +30,9 @@ public class TagService {
 
     /**
      * Constructor; takes a tagRepository, renovationService, and RenovationRepository
-     * @param tagRepository             Tag Repository object
-     * @param renovationRepository      Renovation Repository object
+     *
+     * @param tagRepository        Tag Repository object
+     * @param renovationRepository Renovation Repository object
      */
     @Autowired
     public TagService(TagRepository tagRepository, RenovationRepository renovationRepository, ProfanityService profanityService) {
@@ -43,28 +43,31 @@ public class TagService {
 
     /**
      * Find tags that match the supplied renovation ID
-     * @param id        ID of renovation
-     * @return          List of matching tags
+     *
+     * @param id ID of renovation
+     * @return List of matching tags
      */
-    public List<Tag> getByRenovationID (long id) {
+    public List<Tag> getByRenovationID(long id) {
         return tagRepository.findByRenovation(id);
     }
 
     /**
      * Find renovations that match the supplied tag text
-     * @param tag       Tag text string
-     * @return          List of matching renovations
+     *
+     * @param tag Tag text string
+     * @return List of matching renovations
      */
-    public List<Tag> getByTag (String tag) {
+    public List<Tag> getByTag(String tag) {
         return tagRepository.findByTag(tag);
     }
 
     /**
      * Save new tag to the database
-     * @param newTag            Tag object to save
-     * @throws TagException     Exception thrown if tag cannot be saved
+     *
+     * @param newTag Tag object to save
+     * @throws TagException Exception thrown if tag cannot be saved
      */
-    public void save (Tag newTag) throws TagException {
+    public void save(Tag newTag) throws TagException {
         Renovation renovation = newTag.getRenovation();
         if (!isTagValid(newTag.getTag())) {
             throw new TagException("Tag must contain at least one letter and have a maximum length of 32 characters");
@@ -89,9 +92,10 @@ public class TagService {
 
     /**
      * Remove tag from database
-     * @param tag   Tag to be removed
+     *
+     * @param tag Tag to be removed
      */
-    public void remove (Tag tag) {
+    public void remove(Tag tag) {
         Renovation reno = tag.getRenovation();
         if (reno != null && reno.getTags().contains(tag)) {
             reno.getTags().remove(tag);
@@ -101,6 +105,7 @@ public class TagService {
 
     /**
      * Gets all distinct tag names from tags owned by the user
+     *
      * @param searchTerm the search input from the user
      * @return a list of the tag names
      */
@@ -113,7 +118,7 @@ public class TagService {
      * or renovation owned by logged-in user
      *
      * @param query the search string
-     * @param id the user id that is making the search
+     * @param id    the user id that is making the search
      */
     public List<String> search(String query, Long id) {
         List<String> matches = tagRepository.searchForOwnedAndPublicTags(query, id);
@@ -123,12 +128,13 @@ public class TagService {
 
     /**
      * Gets a list of renovations from the tag repository that matches a list of tags
-     * @param tags the tags the renovation must have
+     *
+     * @param tags       the tags the renovation must have
      * @param searchTerm the term the user is searching by
-     * @param pageable to ensure the renovations are returned in a pageable form
+     * @param pageable   to ensure the renovations are returned in a pageable form
      * @return a list of public renovations that match the given tags
      */
-    public Page<Renovation> getPublicRenovationsByTags (List<String> tags, String searchTerm, Pageable pageable) {
+    public Page<Renovation> getPublicRenovationsByTags(List<String> tags, String searchTerm, Pageable pageable) {
         return tagRepository.findPublicRenovationByTags(tags, tags.size(), searchTerm, pageable);
     }
 }

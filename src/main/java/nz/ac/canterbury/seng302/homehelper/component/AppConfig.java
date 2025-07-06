@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.component;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * Component that provides access to the application's base URL as defined
@@ -31,5 +33,19 @@ public class AppConfig {
      */
     public String getBaseUrl() {
         return baseUrl;
+    }
+
+    /**
+     * Creates a UriComponentsBuilder initialised with the application's base URL,
+     * the current request URI, and its query string.
+     *
+     * @param request   the current HTTP request.
+     * @return a UriComponentsBuilder representing the full request URI.
+     */
+    public UriComponentsBuilder buildUriFromRequest(HttpServletRequest request) {
+        return UriComponentsBuilder
+                .fromUriString(baseUrl)
+                .path(request.getRequestURI())
+                .query(request.getQueryString());
     }
 }

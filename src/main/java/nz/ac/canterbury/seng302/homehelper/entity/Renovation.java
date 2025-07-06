@@ -235,18 +235,12 @@ public class Renovation {
     public boolean getIsPublic() {
         return isPublic;
     }
-//
-//    @Override
-//    public String toString() {
-//        return "Renovation{" +
-//                "id=" + id +
-//                ", name='" + name + '\'' +
-//                ", description='" + description + '\'' +
-//                ", rooms=" + rooms +
-//                '}';
-//    }
 
-
+    /**
+     * Retrieve the string representation of a renovation.
+     *
+     * @return the string representation of a renovation.
+     */
     @Override
     public String toString() {
         return "Renovation{" +

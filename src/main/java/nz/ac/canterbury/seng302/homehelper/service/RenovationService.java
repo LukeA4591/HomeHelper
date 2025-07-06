@@ -239,17 +239,35 @@ public class RenovationService {
         locationService.populateLocationErrors(location, model, e);
     }
 
+    /**
+     * Retrieves a paginated list of public Renovation entities that match the given search query and tags.
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param query     the search string to match against renovation names or descriptions.
+     * @param tags      a list of tag names to filter renovations by.
+     * @param pageable  pagination and sorting information.
+     * @return a Page of public Renovation entities matching the criteria.
+     */
     public Page<Renovation> findPublicRenovations(String query, List<String> tags, Pageable pageable) {
         String normalisedQuery = normaliseQuery(query);
         List<String> normalisedSearchTags = normaliseTags(tags);
         Page<Renovation> renovations = renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
-        logger.info("Query '{}'", normalisedQuery);
-        logger.info("Tags '[{}]'", String.join(",", normalisedSearchTags));
         logger.info("Found {} matching public renovations", renovations.getNumberOfElements());
         renovations.forEach(renovation -> logger.info(" - {}", renovation.toString()));
         return renovations;
     }
 
+    /**
+     * Retrieves a paginated list of Renovation entities owned by a specific user that match the given search query
+     * and tags.
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param user      the User who owns the renovations.
+     * @param query     the search string to match against renovation names or descriptions.
+     * @param tags      a list of tag names to filter renovations by.
+     * @param pageable  pagination and sorting information.
+     * @return a Page of Renovation entities owned by the user and matching the criteria.
+     */
     public Page<Renovation> findUsersRenovations(User user, String query, List<String> tags, Pageable pageable) {
         String normalisedQuery = normaliseQuery(query);
         List<String> normalisedSearchTags = normaliseTags(tags);
@@ -259,10 +277,22 @@ public class RenovationService {
         return renovations;
     }
 
+    /**
+     * Normalizes a search query string by trimming whitespace and converting it to lowercase.
+     *
+     * @param query the raw query string, may be null.
+     * @return a normalized query string, or an empty string if null.
+     */
     private String normaliseQuery(String query) {
         return query == null ? "" : query.trim().toLowerCase();
     }
 
+    /**
+     * Normalizes a list of tag strings by trimming whitespace and converting each tag to lowercase.
+     *
+     * @param tags the list of raw tag strings, may be null.
+     * @return a list of normalized tag strings, or an empty list if null.
+     */
     private List<String> normaliseTags(List<String> tags) {
         return tags == null ? List.of() : tags
                 .stream()

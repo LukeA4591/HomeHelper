@@ -171,7 +171,6 @@ public class RenovationController {
             model.addAttribute("isNewRenovation", true);
             model.addAttribute("renovation", new Renovation("", ""));
             model.addAttribute("location", new Location());
-            model.addAttribute("location", new Location());
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";

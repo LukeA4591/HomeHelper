@@ -119,10 +119,4 @@ public class SearchByTagsFeature {
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                         .andReturn());
     }
-
-    @Then("they are redirected to the my renovations page")
-    public void they_are_redirected_to_the_my_renovations_page() {
-        String expectedUrl = "redirect:/myRenovations?search=" + searchString;
-        assertEquals(expectedUrl, Objects.requireNonNull(testContext.getResult().getModelAndView()).getViewName());
-    }
 }

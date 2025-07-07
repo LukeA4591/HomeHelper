@@ -453,35 +453,6 @@ public class BrowseRenovationsIntegrationTests {
         }
     }
 
-    /**
-     * TODO ask why we did this
-     */
-//    @Test
-//    void testBrowseRenovations_WhenSearchWithSearchStringAndLoggedIn_ShowResultsAndRedirectToMyRenovations() throws Exception {
-//        List<Renovation> createdRenovations = List.of(
-//                createRenovation(testUser1, "Modern Kitchen", "Description 1", true, LocalDateTime.of(2025, 1, 5, 5, 1)),
-//                createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30)),
-//                createRenovation(testUser1, "Kitchen Renovation", "Description 3", true, LocalDateTime.of(2025, 3, 15, 8, 45)),
-//                createRenovation(testUser2, "Bathroom", "Description 4", true, LocalDateTime.of(2025, 4, 20, 15, 20)),
-//                createRenovation(testUser1, "Open living and dining", "Kitchen", true, LocalDateTime.of(2025, 5, 25, 11, 10))
-//        );
-//
-//        Tag kitchenTag1 = new Tag("Kitchen", createdRenovations.get(0));
-//        Tag kitchenTag2 = new Tag("Kitchen", createdRenovations.get(2));
-//
-//        tagService.save(kitchenTag1);
-//        tagService.save(kitchenTag2);
-//
-//        // There are tests on SearchBarIntegrationTests that verify that searching on myRenovations works, so don't
-//        // need to test here
-//        mockMvc.perform(get("/browse?search=Kitchen")
-//                        .with(csrf())
-//                        .with(user(String.valueOf(testUser2.getId())).password(testUser2.getPassword()).roles("USER")))
-//                .andExpect(status().is3xxRedirection())
-//                .andExpect(view().name("redirect:/myRenovations?search=Kitchen"))
-//                .andReturn();
-//    }
-
     @Test
     void testBrowseRenovations_NoPublicRenovationsFound() throws Exception {
             createRenovation(testUser1, "Modern Kitchen", "Description 1", false, LocalDateTime.of(2025, 1, 5, 5, 1));

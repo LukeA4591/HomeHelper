@@ -19,23 +19,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -245,7 +243,6 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
 
 
-
         MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
@@ -286,8 +283,6 @@ public class BrowseRenovationsIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();
-
-        renovationRepository.findAll().forEach(r -> System.out.println(r.toString()));
 
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
@@ -354,10 +349,9 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
 
 
-
         MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen")
-                    .with(csrf())
-                    .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();
@@ -392,7 +386,6 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag1);
         tagService.save(kitchenTag2);
         tagService.save(renovationTag);
-
 
 
         MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen,Renovation")
@@ -455,12 +448,11 @@ public class BrowseRenovationsIntegrationTests {
 
     @Test
     void testBrowseRenovations_NoPublicRenovationsFound() throws Exception {
-            createRenovation(testUser1, "Modern Kitchen", "Description 1", false, LocalDateTime.of(2025, 1, 5, 5, 1));
-            createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30));
-            createRenovation(testUser1, "Kitchen Renovation", "Description 3", false, LocalDateTime.of(2025, 3, 15, 8, 45));
-            createRenovation(testUser2, "Bathroom", "Description 4", false, LocalDateTime.of(2025, 4, 20, 15, 20));
-            createRenovation(testUser1, "Open living and dining", "Kitchen", false, LocalDateTime.of(2025, 5, 25, 11, 10));
-
+        createRenovation(testUser1, "Modern Kitchen", "Description 1", false, LocalDateTime.of(2025, 1, 5, 5, 1));
+        createRenovation(testUser2, "Rustic Kitchen", "Description 2", false, LocalDateTime.of(2025, 2, 10, 10, 30));
+        createRenovation(testUser1, "Kitchen Renovation", "Description 3", false, LocalDateTime.of(2025, 3, 15, 8, 45));
+        createRenovation(testUser2, "Bathroom", "Description 4", false, LocalDateTime.of(2025, 4, 20, 15, 20));
+        createRenovation(testUser1, "Open living and dining", "Kitchen", false, LocalDateTime.of(2025, 5, 25, 11, 10));
 
         MvcResult result = mockMvc.perform(get("/browse")
                         .with(csrf())
@@ -471,7 +463,7 @@ public class BrowseRenovationsIntegrationTests {
 
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         String noRenovationsFoundError = (String) model.get("searchError");
-        assertEquals(noRenovationsFoundError, "No renovations match your search");
+        assertEquals("No renovations match your search", noRenovationsFoundError);
     }
 
     @Test
@@ -486,7 +478,6 @@ public class BrowseRenovationsIntegrationTests {
 
         Tag kitchenTag1 = new Tag("Kitchen", createdRenovations.get(0));
         Tag kitchenTag2 = new Tag("Kitchen", createdRenovations.get(2));
-
         tagService.save(kitchenTag1);
         tagService.save(kitchenTag2);
 
@@ -499,7 +490,7 @@ public class BrowseRenovationsIntegrationTests {
 
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         String noRenovationsFoundError = (String) model.get("searchError");
-        assertEquals(noRenovationsFoundError, "No renovations match your search");
+        assertEquals("No renovations match your search", noRenovationsFoundError);
     }
 
     @Test
@@ -511,13 +502,10 @@ public class BrowseRenovationsIntegrationTests {
                 createRenovation(testUser2, "Bathroom", "Description 4", true, LocalDateTime.of(2025, 4, 20, 15, 20)),
                 createRenovation(testUser1, "Open living and dining", "Kitchen", true, LocalDateTime.of(2025, 5, 25, 11, 10))
         );
-
         Tag kitchenTag1 = new Tag("Kitchen", createdRenovations.get(0));
         Tag kitchenTag2 = new Tag("Kitchen", createdRenovations.get(2));
         tagService.save(kitchenTag1);
         tagService.save(kitchenTag2);
-
-
 
         MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Bathroom"))
                 .andExpect(status().isOk())
@@ -526,7 +514,6 @@ public class BrowseRenovationsIntegrationTests {
 
         Map<String, Object> model = Objects.requireNonNull(result.getModelAndView()).getModel();
         String noRenovationsFoundError = (String) model.get("searchError");
-        assertEquals(noRenovationsFoundError, "No renovations match your search");
-
+        assertEquals("No renovations match your search", noRenovationsFoundError);
     }
 }

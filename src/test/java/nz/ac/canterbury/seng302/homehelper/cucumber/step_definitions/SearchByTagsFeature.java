@@ -72,8 +72,6 @@ public class SearchByTagsFeature {
 
     @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
     public void they_should_see_a_public_renovation_created_by_titled_with_tag(String email, String renovationTitle, String tagName) {
-        testContext.renovationRepository.findAll().forEach(System.out::println);
-
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());

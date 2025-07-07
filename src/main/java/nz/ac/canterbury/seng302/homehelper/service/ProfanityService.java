@@ -154,25 +154,26 @@ public class ProfanityService {
             jsonObject.put("message", "My tag is " + message);
             String body = objectMapper.writer().writeValueAsString(jsonObject);
 
-            HttpClient client = HttpClient.newHttpClient();
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(API_URL))
-                    .POST(HttpRequest.BodyPublishers.ofString(body))
-                    .header("Content-Type", "application/json")
-                    .build();
+            try (HttpClient client = HttpClient.newHttpClient()) {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(API_URL))
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .header("Content-Type", "application/json")
+                        .build();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 200) {
-                JsonNode jsonNode = objectMapper.readTree(response.body());
-                boolean isProfanity = jsonNode.get("isProfanity").asBoolean();
-                if (isProfanity) {
-                    logger.info("API Profanity check failed on message: '{}'", message);
+                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() == 200) {
+                    JsonNode jsonNode = objectMapper.readTree(response.body());
+                    boolean isProfanity = jsonNode.get("isProfanity").asBoolean();
+                    if (isProfanity) {
+                        logger.info("API Profanity check failed on message: '{}'", message);
+                    }
+                    return isProfanity;
                 }
-                return isProfanity;
+                logger.warn("Unable to detect profanity. Received response code {}: {}",
+                        response.statusCode(), response.body());
+                return false;
             }
-            logger.warn("Unable to detect profanity. Received response code {}: {}",
-                    response.statusCode(), response.body());
-            return false;
         } catch (IOException | InterruptedException e) {
             logger.error("Failed to detect profanity", e);
             return false;

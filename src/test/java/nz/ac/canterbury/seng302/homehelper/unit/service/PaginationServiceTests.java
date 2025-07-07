@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,14 +15,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,7 +73,6 @@ public class PaginationServiceTests {
     void testPaginate_WhenPageOutOfBounds_ThenThrowException(int page) {
         int itemsPerPage = 3;
         String gotoPage = null;
-        String baseUrl = "/items";
         Page<String> firstPage = new PageImpl<>(List.of("Item1", "Item2"), PageRequest.of(0, itemsPerPage), 2);
         when(pageSupplier.apply(PageRequest.of(0, itemsPerPage))).thenReturn(firstPage);
 
@@ -125,7 +120,6 @@ public class PaginationServiceTests {
     void testPaginate_WhenTenPagesAndGotoPageIsOutOfBounds_ThenThrowException(String gotoPage) {
         int itemsPerPage = 3;
         int page = 1;
-        String baseUrl = "/items";
         List<String> data = IntStream.range(0, 10 * itemsPerPage).mapToObj(i -> "Item " + i).toList();
         Page<String> firstPage = new PageImpl<>(data, Pageable.ofSize(itemsPerPage), data.size());
         when(pageSupplier.apply(PageRequest.of(page - 1, itemsPerPage))).thenReturn(firstPage);
@@ -141,8 +135,6 @@ public class PaginationServiceTests {
         int itemsPerPage = 3;
         int page = 1;
         String gotoPage = "2";
-        String baseUrl = "/items";
-
         List<String> firstPageData = List.of("Item1", "Item2", "Item3");
         List<String> secondPageData = List.of("Item4", "Item5", "Item6");
         Page<String> firstPage = new PageImpl<>(firstPageData, PageRequest.of(page - 1, itemsPerPage), 6);
@@ -158,43 +150,10 @@ public class PaginationServiceTests {
         assertTrue(pagination.hasPreviousPage());
     }
 
-    // below tests are now done in PaginationExceptionHandler
-    // TODO - move these tests to there
-//    /* handle pagination exception */
-//    @Test
-//    void testHandlePaginationException_GotoPageError() {
-//        HttpServletRequest request = mock(HttpServletRequest.class);
-//        RedirectAttributes redirectAttributes = mock(RedirectAttributes.class);
-//        PaginationException exception = new PaginationException("Invalid page", true);
-//        int fallbackPage = 1;
-//        when(request.getRequestURI()).thenReturn("/items");
-//        when(request.getQueryString()).thenReturn("page=1&gotoPage=3");
-//
-//        String redirect = paginationService.handlePaginationException(request, redirectAttributes, exception, fallbackPage);
-//        assertTrue(redirect.contains("redirect:/items"));
-//        verify(redirectAttributes).addFlashAttribute("pageError", "Invalid page");
-//    }
-//
-//    @Test
-//    void testHandlePaginationException_RegularPageError() {
-//        HttpServletRequest request = mock(HttpServletRequest.class);
-//        RedirectAttributes redirectAttributes = mock(RedirectAttributes.class);
-//        PaginationException exception = new PaginationException("Page out of bounds", false);
-//        int fallbackPage = 1;
-//        when(request.getRequestURI()).thenReturn("/items");
-//        when(request.getQueryString()).thenReturn("page=99");
-//
-//        String redirect = paginationService.handlePaginationException(request, redirectAttributes, exception, fallbackPage);
-//        assertTrue(redirect.contains("redirect:/items"));
-//        assertTrue(redirect.contains("page=1"));
-//        verify(redirectAttributes, never()).addFlashAttribute(eq("pageError"), any());
-//    }
-//
     @Test
     void testPaginate_WithDefaultPageSize() {
         int page = 1;
         String gotoPage = null;
-        String baseUrl = "/items";
         List<String> data = List.of("Item1", "Item2");
         Page<String> firstPage = new PageImpl<>(data, Pageable.ofSize(Pagination.DEFAULT_PAGE_SIZE), data.size());
         when(pageSupplier.apply(PageRequest.of(0, Pagination.DEFAULT_PAGE_SIZE))).thenReturn(firstPage);

@@ -253,7 +253,6 @@ public class RenovationService {
         List<String> normalisedSearchTags = normaliseTags(tags);
         Page<Renovation> renovations = renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
         logger.info("Found {} matching public renovations", renovations.getNumberOfElements());
-        renovations.forEach(renovation -> logger.info(" - {}", renovation.toString()));
         return renovations;
     }
 
@@ -273,7 +272,6 @@ public class RenovationService {
         List<String> normalisedSearchTags = normaliseTags(tags);
         Page<Renovation> renovations = renovationRepository.findByUser(user, normalisedQuery, normalisedSearchTags, pageable);
         logger.info("Found {} matching public renovations for specific user:", renovations.getNumberOfElements());
-        renovations.forEach(renovation -> logger.info(" - {}", renovation.toString()));
         return renovations;
     }
 

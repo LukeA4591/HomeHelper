@@ -100,7 +100,6 @@ public class BrowseRenovationsController {
      * @param states             Task states
      * @param request            HTTP Request object
      * @param model              Model object
-     * @param redirectAttributes Redirect attributes
      * @return Individual renovation page
      * @throws NoResourceFoundException NoResourceFoundException
      */
@@ -112,7 +111,7 @@ public class BrowseRenovationsController {
                                       @RequestParam(name = "month", required = false) Integer monthId,
                                       @RequestParam(name = "year", required = false) Integer yearId,
                                       @RequestParam(name = "states", required = false) List<TaskState> states,
-                                      HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
+                                      HttpServletRequest request, Model model) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states == null ? new ArrayList<>() : states);

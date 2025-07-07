@@ -16,13 +16,15 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,42 +51,26 @@ public class BrowseRenovationsControllerTests {
     private HttpServletRequest request;
 
     @Mock
-    private RedirectAttributes redirectAttributes;
+    private Pagination<Renovation> pagination;
 
-//    @SuppressWarnings("rawtypes") // use this while static method Pagination.handlePagination exists
-//    @Test
-//    void testGetBrowseRenovations() {
-//        // pagination is currently a static utility, ideally it should be a service so it can be injected and mocked easily.
-//        try (MockedStatic<Pagination> mockedPagination = mockStatic(Pagination.class)) {
-//            mockedPagination.when(() -> Pagination.handlePagination(
-//                    anyInt(), any(), eq("/browse"),
-//                    any(), eq(model), eq(redirectAttributes), anyMap()
-//            )).thenReturn(null);
-//
-//            MockHttpServletRequest request = new MockHttpServletRequest();
-//
-//            String result = controller.getBrowseRenovations(1, null, "", null,  model, redirectAttributes, request);
-//            assertEquals("pages/renovation/browseRenovationsPage", result);
-//            verify(model).addAttribute("activeLink", "Browse Renovations");
-//        }
-//    }
+    @Mock
+    private Function<Pageable, Page<Renovation>> pageSupplier;
 
-    @SuppressWarnings("rawtypes") // use this while static method Pagination.handlePagination exists
-//    @Test
-//    void testRedirectFromPagination() {
-//        // pagination is currently a static utility, ideally it should be a service so it can be injected and mocked easily.
-//        try (MockedStatic<Pagination> mockedPagination = Mockito.mockStatic(Pagination.class)) {
-//            mockedPagination.when(() -> Pagination.handlePagination(
-//                    anyInt(), any(), eq("/browse"),
-//                    any(), eq(model), eq(redirectAttributes), anyMap()
-//            )).thenReturn("redirect:/somePage");
-//
-//            MockHttpServletRequest request = new MockHttpServletRequest();
-//
-//            String result = controller.getBrowseRenovations(1, "2", "", null, model, redirectAttributes, request);
-//            assertEquals("redirect:/somePage", result);
-//        }
-//    }
+    @SuppressWarnings("unchecked")
+    @Test
+    void testGetBrowseRenovations() {
+        when(paginationService.paginate(
+                eq(1),
+                eq(null),
+                (Function<Pageable, Page<Renovation>>) any(Function.class),
+                eq(request))
+        ).thenReturn(pagination);
+
+        String result = controller.getBrowseRenovations(1, null, "", null, model, request);
+
+        assertEquals("pages/renovation/browseRenovationsPage", result);
+        verify(model).addAttribute("activeLink", "Browse Renovations");
+    }
 
     @Test
     void testBrowseRenovation_invalidId_ThenThrowResourceNotFoundException() {
@@ -96,8 +82,7 @@ public class BrowseRenovationsControllerTests {
                 null,
                 List.of(),
                 request,
-                model,
-                redirectAttributes));
+                model));
     }
 
     @Test
@@ -111,8 +96,7 @@ public class BrowseRenovationsControllerTests {
                 null,
                 List.of(),
                 request,
-                model,
-                redirectAttributes));
+                model));
     }
 
     @Test
@@ -135,8 +119,7 @@ public class BrowseRenovationsControllerTests {
                     null,
                     List.of(),
                     request,
-                    model,
-                    redirectAttributes));
+                    model));
         }
     }
 
@@ -159,29 +142,32 @@ public class BrowseRenovationsControllerTests {
                     null,
                     List.of(),
                     request,
-                    model,
-                    redirectAttributes));
+                    model));
         }
     }
 
-//    @Test
-//    void testBrowseRenovation_validIdAndPublicAndPaginateSuccess_ThenPaginationIsAddedToModel() throws NoResourceFoundException {
-//        Renovation renovation = mock(Renovation.class);
-//        Pagination<Object> pagination = mock(Pagination.class);
-//        when(renovation.getIsPublic()).thenReturn(true);
-//        when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
-//        when(paginationService.paginate(eq(1), eq(null), eq("/browse/10"), any())).thenReturn(pagination);
-//
-//        assertEquals("pages/renovation/individualPublicRenovationPage", controller.getBrowseRenovation(10,
-//                "calendar",
-//                1,
-//                null,
-//                null,
-//                null,
-//                List.of(),
-//                request,
-//                model,
-//                redirectAttributes));
-//        verify(model, times(1)).addAttribute(eq("pagination"), eq(pagination));
-//    }
+    @SuppressWarnings("unchecked")
+    @Test
+    void testBrowseRenovation_validIdAndPublicAndPaginateSuccess_ThenPaginationIsAddedToModel() throws NoResourceFoundException {
+        Renovation renovation = mock(Renovation.class);
+        when(renovation.getIsPublic()).thenReturn(true);
+        when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
+        when(paginationService.paginate(
+                eq(1),
+                eq(null),
+                (Function<Pageable, Page<Renovation>>) any(Function.class),
+                eq(request))
+        ).thenReturn(pagination);
+
+        assertEquals("pages/renovation/individualPublicRenovationPage", controller.getBrowseRenovation(10,
+                "calendar",
+                1,
+                null,
+                null,
+                null,
+                List.of(),
+                request,
+                model));
+        verify(model, times(1)).addAttribute(eq("pagination"), eq(pagination));
+    }
 }

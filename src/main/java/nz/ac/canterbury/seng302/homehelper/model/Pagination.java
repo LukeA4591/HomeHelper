@@ -164,9 +164,9 @@ public class Pagination<T> {
         int maxPage = Math.min(getTotalPages(), getCurrentPage() + DEFAULT_PAGES_AROUND_CURRENT + 1);
 
         return IntStream.range(minPage, maxPage)
-                .mapToObj(i -> new PageLink(i + 1, ServletUriComponentsBuilder.fromCurrentRequest()
-                        .replaceQueryParam("page", i + 1)
-                        .toUriString())) // create PageLink with 1-based index and URL
+                .mapToObj(i ->
+                        // create PageLink with 1-based index and URL
+                        new PageLink(i + 1, pageUrlSupplier.apply(i + 1)))
                 .toList();
     }
 

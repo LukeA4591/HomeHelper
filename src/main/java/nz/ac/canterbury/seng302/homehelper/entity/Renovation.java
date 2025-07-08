@@ -236,6 +236,11 @@ public class Renovation {
         return isPublic;
     }
 
+    /**
+     * Retrieve the string representation of a renovation.
+     *
+     * @return the string representation of a renovation.
+     */
     @Override
     public String toString() {
         return "Renovation{" +
@@ -243,6 +248,9 @@ public class Renovation {
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
                 ", rooms=" + rooms +
+                ", tags=" + tags.stream().map(Tag::getTag).toList() +
+                ", isPublic=" + isPublic +
+                ", createdTimestamp=" + createdTimestamp +
                 '}';
     }
 

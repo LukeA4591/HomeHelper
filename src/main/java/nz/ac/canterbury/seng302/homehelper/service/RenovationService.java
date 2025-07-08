@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +29,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidatio
  */
 @Service
 public class RenovationService {
+    private final Logger logger = LoggerFactory.getLogger(getClass());
     private final RenovationRepository renovationRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
@@ -44,15 +47,6 @@ public class RenovationService {
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
-    }
-
-    /**
-     * Get all renovations from persistence
-     *
-     * @return all renovations currently saved in persistence
-     */
-    public List<Renovation> getAllRenovations() {
-        return renovationRepository.findAll();
     }
 
     /**
@@ -74,27 +68,6 @@ public class RenovationService {
      */
     public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {
         return renovationRepository.findByRenovationIdAndUser(renovationId, user);
-    }
-
-    /**
-     * Gets a list of renovations that contain the search string in either the name or description
-     *
-     * @param search the string that the user is searching for
-     * @param user the user that is searching for renovations
-     * @return list renovation that has the string the user is searching for in its name or description
-     */
-    public Page<Renovation> getRenovationsBySearch(String search, User user, Pageable pageable) {
-        return renovationRepository.findBySearchKeywordsIgnoreCase(search, user, pageable);
-    }
-
-    /**
-     * Gets a list of public renovations that name or description partially match a search string
-     * @param search the search term
-     * @param pageable to ensure renovations are returned in a page format
-     * @return list of public renovations that name or description partially match a search string
-     */
-    public Page<Renovation> getPublicRenovationsBySearch(String search, Pageable pageable) {
-        return renovationRepository.findPublicBySearchKeywordsIgnoreCase(search, pageable);
     }
 
     /**
@@ -121,19 +94,6 @@ public class RenovationService {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }
-
-    /**
-     * Clears all rooms from renovation
-     *
-     * @param renovation renovation to clear rooms from
-     */
-    @Transactional
-    public void clearRoomsFromRenovation(Renovation renovation) {
-        renovation.clearRooms();
-        renovationRepository.save(renovation);
-    }
-
-
 
     /**
      * Returns Renovation by id
@@ -171,19 +131,6 @@ public class RenovationService {
      */
     public Optional<Renovation> getRenovation(long id) {
         return renovationRepository.findById(id);
-    }
-
-    /**
-     * Finds renovation that are marked as public.
-     *
-     * @return a page of renovations marked as public.
-     */
-    public Page<Renovation> getPublicRenovations(Pageable pageable) {
-        return renovationRepository.findPublic(pageable);
-    }
-
-    public Optional<Renovation> getPublicRenovation(long id) {
-        return renovationRepository.findPublicById(id);
     }
 
     /**
@@ -262,7 +209,6 @@ public class RenovationService {
         }
     }
 
-
     /**
      * Gets a task
      *
@@ -272,14 +218,16 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
-    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId)
-    {return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);}
+    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId) {
+        return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+    }
 
     /**
      * Add error messages to model if there are problems with the create/edit Renovation forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     RenovationDetailsException containing error messages
+     *
+     * @param location Location object
+     * @param model    Model object
+     * @param e        RenovationDetailsException containing error messages
      */
     public void populateErrors(@ModelAttribute("location") Location location, Model model, RenovationDetailsException e) {
         if (!e.getNameErrorMessage().isEmpty()) {
@@ -291,5 +239,62 @@ public class RenovationService {
         locationService.populateLocationErrors(location, model, e);
     }
 
+    /**
+     * Retrieves a paginated list of public Renovation entities that match the given search query and tags.
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param query     the search string to match against renovation names or descriptions.
+     * @param tags      a list of tag names to filter renovations by.
+     * @param pageable  pagination and sorting information.
+     * @return a Page of public Renovation entities matching the criteria.
+     */
+    public Page<Renovation> findPublicRenovations(String query, List<String> tags, Pageable pageable) {
+        String normalisedQuery = normaliseQuery(query);
+        List<String> normalisedSearchTags = normaliseTags(tags);
+        Page<Renovation> renovations = renovationRepository.findPublic(normalisedQuery, normalisedSearchTags, pageable);
+        logger.info("Found {} matching public renovations", renovations.getNumberOfElements());
+        return renovations;
+    }
 
+    /**
+     * Retrieves a paginated list of Renovation entities owned by a specific user that match the given search query
+     * and tags.
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param user      the User who owns the renovations.
+     * @param query     the search string to match against renovation names or descriptions.
+     * @param tags      a list of tag names to filter renovations by.
+     * @param pageable  pagination and sorting information.
+     * @return a Page of Renovation entities owned by the user and matching the criteria.
+     */
+    public Page<Renovation> findUsersRenovations(User user, String query, List<String> tags, Pageable pageable) {
+        String normalisedQuery = normaliseQuery(query);
+        List<String> normalisedSearchTags = normaliseTags(tags);
+        Page<Renovation> renovations = renovationRepository.findByUser(user, normalisedQuery, normalisedSearchTags, pageable);
+        logger.info("Found {} matching public renovations for specific user:", renovations.getNumberOfElements());
+        return renovations;
+    }
+
+    /**
+     * Normalizes a search query string by trimming whitespace and converting it to lowercase.
+     *
+     * @param query the raw query string, may be null.
+     * @return a normalized query string, or an empty string if null.
+     */
+    private String normaliseQuery(String query) {
+        return query == null ? "" : query.trim().toLowerCase();
+    }
+
+    /**
+     * Normalizes a list of tag strings by trimming whitespace and converting each tag to lowercase.
+     *
+     * @param tags the list of raw tag strings, may be null.
+     * @return a list of normalized tag strings, or an empty list if null.
+     */
+    private List<String> normaliseTags(List<String> tags) {
+        return tags == null ? List.of() : tags
+                .stream()
+                .map(tag -> tag.trim().toLowerCase())
+                .toList();
+    }
 }

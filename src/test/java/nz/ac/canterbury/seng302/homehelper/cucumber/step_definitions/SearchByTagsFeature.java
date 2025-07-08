@@ -5,14 +5,13 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -117,11 +116,5 @@ public class SearchByTagsFeature {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                         .andReturn());
-    }
-
-    @Then("they are redirected to the my renovations page")
-    public void they_are_redirected_to_the_my_renovations_page() {
-        String expectedUrl = "redirect:/myRenovations?search=" + searchString;
-        assertEquals(expectedUrl, Objects.requireNonNull(testContext.getResult().getModelAndView()).getViewName());
     }
 }

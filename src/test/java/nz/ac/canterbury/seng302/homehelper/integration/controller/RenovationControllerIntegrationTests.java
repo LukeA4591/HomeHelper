@@ -61,7 +61,7 @@ public class RenovationControllerIntegrationTests {
         mockMvc.perform(get("/myRenovations"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/myRenovationsPage"))
-                .andExpect(model().attribute("renovations", hasProperty("content", hasSize(0))));
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
 
     @WithMockUser(username = "2")
@@ -166,7 +166,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postNewRenovationForm_InvalidInput_RenovationNameNotUnique() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         String renovationName = "TestRenovationName";
 

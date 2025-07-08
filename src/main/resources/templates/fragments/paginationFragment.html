@@ -45,14 +45,13 @@
 
         <form class="d-flex justify-content-center mt-2 gap-2" id="pageForm"
               method="get"
-              th:action="@{${pagination.getBaseUrl()}}"
               th:if="${pagination.showJumpPageButtons()}">
             <input type="hidden" name="page" th:value="${pagination.getCurrentPage()}">
             <input type="hidden" name="search" th:value="${search}" />
             <input class="form-control" name="gotoPage" placeholder="Page #"
                    style="width: 80px;"
                    th:value="${gotoPage}" type="text">
-            <span class="align-self-center">of <span th:text="${pagination.getNumberOfPages()}"></span></span>
+            <span class="align-self-center">of <span th:text="${pagination.getTotalPages()}"></span></span>
             <button class="button button-primary btn-sm">Go</button>
         </form>
 

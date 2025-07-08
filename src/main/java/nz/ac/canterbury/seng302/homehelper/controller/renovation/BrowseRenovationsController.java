@@ -51,13 +51,26 @@ public class BrowseRenovationsController {
         this.tagService = tagService;
     }
 
+//    /**
+//     * Handles GET requests to browse public renovations.
+//     *
+//     * @param page     current page number
+//     * @param gotoPage page to navigate to next
+//     * @param model    the model to populate attributes for the view.
+//     * @return the name of the browse renovation page template or a redirection link.
+//     */
+
     /**
-     * Handles GET requests to browse public renovations.
+     * Handles HTTP GET requests to the /browse endpoint for displaying a paginated list
+     * of public renovations.
      *
-     * @param page     current page number
-     * @param gotoPage page to navigate to next
-     * @param model    the model to populate attributes for the view.
-     * @return the name of the browse renovation page template or a redirection link.
+     * @param page the current page number to display, defaults to the first page
+     * @param gotoPage an optional specific page to navigate to
+     * @param search an optional search query string used to filter renovations by keyword
+     * @param selectedTagList an optional list of tags used to filter renovations
+     * @param model the Model object used to pass attributes to the view
+     * @param request the HttpServletRequest object containing request data and parameters
+     * @return the name of the view template to render
      */
     @GetMapping("/browse")
     public String getBrowseRenovations(

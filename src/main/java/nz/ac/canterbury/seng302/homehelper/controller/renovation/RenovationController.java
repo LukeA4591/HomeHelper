@@ -47,15 +47,16 @@ public class RenovationController {
     }
 
     /**
-     * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
-     * Also can limit displayed renovations based on search
+     * Handles HTTP GET requests to the /myRenovations endpoint for displaying a paginated list
+     * of the users renovations.
      *
-     * @param search   search string
-     * @param page     current page number
-     * @param gotoPage page to navigate to next
-     * @param model    (map-like) representation of name, description for use in thymeleaf
-     * @param request  the request sent by the browser to get the authenticated user from
-     * @return thymeleaf myRenovations
+     * @param page the current page number to display, defaults to the first page
+     * @param gotoPage an optional specific page to navigate to
+     * @param search an optional search query string used to filter renovations by keyword
+     * @param selectedTagList an optional list of tags used to filter renovations
+     * @param model the Model object used to pass attributes to the view
+     * @param request the HttpServletRequest object containing request data and parameters
+     * @return the name of the view template to render
      */
     @GetMapping("/myRenovations")
     public String getTemplate(

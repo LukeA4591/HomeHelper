@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!--/*/ <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block> /*/-->
+    <title>User Profile</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+</head>
+<body style="padding-top:70px">
+
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
+
+<div class="mx-auto container-fluid" style="max-width: 64rem;">
+    <div class="renovation-card mt-5">
+            <div class="jumbotron">
+                <img th:if="${user.image != null}"
+                     th:src="@{/{image}(image=${user.image})}"
+                     class="rounded-circle" height="200" width="200" style="border-radius: 50%" alt="User Image"/>
+                <img th:if="${user.image == null}"
+                     src="/test/images/PlaceholderIcon.png"
+                     class="rounded-circle" height="200" width="200" style="border-radius: 50%"  alt="User Image"/>
+            </div>
+    </div>
+</div>
+
+</body>
+</html>

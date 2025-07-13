@@ -6,68 +6,66 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
 </head>
 <body style="padding-top:70px">
-<!-- Reference: https://www.baeldung.com/spring-thymeleaf-user-info -->
 
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
 
-<div class="mx-auto container-fluid " style="max-width: 64rem;">
-    <div class="container position-relative">
-        <h1 class="welcome-message">User Profile</h1>
-        <div class="d-flex gap-3 justify-content-end">
-            <a class="button button-outline-primary position-absolute end-0 top-50 translate-middle-y"
-               th:href="@{/userPage/edit}">
-                Edit
-            </a>
-        </div>
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex gap-3 justify-content-end">
+        <a class="button button-outline-primary"
+           th:href="@{/userPage/edit}">
+            Edit
+        </a>
     </div>
-    <body style="padding-top:70px">
-    <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
-
-    <div class="container mt-5">
-        <div class="jumbotron text-center">
-            <!--            <h4 class="display-4">User Profile</h4>-->
-            <img th:if="${user.image != null}"
-                 th:src="@{/{image}(image=${user.image})}"
-                 class="rounded-circle" height="200" width="200" style="border-radius: 50%" alt="User Image"/>
-            <img th:if="${user.image == null}"
-                 src="/test/images/PlaceholderIcon.png"
-                 class="rounded-circle" height="200" width="200" style="border-radius: 50%"  alt="User Image"/>
+    <div class="user-card">
+        <div class="row">
+            <div class="col-auto">
+                <div class="jumbotron">
+                    <img th:if="${user.image != null}"
+                         th:src="@{/{image}(image=${user.image})}"
+                         class="rounded-circle" height="150" width="150" style="border-radius: 50%" alt="User Image"/>
+                    <img th:if="${user.image == null}"
+                         src="/test/images/PlaceholderIcon.png"
+                         class="rounded-circle" height="150" width="150" style="border-radius: 50%"  alt="User Image"/>
+                </div>
+            </div>
+            <div class="col flex-grow-1 d-flex flex-column justify-content-center" style="padding-left: 20px">
+                <span style="font-size: 30px" th:text="${user.fname} + ' ' + ${user.lname}">Not Found</span>
+                <i style="color: #6c757d" th:text="'Joined ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(user.createdTimestamp)}"></i>
+            </div>
         </div>
+        <div class="row pt-1">
+            <div class="col-auto" style="width: 170px">
 
-        <hr class="w-50 mx-auto"/>
-
-        <div class="jumbotron text-left col-lg-6 mx-auto">
-            <p class="lead">
-                <b class="renovation-title">First Name:</b> <span style="float: right;" th:text="${user.fname}">Not Found</span>
-                <br/>
-                <b class="renovation-title">Last Name:</b> <span style="float: right;"
-                                                                 th:text="${user.lname}">Not Found</span>
-                <br/>
-                <b class="renovation-title">Email:</b> <span style="float: right;"
-                                                             th:text="${user.email}">Not Found</span>
-                <br/>
-                <b class="renovation-title">Creation Date:</b>
-                <span style="float: right;" th:text="${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(user.createdTimestamp)}">Not Found</span>
-                <br/>
-                <b class="renovation-title">Address:</b>
-                <span style="float: right;" th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>
-                <br/>
-                <span style="float: right;" th:if="${user.location.suburb != ''}" th:text="${user.location.suburb + ', ' + user.location.city}">Not Found</span>
-                <br/>
-                <span style="float: right;" th:if="${user.location.postcode != ''}" th:text="${user.location.postcode}">Not Found</span>
-                <br/>
-                <span style="float: right;" th:if="${user.location.country != ''}" th:text="${user.location.country}">Not Found</span>
-                <br/>
-            </p>
-            <span th:text="${error}"></span>
-        </div>
-
-        <hr class="w-50 mx-auto"/>
-
-        <div class="jumbotron text-center">
-            <div class="btn-group-vertical">
-                <a class="button button-primary mb-2" th:href="@{/logout}">Logout</a>
+            </div>
+            <div class="col" style="padding-left: 20px">
+                <span style="color: #4e555b">Contact Information</span>
+                <br>
+                <div class="row" style="padding-top: 10px">
+                    <div class="col-1">
+                        <span>Email:</span>
+                    </div>
+                    <div class="col">
+                        <span th:text="${user.email}">Not Found</span>
+                    </div>
+                </div>
+                <div class="row" style="padding-top: 10px">
+                    <div class="col-1">
+                        <span>Address:</span>
+                    </div>
+                    <div class="col">
+                            <span th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>
+                            <br th:if="${user.location.streetAddress != ''}" />
+                            <span th:if="${user.location.suburb != ''}" th:text="${user.location.suburb + ', ' + user.location.city}">Not Found</span>
+                            <br th:if="${user.location.suburb != ''}" />
+                            <span th:if="${user.location.postcode != ''}" th:text="${user.location.postcode}">Not Found</span>
+                            <br th:if="${user.location.postcode != ''}" />
+                            <span th:if="${user.location.country != ''}" th:text="${user.location.country}">Not Found</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    </body>
+</div>
+
+</body>
+</html>

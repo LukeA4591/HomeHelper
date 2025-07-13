@@ -40,11 +40,6 @@ public class UserPageController {
         return "pages/user/userPage";
     }
 
-    @GetMapping("/userPage2")
-    public String userPage2(Model model) {
-        return "pages/user/userPage2";
-    }
-
     /**
      * The get for the edit user page
      *

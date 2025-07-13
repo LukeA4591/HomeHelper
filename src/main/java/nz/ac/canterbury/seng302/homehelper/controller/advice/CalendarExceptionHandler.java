@@ -44,7 +44,8 @@ public class CalendarExceptionHandler {
         }
 
         String url = builder.toUriString();
-        logger.info("Handling calendar exception by redirecting to {}", url);
+        logger.info("Handling calendar exception by redirecting to [{}]. Invalid year: {}, Invalid month: {}",
+                url, exception.isYearInvalid(), exception.isMonthInvalid());
         return "redirect:" + url;
     }
 }

@@ -23,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.security.Principal;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,28 +83,22 @@ public class IndividualRenovationController {
         } catch (UnauthenticatedException ignored) {
         }
 
-        try {
-            if ((month == null || year == null) && dateStr != null) {
-                LocalDate date = LocalDate.parse(dateStr);
-                year = date.getYear();
-                month = date.getMonthValue();
-                logger.info("YEAR={}, MONTH={}", year, month);
-            }
-            Calendar calendar = calendarService.generateTasksCalendar(
-                    renovation,
-                    requireNonNullElse(year, LocalDate.now().getYear()),
-                    requireNonNullElse(month, LocalDate.now().getMonthValue()));
-            model.addAttribute("calendar", calendar);
-            model.addAttribute("renovation", renovation);
+        if ((month == null || year == null) && dateStr != null) {
+            LocalDate date = LocalDate.parse(dateStr);
+            year = date.getYear();
+            month = date.getMonthValue();
+            logger.info("YEAR={}, MONTH={}", year, month);
+        }
+        Calendar calendar = calendarService.generateTasksCalendar(
+                renovation,
+                requireNonNullElse(year, LocalDate.now().getYear()),
+                requireNonNullElse(month, LocalDate.now().getMonthValue()));
+        model.addAttribute("calendar", calendar);
+        model.addAttribute("renovation", renovation);
 
-            // Convert strings to integers
-            if (dateStr != null) {
-                model.addAttribute("highlightedDate", dateStr);
-            }
-
-
-        } catch (DateTimeException exception) {
-            logger.error("Generate calendar error: {}", exception.getMessage());
+        // Convert strings to integers
+        if (dateStr != null) {
+            model.addAttribute("highlightedDate", dateStr);
         }
 
         return "fragments/renovation/individualRenovationTasksCalendarFragment";

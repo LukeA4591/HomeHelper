@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
@@ -26,8 +27,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
-import static java.util.Objects.requireNonNullElse;
+import java.util.function.BiFunction;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -64,13 +64,13 @@ public class IndividualRenovationController {
      */
     @GetMapping("/tasks-calendar/{id}")
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
-                                                      @RequestParam(required = false) Integer month,
-                                                      @RequestParam(required = false) Integer year,
+                                                      @RequestParam(name = "month", required = false) String monthStr,
+                                                      @RequestParam(name = "year", required = false) String yearStr,
                                                       @RequestParam(required = false) String dateStr,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, monthStr, yearStr);
         Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
@@ -83,35 +83,25 @@ public class IndividualRenovationController {
         } catch (UnauthenticatedException ignored) {
         }
 
-        if ((month == null || year == null) && dateStr != null) {
-            LocalDate date = LocalDate.parse(dateStr);
-            year = date.getYear();
-            month = date.getMonthValue();
-            logger.info("YEAR={}, MONTH={}", year, month);
-        }
-        Calendar calendar = calendarService.generateTasksCalendar(
-                renovation,
-                requireNonNullElse(year, LocalDate.now().getYear()),
-                requireNonNullElse(month, LocalDate.now().getMonthValue()));
+        BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
+                renovationService.getTasksByDateRange(start, end, id).stream()
+                        .map(task -> (CalendarItem) task)
+                        .toList();
+        Calendar calendar = calendarService.generateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
         model.addAttribute("calendar", calendar);
         model.addAttribute("renovation", renovation);
-
-        // Convert strings to integers
-        if (dateStr != null) {
-            model.addAttribute("highlightedDate", dateStr);
-        }
-
+        model.addAttribute("highlightedDate", dateStr);
         return "fragments/renovation/individualRenovationTasksCalendarFragment";
     }
 
     /**
      * Gets an individual renovation to be shown if the user owns the renovation
      *
-     * @param id                 the id of the renovation.
-     * @param page               the current page of tasks to be shown.
-     * @param gotoPage           the page requested to go to entered on the form.
-     * @param model              map-like representation of user email and error message
-     * @param request            the request which we get the session from to carry over the user email from register page
+     * @param id       the id of the renovation.
+     * @param page     the current page of tasks to be shown.
+     * @param gotoPage the page requested to go to entered on the form.
+     * @param model    map-like representation of user email and error message
+     * @param request  the request which we get the session from to carry over the user email from register page
      * @return thymeleaf template/redirection to be shown
      */
     @GetMapping("/myRenovations/{id}")

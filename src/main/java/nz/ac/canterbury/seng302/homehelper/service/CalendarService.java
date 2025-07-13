@@ -1,20 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.exceptions.CalendarException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.NumberUtils.tryParseInt;
 
 /**
  * Service responsible for generating a Calendar object for a specific month and year.
@@ -25,20 +26,38 @@ public class CalendarService {
     private static final int MAXIMUM_YEAR = 2100;
     private static final int MINIMUM_YEAR = 1970;
 
-    private final RenovationService renovationService;
+    /**
+     * Generates a calendar based on string representations of year and month, or a single date string.
+     *
+     * @param yearStr       the year as a string.
+     * @param monthStr      the month ID as a string.
+     * @param dateStr       a date string used to derive the year and month.
+     * @param itemsSupplier a function that accepts the first and last day of the month, and returns a list of items
+     *                      for that range.
+     * @return a Calendar object containing the calendar grid, month names, year, and items.
+     * @throws CalendarException if the given year and month are out of bounds.
+     */
+    public Calendar generateCalendar(String yearStr, String monthStr, String dateStr, BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier) {
+        if ((monthStr == null || yearStr == null) && dateStr != null) {
+            // can't remember exactly what dateStr is for - come back to this
+            try {
+                LocalDate date = LocalDate.parse(dateStr);
+                int year = date.getYear();
+                int month = date.getMonthValue();
+                return generateCalendar(year, month, itemsSupplier);
+            } catch (DateTimeException e) {
+                throw new CalendarException(true, true);
+            }
+        }
 
-    @Autowired
-    public CalendarService(RenovationService renovationService) {
-        this.renovationService = renovationService;
-    }
-
-    public Calendar generateTasksCalendar(Renovation renovation, int year, int month) {
-        LocalDate firstOfMonth = LocalDate.of(year, month, 1);
-        int daysOfMonth = firstOfMonth.lengthOfMonth();
-        LocalDate lastOfMonth = LocalDate.of(year, month, daysOfMonth);
-        List<Task> tasks = renovationService.getTasksByDateRange(firstOfMonth, lastOfMonth, renovation.getId());
-        List<CalendarItem> calendarItems = tasks.stream().map(task -> (CalendarItem) task).toList();
-        return generateCalendar(year, month, calendarItems);
+        Integer year = tryParseInt(yearStr).orElse(null);
+        Integer month = tryParseInt(monthStr).orElse(null);
+        boolean yearInvalid = yearStr != null && year == null;
+        boolean monthInvalid = monthStr != null && month == null;
+        if (yearInvalid || monthInvalid) {
+            throw new CalendarException(yearInvalid, monthInvalid);
+        }
+        return generateCalendar(year, month, itemsSupplier);
     }
 
     /**
@@ -48,11 +67,12 @@ public class CalendarService {
      *
      * @param year  the year for which to generate the calendar.
      * @param month the month for which to generate the calendar.
-     * @param items a list of CalendarItem to include in the calendar.
+     * @param itemsSupplier a function that accepts the first and last day of the month, and returns a list of items
+     *                      for that range.
      * @return a Calendar object containing the calendar grid, month names, year, and items.
      * @throws CalendarException if the given year and month are out of bounds.
      */
-    public Calendar generateCalendar(Integer year, Integer month, List<CalendarItem> items) throws CalendarException {
+    public Calendar generateCalendar(Integer year, Integer month, BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier) throws CalendarException {
         // set defaults if given year and month are null
         if (month == null)
             month = LocalDate.now().getMonthValue();
@@ -63,7 +83,9 @@ public class CalendarService {
         LocalDate today = LocalDate.now();
         int daysOfMonth = firstOfMonth.lengthOfMonth();
         int firstDayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7;
+        LocalDate lastOfMonth = firstOfMonth.withDayOfMonth(daysOfMonth);
 
+        List<CalendarItem> items = itemsSupplier.apply(firstOfMonth, lastOfMonth);
         List<CalendarCell> cells = new ArrayList<>();
         Map<LocalDate, List<CalendarItem>> itemsByDate = items.stream()
                 .filter(item -> item.getDueDate() != null)

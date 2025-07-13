@@ -304,28 +304,4 @@ public class UserService {
         }
         return true;
     }
-
-    /**
-     * Add error messages to model if there are problems with the registration/edit user forms.
-     *
-     * @param location Location object
-     * @param model    Model object
-     * @param e        UserDetailsInvalidException containing error messages
-     */
-    public void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
-        if (!e.getFirstNameError().isEmpty()) {
-            model.addAttribute("firstNameError", e.getFirstNameError());
-        }
-        if (!e.getLastNameError().isEmpty()) {
-            model.addAttribute("lastNameError", e.getLastNameError());
-        }
-        if (!e.getEmailError().isEmpty()) {
-            model.addAttribute("emailError", e.getEmailError());
-        }
-        if (!e.getPasswordError().isEmpty()) {
-            model.addAttribute("passwordError", e.getPasswordError());
-        }
-        locationService.populateLocationErrors(location, model, e);
-    }
-
 }

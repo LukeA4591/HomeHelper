@@ -82,7 +82,8 @@ public class RegisterController {
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
-            userService.populateErrors(location, model, e);
+            model.addAttribute("errors", e);
+//            userService.populateErrors(location, model, e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {
             throw new RuntimeException(e);

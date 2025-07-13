@@ -21,7 +21,7 @@
                             'text',
                             'Enter your first name',
                             '',
-                            ${firstNameError},
+                            ${errors?.firstNameError},
                             true
                         )}"/>
 
@@ -32,7 +32,7 @@
                             'text',
                             'Enter your last name',
                             '',
-                            ${lastNameError},
+                            ${errors?.lastNameError},
                             true
                         )}"/>
 
@@ -43,7 +43,7 @@
                             'text',
                             'Enter email',
                             'We\'ll never share your email with anyone else.',
-                            ${emailError},
+                            ${errors?.emailError},
                             true
                         )}"/>
 
@@ -54,7 +54,7 @@
                             'password',
                             'Enter password',
                             '',
-                            ${passwordError},
+                            ${errors?.passwordError},
                             false
                         )}"/>
 
@@ -65,7 +65,7 @@
                             'password',
                             'Retype password',
                             '',
-                            ${passwordError},
+                            ${errors?.passwordError},
                             true
                         )}"/>
                 <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>

@@ -90,9 +90,9 @@ public class LoginFeature {
     }
 
     @Then("I should see an error message for the field {string} {string} on the login form")
-    public void i_should_see_an_error_message_for_the_field_on_the_login_form(String fieldName, String errorMessage) {
-        ModelMap model = requireNonNull(result.getModelAndView()).getModelMap();
-        assertEquals(errorMessage, model.getAttribute(fieldToErrorParam(fieldName)));
+    public void i_should_see_an_error_message_for_the_field_on_the_login_form(String fieldName, String errorMessage) throws UnsupportedEncodingException {
+        String html = result.getResponse().getContentAsString();
+        assertTrue(html.contains(errorMessage));
     }
 
     @Then("I am not logged in")

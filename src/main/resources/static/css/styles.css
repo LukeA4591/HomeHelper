@@ -244,6 +244,10 @@ body {
     word-break: break-word;
 }
 
+.renovation-location {
+    color: #374151;
+    word-break: break-word;
+}
 .renovation-date {
     color: #6b7280;
     word-break: break-word;

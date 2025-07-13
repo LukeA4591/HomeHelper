@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.auth;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -79,7 +79,7 @@ public class LoginController {
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (UserActivationException e) {
+        } catch (UserNotActivatedException e) {
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
             model.addAttribute("errors", e);

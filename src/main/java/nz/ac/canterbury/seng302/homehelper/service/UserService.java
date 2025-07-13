@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -118,9 +118,9 @@ public class UserService {
      *
      * @param user to log in
      * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws UserActivationException  thrown if the user cannot be activated
+     * @throws UserNotActivatedException  thrown if the user cannot be activated
      */
-    public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserActivationException {
+    public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserNotActivatedException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
         if (!emailFormatCheck.isEmpty()) {
             UserDetailsInvalidException exception = new UserDetailsInvalidException();

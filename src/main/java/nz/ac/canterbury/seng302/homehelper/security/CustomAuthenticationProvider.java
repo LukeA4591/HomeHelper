@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.security;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -38,7 +38,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      * @param authentication An authentication object containing the user's email and password.
      * @return A UsernamePasswordAuthenticationToken if authentication is successful.
      * @throws UserDetailsInvalidException if the email and password combination is incorrect.
-     * @throws UserActivationException     if the user's account is not activated.
+     * @throws UserNotActivatedException     if the user's account is not activated.
      */
     @Override
     public Authentication authenticate(Authentication authentication) throws UserDetailsInvalidException {
@@ -50,7 +50,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             throw exception;
         }
         if (!user.isActivated()) {
-            throw new UserActivationException(UserValidation.USER_NOT_ACTIVATED);
+            throw new UserNotActivatedException(UserValidation.USER_NOT_ACTIVATED);
         }
         return new UsernamePasswordAuthenticationToken(user.getId(), null, user.getAuthorities());
     }

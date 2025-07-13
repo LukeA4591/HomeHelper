@@ -112,7 +112,6 @@ public class IndividualRenovationController {
      * @param gotoPage           the page requested to go to entered on the form.
      * @param model              map-like representation of user email and error message
      * @param request            the request which we get the session from to carry over the user email from register page
-     * @param redirectAttributes sends a success message to the sign-in page
      * @return thymeleaf template/redirection to be shown
      */
     @GetMapping("/myRenovations/{id}")
@@ -120,11 +119,10 @@ public class IndividualRenovationController {
                                 @RequestParam(name = "tab", required = false) String tab,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                @RequestParam(name = "month", required = false) Integer monthId,
-                                @RequestParam(name = "year", required = false) Integer yearId,
                                 @RequestParam(name = "states", required = false) List<TaskState> states,
-                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
-        logger.info("GET /myRenovations/" + id + " - page {}", page);
+                                Model model, HttpServletRequest request
+    ) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{} - page {}", id, page);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
@@ -136,10 +134,6 @@ public class IndividualRenovationController {
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
         model.addAttribute("pagination", pagination);
-
-        // throws CalendarException handled by CalendarExceptionHandler
-        calendarService.validateCalendarDate(yearId, monthId);
-
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
         return "pages/renovation/individualRenovationPage";

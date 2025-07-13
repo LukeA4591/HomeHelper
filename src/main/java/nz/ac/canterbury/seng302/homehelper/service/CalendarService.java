@@ -102,17 +102,6 @@ public class CalendarService {
         );
     }
 
-    public void validateCalendarDate(Integer year, Integer month) throws CalendarException {
-        LocalDate now = LocalDate.now();
-        if (year == null) {
-            year = now.getYear();
-        }
-        if (month == null) {
-            month = now.getMonthValue();
-        }
-        parseFirstOfMonth(year, month);
-    }
-
     private LocalDate parseFirstOfMonth(int year, int month) throws CalendarException {
         boolean yearInvalid = year < MINIMUM_YEAR || year > MAXIMUM_YEAR;
         boolean monthInvalid = month < 1 || month > 12;

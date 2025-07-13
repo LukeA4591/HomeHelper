@@ -147,21 +147,8 @@ public class BrowseRenovationsController {
                 request);
         model.addAttribute("pagination", pagination);
 
-        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
-        try {
-            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
-            model.addAttribute("calendar", calendar);
-        } catch (DateTimeException exception) {
-            logger.error("Generate calendar error: {}", exception.getMessage());
-
-            // redirect the user to the same page they are on, but it will use the current month and year
-            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
-                    .replaceQueryParam("year")
-                    .replaceQueryParam("month")
-                    .toUriString();
-
-            return "redirect:" + redirectUrl;
-        }
+        // throws CalendarException handled by CalendarExceptionHandler
+        calendarService.validateCalendarDate(yearId, monthId);
 
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);

@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.Principal;
 import java.time.DateTimeException;
@@ -55,12 +54,10 @@ public class IndividualRenovationController {
     }
 
     /**
-     *
-     *
-     * @param id the ID of the renovation requesting the task calendar.
-     * @param month the month of the calendar to show.
-     * @param year the year of the calendar to view.
-     * @param model the model to populate attributes for the view.
+     * @param id      the ID of the renovation requesting the task calendar.
+     * @param month   the month of the calendar to show.
+     * @param year    the year of the calendar to view.
+     * @param model   the model to populate attributes for the view.
      * @param request the HTTP servlet request,
      * @return the name of the tasks calendar fragment template.
      * @throws UnauthenticatedException if the user is not unauthenticated.
@@ -84,7 +81,8 @@ public class IndividualRenovationController {
             if (!renovation.getIsPublic() && renovation.getUser() != user) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-        } catch (UnauthenticatedException ignored) {}
+        } catch (UnauthenticatedException ignored) {
+        }
 
         try {
             if ((month == null || year == null) && dateStr != null) {
@@ -101,7 +99,7 @@ public class IndividualRenovationController {
             model.addAttribute("renovation", renovation);
 
             // Convert strings to integers
-            if(dateStr != null) {
+            if (dateStr != null) {
                 model.addAttribute("highlightedDate", dateStr);
             }
 
@@ -146,21 +144,8 @@ public class IndividualRenovationController {
                 request);
         model.addAttribute("pagination", pagination);
 
-        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
-        try {
-            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
-            model.addAttribute("calendar", calendar);
-        } catch (DateTimeException exception) {
-            logger.error("Generate calendar error: {}", exception.getMessage());
-
-            // redirect the user to the same page they are on, but it will use the current month and year
-            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
-                    .replaceQueryParam("year")
-                    .replaceQueryParam("month")
-                    .toUriString();
-
-            return "redirect:" + redirectUrl;
-        }
+        // throws CalendarException handled by CalendarExceptionHandler
+        calendarService.validateCalendarDate(yearId, monthId);
 
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
@@ -169,14 +154,15 @@ public class IndividualRenovationController {
 
     /**
      * PostMapping for setting a renovation to public or private
-     * @param id the id of the renovation to change visibility
+     *
+     * @param id       the id of the renovation to change visibility
      * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request the request sent, need to retrieve the user to ensure they own the renovation
+     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
      * @return redirect back to the renovation whose publicity was being changed
      */
     @PostMapping("/myRenovations/{id}/setVisibility")
-    public String setRenovationVisibility(@PathVariable(name="id") long id,
-                                          @RequestParam(name="isPublic") Boolean isPublic,
+    public String setRenovationVisibility(@PathVariable(name = "id") long id,
+                                          @RequestParam(name = "isPublic") Boolean isPublic,
                                           HttpServletRequest request) {
         User user;
         try {
@@ -237,11 +223,11 @@ public class IndividualRenovationController {
     /**
      * Posts a renovation form from editing
      *
-     * @param id                    the id of the renovation that has been edited
-     * @param roomNames             a new list of room names for the renovation
-     * @param roomIds               a list of roomIds with -1 if the room is a new room
-     * @param model                 the model give the html if updating renovation is not successful
-     * @param request               the request sent by the browser to get the authenticated user from
+     * @param id        the id of the renovation that has been edited
+     * @param roomNames a new list of room names for the renovation
+     * @param roomIds   a list of roomIds with -1 if the room is a new room
+     * @param model     the model give the html if updating renovation is not successful
+     * @param request   the request sent by the browser to get the authenticated user from
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -297,11 +283,12 @@ public class IndividualRenovationController {
 
     /**
      * POST method to create a new tag and add it to a renovation
-     * @param id        Renovation ID
-     * @param tagName   Tag string
-     * @param model     Model object
-     * @param request   HttpServletRequest object
-     * @return          Redirect to renovation page
+     *
+     * @param id      Renovation ID
+     * @param tagName Tag string
+     * @param model   Model object
+     * @param request HttpServletRequest object
+     * @return Redirect to renovation page
      */
     @PostMapping("myRenovations/{id}")
     public String submitTag(@PathVariable(name = "id") long id,
@@ -322,11 +309,12 @@ public class IndividualRenovationController {
 
     /**
      * Delete a tag from renovation
-     * @param id            Renovation ID
-     * @param tagName       Tag text
-     * @param model         Model object
-     * @param request       HttpServletRequest object
-     * @return              Redirect to renovation page
+     *
+     * @param id      Renovation ID
+     * @param tagName Tag text
+     * @param model   Model object
+     * @param request HttpServletRequest object
+     * @return Redirect to renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")
     public String deleteTag(@PathVariable(name = "id") long id,

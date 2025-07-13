@@ -554,3 +554,6 @@ textarea.error:focus {
     color: var(--color-text-dark);
 }
 
+.user-location {
+    word-break: break-word;
+}

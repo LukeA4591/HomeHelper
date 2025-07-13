@@ -29,7 +29,7 @@
                 </div>
             </div>
             <div class="col flex-grow-1 d-flex flex-column justify-content-center" style="padding-left: 20px">
-                <span style="font-size: 30px" th:text="${user.fname} + ' ' + ${user.lname}">Not Found</span>
+                <span class="user-location" style="font-size: 30px" th:text="${user.fname} + ' ' + ${user.lname}">Not Found</span>
                 <i style="color: #6c757d" th:text="'Joined ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(user.createdTimestamp)}"></i>
             </div>
         </div>
@@ -45,7 +45,7 @@
                         <span>Email:</span>
                     </div>
                     <div class="col">
-                        <span th:text="${user.email}">Not Found</span>
+                        <span class="user-location" th:text="${user.email}">Not Found</span>
                     </div>
                 </div>
                 <div class="row" style="padding-top: 10px">
@@ -53,13 +53,13 @@
                         <span>Address:</span>
                     </div>
                     <div class="col">
-                            <span th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>
+                            <span class="user-location" th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>
                             <br th:if="${user.location.streetAddress != ''}" />
-                            <span th:if="${user.location.suburb != ''}" th:text="${user.location.suburb + ', ' + user.location.city}">Not Found</span>
+                            <span class="user-location" th:if="${user.location.suburb != ''}" th:text="${user.location.suburb + ', ' + user.location.city}">Not Found</span>
                             <br th:if="${user.location.suburb != ''}" />
-                            <span th:if="${user.location.postcode != ''}" th:text="${user.location.postcode}">Not Found</span>
+                            <span class="user-location" th:if="${user.location.postcode != ''}" th:text="${user.location.postcode}">Not Found</span>
                             <br th:if="${user.location.postcode != ''}" />
-                            <span th:if="${user.location.country != ''}" th:text="${user.location.country}">Not Found</span>
+                            <span class="user-location" th:if="${user.location.country != ''}" th:text="${user.location.country}">Not Found</span>
                     </div>
                 </div>
             </div>

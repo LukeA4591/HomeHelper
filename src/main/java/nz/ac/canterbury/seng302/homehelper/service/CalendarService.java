@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.exceptions.CalendarException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
@@ -22,6 +21,9 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CalendarService {
+
+    private static final int MAXIMUM_YEAR = 2100;
+    private static final int MINIMUM_YEAR = 1970;
 
     private final RenovationService renovationService;
 
@@ -48,17 +50,17 @@ public class CalendarService {
      * @param month the month for which to generate the calendar.
      * @param items a list of CalendarItem to include in the calendar.
      * @return a Calendar object containing the calendar grid, month names, year, and items.
-     * @throws DateTimeException if the given year and month are out of bounds.
+     * @throws CalendarException if the given year and month are out of bounds.
      */
-    public Calendar generateCalendar(Integer year, Integer month, List<CalendarItem> items) throws DateTimeException {
+    public Calendar generateCalendar(Integer year, Integer month, List<CalendarItem> items) throws CalendarException {
         // set defaults if given year and month are null
         if (month == null)
             month = LocalDate.now().getMonthValue();
         if (year == null)
             year = LocalDate.now().getYear();
 
+        LocalDate firstOfMonth = parseFirstOfMonth(year, month);
         LocalDate today = LocalDate.now();
-        LocalDate firstOfMonth = LocalDate.of(year, month, 1);
         int daysOfMonth = firstOfMonth.lengthOfMonth();
         int firstDayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7;
 
@@ -98,6 +100,16 @@ public class CalendarService {
                 nextMonth,
                 year
         );
+    }
+
+    private LocalDate parseFirstOfMonth(int year, int month) throws CalendarException {
+        boolean yearInvalid = year < MINIMUM_YEAR || year > MAXIMUM_YEAR;
+        boolean monthInvalid = month < 1 || month > 12;
+        if (yearInvalid || monthInvalid) {
+            throw new CalendarException(yearInvalid, monthInvalid);
+        }
+
+        return LocalDate.of(year, month, 1);
     }
 }
 

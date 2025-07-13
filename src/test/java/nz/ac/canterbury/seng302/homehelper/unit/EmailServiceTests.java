@@ -65,7 +65,7 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Forgotten Password</h1></body></html>";
         when(templateEngine.process(eq("email/forgottenPasswordMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
-        when(appConfig.getBaseUrl()).thenReturn("https://home-helper.nz");
+        when(appConfig.getFullBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendResetPasswordMail(testUser, testForgottenPasswordToken);
@@ -84,7 +84,7 @@ public class EmailServiceTests {
         String html = "<html><body><h1>Registration Verification</h1></body></html>";
         when(templateEngine.process(eq("email/registerVerificationMailTemplate.html"), any(Context.class)))
                 .thenAnswer(invocation -> html);
-        when(appConfig.getBaseUrl()).thenReturn("https://home-helper.nz");
+        when(appConfig.getFullBaseUrl()).thenReturn("https://home-helper.nz");
 
         EmailService spyEmailService = Mockito.spy(emailService);
         spyEmailService.sendRegistrationVerificationMail(testUser, testVerificationToken);

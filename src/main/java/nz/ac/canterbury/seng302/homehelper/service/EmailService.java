@@ -58,7 +58,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
-        String resetLink = appConfig.getBaseUrl() + "/reset-password?token=" + token.getId();
+        String resetLink = appConfig.getFullBaseUrl() + "/reset-password?token=" + token.getId();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),
@@ -75,7 +75,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
-        String verifyLink = appConfig.getBaseUrl() + "/verification";
+        String verifyLink = appConfig.getFullBaseUrl() + "/verification";
         Map<String, Object> model = Map.of(
                 "verificationCode", token.getToken(),
                 "verifyLink", verifyLink);

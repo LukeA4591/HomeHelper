@@ -122,30 +122,10 @@ public class UserService {
      */
     public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserActivationException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());
-        UserDetailsInvalidException exception = new UserDetailsInvalidException();
-        boolean valid = true;
         if (!emailFormatCheck.isEmpty()) {
+            UserDetailsInvalidException exception = new UserDetailsInvalidException();
             exception.setEmailError(emailFormatCheck);
             throw exception;
-        }
-
-        String emailExistenceCheck = UserValidation.checkLoginEmail(userRepository, user.getEmail());
-        if (!emailExistenceCheck.isEmpty()) {
-            exception.setEmailError(emailExistenceCheck);
-            exception.setPasswordError(emailExistenceCheck);
-            throw exception;
-        }
-
-        User userFromDB = userRepository.findByEmail(user.getEmail()).get(0);
-        if (!verifyPassword(user.getPassword(), userFromDB.getPassword())) {
-            exception.setEmailError(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
-            exception.setPasswordError(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
-            throw exception;
-        }
-
-        String userActivatedCheck = UserValidation.validateUserActivated(userFromDB);
-        if (!userActivatedCheck.isEmpty()) {
-            throw new UserActivationException(userActivatedCheck);
         }
     }
 
@@ -327,9 +307,10 @@ public class UserService {
 
     /**
      * Add error messages to model if there are problems with the registration/edit user forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     UserDetailsInvalidException containing error messages
+     *
+     * @param location Location object
+     * @param model    Model object
+     * @param e        UserDetailsInvalidException containing error messages
      */
     public void populateErrors(@ModelAttribute("location") Location location, Model model, UserDetailsInvalidException e) {
         if (!e.getFirstNameError().isEmpty()) {

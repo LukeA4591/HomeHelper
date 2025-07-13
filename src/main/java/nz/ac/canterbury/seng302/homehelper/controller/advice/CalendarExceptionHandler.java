@@ -24,8 +24,8 @@ public class CalendarExceptionHandler {
     }
 
     /**
-     * Handles a PaginationException by redirecting the user to a safe fallback page with a default month id or day
-     * depending on if the month and/or day is invalid.
+     * Handles a PaginationException by redirecting the user to a safe fallback page with a default month id or year
+     * depending on if the month and/or year is invalid.
      *
      * @param exception the calendar exception that was thrown.
      * @param request   the current HTTP request.

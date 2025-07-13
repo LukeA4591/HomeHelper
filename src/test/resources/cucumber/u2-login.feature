@@ -16,7 +16,7 @@ Feature: U2 - As Sarah, I want to log into the system so that I can have a perso
 
   Scenario: AC4 - Invalid email input
     Given I am on the login form
-    When I enter "<value>" as the "email" on the login form
+    When I enter "email@.com" as the "email" on the login form
     And I click the Sign In button on the login form
     Then I should see an error message for the field "email" "Email address must be in the form 'jane@doe.nz'" on the login form
     And I am not logged in
@@ -26,12 +26,12 @@ Feature: U2 - As Sarah, I want to log into the system so that I can have a perso
     And I am on the login form
     When I enter "john.smith2@gmail.com" as the "email" on the login form
     And I click the Sign In button on the login form
-    Then I should see an error message for the field "email" "The email address is unknown, or the password is invalid" on the login form
+    Then I should see a credentials error message "The email address is unknown, or the password is invalid" on the login form
     And I am not logged in
 
   Scenario: AC6 - Known email, invalid password input
     Given a user exists with first name "John", last name "Smith", email "john.smith1@gmail.com", password "Abc123!", retype password "Abc123!"
     When I enter "john.smith1@gmail.com" as the "email" on the login form
     And I click the Sign In button on the login form
-    Then I should see an error message for the field "email" "The email address is unknown, or the password is invalid" on the login form
+    Then I should see a credentials error message "The email address is unknown, or the password is invalid" on the login form
     And I am not logged in

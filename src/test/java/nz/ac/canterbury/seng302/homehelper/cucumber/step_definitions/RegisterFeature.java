@@ -6,15 +6,14 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.servlet.ModelAndView;
 
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
@@ -113,7 +112,8 @@ public class RegisterFeature {
     @Then("I should see an error message for the field {string} {string} on the registration form")
     public void i_should_see_an_error_message_for_the_field_on_the_registration_form(String fieldName, String errorMessage) {
         ModelMap model = requireNonNull(result.getModelAndView()).getModelMap();
-        assertEquals(errorMessage, model.getAttribute(fieldToErrorParam(fieldName)));
+        UserDetailsInvalidException exception = (UserDetailsInvalidException) requireNonNull(model.getAttribute("errors"));
+        assertEquals(errorMessage, extractErrorMessage(exception, fieldName));
     }
 
     @Then("no account should be created")
@@ -133,12 +133,12 @@ public class RegisterFeature {
         };
     }
 
-    private String fieldToErrorParam(String field) {
+    private String extractErrorMessage(UserDetailsInvalidException exception, String field) {
         return switch (field) {
-            case "first name" -> "firstNameError";
-            case "last name" -> "lastNameError";
-            case "email" -> "emailError";
-            case "password" -> "passwordError";
+            case "first name" -> exception.getFirstNameError();
+            case "last name" -> exception.getLastNameError();
+            case "email" -> exception.getEmailError();
+            case "password" -> exception.getPasswordError();
             default -> throw new IllegalArgumentException("Error param - Unknown field: " + field);
         };
     }

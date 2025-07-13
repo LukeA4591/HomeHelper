@@ -413,7 +413,6 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
             UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getEmailError());
-            assertEquals("", exception.getPasswordError());
         }
     }
 

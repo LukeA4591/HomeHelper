@@ -5,7 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.LocationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,6 +16,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -30,9 +31,6 @@ public class UserLocationIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private UserService userService;
 
     @SpyBean
     private UserRepository userRepository;
@@ -94,7 +92,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("streetError", LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("streetError", is(LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -119,7 +118,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("streetError", LocationValidation.STREET_EMPTY_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("streetError", is(LocationValidation.STREET_EMPTY_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -144,7 +144,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("suburbError", LocationValidation.SUBURB_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("suburbError", is(LocationValidation.SUBURB_INVALID_CHARACTERS_MESSAGE))));
     }
 
 
@@ -170,7 +171,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("cityError", LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("cityError", is(LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -195,7 +197,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("cityError", LocationValidation.CITY_EMPTY_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("cityError", is(LocationValidation.CITY_EMPTY_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -220,7 +223,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("postcodeError", LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("postcodeError", is(LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -245,7 +249,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("postcodeError", LocationValidation.POSTCODE_EMPTY_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("postcodeError", is(LocationValidation.POSTCODE_EMPTY_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -270,7 +275,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("countryError", LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("countryError", is(LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -295,7 +301,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("countryError", LocationValidation.COUNTRY_EMPTY_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("countryError", is(LocationValidation.COUNTRY_EMPTY_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -320,10 +327,14 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("streetError", LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("cityError", LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("postcodeError", LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("countryError", LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("streetError", is(LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("cityError", is(LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("postcodeError", is(LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("countryError", is(LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE))));
     }
 
     @ParameterizedTest
@@ -361,7 +372,8 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("fieldError", "When providing an address, all fields except Suburb and Region are required."));
+                .andExpect(model().attribute("errors",
+                        hasProperty("fieldError", is("When providing an address, all fields except Suburb and Region are required."))));
     }
 
     @ParameterizedTest
@@ -386,11 +398,16 @@ public class UserLocationIntegrationTests {
                         .param("city", city)
                         .param("suburb", suburb))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("streetError", LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("cityError", LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("postcodeError", LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("countryError", LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE))
-                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+                .andExpect(model().attribute("errors",
+                        hasProperty("streetError", is(LocationValidation.STREET_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("cityError", is(LocationValidation.CITY_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("postcodeError", is(LocationValidation.POSTCODE_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("countryError", is(LocationValidation.COUNTRY_INVALID_CHARACTERS_MESSAGE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("passwordError", is(UserValidation.PASSWORD_RETYPE_NO_MATCH))));
     }
 
 }

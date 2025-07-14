@@ -1,0 +1,130 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+
+/**
+ * Entity class representing an expense object
+ */
+@Entity
+public class Expense {
+
+    @Id
+    @GeneratedValue
+    private long id;
+
+    @Column(nullable = false)
+    private String expenseName;
+
+    @Column(nullable = false)
+    private String expenseCategory;
+
+    @Column(nullable = false)
+    private long expenseCost;
+
+    @Column(nullable = false)
+    private LocalDate expenseDate;
+
+    /**
+     * JPA constructor
+     */
+    protected Expense() {
+
+    }
+
+    /**
+     * Creates a new Expense object with default state
+     *
+     * @param expenseName the name of the expense
+     * @param expenseCost the price of this expense
+     */
+    public Expense(String expenseName, long expenseCost) {
+        this.expenseName = expenseName;
+        this.expenseCategory = "Miscellaneous";
+        this.expenseCost = expenseCost;
+        this.expenseDate = LocalDate.now();
+    }
+
+    /**
+     * Gets the id of the expense
+     * @return the expense's id
+     */
+    public long getId() {
+        return id;
+    }
+
+    /**
+     * Sets the id of the expense
+     * @param id the id of the expense
+     */
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    /**
+     * Gets the name of the expense
+     * @return the expense's name
+     */
+    public String getExpenseName() {
+        return expenseName;
+    }
+
+    /**
+     * Sets the name of the expense
+     * @param expenseName the name of the expense
+     */
+    public void setExpenseName(String expenseName) {
+        this.expenseName = expenseName;
+    }
+
+    /**
+     * Gets the category of the expense
+     * @return the expense's category
+     */
+    public String getExpenseCategory() {
+        return expenseCategory;
+    }
+
+    /**
+     * Sets the category of the expense
+     * @param expenseCategory the category of the expense
+     */
+    public void setExpenseCategory(String expenseCategory) {
+        this.expenseCategory = expenseCategory;
+    }
+
+    /**
+     * Gets the cost of the expense
+     * @return the expense's cost
+     */
+    public long getExpenseCost() {
+        return expenseCost;
+    }
+
+    /**
+     * Sets the cost of the expense
+     * @param expenseCost the cost of the expense
+     */
+    public void setExpenseCost(long expenseCost) {
+        this.expenseCost = expenseCost;
+    }
+
+    /**
+     * Gets the date of creation of the expense
+     * @return the expense's date of creation
+     */
+    public LocalDate getExpenseDate() {
+        return expenseDate;
+    }
+
+    /**
+     * Sets the date of creation of the expense
+     * @param expenseDate the date of creation of the expense
+     */
+    public void setExpenseDate(LocalDate expenseDate) {
+        this.expenseDate = expenseDate;
+    }
+
+}
+

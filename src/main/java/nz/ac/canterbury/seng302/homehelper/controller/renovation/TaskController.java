@@ -258,8 +258,10 @@ public class TaskController {
             String redirectUrl = "redirect:/myRenovations/" + id;
             if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "?tab=calendar&dateStr=" + dueDate;
-            } else {
+            } else if ("tasks".equals(tab)) {
                 redirectUrl += "?page=" + pageNumber;
+            } else {
+                redirectUrl += "/task/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {

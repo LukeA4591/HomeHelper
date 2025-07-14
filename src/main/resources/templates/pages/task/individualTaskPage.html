@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${renovation.name}"></title>
+    <title th:text="${renovation.name + ' Task: ' + task.name}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <link th:href="@{/css/calendar.css}" rel="stylesheet" />
     <link th:href="@{/css/tabs.css}" rel="stylesheet" />
@@ -15,20 +15,73 @@
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="d-flex justify-content-between">
+        <!-- Back Button -->
         <a class="breadcrumbs mb-3" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
             &larr; Back to Renovation
         </a>
 
+        <!-- Edit Button -->
         <div class="d-flex gap-3 justify-content-end">
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">Edit</a>
         </div>
     </div>
 
-    <!--  Page content goes here  -->
-    <span th:inline="text">
-        Hello World, this is task "[[${task.name}]]" with ID [[${task.id}]].
-    </span>
+    <div class="d-flex flex-column gap-5 mt-3">
+
+        <!-- Task Details Box -->
+        <div class="renovation-card">
+            <div class="renovation-content">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                    <!-- Name and Icon -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <img alt="Task Icon"
+                             class="d-inline-block"
+                             height="30"
+                             width="30"
+                             th:src="@{'/images/task_icons/' + ${task.iconFileName}}">
+                        <h1 th:text="${task.name}"></h1>
+                    </div>
+
+                    <!-- Status and Date -->
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                        <span class="badge"
+                              th:classappend="${task.state.getBadgeClassName()}"
+                              th:text="${task.state.getDisplayName()}">
+                        </span>
+                        <span class="badge bg-secondary"
+                              th:if="${task.getDueDate() != null}"
+                              th:text="'Due ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(task.getDueDate())}">
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <p class="renovation-description" th:text="${task.description}"></p>
+
+                <!-- Room List -->
+                <div>
+                    <h6 th:if="${task.rooms.size > 0}">Rooms:</h6>
+                </div>
+                <div class="renovation-rooms">
+                    <span class="room-badge" th:each="room : ${task.rooms}">
+                        <span th:text="${room.name}">Room Name</span>
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Expenses -->
+        <div class="renovation-card">
+            <div class="renovation-content">
+                Insert expense fragment(s) here.
+            </div>
+        </div>
+
+    </div>
+
 
 </div>
 </body>

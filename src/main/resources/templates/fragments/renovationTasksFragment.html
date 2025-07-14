@@ -43,17 +43,26 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <!-- Rooms -->
                     <div class="d-flex flex-wrap gap-2">
-                    <span class="room-badge"
-                          th:each="room : ${task.rooms}"
-                          th:text="${room.name}">
-                    </span>
+                        <span class="room-badge"
+                              th:each="room : ${task.rooms}"
+                              th:text="${room.name}">
+                        </span>
                     </div>
 
-                    <!-- Edit Button -->
-                    <a th:if="${canEdit}" class="button button-outline-primary mt-2 mt-sm-0"
-                       th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
-                        Edit
-                    </a>
+                    <!-- Buttons -->
+                    <div>
+                        <!-- View Button -->
+                        <a class="button button-primary mt-2 mt-sm-0 me-2"
+                           th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                            View
+                        </a>
+
+                        <!-- Edit Button -->
+                        <a th:if="${canEdit}" class="button button-outline-primary mt-2 mt-sm-0"
+                           th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                            Edit
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

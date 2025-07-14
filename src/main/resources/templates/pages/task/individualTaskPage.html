@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${renovation.name}"></title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link th:href="@{/css/calendar.css}" rel="stylesheet" />
+    <link th:href="@{/css/tabs.css}" rel="stylesheet" />
+    <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex justify-content-between">
+        <a class="breadcrumbs mb-3" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
+            &larr; Back to Renovation
+        </a>
+    </div>
+
+    <!--  Page content goes here  -->
+    <span th:inline="text">
+        Hello World, this is task "[[${task.name}]]" with ID [[${task.id}]].
+    </span>
+
+</div>
+</body>
+</html>

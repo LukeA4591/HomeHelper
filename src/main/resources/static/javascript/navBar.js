@@ -129,6 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Fill in the suggestions
         tags.forEach(tag => {
+            tag = tag.replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
             if (!selectedTagList.includes(tag)) {
                 const idx = tag.toLowerCase().indexOf(q.toLowerCase());
                 let display;

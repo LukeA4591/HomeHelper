@@ -40,10 +40,11 @@ function autocomplete(searchInput) {
             }
 
             for (i = 0; i < numOfSuggestions; i++) {
-
                 if (suggestions[i].toLowerCase().includes(inputString.toLowerCase())) {
 
                     let originalSuggestion = suggestions[i];
+                    originalSuggestion = originalSuggestion.replace(/</g, "&lt;")
+                                      .replace(/>/g, "&gt;");
                     let lowerOriginal = originalSuggestion.toLowerCase();
                     let matchingLetterIndex = lowerOriginal.indexOf(inputString.toLowerCase());
 

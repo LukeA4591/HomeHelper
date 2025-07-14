@@ -130,6 +130,7 @@ public class RenovationController {
      *
      * @param id    the id of the renovation to delete
      * @param model the model only has which link to show as active
+     * @param previousUrl the url that was used to access the individual renovation
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")

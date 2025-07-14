@@ -243,6 +243,7 @@ public class IndividualRenovationController {
      * @param roomIds               a list of roomIds with -1 if the room is a new room
      * @param model                 the model give the html if updating renovation is not successful
      * @param request               the request sent by the browser to get the authenticated user from
+     * @param redirectedUrl         the url that directed the user to the edit page
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -319,7 +320,7 @@ public class IndividualRenovationController {
         } catch (TagException e) {
             redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + request.getHeader("Referer");
     }
 
     /**
@@ -341,6 +342,7 @@ public class IndividualRenovationController {
             tagService.remove(tag);
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
-        return "redirect:/myRenovations/" + id;
+        logger.info(request.getHeader("Referer"));
+        return "redirect:" + request.getHeader("Referer");
     }
 }

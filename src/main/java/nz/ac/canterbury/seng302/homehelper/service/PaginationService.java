@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigInteger;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 
@@ -76,18 +77,22 @@ public class PaginationService {
      * @return The resolved valid page number to use (1-based indexing).
      * @throws PaginationException if the page is out of range or gotoPage is invalid or out of range
      */
+
     private int resolvePage(int page, String gotoPage, int totalPages) {
         if (gotoPage != null) {
             try {
-                int gotoPageInt = Integer.parseInt(gotoPage);
-                if (gotoPageInt < 1 || gotoPageInt > totalPages) {
+                BigInteger gotoPageInt = new BigInteger(gotoPage.trim());
+                if (gotoPageInt.compareTo(BigInteger.ONE) < 0 || gotoPageInt.compareTo(BigInteger.valueOf(totalPages)) > 0) {
                     logger.info("The 'goToPage' parameter is out of bounds of available pages");
                     throw new PaginationException(PAGE_OUT_OF_BOUNDS_MESSAGE, true);
                 }
-                return gotoPageInt;
+                return gotoPageInt.intValue();
             } catch (NumberFormatException e) {
                 logger.info("The 'goToPage' parameter is not numerical");
                 throw new PaginationException(INVALID_PAGE_MESSAGE, true);
+            } catch (ArithmeticException e) {
+                logger.info("The 'goToPage' parameter is out of bounds of available pages");
+                throw new PaginationException(PAGE_OUT_OF_BOUNDS_MESSAGE, true);
             }
         }
         if (page < 1 || page > totalPages) {

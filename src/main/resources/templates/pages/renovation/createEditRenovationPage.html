@@ -83,7 +83,12 @@
                         <a class="button button-secondary"  onclick="goBack()">Cancel</a>
                     </span>
                     <span th:if="${!isNewRenovation}">
-                        <a class="button button-secondary" th:href="@{/myRenovations/{id}(id=${renovation.id})}">Cancel</a>
+                        <span th:if="${redirectedUrl != null}">
+                            <a class="button button-secondary" th:href="${redirectedUrl}">Cancel</a>
+                        </span>
+                        <span th:if="${redirectedUrl == null}">
+                            <a class="button button-secondary" th:href="@{/myRenovations/{id}(id=${renovation.id})}">Cancel</a>
+                        </span>
                     </span>
                     <input type="hidden" th:if="${!isNewRenovation}" name="redirectedUrl" th:value="${redirectedUrl}" />
                     <button autofocus class="button button-primary submit-button" id="submitButton"

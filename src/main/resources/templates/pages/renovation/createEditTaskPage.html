@@ -152,7 +152,7 @@
                     </a>
 
                     <a class="button button-secondary"
-                       th:if="${tab != 'calendar' && tab != 'tasks'}"
+                       th:if="${tab != 'calendar' && tab != 'tasks' && !isNewTask}"
                        th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
                         Cancel
                     </a>

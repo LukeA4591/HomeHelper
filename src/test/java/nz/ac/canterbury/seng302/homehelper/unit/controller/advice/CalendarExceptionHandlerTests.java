@@ -61,4 +61,15 @@ public class CalendarExceptionHandlerTests {
         String redirect = calendarExceptionHandler.handleCalendarException(calendarException, request);
         assertEquals("redirect:https://home-helper.nz/calendar", redirect);
     }
+
+    @Test
+    void testHandleCalendarException_GivenDateInvalid_ShouldRedirectWithDateParamRemoved() {
+        CalendarException calendarException = new CalendarException(true, true, false);
+        when(appConfig.buildUriFromRequest(request)).thenReturn(UriComponentsBuilder
+                .fromUriString("https://home-helper.nz/calendar")
+                .queryParam("dateStr", "2022-2022"));
+
+        String redirect = calendarExceptionHandler.handleCalendarException(calendarException, request);
+        assertEquals("redirect:https://home-helper.nz/calendar", redirect);
+    }
 }

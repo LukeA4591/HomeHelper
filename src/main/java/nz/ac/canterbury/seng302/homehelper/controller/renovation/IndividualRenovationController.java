@@ -53,11 +53,12 @@ public class IndividualRenovationController {
     }
 
     /**
-     * @param id      the ID of the renovation requesting the task calendar.
-     * @param month   the month of the calendar to show.
-     * @param year    the year of the calendar to view.
-     * @param model   the model to populate attributes for the view.
-     * @param request the HTTP servlet request,
+     * @param id       the ID of the renovation requesting the task calendar.
+     * @param monthStr the month string of the calendar to show.
+     * @param yearStr  the year string of the calendar to view.
+     * @param dateStr  the date string of the calendar to view.
+     * @param model    the model to populate attributes for the view.
+     * @param request  the HTTP servlet request,
      * @return the name of the tasks calendar fragment template.
      * @throws UnauthenticatedException if the user is not unauthenticated.
      * @throws NoResourceFoundException if the renovation with the given ID was not found.

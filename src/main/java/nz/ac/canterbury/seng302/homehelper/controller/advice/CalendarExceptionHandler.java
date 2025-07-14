@@ -42,6 +42,9 @@ public class CalendarExceptionHandler {
         if (exception.isMonthInvalid()) {
             builder.replaceQueryParam("month");
         }
+        if (exception.isDateInvalid()) {
+            builder.replaceQueryParam("dateStr");
+        }
 
         String url = builder.toUriString();
         logger.info("Handling calendar exception by redirecting to [{}]. Invalid year: {}, Invalid month: {}",

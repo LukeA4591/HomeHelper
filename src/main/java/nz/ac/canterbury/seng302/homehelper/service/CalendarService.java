@@ -37,7 +37,7 @@ public class CalendarService {
      * @return a Calendar object containing the calendar grid, month names, year, and items.
      * @throws CalendarException if the given year and month are out of bounds.
      */
-    public Calendar generateCalendar(String yearStr, String monthStr, String dateStr, BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier) {
+    public Calendar parseAndGenerateCalendar(String yearStr, String monthStr, String dateStr, BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier) {
         if ((monthStr == null || yearStr == null) && dateStr != null) {
             // can't remember exactly what dateStr is for - come back to this
             try {

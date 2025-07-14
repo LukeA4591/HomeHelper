@@ -87,7 +87,7 @@ public class IndividualRenovationController {
                 renovationService.getTasksByDateRange(start, end, id).stream()
                         .map(task -> (CalendarItem) task)
                         .toList();
-        Calendar calendar = calendarService.generateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
+        Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
         model.addAttribute("calendar", calendar);
         model.addAttribute("renovation", renovation);
         model.addAttribute("highlightedDate", dateStr);

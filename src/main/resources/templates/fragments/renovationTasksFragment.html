@@ -52,7 +52,7 @@
                     <!-- Buttons -->
                     <div>
                         <!-- View Button -->
-                        <a class="button button-primary mt-2 mt-sm-0 me-2"
+                        <a th:if="${canEdit}" class="button button-primary mt-2 mt-sm-0 me-2"
                            th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
                             View
                         </a>

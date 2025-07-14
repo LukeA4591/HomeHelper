@@ -43,6 +43,9 @@ public class Task implements CalendarItem {
             inverseJoinColumns = @JoinColumn(name = "room_id"))
     private List<Room> rooms;
 
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Expense> expenses = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -63,6 +66,7 @@ public class Task implements CalendarItem {
         this.state = TaskState.NOT_STARTED;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     /**
@@ -81,6 +85,7 @@ public class Task implements CalendarItem {
         this.state = state;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     /**
@@ -238,6 +243,19 @@ public class Task implements CalendarItem {
         if (!rooms.contains(room)) {
             rooms.add(room);
         }
+    }
+
+    /**
+     * Calculates the total cost of the task
+     * @return the sum of the task's expense costs
+     */
+    @Transient
+    public long getTotalCost() {
+        long total = 0L;
+        for (Expense expense : expenses) {
+            total += expense.getExpenseCost();
+        }
+        return total;
     }
 
     @Override

@@ -26,6 +26,10 @@ public class Expense {
     @Column(nullable = false)
     private LocalDate expenseDate;
 
+    @ManyToOne
+    @JoinColumn(name = "task_id", nullable = false)
+    private Task task;
+
     /**
      * JPA constructor
      */
@@ -36,10 +40,12 @@ public class Expense {
     /**
      * Creates a new Expense object with default state
      *
+     * @param task the task that the expense belongs to
      * @param expenseName the name of the expense
-     * @param expenseCost the price of this expense
+     * @param expenseCost the price of the expense
      */
-    public Expense(String expenseName, long expenseCost) {
+    public Expense(Task task, String expenseName, long expenseCost) {
+        this.task = task;
         this.expenseName = expenseName;
         this.expenseCategory = "Miscellaneous";
         this.expenseCost = expenseCost;
@@ -60,6 +66,22 @@ public class Expense {
      */
     public void setId(long id) {
         this.id = id;
+    }
+
+    /**
+     * Gets the task of the expense
+     * @return the expense's task
+     */
+    public Task getTask(){
+        return task;
+    }
+
+    /**
+     * Sets the task of the expense
+     * @param task the task of the expense
+     */
+    public void setTask(Task task){
+        this.task = task;
     }
 
     /**

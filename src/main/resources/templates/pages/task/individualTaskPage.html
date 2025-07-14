@@ -18,6 +18,11 @@
         <a class="breadcrumbs mb-3" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
             &larr; Back to Renovation
         </a>
+
+        <div class="d-flex gap-3 justify-content-end">
+            <a class="button button-outline-primary"
+               th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">Edit</a>
+        </div>
     </div>
 
     <!--  Page content goes here  -->

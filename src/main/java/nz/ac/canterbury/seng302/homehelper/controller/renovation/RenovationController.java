@@ -133,7 +133,9 @@ public class RenovationController {
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")
-    public String deleteRenovation(@RequestParam(name = "renovationInstance") String id, Model model) {
+    public String deleteRenovation(@RequestParam(name = "renovationInstance") String id,
+                                   @RequestParam(name = "previousUrl") String previousUrl,
+                                   Model model) {
         Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
         if (renovation.isPresent()) {
             Renovation r = renovation.get();
@@ -143,7 +145,7 @@ public class RenovationController {
             logger.info("Renovation not found");
         }
         model.addAttribute("activeLink", "My Renovations");
-        return "redirect:/myRenovations";
+        return "redirect:" + (previousUrl != null ? previousUrl : "/myRenovations");
     }
 
     /**

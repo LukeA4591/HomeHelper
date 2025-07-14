@@ -3,12 +3,14 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.exceptions.CalendarException;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
@@ -27,6 +29,114 @@ public class CalendarServiceTests {
     @BeforeEach
     void setUp() {
         calendarService = new CalendarService();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "  ",
+            "nan",
+            "-10",
+            "0",
+            "1969",
+            "2101",
+            "100000",
+            "2147483648000",   // greater than Integer.MAX_VALUE
+            "-2147483648000"   // less than Integer.MIN_VALUE
+    })
+    void parseAndGenerateCalendar_GivenInvalidYearString_ThrowCalendarExceptionWithYearInvalidTrue(String yearStr) {
+        CalendarException exception = assertThrows(CalendarException.class, () ->
+                calendarService.parseAndGenerateCalendar(
+                        yearStr,
+                        null,
+                        null,
+                        (start, end) -> List.of()));
+        assertTrue(exception.isYearInvalid());
+        assertFalse(exception.isMonthInvalid());
+        assertFalse(exception.isDateInvalid());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "  ",
+            "nan",
+            "-1",
+            "0",
+            "13",
+            "20",
+            "2147483648000",   // greater than Integer.MAX_VALUE
+            "-2147483648000"   // less than Integer.MIN_VALUE
+    })
+    void parseAndGenerateCalendar_GivenInvalidMonthString_ThrowCalendarExceptionWithMonthInvalidTrue(String monthStr) {
+        CalendarException exception = assertThrows(CalendarException.class, () ->
+                calendarService.parseAndGenerateCalendar(
+                        null,
+                        monthStr,
+                        null,
+                        (start, end) -> List.of()));
+        assertFalse(exception.isYearInvalid());
+        assertTrue(exception.isMonthInvalid());
+        assertFalse(exception.isDateInvalid());
+    }
+
+    @Test
+    void parseAndGenerateCalendar_GivenInvalidMonthYearString_ThrowCalendarExceptionWithMonthYearInvalidTrue() {
+        CalendarException exception = assertThrows(CalendarException.class, () ->
+                calendarService.parseAndGenerateCalendar(
+                        "-1",
+                        "-1",
+                        null,
+                        (start, end) -> List.of()));
+        assertTrue(exception.isYearInvalid());
+        assertTrue(exception.isMonthInvalid());
+        assertFalse(exception.isDateInvalid());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            " ",
+            "2025-02-30",       // February 30 doesn't exist
+            "2025-13-01",
+            "2025-00-10",
+            "2025-01-00",
+            "2025-01-32",       // day out of range
+            "abcd-ef-gh",
+            "notadate"
+    })
+    void parseAndGenerateCalendar_GivenInvalidDateStr_ThrowsCalendarExceptionWithBothFlagsTrue(String dateStr) {
+        CalendarException exception = assertThrows(CalendarException.class, () ->
+                calendarService.parseAndGenerateCalendar(
+                        null,
+                        null,
+                        dateStr,
+                        (start, end) -> List.of()));
+        assertFalse(exception.isYearInvalid());
+        assertFalse(exception.isMonthInvalid());
+        assertTrue(exception.isDateInvalid());
+    }
+
+    @Test
+    void parseAndGenerateCalendar_GivenValidYearAndMonth_ReturnsCalendar() {
+        Calendar calendar = calendarService.parseAndGenerateCalendar(
+                "2025",
+                "6",
+                null,
+                (start, end) -> List.of());
+        assertEquals(2025, calendar.currentYear());
+        assertEquals(Month.JUNE, calendar.currentMonth());
+    }
+
+    @Test
+    void parseAndGenerateCalendar_GivenValidDate_ReturnsCalendar() {
+        Calendar calendar = calendarService.parseAndGenerateCalendar(
+                null,
+                null,
+                "2024-02-25",
+                (start, end) -> List.of());
+        assertEquals(2024, calendar.currentYear());
+        assertEquals(Month.FEBRUARY, calendar.currentMonth());
     }
 
     @ParameterizedTest

@@ -28,7 +28,7 @@ public class CalendarExceptionHandlerTests {
 
     @Test
     void testHandleCalendarException_GivenYearInvalid_ShouldRedirectWithYearParamRemoved() {
-        CalendarException calendarException = new CalendarException(true, false);
+        CalendarException calendarException = new CalendarException(true, false, false);
         when(appConfig.buildUriFromRequest(request)).thenReturn(UriComponentsBuilder
                 .fromUriString("https://home-helper.nz/calendar")
                 .queryParam("year", 1000)
@@ -40,7 +40,7 @@ public class CalendarExceptionHandlerTests {
 
     @Test
     void testHandleCalendarException_GivenMonthInvalid_ShouldRedirectWithYearParamRemoved() {
-        CalendarException calendarException = new CalendarException(false, true);
+        CalendarException calendarException = new CalendarException(false, true, false);
         when(appConfig.buildUriFromRequest(request)).thenReturn(UriComponentsBuilder
                 .fromUriString("https://home-helper.nz/calendar")
                 .queryParam("year", 2025)
@@ -52,7 +52,7 @@ public class CalendarExceptionHandlerTests {
 
     @Test
     void testHandleCalendarException_GivenYearAndMonthInvalid_ShouldRedirectWithYearParamRemoved() {
-        CalendarException calendarException = new CalendarException(true, true);
+        CalendarException calendarException = new CalendarException(true, true, false);
         when(appConfig.buildUriFromRequest(request)).thenReturn(UriComponentsBuilder
                 .fromUriString("https://home-helper.nz/calendar")
                 .queryParam("year", 1000)

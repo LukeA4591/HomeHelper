@@ -46,7 +46,7 @@ public class CalendarService {
                 int month = date.getMonthValue();
                 return generateCalendar(year, month, itemsSupplier);
             } catch (DateTimeException e) {
-                throw new CalendarException(true, true);
+                throw new CalendarException(false, false, true);
             }
         }
 
@@ -55,7 +55,7 @@ public class CalendarService {
         boolean yearInvalid = yearStr != null && year == null;
         boolean monthInvalid = monthStr != null && month == null;
         if (yearInvalid || monthInvalid) {
-            throw new CalendarException(yearInvalid, monthInvalid);
+            throw new CalendarException(yearInvalid, monthInvalid, false);
         }
         return generateCalendar(year, month, itemsSupplier);
     }
@@ -128,7 +128,7 @@ public class CalendarService {
         boolean yearInvalid = year < MINIMUM_YEAR || year > MAXIMUM_YEAR;
         boolean monthInvalid = month < 1 || month > 12;
         if (yearInvalid || monthInvalid) {
-            throw new CalendarException(yearInvalid, monthInvalid);
+            throw new CalendarException(yearInvalid, monthInvalid, false);
         }
 
         return LocalDate.of(year, month, 1);

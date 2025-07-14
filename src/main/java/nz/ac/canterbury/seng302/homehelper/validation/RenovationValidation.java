@@ -23,7 +23,7 @@ public class RenovationValidation {
     public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     /* Room validation messages as per acceptance criteria */
     public static final String ROOM_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
-    public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
     /* Task validation messages as per acceptance criteria */
     public static final String TASK_NAME_INVALID_MESSAGE = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
     public static final String TASK_DESCRIPTION_EMPTY_MESSAGE = "Task description cannot be empty";

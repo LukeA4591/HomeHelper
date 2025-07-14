@@ -64,7 +64,7 @@ public class CalendarExceptionHandlerTests {
 
     @Test
     void testHandleCalendarException_GivenDateInvalid_ShouldRedirectWithDateParamRemoved() {
-        CalendarException calendarException = new CalendarException(true, true, false);
+        CalendarException calendarException = new CalendarException(false, false, true);
         when(appConfig.buildUriFromRequest(request)).thenReturn(UriComponentsBuilder
                 .fromUriString("https://home-helper.nz/calendar")
                 .queryParam("dateStr", "2022-2022"));

@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
@@ -47,7 +45,7 @@ public class RenovationValidation {
      * @param roomName name of the room
      */
     public static String validateRoomName(String roomName) {
-        if (roomName.isEmpty()) {
+        if (roomName.trim().isEmpty()) {
             return ROOM_NAME_EMPTY_MESSAGE;
         }
         if (!isRoomNameValid(roomName)) {
@@ -144,7 +142,7 @@ public class RenovationValidation {
         return "";
     }
 
-    public static boolean isRoomNameValid(String roomName) {
+    private static boolean isRoomNameValid(String roomName) {
         return ROOM_NAME_VALIDATION_PATTERN.matcher(roomName).matches();
     }
 

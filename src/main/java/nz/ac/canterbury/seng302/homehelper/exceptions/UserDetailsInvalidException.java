@@ -10,14 +10,7 @@ public class UserDetailsInvalidException extends LocationException {
     private String lastNameError;
     private String emailError;
     private String passwordError;
-
-    public UserDetailsInvalidException() {
-        super();
-        this.firstNameError = "";
-        this.lastNameError = "";
-        this.emailError = "";
-        this.passwordError = "";
-    }
+    private String credentialsError;
 
     public String getFirstNameError() {
         return firstNameError;
@@ -51,4 +44,11 @@ public class UserDetailsInvalidException extends LocationException {
         this.passwordError = passwordError;
     }
 
+    public String getCredentialsError() {
+        return credentialsError;
+    }
+
+    public void setCredentialsError(String credentialsError) {
+        this.credentialsError = credentialsError;
+    }
 }

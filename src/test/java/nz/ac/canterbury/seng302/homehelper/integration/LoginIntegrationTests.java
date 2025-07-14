@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -80,7 +82,8 @@ public class LoginIntegrationTests {
                         .with(csrf())
                         .param("email", input))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT));
+                .andExpect(model().attribute("errors",
+                        hasProperty("emailError", is(UserValidation.EMAIL_INVALID_FORMAT))));
     }
 
     @Test
@@ -90,8 +93,8 @@ public class LoginIntegrationTests {
                         .param("email", "ben.smith@example.com")
                         .param("password", "Strong$Pass1"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))
-                .andExpect(model().attribute("passwordError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID));
+                .andExpect(model().attribute("errors",
+                        hasProperty("credentialsError", is(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))));
     }
 
     @Test
@@ -101,8 +104,8 @@ public class LoginIntegrationTests {
                         .param("email", testUser.getEmail())
                         .param("password", "Cool-Pass5"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))
-                .andExpect(model().attribute("passwordError", UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID));
+                .andExpect(model().attribute("errors",
+                        hasProperty("credentialsError", is(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID))));
     }
 
     @Test

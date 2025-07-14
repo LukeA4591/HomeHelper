@@ -80,7 +80,7 @@ public class UserPageController {
         try {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
-            userService.populateErrors(location, model, e);
+            model.addAttribute("errors", e);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";

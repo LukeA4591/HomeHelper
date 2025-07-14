@@ -2,9 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -75,22 +74,20 @@ public class LoginController {
      */
     @PostMapping("/do_login")
     public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
-        logger.info("POST /do_login - Email: {}, Password: {}", user.getEmail(), user.getPassword());
+        logger.info("POST /do_login - Email: {}", user.getEmail());
 
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
-        } catch (UserActivationException e) {
-            HttpSession session = request.getSession(true);
-            session.setAttribute("userEmail", user.getEmail());
-            session.setAttribute("userMessage", e.getMessage());
+        } catch (UserNotActivatedException e) {
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
-            model.addAttribute("emailError", e.getEmailError());
-            model.addAttribute("passwordError", e.getPasswordError());
+            model.addAttribute("errors", e);
             return "pages/auth/loginPage";
-        } catch (Exception e) {
-            throw new RuntimeException();
+        } catch (ServletException e) {
+            // should not happen due to having our own authentication provider
+            logger.error("Encountered unexpected authentication exception", e);
+            return "pages/auth/loginPage";
         }
         return "redirect:/home";
     }

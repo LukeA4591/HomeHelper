@@ -24,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -139,7 +141,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_INVALID_CHARACTERS));
+                .andExpect(model().attribute("errors",
+                        hasProperty("firstNameError", is("First" + UserValidation.NAME_INVALID_CHARACTERS))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -156,7 +159,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_EMPTY));
+                .andExpect(model().attribute("errors",
+                        hasProperty("firstNameError", is("First" + UserValidation.NAME_EMPTY))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -173,7 +177,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_INVALID_CHARACTERS));
+                .andExpect(model().attribute("errors",
+                        hasProperty("lastNameError", is("Last" + UserValidation.NAME_INVALID_CHARACTERS))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -199,7 +204,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT));
+                .andExpect(model().attribute("errors",
+                        hasProperty("emailError", is(UserValidation.EMAIL_INVALID_FORMAT))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -216,7 +222,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "Abc123!!"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_IN_USE));
+                .andExpect(model().attribute("errors",
+                        hasProperty("emailError", is(UserValidation.EMAIL_IN_USE))));
         verify(userRepository, times(1)).save(any()); // only once for the test user
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -240,7 +247,8 @@ public class RegisterIntegrationTests {
                         .param("email", "test@test.com")
                         .param("password", input))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_LOW_STRENGTH));
+                .andExpect(model().attribute("errors",
+                        hasProperty("passwordError", is(UserValidation.PASSWORD_LOW_STRENGTH))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -256,7 +264,8 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "!!321cbA"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+                .andExpect(model().attribute("errors",
+                        hasProperty("passwordError", is(UserValidation.PASSWORD_RETYPE_NO_MATCH))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -272,10 +281,14 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc123!!")
                         .param("retypePassword", "!!321cbA"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_EMPTY))
-                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_INVALID_CHARACTERS))
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_INVALID_FORMAT))
-                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_RETYPE_NO_MATCH));
+                .andExpect(model().attribute("errors",
+                        hasProperty("firstNameError", is("First" + UserValidation.NAME_EMPTY))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("lastNameError", is("Last" + UserValidation.NAME_INVALID_CHARACTERS))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("emailError", is(UserValidation.EMAIL_INVALID_FORMAT))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("passwordError", is(UserValidation.PASSWORD_RETYPE_NO_MATCH))));
         verify(userRepository, never()).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());
@@ -292,10 +305,14 @@ public class RegisterIntegrationTests {
                         .param("password", "Abc1")
                         .param("retypePassword", "!!321cbA"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("firstNameError", "First" + UserValidation.NAME_INVALID_CHARACTERS))
-                .andExpect(model().attribute("lastNameError", "Last" + UserValidation.NAME_TOO_LONG))
-                .andExpect(model().attribute("emailError", UserValidation.EMAIL_IN_USE))
-                .andExpect(model().attribute("passwordError", UserValidation.PASSWORD_LOW_STRENGTH));
+                .andExpect(model().attribute("errors",
+                        hasProperty("firstNameError", is("First" + UserValidation.NAME_INVALID_CHARACTERS))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("lastNameError", is("Last" + UserValidation.NAME_TOO_LONG))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("emailError", is(UserValidation.EMAIL_IN_USE))))
+                .andExpect(model().attribute("errors",
+                        hasProperty("passwordError", is(UserValidation.PASSWORD_LOW_STRENGTH))));
         verify(userRepository, times(1)).save(any());
         verify(verificationTokenRepository, never()).save(any());
         verify(emailService, never()).sendRegistrationVerificationMail(any(), any());

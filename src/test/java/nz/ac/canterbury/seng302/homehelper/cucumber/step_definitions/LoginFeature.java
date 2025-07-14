@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
@@ -92,7 +93,15 @@ public class LoginFeature {
     @Then("I should see an error message for the field {string} {string} on the login form")
     public void i_should_see_an_error_message_for_the_field_on_the_login_form(String fieldName, String errorMessage) {
         ModelMap model = requireNonNull(result.getModelAndView()).getModelMap();
-        assertEquals(errorMessage, model.getAttribute(fieldToErrorParam(fieldName)));
+        UserDetailsInvalidException exception = (UserDetailsInvalidException) requireNonNull(model.getAttribute("errors"));
+        assertEquals(errorMessage, extractErrorMessage(exception, fieldName));
+    }
+
+    @Then("I should see a credentials error message {string} on the login form")
+    public void i_should_see_a_credentials_error_message_on_the_login_form(String errorMessage) {
+        ModelMap model = requireNonNull(result.getModelAndView()).getModelMap();
+        UserDetailsInvalidException exception = (UserDetailsInvalidException) requireNonNull(model.getAttribute("errors"));
+        assertEquals(errorMessage, exception.getCredentialsError());
     }
 
     @Then("I am not logged in")
@@ -109,10 +118,10 @@ public class LoginFeature {
         assertNotNull(session, "User should have a session");
     }
 
-    private String fieldToErrorParam(String field) {
+    private String extractErrorMessage(UserDetailsInvalidException exception, String field) {
         return switch (field) {
-            case "email" -> "emailError";
-            case "password" -> "passwordError";
+            case "email" -> exception.getEmailError();
+            case "password" -> exception.getPasswordError();
             default -> throw new IllegalArgumentException("Error param - Unknown field: " + field);
         };
     }

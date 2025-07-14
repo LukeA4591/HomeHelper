@@ -229,6 +229,7 @@ public class IndividualRenovationController {
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("isNewRenovation", false);
+            model.addAttribute("redirectedUrl", request.getHeader("Referer"));
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -249,6 +250,7 @@ public class IndividualRenovationController {
                                        @ModelAttribute(name = "renovation") Renovation renovation,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
+                                       @RequestParam(required = false) String redirectedUrl,
                                        @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
         Renovation renovationFromDB = renovationService.getRenovation(id)
@@ -292,7 +294,7 @@ public class IndividualRenovationController {
             renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + (redirectedUrl != null ? redirectedUrl : "/myRenovations/" + id);
     }
 
     /**

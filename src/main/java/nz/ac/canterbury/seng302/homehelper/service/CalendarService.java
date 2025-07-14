@@ -39,7 +39,6 @@ public class CalendarService {
      */
     public Calendar parseAndGenerateCalendar(String yearStr, String monthStr, String dateStr, BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier) {
         if ((monthStr == null || yearStr == null) && dateStr != null) {
-            // can't remember exactly what dateStr is for - come back to this
             try {
                 LocalDate date = LocalDate.parse(dateStr);
                 int year = date.getYear();

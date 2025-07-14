@@ -43,7 +43,7 @@
                 <br>
                 <div class="row" style="padding-top: 10px">
                     <div class="col-12 col-sm-3">
-                        <span>Email:</span>
+                        <span style="font-weight: bold">Email:</span>
                     </div>
                     <div class="col-12 col-sm-9">
                         <span class="user-location" th:text="${user.email}">Not Found</span>
@@ -51,7 +51,7 @@
                 </div>
                 <div class="row" style="padding-top: 10px">
                     <div class="col-12 col-sm-3">
-                        <span>Address:</span>
+                        <span style="font-weight: bold">Address:</span>
                     </div>
                     <div class="col-12 col-sm-9">
                             <span class="user-location" th:if="${user.location.streetAddress != ''}" th:text="${user.location.streetAddress}">Not Found</span>

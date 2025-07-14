@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
@@ -37,6 +38,8 @@ public class RenovationValidation {
     public static final String RENOVATION_NAME_TOO_LONG_MESSAGE = "Renovation record name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
     public static final String RENOVATION_ROOM_NAME_TOO_LONG_MESSAGE = "Renovation record room names must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
     public static final String TASK_NAME_TOO_LONG_MESSAGE = "Task name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
+    /* Room name validation (allows commas whereas general names do not) */
+    public static final Pattern ROOM_NAME_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .,'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
 
     /**
      * Returns an error message if the room name is not valid.
@@ -47,7 +50,7 @@ public class RenovationValidation {
         if (roomName.isEmpty()) {
             return ROOM_NAME_EMPTY_MESSAGE;
         }
-        if (!isNameValid(roomName)) {
+        if (!isRoomNameValid(roomName)) {
             return ROOM_NAME_INVALID_MESSAGE;
         }
         if (roomName.length() > RENOVATION_TITLES_CHAR_LIMIT) {
@@ -139,6 +142,10 @@ public class RenovationValidation {
         }
 
         return "";
+    }
+
+    public static boolean isRoomNameValid(String roomName) {
+        return ROOM_NAME_VALIDATION_PATTERN.matcher(roomName).matches();
     }
 
 }

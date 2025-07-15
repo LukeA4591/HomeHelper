@@ -101,7 +101,7 @@ public class PaginationServiceTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"-1", "0", "2", "25", "100"})
+    @ValueSource(strings = {"-1", "0", "2", "25", "100", "9999999999999999999999999999999999999999999999999999999"})
     void testPaginate_WhenOnePageAndGotoPageIsOutOfBounds_ThenThrowException(String gotoPage) {
         int itemsPerPage = 3;
         int page = 1;
@@ -116,7 +116,7 @@ public class PaginationServiceTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"-1", "0", "11", "25", "100"})
+    @ValueSource(strings = {"-1", "0", "11", "25", "100", "9999999999999999999999999999999999999999999999999999999"})
     void testPaginate_WhenTenPagesAndGotoPageIsOutOfBounds_ThenThrowException(String gotoPage) {
         int itemsPerPage = 3;
         int page = 1;

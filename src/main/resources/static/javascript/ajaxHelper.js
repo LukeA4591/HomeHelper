@@ -67,18 +67,49 @@ class AjaxHelper {
     }
 
     /**
-     * Fetches HTML from the built-in URL and replaces the inner HTML of the target element. Also updates the
-     * browser URL without reloading the page.
+     * Fetches HTML from the built-in URL and replaces the inner HTML of the target element. Optionally updates the
+     * browser's URL if the server responds with a redirect that changes specific query parameters.
      *
      * @param targetSelector - A selector for the DOM to update.
+     * @param {string[]} [updatableParams=[]] - Optional list of query parameters to synchronize from the request
+     *                                          URL to the browser's URL. If not provided, the URL will not be updated.
      * @returns {Promise<void>} - A promise that resolves when the content is updated, so we can use await.
      */
-    fetchHtmlAndUpdate(targetSelector) {
+    fetchHtmlAndUpdate(targetSelector, updatableParams = []) {
         return fetch(this.getFullAPIUrl())
-            .then(response => response.text())
-            .then(html => {
-                document.querySelector(targetSelector).innerHTML = html;
-                window.history.pushState({}, "", this.getFullUrl());
-            });
+            .then(response => {
+                const finalUrl = response.url
+
+                return response.text().then(html => {
+                    document.querySelector(targetSelector).innerHTML = html;
+
+                    // synchronize the url query params
+                    // (e.g., will update the year and month query params when fetching calendar,
+                    // also handles redirections on invalid inputs)
+                    if (updatableParams.length > 0) {
+                        const currentUrl = new URL(window.location.href);
+                        const newUrl = new URL(finalUrl);
+
+                        let changed = false;
+                        for (const param of updatableParams) {
+                            const newValue = newUrl.searchParams.get(param);
+                            const oldValue = currentUrl.searchParams.get(param);
+
+                            if (newValue !== oldValue) {
+                                if (newValue !== null) {
+                                    currentUrl.searchParams.set(param, newValue);
+                                } else {
+                                    currentUrl.searchParams.delete(param);
+                                }
+                                changed = true;
+                            }
+                        }
+
+                        if (changed) {
+                            window.history.replaceState({}, "", currentUrl.pathname + "?" + currentUrl.searchParams.toString());
+                        }
+                    }
+                })
+            })
     }
 }

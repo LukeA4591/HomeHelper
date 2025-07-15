@@ -19,7 +19,7 @@ public class Validation {
 
     private static final Pattern TAG_VALIDATION_PATTERN = Pattern.compile("^(?=.{1,32}$)(?=.*[A-Za-z]).*$");
 
-    private static final Pattern PRICE_VALIDATION_PATTERN = Pattern.compile("^\\d+(\\.\\d{2})?$");
+    private static final Pattern PRICE_VALIDATION_PATTERN = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
 
     /**
      * Validates a given name.

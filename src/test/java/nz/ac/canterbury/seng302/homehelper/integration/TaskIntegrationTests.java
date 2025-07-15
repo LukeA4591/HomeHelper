@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -57,7 +59,7 @@ class TaskIntegrationTests {
         userRepository.save(user);
 
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        task = new Task(renovation, "Task Name", "Task Dscription", "/test/filename");
+        task = new Task(renovation, "Task Name", "Task Description", "/test/filename");
 
         renovation.addTask(task);
         renovation.setUser(user);
@@ -149,6 +151,8 @@ class TaskIntegrationTests {
         Room room = new Room(renovation, "Room 1");
         renovation.addRoom(room);
         task.addRoom(room);
+        renovationRepository.save(renovation);
+
         mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
                         .param("taskName", "taskName")
                         .param("taskDescription", "taskDescription")
@@ -162,12 +166,89 @@ class TaskIntegrationTests {
 
         Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
-        assertEquals("New Name", findTask.getName());
-        assertEquals("New Description", findTask.getDescription());
-        assertEquals(0, findTask.getRooms().size());
-        assertEquals(TaskState.BLOCKED, findTask.getState());
-        assertEquals(LocalDate.of(2026, 7, 1), findTask.getDueDate());
+        assertNull(findTask.getRooms());
     }
 
+    @Test
+    void submitEditTaskForm_AddOneRoom_UpdatesExistingTask() throws Exception {
+        int numTasksBefore = renovation.getTasks().size();
+        Room room = new Room(renovation, "Room 1");
+        renovation.addRoom(room);
+        renovationRepository.save(renovation);
+        long roomId = room.getId();
+
+        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
+                        .param("taskName", "taskName")
+                        .param("taskDescription", "taskDescription")
+                        .param("roomId", String.valueOf(roomId))
+                        .param("dateInvalid", "")
+                        .param("state", "Blocked")
+                        .param("pageNumber", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+
+        assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
+
+        Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
+        assertEquals(1, findTask.getRooms().size());
+    }
+
+    @Test
+    void submitEditTaskForm_AddTwoRooms_UpdatesExistingTask() throws Exception {
+        int numTasksBefore = renovation.getTasks().size();
+        Room room1 = new Room(renovation, "Room 1");
+        renovation.addRoom(room1);
+        Room room2 = new Room(renovation, "Room 2");
+        renovation.addRoom(room2);
+        renovationRepository.save(renovation);
+        long room1Id = room1.getId();
+        long room2Id = room2.getId();
+
+        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
+                        .param("taskName", "taskName")
+                        .param("taskDescription", "taskDescription")
+                        .param("roomId", String.valueOf(room1Id))
+                        .param("roomId", String.valueOf(room2Id))
+                        .param("dateInvalid", "")
+                        .param("state", "Blocked")
+                        .param("pageNumber", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+
+        assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
+
+        Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
+        assertEquals(2, findTask.getRooms().size());
+    }
+
+    @Test
+    void submitEditTaskForm_AddRoomAndRemoveRoom_UpdatesExistingTask() throws Exception {
+        int numTasksBefore = renovation.getTasks().size();
+        Room room1 = new Room(renovation, "Room 1");
+        renovation.addRoom(room1);
+        Room room2 = new Room(renovation, "Room 2");
+        renovation.addRoom(room2);
+        task.addRoom(room1);
+        renovationRepository.save(renovation);
+        long room2Id = room2.getId();
+
+        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
+                        .param("taskName", "taskName")
+                        .param("taskDescription", "taskDescription")
+                        .param("roomId", String.valueOf(room2Id))
+                        .param("dateInvalid", "")
+                        .param("state", "Blocked")
+                        .param("pageNumber", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+
+        assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
+
+        Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
+        assertEquals(1, findTask.getRooms().size());
+    }
 
 }

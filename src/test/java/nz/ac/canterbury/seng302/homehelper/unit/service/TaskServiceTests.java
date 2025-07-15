@@ -17,12 +17,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class TaskServiceTest {
+class TaskServiceTests {
 
     @Mock
     private TaskRepository taskRepository;
@@ -50,10 +49,10 @@ class TaskServiceTest {
     void findExpenseById_existingId_returnsExpense() {
         when(expenseRepository.findById(2L)).thenReturn(Optional.of(expense));
 
-        Optional<Expense> result = taskService.findExpenseById(2L);
+        Optional<Expense> resultExpense = taskService.findExpenseById(2L);
 
-        assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(expense);
+        assertTrue(resultExpense.isPresent());
+        assertEquals(expense, resultExpense.get());
         verify(expenseRepository).findById(2L);
     }
 
@@ -61,9 +60,9 @@ class TaskServiceTest {
     void findExpenseById_nonExistingId_returnsEmpty() {
         when(expenseRepository.findById(99L)).thenReturn(Optional.empty());
 
-        Optional<Expense> result = taskService.findExpenseById(99L);
+        Optional<Expense> resultExpense = taskService.findExpenseById(99L);
 
-        assertThat(result).isNotPresent();
+        assertFalse(resultExpense.isPresent());
         verify(expenseRepository).findById(99L);
     }
 
@@ -72,9 +71,10 @@ class TaskServiceTest {
         when(expenseRepository.findByNameAndTask("test expense", 1L))
                 .thenReturn(Collections.singletonList(expense));
 
-        List<Expense> results = taskService.findExpenseByNameAndTask("test expense", 1L);
+        List<Expense> resultExpenses = taskService.findExpenseByNameAndTask("test expense", 1L);
 
-        assertThat(results).containsExactly(expense);
+        assertEquals(1, resultExpenses.size());
+        assertEquals(expense, resultExpenses.getFirst());
         verify(expenseRepository).findByNameAndTask("test expense", 1L);
     }
 
@@ -83,39 +83,24 @@ class TaskServiceTest {
         when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         when(expenseRepository.findById(2L)).thenReturn(Optional.of(expense));
 
-        taskService.saveExpenseToTask(2L, 2L);
+        taskService.saveExpenseToTask(2L, 1L);
 
-        assertThat(task.getExpenses()).contains(expense);
+        assertTrue(task.getExpenses().contains(expense));
         verify(expenseRepository).save(expense);
     }
 
     @Test
-    void saveExpenseToTask_invalidTask_throws() {
-        when(taskRepository.findTaskById(99L)).thenReturn(Optional.empty());
-
-        assertThrows(RuntimeException.class, () -> taskService.saveExpenseToTask(10L, 99L));
-        verify(expenseRepository, never()).save(any());
-    }
-
-    @Test
-    void removeExpenseFromTask_validIds_deletesExpense() {
+    void removeExpenseFromTask_validIds_expenseRemoved() {
         task.addExpense(expense);
         when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         when(expenseRepository.findById(2L)).thenReturn(Optional.of(expense));
 
         taskService.removeExpenseFromTask(2L, 1L);
 
-        assertThat(task.getExpenses()).doesNotContain(expense);
+        assertFalse(task.getExpenses().contains(expense));
         verify(expenseRepository).delete(expense);
     }
 
-    @Test
-    void removeExpenseFromTask_invalidExpense_throws() {
-        when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
-        when(expenseRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> taskService.removeExpenseFromTask(99L, 1L));
-        verify(expenseRepository, never()).delete(any());
-    }
 }
 

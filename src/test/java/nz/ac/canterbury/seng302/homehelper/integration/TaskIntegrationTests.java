@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -40,11 +37,10 @@ class TaskIntegrationTests {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
-    @Autowired
-    private TaskRepository taskRepository;
 
     private MockHttpSession authenticationSession;
     private Renovation renovation;
+    private Task task;
     private long renovationId;
     private long taskId;
 
@@ -61,7 +57,7 @@ class TaskIntegrationTests {
         userRepository.save(user);
 
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        Task task = new Task(renovation, "Task Name", "Task Dscription", "/test/filename");
+        task = new Task(renovation, "Task Name", "Task Dscription", "/test/filename");
 
         renovation.addTask(task);
         renovation.setUser(user);
@@ -145,6 +141,32 @@ class TaskIntegrationTests {
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attributeExists("task", "taskName", "taskDescription", "roomIds", "isNewTask", "pageNumber", "taskState"))
                 .andExpect(model().attribute("isNewTask", false));
+    }
+
+    @Test
+    void submitEditTaskForm_RemoveAllRooms_UpdatesExistingTask() throws Exception {
+        int numTasksBefore = renovation.getTasks().size();
+        Room room = new Room(renovation, "Room 1");
+        renovation.addRoom(room);
+        task.addRoom(room);
+        mockMvc.perform(post("/myRenovations/{id}/editTask/{taskId}", renovationId, taskId).session(authenticationSession).with(csrf())
+                        .param("taskName", "taskName")
+                        .param("taskDescription", "taskDescription")
+                        .param("dateInvalid", "")
+                        .param("state", "Blocked")
+                        .param("pageNumber", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+
+        assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
+
+        Task findTask = renovation.getTasks().stream().filter(t -> taskId == t.getId()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Task " + taskId + " not found"));
+        assertEquals("New Name", findTask.getName());
+        assertEquals("New Description", findTask.getDescription());
+        assertEquals(0, findTask.getRooms().size());
+        assertEquals(TaskState.BLOCKED, findTask.getState());
+        assertEquals(LocalDate.of(2026, 7, 1), findTask.getDueDate());
     }
 
 

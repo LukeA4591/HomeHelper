@@ -178,6 +178,9 @@ public class RenovationValidation {
         if (!isPriceValid(expensePrice)) {
             return EXPENSE_PRICE_INVALID_MESSAGE;
         }
+        if (Double.parseDouble(expensePrice) < 0) {
+            return EXPENSE_PRICE_INVALID_MESSAGE;
+        }
         return "";
     }
 

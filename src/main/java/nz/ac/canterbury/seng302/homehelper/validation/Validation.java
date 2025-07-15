@@ -19,6 +19,8 @@ public class Validation {
 
     private static final Pattern TAG_VALIDATION_PATTERN = Pattern.compile("^(?=.{1,32}$)(?=.*[A-Za-z]).*$");
 
+    private static final Pattern PRICE_VALIDATION_PATTERN = Pattern.compile("^\\d+(\\.\\d{2})?$");
+
     /**
      * Validates a given name.
      *
@@ -45,4 +47,12 @@ public class Validation {
     }
 
     public static boolean isTagValid(String tag) { return TAG_VALIDATION_PATTERN.matcher(tag).matches(); }
+
+    /**
+     * Validates a price string is in the form '5.99' where there can be any amount of digits before the decimal point
+     * and only 2 places after the decimal points, no decimal is also accepted
+     * @param price a string of the price
+     * @return boolean of if the price matches the regex
+     */
+    public static boolean isPriceValid(String price) {return PRICE_VALIDATION_PATTERN.matcher(price).matches(); }
 }

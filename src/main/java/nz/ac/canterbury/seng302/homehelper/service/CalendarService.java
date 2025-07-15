@@ -64,8 +64,8 @@ public class CalendarService {
      * LocalDate cells, padding with nulls at the beginning and end to ensure each row has 7 items. Only items which
      * occur in the specified year and month will be added.
      *
-     * @param year  the year for which to generate the calendar.
-     * @param month the month for which to generate the calendar.
+     * @param year          the year for which to generate the calendar.
+     * @param month         the month for which to generate the calendar.
      * @param itemsSupplier a function that accepts the first and last day of the month, and returns a list of items
      *                      for that range.
      * @return a Calendar object containing the calendar grid, month names, year, and items.
@@ -123,6 +123,15 @@ public class CalendarService {
         );
     }
 
+    /**
+     * Parses the first day of a calendar month using the provided year and month. Validates both the year and month
+     * against defined boundaries before constructing a LocalDate.
+     *
+     * @param year  the year component of the date (1970 - 2100)
+     * @param month the month component of the date (1–12)
+     * @return a LocalDate representing the first day of the given month and year.
+     * @throws CalendarException if the year or month is out of bounds
+     */
     private LocalDate parseFirstOfMonth(int year, int month) throws CalendarException {
         boolean yearInvalid = year < MINIMUM_YEAR || year > MAXIMUM_YEAR;
         boolean monthInvalid = month < 1 || month > 12;

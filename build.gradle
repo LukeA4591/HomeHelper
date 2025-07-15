@@ -80,7 +80,6 @@ tasks.register("end2end", Test) {
 }
 
 jacocoTestReport { // Generate a report for all generated test data
-    dependsOn test
 
     reports {
         xml.required = true

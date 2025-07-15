@@ -21,16 +21,16 @@
 
         <!-- Invite / Edit / Delete Buttons -->
         <div class="d-flex gap-3 justify-content-end">
-            <a class="button button-primary">
+            <a class="button button-primary" data-bs-toggle="modal"
+                    th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
                 Invite Member
             </a>
             <a class="button button-outline-primary"
-               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                    th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
                 Edit
             </a>
             <button class="btn btn-outline-danger" data-bs-toggle="modal"
-                    th:data-bs-target="'#deleteModal' + ${renovation.id}"
-                    type="button">
+                    th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
                 Delete
             </button>
         </div>

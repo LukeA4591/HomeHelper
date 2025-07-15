@@ -19,9 +19,15 @@
             &larr; My Renovations
         </div>
 
+        <!-- Invite / Edit / Delete Buttons -->
         <div class="d-flex gap-3 justify-content-end">
+            <a class="button button-primary">
+                Invite Member
+            </a>
             <a class="button button-outline-primary"
-               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
+               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                Edit
+            </a>
             <button class="btn btn-outline-danger" data-bs-toggle="modal"
                     th:data-bs-target="'#deleteModal' + ${renovation.id}"
                     type="button">

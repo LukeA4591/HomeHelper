@@ -15,6 +15,7 @@
                         Make my renovation public
                     </label>
                 </div>
+
                 <h1 th:text="${renovation.name}"></h1>
                 <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}" th:text="${renovation.location.streetAddress}">Not Found</span>
                 <br th:if="${renovation.location.streetAddress != ''}" />
@@ -96,7 +97,7 @@
         </div>
     </div>
 
-    <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
+    <div class="tab d-flex flex-row justify-content-between align-items-center w-100 mt-4">
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
@@ -134,8 +135,9 @@
         <div class="d-flex align-content-center justify-content-between">
             <h3 class="m-0">Tasks</h3>
             <a th:if="${canEdit}" class="button button-primary"
-               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New
-                Task</a>
+               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
+                Add New Task
+            </a>
 
         </div>
         <div class="d-flex flex-column gap-2 mt-3">

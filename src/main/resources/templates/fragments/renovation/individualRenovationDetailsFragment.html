@@ -149,15 +149,36 @@
 
     </div>
 
-    <div id ="members" class="tab-content">
-        <div class="d-flex align-content-center justify-content-between">
+    <div id="members" class="tab-content p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
             <h3 class="m-0">Members</h3>
-            <a class="button button-primary">
+            <a th:if="${canEdit}" class="button button-primary">
                 Invite Member
             </a>
+        </div>
 
+        <div class="row row-cols-1 gy-3">
+            <!-- Repeat for each member -->
+            <div th:each="i: ${#numbers.sequence(1, 5)}" class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+
+                    <img src="/test/images/PlaceholderIcon.png"
+                         class="rounded-circle me-3 border shadow-sm"
+                         height="50"
+                         width="50"
+                         alt="User Image">
+                    <div>
+                        <h6 class="mb-0">Bob Smith</h6>
+                        <small class="text-muted" th:text="${i == 1 ? 'Owner' : 'Member'}"></small>
+                    </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Repeat ends -->
         </div>
     </div>
+
 
     <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">

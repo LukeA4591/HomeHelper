@@ -151,7 +151,7 @@
 
 .modal-header {
     align-items: center; /* vertical alignment */
-    height : 8vh;
+    padding: 0.25rem 0.5rem;
 }
 
 .calendar-room-badge {

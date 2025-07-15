@@ -239,6 +239,7 @@ public class TaskController {
             task.setDescription(description);
             task.setState(state);
             if (roomIds != null) {
+                task.setRooms(null);
                 for (long roomId : roomIds) {
                     Room room = renovationService.findRoom(roomId)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404)));

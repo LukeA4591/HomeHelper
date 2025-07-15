@@ -1,24 +1,25 @@
 <div th:fragment="renovationCard(renovation, myRenovationsPage)" class="renovation-card">
         <div class="d-flex flex-column gap-2 renovation-content">
             <h1 class="renovation-title"><span th:text="${renovation.name}">Renovation Name</span></h1>
-            <p class="renovation-description"><span
-                    th:text="${renovation.description}">Renovation Description</span>
+            <p class="renovation-description">
+                <span th:text="${renovation.description}">Renovation Description</span>
             </p>
 
             <div th:if="${renovation.rooms.size != 0}">
                 <h6>Rooms:</h6>
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="room : ${renovation.rooms}"
-                    ><span
-                            th:text="${room.name}"></span></span>
+                    <span class="room-badge" th:each="room : ${renovation.rooms}">
+                        <span th:text="${room.name}"></span>
+                    </span>
                 </div>
             </div>
 
             <div th:if="${renovation.tags.size != 0}">
                 <h6>Tags:</h6>
                 <div class="renovation-rooms">
-                    <span class="tag-badge" th:each="tag : ${renovation.tags}"><span
-                            th:text="'#' + ${tag.tag}">Room Name</span></span>
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
+                        <span th:text="'#' + ${tag.tag}">Room Name</span>
+                    </span>
                 </div>
             </div>
             <!-- Div for date and user for public renovations-->
@@ -50,6 +51,6 @@
             </button>
         </div>
     <div th:if="${myRenovationsPage}">
-        <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+        <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
     </div>
 </div>

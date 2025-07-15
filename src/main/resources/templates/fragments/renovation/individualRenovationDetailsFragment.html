@@ -15,6 +15,7 @@
                         Make my renovation public
                     </label>
                 </div>
+
                 <h1 th:text="${renovation.name}"></h1>
                 <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}" th:text="${renovation.location.streetAddress}">Not Found</span>
                 <br th:if="${renovation.location.streetAddress != ''}" />
@@ -65,13 +66,12 @@
                                 <input id="tagAutocomplete" class="tag-input form-control" autocomplete="off"
                                        placeholder="Enter New Tag"
                                        th:value="${tagName}" name="tagName" type="text">
-                                <th:block
-                                        th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
+                                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
                             </div>
                         </div>
                         <div class="col-md-2 mb-1 d-grid">
-                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add
-                                Tag
+                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">
+                                Add Tag
                             </button>
                         </div>
                     </div>
@@ -96,7 +96,7 @@
         </div>
     </div>
 
-    <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
+    <div class="tab d-flex flex-row justify-content-between align-items-center w-100 mt-4">
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
@@ -134,8 +134,9 @@
         <div class="d-flex align-content-center justify-content-between">
             <h3 class="m-0">Tasks</h3>
             <a th:if="${canEdit}" class="button button-primary"
-               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New
-                Task</a>
+               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
+                Add New Task
+            </a>
 
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
@@ -147,26 +148,22 @@
 
     </div>
 
-    <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal"
-         tabindex="-1">
+    <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="taskIconModalLabel">Pick an Icon</h1>
-                    <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                            type="button"></button>
+                    <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
                 </div>
                 <form id="iconForm" method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/saveIcon'}">
                     <input id=selectedIcon name="selectedIcon" type="hidden" value="">
                     <input id="taskId" name="taskId" type="hidden" value="">
                     <div class="modal-body">
-                        <button class="btn btn-outline-danger" data-icon="house.png" id="resetDefaultIcon"
-                                type="button">
+                        <button class="btn btn-outline-danger" data-icon="house.png" id="resetDefaultIcon" type="button">
                             Reset to default
                         </button>
                         <div class="outlined-div">
-                            <div id="taskIconDiv"
-                                 style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
+                            <div id="taskIconDiv" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px">
                                 <button class="task-icon-button" data-icon="house.png" id="defaultButton" type="button">
                                     <img alt="House Icon" height="30" style="margin: 5px"
                                          th:src="@{/images/task_icons/house.png}" width="30">
@@ -245,7 +242,8 @@
         </div>
     </div>
     <th:block th:if="${canEdit}">
-        <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
-        <div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+        <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+        <div th:replace="~{fragments/modals/inviteMemberModal :: inviteMemberModal(renovation=${renovation}, modalId='inviteModal' + ${renovation.id})}"></div>
+        <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>

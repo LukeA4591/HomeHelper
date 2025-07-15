@@ -246,6 +246,41 @@ public class Task implements CalendarItem {
     }
 
     /**
+     * Adds a new expense to this task
+     *
+     * @param expense the expense to add
+     */
+    public void addExpense(Expense expense) {
+        if (expenses == null) {
+            expenses = new ArrayList<>();
+        }
+        if (!expenses.contains(expense)) {
+            expenses.add(expense);
+        }
+    }
+
+    /**
+     * Removes an expense from this task
+     *
+     * @param expense the expense to remove
+     */
+    public void removeExpense(Expense expense) {
+        if (expenses.contains(expense)) {
+            expenses.remove(expense);
+            expense.setTask(null);
+        }
+    }
+
+    /**
+     * Gets all of this task's expenses
+     *
+     * @return a list of expenses for this task
+     */
+    public List<Expense> getExpenses() {
+        return expenses;
+    }
+
+    /**
      * Calculates the total cost of the task
      * @return the sum of the task's expense costs
      */

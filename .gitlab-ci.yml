@@ -50,12 +50,21 @@ cucumber-acceptance-tests:
     paths:
       - build/jacoco/cucumber.exec
 
+end2end-tests:
+  stage: test
+  script:
+    - ./gradlew end2end
+  artifacts:
+    paths:
+      - build/jacoco/end2end.exec
+
 generate-test-coverage-reports:
   stage: test
   dependencies:
     - junit
     - integration-tests
     - cucumber-acceptance-tests
+    - end2end-tests
   script:
     ./gradlew jacocoTestReport
   artifacts:

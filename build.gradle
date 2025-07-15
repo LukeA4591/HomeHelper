@@ -45,26 +45,41 @@ tasks.register("integration", Test) {
 
 // This is commented out as it currently breaks the pipeline due to there being no acceptance tests
 tasks.register("cucumber", Test) {
-	group 'verification'
-	testLogging.showStandardStreams = true
-	systemProperty "spring.config.additional-location",
-			"classpath:/application.properties"
-	useJUnitPlatform()
-	filter {
+    group 'verification'
+    testLogging.showStandardStreams = true
+    systemProperty "spring.config.additional-location",
+            "classpath:/application.properties"
+    useJUnitPlatform()
+    filter {
 // Ensure this lines up with the package your cucumber tests are located in
-		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.RunCucumberTest"
-	}
-	testLogging {
-		events "passed", "skipped", "failed", "standardOut", "standardError"
-		exceptionFormat = "full"
-	}
+        includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.RunCucumberTest"
+    }
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+        exceptionFormat = "full"
+    }
 
 // The cucumberTestReport will be run after the cucumber test task has completed
-	finalizedBy "cucumberTestReport"
+    finalizedBy "cucumberTestReport"
+}
+
+tasks.register("end2end", Test) {
+    testLogging.showStandardStreams = true
+    useJUnitPlatform()
+    filter {
+        // Ensure this lines up with the package your end2end tests are located in
+        includeTestsMatching "nz.ac.canterbury.seng302.homehelper.end2end.*"
+    }
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+        exceptionFormat = "full"
+    }
+
+    // The end2endTestReport will be run after the cucumber test task has completed
+    finalizedBy "end2endTestReport"
 }
 
 jacocoTestReport { // Generate a report for all generated test data
-    dependsOn test
 
     reports {
         xml.required = true
@@ -81,10 +96,9 @@ sonarqube {
         property "sonar.sourceEncoding", "UTF-8"
         property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
         property "sonar.login", System.env.SONARQUBE_TOKEN
-        if(System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()){
+        if (System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
             property "sonar.branch.name", System.env.CI_COMMIT_REF_NAME
-        }
-        else {
+        } else {
             property "sonar.pullrequest.key", System.env.CI_MERGE_REQUEST_IID
             property "sonar.pullrequest.branch", System.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
             property "sonar.pullrequest.base", System.env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME
@@ -142,9 +156,29 @@ tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cu
         xml.destination file("${buildDir}/reports/coverage/cucumber.xml")
     }
 }
+
+tasks.register("end2endTestReport", JacocoReport) { // Generate a report for cucumber tests
+    group = 'verification'
+    onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
+        return !project.hasProperty('skipTestReport')
+    }
+    dependsOn end2end
+    executionData project.tasks.end2end
+    sourceDirectories.setFrom(project.files(project.sourceSets.main.allSource.srcDirs))
+    classDirectories.setFrom(project.sourceSets.main.output)
+    reports {
+        // The jacoco coverage report will ge generated in the destination below
+        html.destination file("${buildDir}/reports/coverage/end2end")
+        xml.required = true
+        xml.destination file("${buildDir}/reports/coverage/end2end.xml")
+    }
+}
+
+
 tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
+tasks.named("end2endTestReport").configure { finalizedBy "jacocoTestReport" }
 
 tasks.register("testAll") {
     group = "verification"
@@ -187,5 +221,8 @@ dependencies {
     testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
     testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+
+    // E2E tests
+    testImplementation "com.microsoft.playwright:playwright:1.45.0"
 }
 

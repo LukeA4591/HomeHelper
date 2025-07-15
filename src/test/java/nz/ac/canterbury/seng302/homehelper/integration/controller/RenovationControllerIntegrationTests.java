@@ -121,6 +121,32 @@ public class RenovationControllerIntegrationTests {
     }
 
     @Test
+    void postNewRenovationForm_allValidInputs2() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        String renovationName = "New Renovation";
+
+        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
+
+        MvcResult mvcResult = mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("name", renovationName)
+                        .param("description", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
+                                "VHI\\\"<Q=sFMlXim9E/]]HFf^S8j8,%8[>\\\"e7uDxU9s6R%4e&nRImDx&.Z)JNfqAC_y5_Qh.LuG9" +
+                                "('Gixd]yy_ZcJ}u/N'uZ`oQrtyr:|Q7`t`6v;AYrG7w_>Gdr)Za}%<CV6`]@{&J\\\\LqcOk1AY~SR(qt0)" +
+                                "x6[Rou|--PFR72m:vg49#\\\"l]aH^fI[E`.vI;+^|mD!Vi?_6R52;i]]mwhE;yhY^!:3*#<,~HLRB=xb;" +
+                                "Kbg?b&7h^'w11L.XCEuR#@gGfvyTTaV9V;/Z(>4^9YM>?+SeC'ihOS%1}:i'9zf`V4+c$CO(0g[Dm;r/u")
+                        .param("roomName[]", " -Living .Room1", ",Kitchen'")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).get(0);
+        assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+    }
+
+    @Test
     void postNewRenovationForm_InvalidInput_RenovationDescriptionTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
@@ -280,6 +306,38 @@ public class RenovationControllerIntegrationTests {
                         .param("name", renovationName)
                         .param("description", "Test Description")
                         .param("roomName[]", "Living Room", "Kitchen")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+
+        assertFalse(renovationRepository.findByName(renovationName).isEmpty());
+    }
+
+    @Test
+    void postEditRenovationForm_allValidInputs2() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.get(0);
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setUser(mockUser);
+        renovationRepository.save(testRenovation);
+
+        Pageable pageable = PageRequest.of(0, 10);
+        assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
+
+        String renovationName = "my renovation.2-0";
+
+        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
+
+        mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
+                        .param("name", renovationName)
+                        .param("description", "JSkIEpXk0b2jLgDpRuKAjGwCbFnDM0Tjifs^x" +
+                                "VHI\\\"<Q=sFMlXim9E/]]HFf^S8j8,%8[>\\\"e7uDxU9s6R%4e&nRImDx&.Z)JNfqAC_y5_Qh.LuG9" +
+                                "('Gixd]yy_ZcJ}u/N'uZ`oQrtyr:|Q7`t`6v;AYrG7w_>Gdr)Za}%<CV6`]@{&J\\\\LqcOk1AY~SR(qt0)" +
+                                "x6[Rou|--PFR72m:vg49#\\\"l]aH^fI[E`.vI;+^|mD!Vi?_6R52;i]]mwhE;yhY^!:3*#<,~HLRB=xb;" +
+                                "Kbg?b&7h^'w11L.XCEuR#@gGfvyTTaV9V;/Z(>4^9YM>?+SeC'ihOS%1}:i'9zf`V4+c$CO(0g[Dm;r/u")
+                        .param("roomName[]", " -Living .Room1", ",Kitchen'")
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())

@@ -53,6 +53,8 @@ public class IndividualRenovationController {
     }
 
     /**
+     * Handles GET requests for displaying the task calendar of an individual renovation.
+     *
      * @param id       the ID of the renovation requesting the task calendar.
      * @param monthStr the month string of the calendar to show.
      * @param yearStr  the year string of the calendar to view.
@@ -262,16 +264,17 @@ public class IndividualRenovationController {
     /**
      * POST method to create a new tag and add it to a renovation
      *
-     * @param id      Renovation ID
-     * @param tagName Tag string
-     * @param model   Model object
-     * @param request HttpServletRequest object
-     * @return Redirect to renovation page
+     * @param id                 the ID of the renovation
+     * @param tagName            the name of the tag
+     * @param redirectAttributes container for flash attributes used during a redirect
+     * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}")
-    public String submitTag(@PathVariable(name = "id") long id,
-                            @RequestParam(name = "tagName") String tagName,
-                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    public String submitTag(
+            @PathVariable(name = "id") long id,
+            @RequestParam(name = "tagName") String tagName,
+            RedirectAttributes redirectAttributes
+    ) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -288,16 +291,15 @@ public class IndividualRenovationController {
     /**
      * Delete a tag from renovation
      *
-     * @param id      Renovation ID
-     * @param tagName Tag text
-     * @param model   Model object
-     * @param request HttpServletRequest object
-     * @return Redirect to renovation page
+     * @param id                 the ID of the renovation
+     * @param tagName            the name of the tag
+     * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")
-    public String deleteTag(@PathVariable(name = "id") long id,
-                            @RequestParam(name = "tag") String tagName,
-                            Model model, HttpServletRequest request) {
+    public String deleteTag(
+            @PathVariable(name = "id") long id,
+            @RequestParam(name = "tag") String tagName
+    ) {
         logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);

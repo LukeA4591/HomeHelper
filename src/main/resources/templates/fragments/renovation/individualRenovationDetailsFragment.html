@@ -100,6 +100,7 @@
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
+            <button class="tab-links tab-members tab-button" onClick="openTab('members')">Members</button>
         </div>
 
         <div class="dropdown" >
@@ -146,6 +147,16 @@
     <!--https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m  this is where I got the calendar from-->
     <div id="calendar" class="tab-content">
 
+    </div>
+
+    <div id ="members" class="tab-content">
+        <div class="d-flex align-content-center justify-content-between">
+            <h3 class="m-0">Members</h3>
+            <a class="button button-primary">
+                Invite Member
+            </a>
+
+        </div>
     </div>
 
     <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">

@@ -72,7 +72,7 @@ tasks.register("end2end", Test) {
     }
     testLogging {
         events "passed", "skipped", "failed", "standardOut", "standardError"
-        exceptionFormat TestExceptionFormat.FULL
+        exceptionFormat = "full"
     }
 
     // The end2endTestReport will be run after the cucumber test task has completed

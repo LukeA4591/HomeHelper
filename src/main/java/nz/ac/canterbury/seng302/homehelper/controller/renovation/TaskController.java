@@ -344,10 +344,12 @@ public class TaskController {
 
         Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        model.addAttribute("renovation", renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
+
+        model.addAttribute("expense", new Expense());
+        model.addAttribute("renovation", renovation);
         model.addAttribute("task", task);
 
         if (task.getRenovation().equals(renovation)) {

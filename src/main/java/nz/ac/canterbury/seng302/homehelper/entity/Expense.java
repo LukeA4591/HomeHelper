@@ -33,7 +33,7 @@ public class Expense {
     /**
      * JPA constructor
      */
-    protected Expense() {
+    public Expense() {
 
     }
 

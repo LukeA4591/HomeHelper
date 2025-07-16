@@ -35,7 +35,6 @@ public class PublicRenovationFeature {
 
     private final TestContext testContext;
 
-    private User testUser;
     private Renovation testRenovation;
 
     @Autowired
@@ -55,15 +54,15 @@ public class PublicRenovationFeature {
 
     @Given("A user with the email {string} is logged in")
     public void a_user_with_the_email_is_logged_in(String email) {
-        testUser = new User("Test", "user", email, "Password123!", "Password123!");
-        testContext.userRepository.save(testUser);
+        User testUser = new User("Test", "user", email, "Password123!", "Password123!");
+        testUser = testContext.userRepository.save(testUser);
         testContext.setUser(testUser);
     }
 
     @And("They own a renovation titled {string}")
     public void they_own_a_renovation_titled(String title) {
         testRenovation = new Renovation(title, "Test description");
-        testRenovation.setOwner(testUser);
+        testRenovation.setOwner(testContext.getUser());
         testContext.renovationRepository.save(testRenovation);
         testContext.setRenovation(testRenovation);
     }
@@ -79,7 +78,7 @@ public class PublicRenovationFeature {
         testContext.setResult(mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
                         .param("isPublic", isPublic)
                         .with(csrf())
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andReturn());
     }
@@ -111,7 +110,8 @@ public class PublicRenovationFeature {
     public void a_user_registers_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
         User user = new User(firstName, lastName, email, password, retypePassword);
         user.setActivated(true);
-        testContext.userRepository.save(user);
+        user = testContext.userRepository.save(user);
+        testContext.setUser(user);
     }
 
     @Given("a user with email {string} creates a renovation with title {string}, description {string}, timestamp {string}")

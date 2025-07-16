@@ -106,10 +106,11 @@ public class ExpenseValidationTests {
     static Stream<String> invalidDateInputs() {
         return Stream.of(
                 "date",
-                "2320/2335/234545",
-                "3245/35",
-                "12/9",
-                "eberg/seven/eight"
+                "2320-2335-234545",
+                "3245-35",
+                "12-9",
+                "eberg-seven-eight",
+                "2024-02-30"
         );
     }
 
@@ -151,7 +152,7 @@ public class ExpenseValidationTests {
     @ParameterizedTest
     @MethodSource("invalidNameInputs")
     public void validateExpenseName_InvalidNameInput_ReturnsInvalidNameMessage(String expenseName) {
-        Assertions.assertEquals("Expense name must only include letters, numbers, spaces, dots, hyphens or apostrophes", RenovationValidation.validateExpenseName(expenseName));
+        Assertions.assertEquals("Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number.", RenovationValidation.validateExpenseName(expenseName));
     }
 
     @ParameterizedTest

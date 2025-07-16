@@ -32,7 +32,7 @@ public class RenovationValidation {
     public static final String TASK_DUE_DATE_INVALID = "Date Invalid";
     /* Expense validation messages as per acceptance criteria */
     public static final String EXPENSE_NAME_EMPTY_MESSAGE = "Expense name cannot be empty";
-    public static final String EXPENSE_NAME_INVALID_MESSAGE = "Expense name must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String EXPENSE_NAME_INVALID_MESSAGE = "Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number.";
     public static final String EXPENSE_PRICE_INVALID_MESSAGE = "Price must be a positive number in the form '5.99'";
     public static final String EXPENSE_PRICE_EMPTY_MESSAGE = "Price cannot be empty";
     public static final String EXPENSE_DATE_FUTURE_MESSAGE = "Expense date must be in the past";

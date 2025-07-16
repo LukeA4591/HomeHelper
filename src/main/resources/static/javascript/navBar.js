@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * Fetches matching tags from the server and displays suggestions.
      */
     async function onType() {
-        const q = input.value.trim();
+        let q = input.value.trim();
         // dont search white space
         if (!q) {
             closeAllLists();
@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error(err);
         }
+        q = q.replace(/</g, "&lt;")
+             .replace(/>/g, "&gt;");
         closeAllLists();
         if (tags.length === 0 && selectedTagList.length === 0) {
             searchBar.classList.remove('drop');

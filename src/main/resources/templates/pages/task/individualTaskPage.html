@@ -33,7 +33,7 @@
         <div class="renovation-card">
             <div class="renovation-content">
 
-                <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                <div class="d-flex justify-content-between align-items-start flex-wrap">
                     <!-- Name and Icon -->
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <img alt="Task Icon"
@@ -45,7 +45,7 @@
                     </div>
 
                     <!-- Status and Date -->
-                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                    <div class="d-flex align-items-center gap-2 mt-2">
                         <span class="badge"
                               th:classappend="${task.state.getBadgeClassName()}"
                               th:text="${task.state.getDisplayName()}">
@@ -56,10 +56,11 @@
                         </span>
                     </div>
                 </div>
-
                 <!-- Description -->
-                <p class="renovation-description" th:text="${task.description}"></p>
-
+                <div class="d-flex justify-content-between align-items-start flex-wrap">
+                    <p class="renovation-description mt-3" th:text="${task.description}"></p>
+                    <button class="button button-outline-primary mt-1">Add Expenses</button>
+                </div>
                 <!-- Room List -->
                 <div>
                     <h6 th:if="${task.rooms.size > 0}">Rooms:</h6>

@@ -180,7 +180,7 @@ public class Renovation {
     }
 
     /**
-     * Sets the user that this renovation is for
+     * Sets the owner of the renovation.
      *
      * @param user the user
      */
@@ -188,6 +188,7 @@ public class Renovation {
         this.user = user;
         if (user != null && !user.getRenovations().contains(this)) {
             user.addRenovation(this);
+            addMember(user, RenovationMemberRole.OWNER);
         }
     }
 

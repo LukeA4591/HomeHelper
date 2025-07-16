@@ -52,7 +52,7 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      */
     @Query("""
       SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-      AND (COALESCE(t.renovation.isPublic, FALSE) = TRUE OR t.renovation.user.id = :userId)""")
+      AND (COALESCE(t.renovation.isPublic, FALSE) = TRUE OR t.renovation.owner.id = :userId)""")
     List<String> searchForOwnedAndPublicTags(String searchTerm, Long userId);
 
     /**

@@ -63,7 +63,7 @@ public class PublicRenovationFeature {
     @And("They own a renovation titled {string}")
     public void they_own_a_renovation_titled(String title) {
         testRenovation = new Renovation(title, "Test description");
-        testRenovation.setUser(testUser);
+        testRenovation.setOwner(testUser);
         testContext.renovationRepository.save(testRenovation);
         testContext.setRenovation(testRenovation);
     }
@@ -120,7 +120,7 @@ public class PublicRenovationFeature {
         Renovation renovation = new Renovation(renovationTitle, renovationDescription);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         LocalDateTime dateTime = LocalDateTime.parse(renovationTimestamp, formatter);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovation.setCreatedTimestamp(dateTime);
         testContext.renovationRepository.save(renovation);
     }
@@ -128,7 +128,7 @@ public class PublicRenovationFeature {
     @Given("a user with email {string} makes the renovation with title {string} public")
     public void a_user_with_email_makes_the_renovation_with_title_public(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         renovation.setPublic(true);
         testContext.renovationRepository.save(renovation);
     }
@@ -154,7 +154,7 @@ public class PublicRenovationFeature {
     @Then("they should see a public renovation created by {string}, titled {string}")
     public void they_should_see_a_public_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
@@ -163,7 +163,7 @@ public class PublicRenovationFeature {
     @Then("they should not see a private renovation created by {string}, titled {string}")
     public void they_should_not_see_a_private_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertFalse(pagination.getItems().contains(renovation));

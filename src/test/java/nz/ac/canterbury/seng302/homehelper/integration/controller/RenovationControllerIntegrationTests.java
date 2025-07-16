@@ -97,7 +97,7 @@ public class RenovationControllerIntegrationTests {
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         userRepository.save(user);
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
         User secondUser = new User("Another", "user", "anotherUser@test.com", "Password123!", "Password123!");
         userRepository.save(secondUser);
@@ -152,7 +152,7 @@ public class RenovationControllerIntegrationTests {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.getFirst();
 
-        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
+        assertTrue(renovationRepository.findByNameAndUser(renovationName, mockUser).isEmpty());
 
         MvcResult mvcResult = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", renovationName)
@@ -163,7 +163,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser(renovationName, mockUser).getFirst();
+        Renovation createdRenovation = renovationRepository.findByNameAndUser(renovationName, mockUser).getFirst();
         assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
@@ -253,7 +253,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         String renovationName = "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw";
-        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
+        assertTrue(renovationRepository.findByNameAndUser(renovationName, mockUser).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", renovationName)
@@ -272,7 +272,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -293,7 +293,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -315,7 +315,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -333,13 +333,13 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
-        assertTrue(renovationRepository.findByNameandUser(renovationName, mockUser).isEmpty());
+        assertTrue(renovationRepository.findByNameAndUser(renovationName, mockUser).isEmpty());
 
         mockMvc.perform(post("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .param("name", renovationName)
@@ -360,7 +360,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -391,7 +391,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -414,7 +414,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -437,11 +437,11 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Renovation anotherTestRenovation = new Renovation("Same Name", "Description");
-        anotherTestRenovation.setUser(mockUser);
+        anotherTestRenovation.setOwner(mockUser);
         renovationRepository.save(anotherTestRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -464,7 +464,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -487,7 +487,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -510,7 +510,7 @@ public class RenovationControllerIntegrationTests {
         User mockUser = users.get(0);
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
-        testRenovation.setUser(mockUser);
+        testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
         Pageable pageable = PageRequest.of(0, 10);

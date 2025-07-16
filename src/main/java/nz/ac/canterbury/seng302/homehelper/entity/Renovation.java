@@ -18,7 +18,7 @@ public class Renovation {
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User owner;
 
     @Column(nullable = false)
     private String name;
@@ -171,27 +171,26 @@ public class Renovation {
     }
 
     /**
-     * Gets the user that this renovation belongs to
+     * Gets the owner of the renovation.
      *
-     * @return the user
+     * @return the owner of the renovation.
      */
-    public User getUser() {
-        return user;
+    public User getOwner() {
+        return owner;
     }
 
     /**
      * Sets the owner of the renovation.
      *
-     * @param user the user
+     * @param owner the owner of the renovation.
      */
-    public void setUser(User user) {
-        this.user = user;
-        if (user != null && !user.getRenovations().contains(this)) {
-            user.addRenovation(this);
-            addMember(user, RenovationMemberRole.OWNER);
+    public void setOwner(User owner) {
+        this.owner = owner;
+        if (owner != null && !owner.getRenovations().contains(this)) {
+            owner.addRenovation(this);
+//            addMember(owner, RenovationMemberRole.OWNER);
         }
     }
-
 
     public void setLocation(Location location) {
         this.location = location;

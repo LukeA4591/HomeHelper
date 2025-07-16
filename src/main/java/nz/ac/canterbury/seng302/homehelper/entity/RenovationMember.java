@@ -21,7 +21,7 @@ public class RenovationMember {
      */
     @ManyToOne
     @MapsId("renovationId")
-    @JoinColumn(name = "id")
+    @JoinColumn(name = "renovation_id")
     private Renovation renovation;
 
     /**
@@ -29,7 +29,7 @@ public class RenovationMember {
      */
     @ManyToOne
     @MapsId("userId")
-    @JoinColumn(name = "id")
+    @JoinColumn(name = "user_id")
     private User user;
 
     /**

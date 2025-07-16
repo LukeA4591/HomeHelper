@@ -70,6 +70,7 @@ public class IndividualRenovationController {
                                                       @RequestParam(name = "month", required = false) String monthStr,
                                                       @RequestParam(name = "year", required = false) String yearStr,
                                                       @RequestParam(required = false) String dateStr,
+                                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
@@ -87,7 +88,7 @@ public class IndividualRenovationController {
         }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
-                renovationService.getTasksByDateRange(start, end, id).stream()
+                renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
                         .map(task -> (CalendarItem) task)
                         .toList();
         Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);

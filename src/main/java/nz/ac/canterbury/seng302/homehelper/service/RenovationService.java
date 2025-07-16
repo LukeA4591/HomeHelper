@@ -218,8 +218,12 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
-    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId) {
-        return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+    public List<Task> getTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, List<TaskState> states) {
+        if (states == null || states.isEmpty()) {
+            return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+        } else {
+            return taskRepository.findTasksByDateRangeAndStates(startDate, endDate, renovationId, states);
+        }
     }
 
     /**

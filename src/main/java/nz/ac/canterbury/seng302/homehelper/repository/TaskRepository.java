@@ -59,4 +59,7 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
 
     @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId")
     List<Task> findTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId);
+
+    @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId AND t.state IN :states")
+    List<Task> findTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, Collection<TaskState> states);
 }

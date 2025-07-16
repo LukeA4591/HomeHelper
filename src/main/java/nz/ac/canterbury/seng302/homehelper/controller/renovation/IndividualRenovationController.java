@@ -127,6 +127,11 @@ public class IndividualRenovationController {
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
+        String referer = request.getHeader("referer");
+        if (referer != null && referer.contains("calendar")) {
+            tab = "calendar";
+        }
+
         model.addAttribute("pagination", pagination);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);

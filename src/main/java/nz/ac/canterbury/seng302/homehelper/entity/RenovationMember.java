@@ -1,0 +1,82 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.key.RenovationMemberKey;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
+
+import javax.management.relation.Role;
+
+/**
+ * Entity representing a user's membership in a renovation project.
+ */
+@Entity
+public class RenovationMember {
+
+    /**
+     * Composite key consisting of renovation ID and user ID.
+     */
+    @EmbeddedId
+    private RenovationMemberKey id;
+
+    /**
+     * Reference to the associated Renovation entity.
+     */
+    @ManyToOne
+    @MapsId("renovationId")
+    @JoinColumn(name = "id")
+    private Renovation renovation;
+
+    /**
+     * Reference to the associated User entity.
+     */
+    @ManyToOne
+    @MapsId("userId")
+    @JoinColumn(name = "id")
+    private User user;
+
+    /**
+     * Role of the user in the reference (e.g., OWNER, MEMBER)
+     */
+    @Column(nullable = false)
+    private RenovationMemberRole role;
+
+    /**
+     * Constructs a new RenovationMember entity with the given renovation, user, and role.
+     *
+     * @param renovation The renovation the user is a member of.
+     * @param user       The user who is a member.
+     * @param role       The user's role in the renovation.
+     */
+    public RenovationMember(Renovation renovation, User user, Role role) {
+        this.id = new RenovationMemberKey(renovation.getId(), user.getId());
+        this.renovation = renovation;
+        this.user = user;
+    }
+
+    /**
+     * Default constructor required by JPA.
+     */
+    public RenovationMember() {
+
+    }
+
+    public RenovationMemberKey getId() {
+        return id;
+    }
+
+    public Renovation getRenovation() {
+        return renovation;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public RenovationMemberRole getRole() {
+        return role;
+    }
+
+    public void setRole(RenovationMemberRole role) {
+        this.role = role;
+    }
+}

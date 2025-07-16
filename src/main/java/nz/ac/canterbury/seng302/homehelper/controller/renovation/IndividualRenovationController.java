@@ -131,7 +131,6 @@ public class IndividualRenovationController {
         if (referer != null && referer.contains("calendar")) {
             tab = "calendar";
         }
-
         model.addAttribute("pagination", pagination);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);

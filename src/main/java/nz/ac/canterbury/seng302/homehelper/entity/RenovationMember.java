@@ -49,6 +49,7 @@ public class RenovationMember {
         this.id = new RenovationMemberKey(renovation.getId(), user.getId());
         this.renovation = renovation;
         this.user = user;
+        this.role = role;
     }
 
     /**

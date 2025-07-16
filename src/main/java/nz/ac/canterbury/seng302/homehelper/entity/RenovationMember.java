@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.key.RenovationMemberKey;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 
-import javax.management.relation.Role;
-
 /**
  * Entity representing a user's membership in a renovation project.
  */
@@ -47,7 +45,7 @@ public class RenovationMember {
      * @param user       The user who is a member.
      * @param role       The user's role in the renovation.
      */
-    public RenovationMember(Renovation renovation, User user, Role role) {
+    public RenovationMember(Renovation renovation, User user, RenovationMemberRole role) {
         this.id = new RenovationMemberKey(renovation.getId(), user.getId());
         this.renovation = renovation;
         this.user = user;

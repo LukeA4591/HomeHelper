@@ -123,7 +123,7 @@ const clearError = () => {
  * @returns An error message if validation fails, otherwise an empty string.
  */
 const getRoomNameErrors = (roomName) => {
-    const regex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
+    const regex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .,'-]+$/u;
 
     // trim the room name and make it lower case so we don't distinguish between extra whitespace or
     // different capitalization's
@@ -133,7 +133,7 @@ const getRoomNameErrors = (roomName) => {
         return "Renovation record room name cannot be empty";
     }
     if (!regex.test(roomNameInput.value)) {
-        return "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+        return "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
     }
     if (roomName.length > 64) {
         return "Renovation record room names must be 64 characters or less";

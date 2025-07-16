@@ -335,4 +335,31 @@ public class TaskController {
             return "pages/notFoundPage";
         }
     }
+
+    @GetMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
+    public String getTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+                                      @PathVariable(name = "taskId") long taskId,
+                                      Model model, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("renovation", renovation);
+
+        Task task = taskRepository.findTaskById(taskId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
+        model.addAttribute("task", task);
+
+        if (task.getRenovation().equals(renovation)) {
+            return "pages/task/taskAddExpensesPage";
+        } else {
+            return "pages/notFoundPage";
+        }
+    }
+
+    @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
+    public String submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+                                         @PathVariable(name = "taskId") long taskId) {
+        return "redirect:/myRenovations/" + renovationId + "/task/" + taskId;
+    }
 }

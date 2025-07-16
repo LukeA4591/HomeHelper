@@ -59,7 +59,8 @@
                 <!-- Description -->
                 <div class="d-flex justify-content-between align-items-start flex-wrap">
                     <p class="renovation-description mt-3" th:text="${task.description}"></p>
-                    <button class="button button-outline-primary mt-1">Add Expenses</button>
+                    <a class="button button-outline-primary mt-1"
+                       th:href="@{/myRenovations/{id}/addTaskExpenses/{taskId}(id=${renovation.id}, taskId=${task.id})}">Add Expenses</a>
                 </div>
                 <!-- Room List -->
                 <div>

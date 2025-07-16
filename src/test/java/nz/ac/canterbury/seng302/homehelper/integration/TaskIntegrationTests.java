@@ -111,7 +111,8 @@ class TaskIntegrationTests {
                         .param("taskDueDate", "2026-07-01")
                         .param("dateInvalid", "")
                         .param("state", "Blocked")
-                        .param("pageNumber", "2"))
+                        .param("pageNumber", "2")
+                        .param("tab", "tasks"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
 

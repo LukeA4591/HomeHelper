@@ -218,6 +218,15 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
+    /**
+     * Gets tasks of a renovationId within a date range and is in a relevant state.
+     *
+     * @param startDate
+     * @param endDate
+     * @param renovationId
+     * @param states
+     * @return
+     */
     public List<Task> getTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, List<TaskState> states) {
         if (states == null || states.isEmpty()) {
             return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);

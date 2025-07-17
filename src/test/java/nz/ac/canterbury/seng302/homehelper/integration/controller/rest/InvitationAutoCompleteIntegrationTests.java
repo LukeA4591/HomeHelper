@@ -64,22 +64,101 @@ public class InvitationAutoCompleteIntegrationTests {
         renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
         String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(user.getId()))
+                                .password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        // userA, userB are members of the users office renovation
+        // userC is a member of the users house renovation
+        // userD is not apart of the users renovations
+        List<PublicUserDetails> expectedUsers = Stream.of(userA, userB, userC)
+                .map(PublicUserDetails::new)
+                .toList();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(3, users.size());
+        assertTrue(users.containsAll(expectedUsers));
+    }
+
+    @Test
+    void matchingKnownUsers_queryByEmail_returnsMatchingUsers() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
+        Renovation renovation = makeRenovation("Office", user);
+        renovation.addMember(userA, RenovationMemberRole.MEMBER);
+        renovation.addMember(userB, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .param("search", "brendanJ@GMAIL")
+                        .with(user(String.valueOf(user.getId()))
+                                .password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        System.out.println(response);
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(1, users.size());
+        assertEquals(new PublicUserDetails(userA), users.getFirst());
+    }
+
+    @Test
+    void matchingKnownUsers_queryByName_returnsMatchingUsers() throws Exception {
+        User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
+        makeRenovation("Kitchen", user).addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .param("search", "angEL cheeTO")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
-        List<PublicUserDetails> expectedUsers = Stream.of(userA, userB, userC)
-                .map(PublicUserDetails::new)
-                .toList();
+        System.out.println(response);
+
 
         List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        users.stream().forEach(user -> System.out.println(user));
-        assertEquals(3, users.size());
-        assertTrue(users.containsAll(expectedUsers));
+        assertEquals(1, users.size());
+        assertEquals(new PublicUserDetails(userA), users.getFirst());
     }
 
+    @Test
+    void matchingKnownUsers_queryNoMatch_returnsEmptyList() throws Exception {
+        User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
+        makeRenovation("Kitchen", user).addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .param("search", "unknown-user")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(0, users.size());
+    }
+
+    @Test
+    void matchingKnownUsers_renovationWithNoOtherMembers_returnsEmptyList() throws Exception {
+        makeRenovation("SoloProject", user);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(0, users.size());
+    }
 
     Renovation makeRenovation(String name, User user) {
         Renovation reno = new Renovation(name, "");

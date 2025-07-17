@@ -202,6 +202,7 @@ public class TagIntegrationTests {
 
         mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
                     .param("tagName", "fuck")
+                        .header("Referer", "/myRenovations/" + testRenovation.getId())
                     .with(csrf())
                     .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
@@ -221,6 +222,7 @@ public class TagIntegrationTests {
 
         mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
                         .param("tagName", "fück")
+                        .header("Referer", "/myRenovations/" + testRenovation.getId())
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())

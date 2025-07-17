@@ -38,12 +38,15 @@ function autocomplete(searchInput) {
             if (numOfSuggestions > 10) {
                 numOfSuggestions = 10;
             }
-
+            let matchString = inputString;
+            inputString = inputString.replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
             for (i = 0; i < numOfSuggestions; i++) {
+                let originalSuggestion = suggestions[i];
+                originalSuggestion = originalSuggestion.replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+                if (suggestions[i].toLowerCase().includes(matchString.toLowerCase())) {
 
-                if (suggestions[i].toLowerCase().includes(inputString.toLowerCase())) {
-
-                    let originalSuggestion = suggestions[i];
                     let lowerOriginal = originalSuggestion.toLowerCase();
                     let matchingLetterIndex = lowerOriginal.indexOf(inputString.toLowerCase());
 

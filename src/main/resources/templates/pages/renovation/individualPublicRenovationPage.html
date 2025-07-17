@@ -18,9 +18,24 @@
         <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
             &larr; Back to search results
         </div>
+
+        <div class="d-flex gap-3 justify-content-end" th:if="${user == renovation.user}">
+            <a class="button button-outline-primary"
+               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
+            <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    th:data-bs-target="'#deleteModal' + ${renovation.id}"
+                    type="button">
+                Delete
+            </button>
+        </div>
     </div>
 
-    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${false})}"></div>
+    <div th:if="${user == renovation.user}">
+        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
+    </div>
+    <div th:if="${user != renovation.user}">
+        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${false})}"></div>
+    </div>
 </div>
 
 <div id="app-data" th:data-base-url="@{/}" style="display: none"></div>

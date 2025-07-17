@@ -115,7 +115,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("""
             SELECT r
             FROM Renovation r
-            LEFT JOIN r.tags t
             WHERE r.owner = :owner
                 AND (
                     :query = '' OR

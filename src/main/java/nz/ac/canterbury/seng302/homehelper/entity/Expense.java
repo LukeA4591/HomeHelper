@@ -18,7 +18,8 @@ public class Expense {
     private String expenseName;
 
     @Column(nullable = false)
-    private String expenseCategory;
+    @Enumerated(EnumType.STRING)
+    private ExpenseCategory expenseCategory;
 
     @Column(nullable = false)
     private long expenseCost;
@@ -34,7 +35,6 @@ public class Expense {
      * JPA constructor
      */
     public Expense() {
-
     }
 
     /**
@@ -44,10 +44,10 @@ public class Expense {
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
-    public Expense(Task task, String expenseName, long expenseCost) {
+    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, long expenseCost) {
         this.task = task;
         this.expenseName = expenseName;
-        this.expenseCategory = "Miscellaneous";
+        this.expenseCategory = expenseCategory;
         this.expenseCost = expenseCost;
         this.expenseDate = LocalDate.now();
     }
@@ -105,7 +105,7 @@ public class Expense {
      * @return the expense's category
      */
     public String getExpenseCategory() {
-        return expenseCategory;
+        return expenseCategory.getDisplayName();
     }
 
     /**
@@ -113,7 +113,7 @@ public class Expense {
      * @param expenseCategory the category of the expense
      */
     public void setExpenseCategory(String expenseCategory) {
-        this.expenseCategory = expenseCategory;
+        this.expenseCategory = ExpenseCategory.valueOf(expenseCategory);
     }
 
     /**

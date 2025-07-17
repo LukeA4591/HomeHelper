@@ -13,16 +13,20 @@
         <h3 class="m-0 text-center">Add Expenses</h3>
         <form class="renovation-card" method="post" th:action="@{/myRenovations/{id}/addTaskExpenses/{taskId}(id=${renovation.id}, taskId=${task.id})}"
                 th:object="${expense}">
-            <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+            <div>
+                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'Name',
                             true,
                             'expenseName',
                             'text',
                             'Name of expense',
                             '',
-                            '',
+                            null,
                             false
                         )}"/>
+
+
+            </div>
             <button type="submit" class="button button-outline-primary mt-3 mb-3">Add Expenses</button>
         </form>
     </div>

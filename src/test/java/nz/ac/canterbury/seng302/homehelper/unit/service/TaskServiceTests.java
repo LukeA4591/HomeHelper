@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -40,7 +41,7 @@ class TaskServiceTests {
         task = new Task(null, "Test Task", "Description", "icon.png");
         task.setId(1L);
 
-        expense = new Expense(task, "Test Expense", 100L);
+        expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, 100L);
         expense.setId(2L);
         expense.setExpenseDate(LocalDate.of(2026, 1, 1));
     }

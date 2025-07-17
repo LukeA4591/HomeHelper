@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration.controller.auth;
+package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.controller.auth.MapboxController;
 import nz.ac.canterbury.seng302.homehelper.service.MapboxService;

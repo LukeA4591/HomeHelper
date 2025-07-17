@@ -8,7 +8,8 @@ import java.util.UUID;
  * Entity representing an invitation token for inviting users to a renovation. Each token is associated with a specific
  * user and renovation
  */
-public class InvitationToken {
+@Entity
+public class Invitation {
 
     /**
      * Unique identifier for the invitation token, automatically generated as a UUID.
@@ -37,7 +38,7 @@ public class InvitationToken {
     /**
      * JPA Constructor
      */
-    public InvitationToken() {
+    public Invitation() {
 
     }
 
@@ -47,7 +48,7 @@ public class InvitationToken {
      * @param user the user being invited
      * @param renovation the renovation the user is invited to
      */
-    public InvitationToken(User user, Renovation renovation) {
+    public Invitation(User user, Renovation renovation) {
         this.user = user;
         this.renovation = renovation;
     }

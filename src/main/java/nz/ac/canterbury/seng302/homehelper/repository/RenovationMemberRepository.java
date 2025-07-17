@@ -55,5 +55,20 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
                   LOWER(CONCAT(r2.user.fname, ' ', r2.user.lname)) LIKE LOWER(CONCAT('%', :query, '%'))
               )
             """)
-    List<RenovationMember> findCollaboratorsInRenovations(User user, String query);
+    List<RenovationMember> findCollaboratorRelationshipsInRenovations(User user, String query);
+
+    @Query("""
+    SELECT DISTINCT r2.user
+    FROM RenovationMember r1
+    JOIN RenovationMember r2 ON r1.renovation = r2.renovation
+    WHERE r1.user = :user
+      AND r2.user != :user
+      AND (
+          :query = '' OR
+          LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%')) OR
+          LOWER(CONCAT(r2.user.fname, ' ', r2.user.lname)) LIKE LOWER(CONCAT('%', :query, '%'))
+      )
+    """)
+    List<User> findCollaboratorsInRenovations(User user, String query);
+
 }

@@ -188,6 +188,7 @@ public class Renovation {
         this.owner = owner;
         if (owner != null && !owner.getRenovations().contains(this)) {
             owner.addRenovation(this);
+            addMember(owner, RenovationMemberRole.OWNER);
         }
     }
 

@@ -44,20 +44,6 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
      * a renovation with the given user and match the optional query
      */
     @Query("""
-            SELECT DISTINCT r2
-            FROM RenovationMember r1
-            JOIN RenovationMember r2 ON r1.renovation = r2.renovation
-            WHERE r1.user = :user
-              AND r2.user != :user
-              AND (
-                  :query = '' OR
-                  LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%')) OR
-                  LOWER(CONCAT(r2.user.fname, ' ', r2.user.lname)) LIKE LOWER(CONCAT('%', :query, '%'))
-              )
-            """)
-    List<RenovationMember> findCollaboratorRelationshipsInRenovations(User user, String query);
-
-    @Query("""
     SELECT DISTINCT r2.user
     FROM RenovationMember r1
     JOIN RenovationMember r2 ON r1.renovation = r2.renovation

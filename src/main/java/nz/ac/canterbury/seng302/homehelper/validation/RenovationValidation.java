@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isPriceValid;
 
 /**
  * A utility class for validating renovation records and room names. This class provides methods to validate the
@@ -29,6 +30,13 @@ public class RenovationValidation {
     public static final String TASK_DUE_DATE_IN_PAST_MESSAGE = "Due date must be in the future";
     public static final String TASK_DUE_DATE_WRONG_FORM = "Date is not in valid format, DD/MM/YYYY";
     public static final String TASK_DUE_DATE_INVALID = "Date Invalid";
+    /* Expense validation messages as per acceptance criteria */
+    public static final String EXPENSE_NAME_EMPTY_MESSAGE = "Expense name cannot be empty";
+    public static final String EXPENSE_NAME_INVALID_MESSAGE = "Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
+    public static final String EXPENSE_PRICE_INVALID_MESSAGE = "Price must be a positive number in the form '5.99'";
+    public static final String EXPENSE_PRICE_EMPTY_MESSAGE = "Price cannot be empty";
+    public static final String EXPENSE_DATE_FUTURE_MESSAGE = "Expense date must be in the past";
+    public static final String EXPENSE_DATE_INVALID_MESSAGE = "Date is not in valid format, DD/MM/YYYY";
     /* Maximum allowed length for a renovation description. */
     public static int RENOVATION_DESCRIPTION_CHAR_LIMIT = 512;
     public static final String RENOVATION_DESCRIPTION_TOO_LONG_MESSAGE = "Renovation record description must be " + RENOVATION_DESCRIPTION_CHAR_LIMIT + " characters or less";
@@ -38,6 +46,7 @@ public class RenovationValidation {
     public static final String TASK_NAME_TOO_LONG_MESSAGE = "Task name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
     /* Room name validation (allows commas whereas general names do not) */
     public static final Pattern ROOM_NAME_VALIDATION_PATTERN = Pattern.compile("^(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{N} .,'-]+$", Pattern.UNICODE_CHARACTER_CLASS);
+    public static final String EXPENSE_NAME_TOO_LONG_MESSAGE = "Expense name must be " + RENOVATION_TITLES_CHAR_LIMIT + " characters or less";
 
     /**
      * Returns an error message if the room name is not valid.
@@ -139,6 +148,58 @@ public class RenovationValidation {
             return TASK_DUE_DATE_IN_PAST_MESSAGE;
         }
 
+        return "";
+    }
+
+    /**
+     * Checks the validity of the expenses name
+     * @param expenseName the name of the expense
+     * @return a string of an error message if an error occurs, or an empty string if name is valid
+     */
+    public static String validateExpenseName(String expenseName) {
+        if (expenseName == null || expenseName.trim().isEmpty()) {
+            return EXPENSE_NAME_EMPTY_MESSAGE;
+        }
+        if (!isNameValid(expenseName)) {
+            return EXPENSE_NAME_INVALID_MESSAGE;
+        }
+        if (expenseName.length() > RENOVATION_TITLES_CHAR_LIMIT) {
+            return EXPENSE_NAME_TOO_LONG_MESSAGE;
+        }
+        return "";
+    }
+
+    /**
+     * Checks the validity of the expenses price
+     * @param expensePrice the price of the expense
+     * @return a string of an error message if an error occurs, or an empty string if price is valid
+     */
+    public static String validateExpensePrice(String expensePrice) {
+        if (expensePrice == null || expensePrice.trim().isEmpty()) {
+            return EXPENSE_PRICE_EMPTY_MESSAGE;
+        }
+        if (!isPriceValid(expensePrice)) {
+            return EXPENSE_PRICE_INVALID_MESSAGE;
+        }
+        if (Double.parseDouble(expensePrice) < 0) {
+            return EXPENSE_PRICE_INVALID_MESSAGE;
+        }
+        return "";
+    }
+
+    /**
+     * Checks the validity of the expense date
+     * @param expenseDate the date of the expense
+     * @return a string of an error message if an error occurs, or an empty string if date is valid
+     */
+    public static String validateExpenseDate(String expenseDate) {
+        if (!isDateValid(expenseDate)) {
+            return EXPENSE_DATE_INVALID_MESSAGE;
+        }
+        LocalDate taskLocalDate = LocalDate.parse(expenseDate);
+        if (taskLocalDate.isAfter(LocalDate.now())) {
+            return EXPENSE_DATE_FUTURE_MESSAGE;
+        }
         return "";
     }
 

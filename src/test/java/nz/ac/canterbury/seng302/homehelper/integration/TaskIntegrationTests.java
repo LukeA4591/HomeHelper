@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.integration;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,8 +15,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,7 +59,7 @@ class TaskIntegrationTests {
         task = new Task(renovation, "Task Name", "Task Description", "/test/filename");
 
         renovation.addTask(task);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         renovationId = renovation.getId();
@@ -111,7 +108,8 @@ class TaskIntegrationTests {
                         .param("taskDueDate", "2026-07-01")
                         .param("dateInvalid", "")
                         .param("state", "Blocked")
-                        .param("pageNumber", "2"))
+                        .param("pageNumber", "2")
+                        .param("tab", "tasks"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
 
@@ -160,7 +158,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -185,7 +183,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -214,7 +212,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -242,7 +240,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 

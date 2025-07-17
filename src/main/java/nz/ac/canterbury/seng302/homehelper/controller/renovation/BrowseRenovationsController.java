@@ -113,7 +113,7 @@ public class BrowseRenovationsController {
         if (!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (renovation.getUser().equals(user)) {
+                if (renovation.getOwner().equals(user)) {
                     return "redirect:/myRenovations/" + id;
                 }
             } catch (UnauthenticatedException ignored) {

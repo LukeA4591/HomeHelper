@@ -1,13 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
-import org.springframework.data.domain.Page;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -59,7 +59,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
 
         String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName, -1, user);
@@ -72,7 +72,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
         String errors = RenovationValidation.validateRenovationName(renovationRepository, "   " + renovationName, -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
@@ -84,7 +84,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
         String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName + "   ", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
@@ -136,86 +136,81 @@ public class RenovationValidationTests {
     }
 
     /* invalid room names */
-    @Test
-    void testInvalid_roomName_empty() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
-
-        String errors = RenovationValidation.validateRoomName("");
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "   ",
+            "\t",
+            "\n",
+            "    \t  \n  ",
+    })
+    void validateRoomName_emptyOrWhitespaceRoomName_returnsErrorMessage(String roomName) {
+        String errors = RenovationValidation.validateRoomName(roomName);
         assertEquals(RenovationValidation.ROOM_NAME_EMPTY_MESSAGE, errors);
     }
 
-    @Test
-    void testInvalid_roomName_whitespace() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
 
-        String errors = RenovationValidation.validateRoomName("");
-        assertEquals(RenovationValidation.ROOM_NAME_EMPTY_MESSAGE, errors);
-    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // Most of these test cases were generated using ChatGPT
+            "Cool Room \uD83D\uDE0E",
+            "..",
+            ",,",
+            "--",
+            "''",
+            "...",
+            ",,,",
+            "---",
+            "'''",
+            "-.-",
+            "-..",
+            ".,.",
+            "--..",
+            "!@#$%^",
+            "Room @123",
+            "Room/1",
+            "Room#1",
+            "&Room2",
+            " Room/101",
+            "Ro@om 101",
+            "Room 101!",
+            "Room$123",
+            "Room_101",
+            "Room:101",
+            "Room;101",
+            "Room_101",
+            "101-@Room",
+    })
+    void validateRoomName_invalidRoomName_returnsErrorMessage(String roomName) {
 
-    @Test
-    void testInvalid_roomName_specialCharacters() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
-
-        String errors = RenovationValidation.validateRoomName("Invalid@Name!");
-        assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
-    }
-
-    @Test
-    void testInvalid_roomName_emojis() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
-
-        // Cool Room 😎
-        String errors = RenovationValidation.validateRoomName("Cool Room \uD83D\uDE0E");
+        String errors = RenovationValidation.validateRoomName(roomName);
         assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
     }
 
     /* valid room names */
-    @Test
-    void testValidRoomName_allowedPunctuation() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // Test cases generated using ChatGPT
+            "Room 101",
+            "Conference-A",
+            "John's Office",
+            "Main Hall",
+            "Section 2B",
+            "A1",
+            "B-12",
+            "Meeting Room, East",
+            "Room No. 3",
+            "Lab-Alpha",
+            "Office.5",
+            "Hallway 1",
+            "Admin's Area",
+            "Room, 'C'",
+            "Section. 4A",
+            "my renovation.2-0"
+    })
+    void validateRoomName_validRoomName_returnsEmptyString(String roomName) {
 
-        String errors = RenovationValidation.validateRoomName(". ,-'");
-        assertEquals(RenovationValidation.ROOM_NAME_INVALID_MESSAGE, errors);
-    }
-
-    @Test
-    void testValid_roomName_notMatchingExistingRenovation() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
-
-        String errors = RenovationValidation.validateRoomName("My Room 2");
-        assertEquals("", errors);
-    }
-
-    @Test
-    void testValid_roomName_allowedWithHyphensDotsCommas() {
-        // make a renovation return an empty list to simulate no rooms being added to the renovation
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of());
-
-        String errors = RenovationValidation.validateRoomName("my renovation.2-0");
-        assertEquals("", errors);
-    }
-
-    @Test
-    void testValid_roomName_nonMatchingExistingRooms() {
-        Renovation renovation = Mockito.mock(Renovation.class);
-        when(renovation.getRooms()).thenReturn(List.of(
-                new Room(renovation, "Room 1"),
-                new Room(renovation, "Room 2")));
-
-        String errors = RenovationValidation.validateRoomName("Room 3");
+        String errors = RenovationValidation.validateRoomName(roomName);
         assertEquals("", errors);
     }
 

@@ -293,6 +293,15 @@ public class Task implements CalendarItem {
         return total;
     }
 
+    /**
+     * Count the total number of individual expenses.
+     * @return Integer number of individual expense items for this task.
+     */
+    @Transient
+    public int getExpenseCount() {
+        return expenses.size();
+    }
+
     @Override
     public String toString() {
         return "Task{" +

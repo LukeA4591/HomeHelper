@@ -257,6 +257,10 @@ public class DataInitializer implements CommandLineRunner {
         Task task1 = new Task(renovation, "Install new cabinets",
                 "Replace old cabinets with custom-made, modern cabinets.", getRandomTaskState(), "carpentry.png");
         task1.setDueDate(LocalDate.of(2025, 7, 17));
+        Expense expA = new Expense(task1, "A", 10);
+        Expense expB = new Expense(task1, "B", 20);
+        task1.addExpense(expA);
+        task1.addExpense(expB);
         renovation.addTask(task1);
 
         Task task2 = new Task(renovation, "Replace countertops with quartz",

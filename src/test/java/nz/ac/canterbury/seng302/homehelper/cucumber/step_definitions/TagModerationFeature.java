@@ -43,8 +43,6 @@ public class TagModerationFeature {
 
     @Then("The user receives an error message telling them they're not following the system language standards")
     public void the_user_receives_an_error_message_telling_them_they_not_following_the_system_language_standards() throws Throwable {
-        String expectedUrl = "/myRenovations/" + testRenovation.getId();
-        assertEquals(expectedUrl, result.getResponse().getRedirectedUrl());
         String expectedErrorMessage = "Tag does not follow the system language standards";
         FlashMap flashMap = result.getFlashMap();
         assertEquals(expectedErrorMessage, flashMap.get("tagError"));

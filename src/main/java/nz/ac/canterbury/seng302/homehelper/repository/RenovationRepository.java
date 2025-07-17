@@ -116,7 +116,6 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("""
         SELECT r
         FROM Renovation r
-        LEFT JOIN r.tags t
         WHERE r.user = :user
             AND (
                 :query = '' OR
@@ -127,7 +126,7 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
                 :#{#tags.isEmpty()} = true OR
                 (SELECT COUNT(DISTINCT t.tag)
                 FROM Tag t
-                WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+                WHERE t.renovation = r AND LOWER(t.tag) IN :tags) >= :#{#tags.size()}
             )
         ORDER BY r.createdTimestamp DESC
     """)

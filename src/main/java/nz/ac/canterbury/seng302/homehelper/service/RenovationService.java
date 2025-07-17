@@ -88,7 +88,7 @@ public class RenovationService {
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
             // fix to prevent spring automatically saving the renovation before we do manually
             // only connect the renovation to the user when we are ready to save
-            renovation.setUser(user);
+            renovation.setOwner(user);
             renovationRepository.save(renovation);
         } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);

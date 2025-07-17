@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -88,7 +89,7 @@ class RenovationServiceTest {
             renovationService.saveTask(1L, task, null);
         });
         verify(renovationRepository, times(0)).save(renovation);
-        assertEquals("Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes",
+        assertEquals(RenovationValidation.TASK_NAME_INVALID_MESSAGE,
                 exception.getNameErrorMessage());
     }
 

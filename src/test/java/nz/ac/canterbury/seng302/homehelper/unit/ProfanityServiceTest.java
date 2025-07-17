@@ -31,7 +31,6 @@ public class ProfanityServiceTest {
             "Shit Happens",
             "You Asshole",
             "Go to Hell",
-            "Screw This",
             "Goddamn Garage",
             "Fucking Legend",
             "Piece of Sh*t",

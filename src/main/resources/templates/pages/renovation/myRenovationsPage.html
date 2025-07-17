@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
-            <th:block th:each="renovation : ${pagination.getItems()}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
+            <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         myRenovationsPage = ${true})}"/>
         </div>
 

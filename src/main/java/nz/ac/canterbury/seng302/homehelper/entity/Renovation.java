@@ -1,12 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Entity class representing a renovation project.
@@ -16,6 +15,10 @@ public class Renovation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User owner;
 
     @Column(nullable = false)
     private String name;
@@ -29,19 +32,17 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Task> tasks = new ArrayList<>();
 
-    @Embedded
-    private Location location = new Location();
-
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Tag> tags = new ArrayList<>();
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<RenovationMember> members = new HashSet<>();
+
+    @Embedded
+    private Location location = new Location();
 
     @Column
     private boolean isPublic = false;
-
 
     @Column
     @CreationTimestamp
@@ -124,13 +125,6 @@ public class Renovation {
         return rooms;
     }
 
-    public void clearRooms() {
-        for (Room room : rooms) {
-            room.setRenovation(null);
-        }
-        rooms.clear();
-    }
-
     /**
      * Adds a new room to this renovation.
      *
@@ -177,26 +171,26 @@ public class Renovation {
     }
 
     /**
-     * Gets the user that this renovation belongs to
+     * Gets the owner of the renovation.
      *
-     * @return the user
+     * @return the owner of the renovation.
      */
-    public User getUser() {
-        return user;
+    public User getOwner() {
+        return owner;
     }
 
     /**
-     * Sets the user that this renovation is for
+     * Sets the owner of the renovation.
      *
-     * @param user the user
+     * @param owner the owner of the renovation.
      */
-    public void setUser(User user) {
-        this.user = user;
-        if (user != null && !user.getRenovations().contains(this)) {
-            user.addRenovation(this);
+    public void setOwner(User owner) {
+        this.owner = owner;
+        if (owner != null && !owner.getRenovations().contains(this)) {
+            owner.addRenovation(this);
+            addMember(owner, RenovationMemberRole.OWNER);
         }
     }
-
 
     public void setLocation(Location location) {
         this.location = location;
@@ -217,7 +211,6 @@ public class Renovation {
         }
     }
 
-
     /**
      * Sets the visibility for this renovation
      *
@@ -237,24 +230,6 @@ public class Renovation {
     }
 
     /**
-     * Retrieve the string representation of a renovation.
-     *
-     * @return the string representation of a renovation.
-     */
-    @Override
-    public String toString() {
-        return "Renovation{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", description='" + description + '\'' +
-                ", rooms=" + rooms +
-                ", tags=" + tags.stream().map(Tag::getTag).toList() +
-                ", isPublic=" + isPublic +
-                ", createdTimestamp=" + createdTimestamp +
-                '}';
-    }
-
-    /**
      * Gets the timestamp of when the renovation was created.
      *
      * @return a LocalDateTime of when the renovation was created.
@@ -270,6 +245,55 @@ public class Renovation {
      */
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
+    }
+
+    /**
+     * Gets the members associated with this renovation. Includes the owner of the renovation.
+     *
+     * @return a set of members associated this renovation.
+     */
+    public Set<RenovationMember> getMembers() {
+        return members;
+    }
+
+    /**
+     * Adds a user to the renovation with a specific role.
+     *
+     * @param user The user to add.
+     * @param role The role of the user.
+     */
+    public void addMember(User user, RenovationMemberRole role) {
+        RenovationMember member = new RenovationMember(this, user, role);
+        members.add(member);
+        user.getMemberships().add(member);
+    }
+
+    /**
+     * Removes a user from the renovation.
+     *
+     * @param user The user to remove.
+     */
+    public void removeMember(User user) {
+        members.removeIf(m -> m.getUser().equals(user));
+        user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
+    }
+
+    /**
+     * Retrieve the string representation of a renovation.
+     *
+     * @return the string representation of a renovation.
+     */
+    @Override
+    public String toString() {
+        return "Renovation{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", rooms=" + rooms +
+                ", tags=" + tags.stream().map(Tag::getTag).toList() +
+                ", isPublic=" + isPublic +
+                ", createdTimestamp=" + createdTimestamp +
+                '}';
     }
 
     /**

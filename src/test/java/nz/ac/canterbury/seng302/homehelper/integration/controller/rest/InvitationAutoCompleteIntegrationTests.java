@@ -1,0 +1,97 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller.rest;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+public class InvitationAutoCompleteIntegrationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private RenovationRepository renovationRepo;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        user = new User("Corey", "Hines", "corey@gmail.com", "password", "password");
+        userRepo.save(user);
+    }
+
+    @Test
+    void matchingKnownUsers_emptyQuery_returnsAllCollaboratedUsers() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
+        User userC = makeUser("Bailey", "Bales", "bailey@gmail.com");
+        User userD = makeUser("Greg", "Smith", "smithy@gmail.com");
+        Renovation renoA = makeRenovation("Office", user);
+        Renovation renoB = makeRenovation("House", user);
+        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+        renoA.addMember(userB, RenovationMemberRole.MEMBER);
+        renoB.addMember(userC, RenovationMemberRole.MEMBER);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> expectedUsers = Stream.of(userA, userB, userC)
+                .map(PublicUserDetails::new)
+                .toList();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        users.stream().forEach(user -> System.out.println(user));
+        assertEquals(3, users.size());
+        assertTrue(users.containsAll(expectedUsers));
+    }
+
+
+    Renovation makeRenovation(String name, User user) {
+        Renovation reno = new Renovation(name, "");
+        reno.setOwner(user);
+        renovationRepo.save(reno);
+        return reno;
+    }
+
+    User makeUser(String fName, String lName, String email) {
+        User user = new User(fName, lName, email, "password", "password");
+        userRepo.save(user);
+        return user;
+    }
+
+}

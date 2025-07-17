@@ -32,6 +32,17 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
      */
     List<RenovationMember> findByUser(User user);
 
+    /**
+     * Finds renovation members who have collaborated with the given user on any renovation,
+     * excluding the user themselves.
+     * Optionally, filters results by a search query matching either email address or full name (case-insensitive).
+     *
+     * @param user  the user whose renovation collaborators are to be found
+     * @param query the optional search string to filter collaborators by email or full name;
+     *              use an empty string to disable filtering
+     * @return a list of RenovationMember entries for other users who have shared
+     * a renovation with the given user and match the optional query
+     */
     @Query("""
             SELECT DISTINCT r2
             FROM RenovationMember r1
@@ -44,5 +55,5 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
                   LOWER(CONCAT(r2.user.fname, ' ', r2.user.lname)) LIKE LOWER(CONCAT('%', :query, '%'))
               )
             """)
-    List<RenovationMember> findMatchingKnownUsers(User user, String query);
+    List<RenovationMember> findCollaboratorsInRenovations(User user, String query);
 }

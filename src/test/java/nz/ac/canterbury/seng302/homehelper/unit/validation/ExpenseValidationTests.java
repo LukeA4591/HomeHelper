@@ -152,7 +152,7 @@ public class ExpenseValidationTests {
     @ParameterizedTest
     @MethodSource("invalidNameInputs")
     public void validateExpenseName_InvalidNameInput_ReturnsInvalidNameMessage(String expenseName) {
-        Assertions.assertEquals("Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number.", RenovationValidation.validateExpenseName(expenseName));
+        Assertions.assertEquals("Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number", RenovationValidation.validateExpenseName(expenseName));
     }
 
     @ParameterizedTest

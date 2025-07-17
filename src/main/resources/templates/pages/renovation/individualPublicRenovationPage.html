@@ -19,7 +19,7 @@
             &larr; Back to search results
         </div>
 
-        <div class="d-flex gap-3 justify-content-end" th:if="${user == renovation.user}">
+        <div class="d-flex gap-3 justify-content-end" th:if="${user == renovation.owner}">
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">Edit</a>
             <button class="btn btn-outline-danger" data-bs-toggle="modal"
@@ -30,10 +30,10 @@
         </div>
     </div>
 
-    <div th:if="${user == renovation.user}">
+    <div th:if="${user == renovation.owner}">
         <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
     </div>
-    <div th:if="${user != renovation.user}">
+    <div th:if="${user != renovation.owner}">
         <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${false})}"></div>
     </div>
 </div>

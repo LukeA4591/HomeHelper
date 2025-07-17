@@ -80,7 +80,7 @@ public class IndividualRenovationController {
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (!renovation.getIsPublic() && renovation.getUser() != user) {
+            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
         } catch (UnauthenticatedException ignored) {

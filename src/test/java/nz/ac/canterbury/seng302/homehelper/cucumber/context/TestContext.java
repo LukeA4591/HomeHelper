@@ -14,8 +14,8 @@ import org.springframework.test.web.servlet.MvcResult;
 
 @Component
 public class TestContext {
-    private User user;
-    private Renovation renovation;
+    private long userId;
+    private long renovationId;
 
 
     private MvcResult result;
@@ -34,7 +34,7 @@ public class TestContext {
      * @return a user
      */
     public User getUser() {
-        return user;
+        return userRepository.findUserById(userId).stream().findFirst().orElse(null);
     }
 
     /**
@@ -42,7 +42,7 @@ public class TestContext {
      * @param user the user for the test context
      */
     public void setUser(User user) {
-        this.user = user;
+        this.userId = user.getId();
     }
 
     /**
@@ -50,7 +50,7 @@ public class TestContext {
      * @return a renovation
      */
     public Renovation getRenovation() {
-        return renovation;
+        return renovationRepository.findById(renovationId).orElse(null);
     }
 
     /**
@@ -58,7 +58,7 @@ public class TestContext {
      * @param renovation the renovation for the test context
      */
     public void setRenovation(Renovation renovation) {
-        this.renovation = renovation;
+        this.renovationId = renovation.getId();
     }
 
     /**

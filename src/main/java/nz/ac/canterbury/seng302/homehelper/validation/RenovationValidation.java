@@ -93,7 +93,7 @@ public class RenovationValidation {
             return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
             return RENOVATION_NAME_INVALID_MESSAGE;
-        } else if (!renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user).stream()
+        } else if (!renovationRepository.findByNameAndUser(renovationName.trim().replaceAll("\s\s+", " "), user).stream()
                 .filter(r -> r.getId() != renovationId).toList().isEmpty()) {
             return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         } else if (renovationName.length() > RENOVATION_TITLES_CHAR_LIMIT) {

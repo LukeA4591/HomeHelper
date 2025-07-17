@@ -64,15 +64,15 @@ class TagAutocompleteIntegrationTests {
         userRepository.save(user);
 
         Renovation renovationOne = new Renovation("Kitchen", "Floor Walls Island");
-        renovationOne.setUser(user);
+        renovationOne.setOwner(user);
         renovationRepository.save(renovationOne);
 
         Renovation renovationTwo = new Renovation("Bedroom", "Ceiling Walls");
-        renovationTwo.setUser(user);
+        renovationTwo.setOwner(user);
         renovationRepository.save(renovationTwo);
 
         Renovation renovationThree = new Renovation("Bathroom", "Tiles Floor Walls");
-        renovationThree.setUser(user);
+        renovationThree.setOwner(user);
         renovationRepository.save(renovationThree);
 
         tagService.save(new Tag("New", renovationOne));

@@ -37,7 +37,7 @@ public class TaskStatesFeature {
     @When("a user with email {string} creates a new task with name {string} and description {string} with state {string} for renovation {string}")
     public void a_user_with_email_creates_a_new_task_with_name_and_description_with_state_for_renovation(String email, String taskName, String taskDescription, String taskState, String renovationName) throws Exception {
         User user = testContext.userRepository.findByEmail(email).getFirst();
-        Long renoId = testContext.renovationRepository.findByNameandUser(renovationName, user).getFirst().getId();
+        Long renoId = testContext.renovationRepository.findByNameAndUser(renovationName, user).getFirst().getId();
             mockMvc.perform(post("/myRenovations/{id}/newTask", renoId)
                             .with(csrf())
                             .with(user(String.valueOf(user.getId()))
@@ -52,7 +52,7 @@ public class TaskStatesFeature {
     @When("a user with email {string} goes to the individual renovation page of renovation with name {string}")
     public void a_user_with_email_goes_to_the_individual_renovation_page_of_renovation_with_name(String email, String renovationName) throws Exception {
         User user = testContext.userRepository.findByEmail(email).getFirst();
-        Long renoId = testContext.renovationRepository.findByNameandUser(renovationName, user).getFirst().getId();
+        Long renoId = testContext.renovationRepository.findByNameAndUser(renovationName, user).getFirst().getId();
         testContext.setResult(mockMvc.perform(get("/myRenovations/{id}", renoId).with(csrf()).with(user(String.valueOf(user.getId()))
                 .password(user.getPassword())
                 .roles("USER"))).andReturn());
@@ -61,7 +61,7 @@ public class TaskStatesFeature {
     @Then("A user with email {string} has a task for renovation {string} called {string} with state {string}")
     public void a_user_with_email_has_a_task_for_renovation_called_with_state(String email, String renovationName, String taskName, String state) {
         User user = testContext.userRepository.findByEmail(email).getFirst();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationName, user).getFirst();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationName, user).getFirst();
 
         assertEquals(taskName, renovation.getTasks().get(0).getName());
         Task task = renovation.getTasks().get(0);

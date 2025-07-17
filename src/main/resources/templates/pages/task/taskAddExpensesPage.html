@@ -11,9 +11,8 @@
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
     <div class="container position-relative">
         <h3 class="m-0 text-center">Add Expenses</h3>
-        <form class="renovation-card" method="post" th:action="@{/myRenovations/{id}/addTaskExpenses/{taskId}(id=${renovation.id}, taskId=${task.id})}"
-                th:object="${expense}">
-            <div>
+        <form class="renovation-card" th:object="${expense}">
+            <div class="w-100">
                 <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'Name',
                             true,
@@ -25,11 +24,43 @@
                             false
                         )}"/>
 
+                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
+                            'Price',
+                            true,
+                            'expenseCost',
+                            'text',
+                            'Name of expense',
+                            '',
+                            null,
+                            false
+                        )}"/>
 
+                <div class="d-flex flex-row gap-3 mb-3">
+                    <div class="w-50">
+                        <label for="expenseCategory" class="form-label">Expense Category</label>
+                        <select id="expenseCategory" name="category" class="form-select">
+                            <option value="" disabled selected>Select a category</option>
+                            <option value="materials">Materials</option>
+                            <option value="labour">Labour</option>
+                            <option value="transport">Transport</option>
+                            <option value="misc">Miscellaneous</option>
+                        </select>
+                    </div>
+
+                    <div class="w-50">
+                        <label class="form-label text-decoration-none" for="dateInput">Select Date</label>
+                        <input class="form-control" id="dateInput" name="taskDueDate" type="date">
+                    </div>
+                </div>
+
+
+                <div class="d-flex justify-content-end mt-3">
+                    <button class="button button-primary">Add</button>
+                </div>
             </div>
-            <button type="submit" class="button button-outline-primary mt-3 mb-3">Add Expenses</button>
         </form>
     </div>
 </div>
+<script th:src="@{/javascript/addTaskExpenses.js}"></script>
 </body>
 </html>

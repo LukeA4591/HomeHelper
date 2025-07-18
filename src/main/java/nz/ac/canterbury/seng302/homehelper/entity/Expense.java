@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
@@ -21,7 +22,7 @@ public class Expense {
     private String expenseCategory;
 
     @Column(nullable = false)
-    private long expenseCost;
+    private BigDecimal expenseCost;
 
     @Column(nullable = false)
     private LocalDate expenseDate;
@@ -44,7 +45,7 @@ public class Expense {
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
-    public Expense(Task task, String expenseName, long expenseCost) {
+    public Expense(Task task, String expenseName, BigDecimal expenseCost) {
         this.task = task;
         this.expenseName = expenseName;
         this.expenseCategory = "Miscellaneous";
@@ -120,7 +121,7 @@ public class Expense {
      * Gets the cost of the expense
      * @return the expense's cost
      */
-    public long getExpenseCost() {
+    public BigDecimal getExpenseCost() {
         return expenseCost;
     }
 
@@ -128,7 +129,7 @@ public class Expense {
      * Sets the cost of the expense
      * @param expenseCost the cost of the expense
      */
-    public void setExpenseCost(long expenseCost) {
+    public void setExpenseCost(BigDecimal expenseCost) {
         this.expenseCost = expenseCost;
     }
 

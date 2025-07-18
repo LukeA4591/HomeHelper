@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -285,12 +286,21 @@ public class Task implements CalendarItem {
      * @return the sum of the task's expense costs
      */
     @Transient
-    public long getTotalCost() {
-        long total = 0L;
+    public BigDecimal getTotalCost() {
+        BigDecimal total = new BigDecimal(("0"));
         for (Expense expense : expenses) {
-            total += expense.getExpenseCost();
+            total = total.add(expense.getExpenseCost());
         }
         return total;
+    }
+
+    /**
+     * Count the total number of individual expenses.
+     * @return Integer number of individual expense items for this task.
+     */
+    @Transient
+    public int getExpenseCount() {
+        return expenses.size();
     }
 
     @Override

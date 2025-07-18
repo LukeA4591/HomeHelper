@@ -31,11 +31,34 @@ async function fetchSuggestedInvitees() {
             addedInviteesDiv.appendChild(userBadgeDiv);
             autocompleteResultsDiv.innerHTML = "";
             invitationInput.value = "";
+
+            clearErrors()
             // TODO append to a list that can be received by the controller
         }
         autocompleteResultsDiv.appendChild(templateClone);
     }
     )
+}
+
+function addInvitee() {
+    const invitationInput = document.getElementById('invitation-input')
+    const emailRegex = /^\w+([\-+.'']\w+)*@\w+([\-\.]\w+)*\.([A-Za-z]{2,})$/;
+    const email = invitationInput.value
+    document.getElementById('autocomplete-results-div').innerHTML = "";
+
+    if (!emailRegex.test(email)) {
+        document.getElementById("invitation-error").style.display = "block"
+        document.getElementById("invitation-error-message").textContent = "Email address must be in the form 'jane@doe.nz'";
+    } else {
+        clearErrors()
+        invitationInput.value = ""
+    }
+
+}
+
+function clearErrors() {
+    document.getElementById("invitation-error").style.display = "none"
+    document.getElementById("invitation-error-message").textContent = "";
 }
 
 // drop down with names in it

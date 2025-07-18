@@ -11,17 +11,24 @@
                     <div class="d-flex justify-content-evenly gap-2 align-items-stretch">
                         <div style="flex-grow: 1">
                         <input class="form-control" id="invitation-input" name="invitees[]"
-                                   placeholder="Enter first name, last name or email"
+                                   placeholder="Enter email"
                                    type="text" oninput="fetchSuggestedInvitees()">
                             <div id="autocomplete-results-div"></div>
                         </div>
                         <div>
-                            <button class="button button-primary" id="add-invitee-button" type="button">Add</button>
+                            <button class="button button-primary" id="add-invitee-button" type="button" onclick="addInvitee()">Add</button>
                         </div>
                     </div>
                     <!-- TODO: Hook up error messages here -->
-                    <th:block th:if="${false}"
-                              th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${''})}"/>
+                    <div id="invitation-error" class="error-message" style="display: none">
+                        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                             viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" x2="12" y1="8" y2="12"/>
+                            <line x1="12" x2="12.01" y1="16" y2="16"/>
+                        </svg>
+                        <span id="invitation-error-message"></span>
+                    </div>
                 </div>
                 <div id="added-invitees-div" class="wrap-box gap-2">
 

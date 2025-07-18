@@ -6,6 +6,7 @@ function User(fname, lname, email, image) {
 }
 
 async function fetchSuggestedInvitees() {
+    const addedInviteesDiv = document.getElementById('added-invitees-div')
     const autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
     const invitationInput = document.getElementById('invitation-input')
     const query = invitationInput.value
@@ -22,10 +23,16 @@ async function fetchSuggestedInvitees() {
     const template = document.getElementById("user-badge-template")
 
     results.forEach(result => {
-        console.log("hello")
         const templateClone = template.content.cloneNode(true)
         templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
         templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
+        const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
+        userBadgeDiv.onclick = () => {
+            addedInviteesDiv.appendChild(userBadgeDiv);
+            autocompleteResultsDiv.innerHTML = "";
+            invitationInput.value = "";
+            // TODO append to a list that can be received by the controller
+        }
         autocompleteResultsDiv.appendChild(templateClone);
     }
     )

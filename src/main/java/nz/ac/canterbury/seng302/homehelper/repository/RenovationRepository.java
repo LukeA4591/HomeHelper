@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -37,33 +36,33 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     Optional<Renovation> findById(long id);
 
     /**
-     * Finds all renovations that match a user
+     * Finds all renovations that the provided user owns.
      *
-     * @param user the user
+     * @param owner the user to find owned renovations.
      * @return a list of renovations that belong to the given user
      */
-    @Query("SELECT r from Renovation r where r.user = :user")
-    Page<Renovation> findByUserId(User user, Pageable pageable);
+    @Query("SELECT r from Renovation r where r.owner = :owner")
+    Page<Renovation> findByUserId(User owner, Pageable pageable);
 
     /**
-     * Finds renovation by id and the user
+     * Finds a renovation by its ID and owner.
      *
-     * @param user         the user
-     * @param renovationId the renovations id
+     * @param owner        the user that should own the renovation.
+     * @param renovationId the id of the renovations.
      * @return a renovation or null
      */
-    @Query("SELECT r from Renovation r where r.id = :renovationId and r.user = :user")
-    List<Renovation> findByRenovationIdAndUser(long renovationId, User user);
+    @Query("SELECT r from Renovation r where r.id = :renovationId and r.owner = :owner")
+    List<Renovation> findByRenovationIdAndUser(long renovationId, User owner);
 
     /**
-     * Finds the renovation by name and the user
+     * Finds the renovation by its name and owner.
      *
-     * @param name name of the renovation
-     * @param user the user who owns the renovation
-     * @return an optional of renovations which have the requested name and user
+     * @param name  the name of the renovation.
+     * @param owner the user that should own the renovation.
+     * @return an optional of renovations which have the requested name and user.
      */
-    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.user = :user")
-    List<Renovation> findByNameandUser(String name, User user);
+    @Query("SELECT r FROM Renovation r WHERE LOWER(r.name) = LOWER(:name) and r.owner = :owner")
+    List<Renovation> findByNameAndUser(String name, User owner);
 
     /**
      * Retrieves a paginated list of public Renovation entities that match the given search criteria.
@@ -77,22 +76,22 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      * @return a Page of public Renovation entities matching the criteria, sorted by creation timestamp descending.
      */
     @Query("""
-        SELECT r
-        FROM Renovation r
-        WHERE r.isPublic = true
-          AND (
-              :query = '' OR
-              LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
-              LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
-          )
-          AND (
-              :#{#tags.isEmpty()} = true OR
-              (SELECT COUNT(DISTINCT t.tag)
-               FROM Tag t
-               WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
-          )
-        ORDER BY r.createdTimestamp DESC
-    """)
+            SELECT r
+            FROM Renovation r
+            WHERE r.isPublic = true
+              AND (
+                  :query = '' OR
+                  LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
+                  LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
+              )
+              AND (
+                  :#{#tags.isEmpty()} = true OR
+                  (SELECT COUNT(DISTINCT t.tag)
+                   FROM Tag t
+                   WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+              )
+            ORDER BY r.createdTimestamp DESC
+            """)
     Page<Renovation> findPublic(
             String query,
             List<String> tags,
@@ -105,31 +104,30 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
      * If the query is empty, all public renovations are considered.
      * If tags are provided, only renovations that contain all the specified tags are returned.
      *
-     * @param user     the User who owns the renovations.
+     * @param owner    the User who owns the renovations.
      * @param query    the search string to match against the renovation's name or description.
      *                 If empty, this filter is ignored.
      * @param tags     a list of tag names to filter renovations by. If empty, this filter is ignored.
      * @param pageable the pagination and sorting information.
      * @return a Page of Renovation entities owned by the user and matching the criteria, sorted by creation
-     *         timestamp descending.
+     * timestamp descending.
      */
     @Query("""
-        SELECT r
-        FROM Renovation r
-        LEFT JOIN r.tags t
-        WHERE r.user = :user
-            AND (
-                :query = '' OR
-                LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
-                LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
-            )
-            AND (
-                :#{#tags.isEmpty()} = true OR
-                (SELECT COUNT(DISTINCT t.tag)
-                FROM Tag t
-                WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
-            )
-        ORDER BY r.createdTimestamp DESC
-    """)
-    Page<Renovation> findByUser(User user, String query, List<String> tags, Pageable pageable);
+            SELECT r
+            FROM Renovation r
+            WHERE r.owner = :owner
+                AND (
+                    :query = '' OR
+                    LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
+                    LOWER(r.description) LIKE LOWER(CONCAT('%', :query, '%'))
+                )
+                AND (
+                    :#{#tags.isEmpty()} = true OR
+                    (SELECT COUNT(DISTINCT t.tag)
+                    FROM Tag t
+                    WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+                )
+            ORDER BY r.createdTimestamp DESC
+            """)
+    Page<Renovation> findByUser(User owner, String query, List<String> tags, Pageable pageable);
 }

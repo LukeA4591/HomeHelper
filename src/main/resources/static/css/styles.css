@@ -212,6 +212,19 @@ body {
     color: var(--color-text-dark);
 }
 
+.expense-card {
+    display: flex;
+    flex-direction: row;
+    border-radius: 8px;
+    border: 1px solid var(--color-card-border);
+    background-color: white;
+    padding: 24px;
+    margin-top: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    justify-content: space-between;
+    color: var(--color-text-dark);
+}
+
 .renovation-content, .task-content {
     flex-grow: 1;
     position: relative;
@@ -414,6 +427,11 @@ h1, h2, h3, h4, h5 {
     height: 1rem;
     width: 1rem;
     flex-shrink: 0; /* Prevents shrinking of the icon */
+}
+
+.expense-highlight {
+    color: #ff0012;
+    font-weight: bold;
 }
 
 .info-message {

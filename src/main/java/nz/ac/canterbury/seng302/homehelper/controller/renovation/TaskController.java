@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -11,14 +9,17 @@ import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -258,8 +259,10 @@ public class TaskController {
             String redirectUrl = "redirect:/myRenovations/" + id;
             if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "?tab=calendar&dateStr=" + dueDate;
-            } else {
+            } else if ("tasks".equals(tab)) {
                 redirectUrl += "?page=" + pageNumber;
+            } else {
+                redirectUrl += "/task/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -303,5 +306,35 @@ public class TaskController {
             renovationService.saveTask(id, task, dueDateString);
         }
         return "redirect:/myRenovations/" + id;
+    }
+
+    /**
+     * Get individual Task page containing task details and expenses information.
+     * Will return a Not Found page if Task ID does not belong to the given Renovation.
+     * @param renovationId      Renovation ID
+     * @param taskId            Task ID
+     * @param model             Model
+     * @return                  Individual task page
+     */
+    @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
+    public String getEditTaskForm(@PathVariable(name = "renovationId") long renovationId,
+                                  @PathVariable(name = "taskId") long taskId,
+                                  Model model, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("renovation", renovation);
+
+        Task task = taskRepository.findTaskById(taskId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
+        model.addAttribute("task", task);
+        if (task.getRenovation().equals(renovation)) {
+            model.addAttribute("expenseTotal", task.getTotalCost());
+            model.addAttribute("expenseItems", task.getExpenseCount());
+            return "pages/task/individualTaskPage";
+        } else {
+            return "pages/notFoundPage";
+        }
     }
 }

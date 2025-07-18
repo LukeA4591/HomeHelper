@@ -6,6 +6,7 @@
     <link th:href="@{/css/calendar.css}" rel="stylesheet"/>
     <link th:href="@{/css/tabs.css}" rel="stylesheet"/>
     <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
+    <link th:href="@{/css/sidebar.css}" rel="stylesheet"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
 </head>
@@ -14,78 +15,80 @@
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
 
 
-<div style="display: flex; height: calc(100vh - 64px);">
+<div class="individual-renovation-page-container">
     <!-- Sidebar -->
-    <aside class="bg-white border-end shadow-sm"
-           style="width: 14rem; height: 100%; display: flex; flex-direction: column; padding: 1rem; font-size: 0.9rem;">
+    <aside class="individual-renovation-sidebar-container">
+        <div class="individual-renovation-sidebar">
 
-        <!-- Members -->
-        <div>
-            <h6 class="text-dark fw-bold mb-2">Members</h6>
-            <div class="d-flex align-items-center mb-2">
-                <img src="https://placehold.co/400x400" alt="User1" class="rounded-circle me-2" width="32" height="32">
+                <!-- Members -->
                 <div>
-                    <p class="mb-0">Bob Smith</p>
-                    <small class="text-muted">Owner</small>
+                    <h6 class="text-dark fw-bold mb-2">Members</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="https://placehold.co/400x400" alt="User1" class="rounded-circle me-2" width="32" height="32">
+                        <div>
+                            <p class="mb-0">Bob Smith</p>
+                            <small class="text-muted">Owner</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="https://placehold.co/400x400" alt="User2" class="rounded-circle me-2" width="32" height="32">
+                        <div>
+                            <p class="mb-0">Jane Doe</p>
+                            <small class="text-muted">Member</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="https://placehold.co/400x400" alt="User3" class="rounded-circle me-2" width="32" height="32">
+                        <div>
+                            <p class="mb-0">Smith Bob</p>
+                            <small class="text-muted">Member</small>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="d-flex align-items-center mb-2">
-                <img src="https://placehold.co/400x400" alt="User2" class="rounded-circle me-2" width="32" height="32">
-                <div>
-                    <p class="mb-0">Jane Doe</p>
-                    <small class="text-muted">Member</small>
+
+                <div class="d-flex align-items-center justify-content-center gap-2 text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </svg>
+                    <small>
+                        Invite Member
+                    </small>
                 </div>
-            </div>
-            <div class="d-flex align-items-center mb-3">
-                <img src="https://placehold.co/400x400" alt="User3" class="rounded-circle me-2" width="32" height="32">
-                <div>
-                    <p class="mb-0">Smith Bob</p>
-                    <small class="text-muted">Member</small>
-                </div>
-            </div>
+
+                <hr class="w-100 my-2">
+
         </div>
-
-        <div class="d-flex align-items-center justify-content-center gap-2 text-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14"/>
-                <path d="M12 5v14"/>
-            </svg>
-            <small>
-                Invite Member
-            </small>
-        </div>
-
-        <hr class="w-100 my-2">
-
     </aside>
 
-
     <!-- Main Content -->
-    <main class="px-4 py-4" style="flex-grow: 1;">
-        <div class="d-flex justify-content-between">
-            <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
-                &larr; My Renovations
+    <div class="individual-renovation-content-container">
+        <main class="px-4 py-4 mx-auto container" style="flex-grow: 1;">
+            <div class="d-flex justify-content-between">
+                <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
+                    &larr; My Renovations
+                </div>
+
+                <div class="d-flex gap-3 justify-content-end">
+                    <a class="button button-primary" data-bs-toggle="modal"
+                       th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                        Invite Member
+                    </a>
+                    <a class="button button-outline-primary"
+                       th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                        Edit
+                    </a>
+                    <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                            th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
+                        Delete
+                    </button>
+                </div>
             </div>
 
-            <div class="d-flex gap-3 justify-content-end">
-                <a class="button button-primary" data-bs-toggle="modal"
-                   th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
-                    Invite Member
-                </a>
-                <a class="button button-outline-primary"
-                   th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
-                    Edit
-                </a>
-                <button class="btn btn-outline-danger" data-bs-toggle="modal"
-                        th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
-                    Delete
-                </button>
-            </div>
-        </div>
-
-        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
-    </main>
+            <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
+        </main>
+    </div>
 </div>
 
 <div id="app-data" th:data-base-url="@{/}" style="display: none"></div>

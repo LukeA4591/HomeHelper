@@ -32,8 +32,8 @@ public class Invitation {
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
 
-    //TODO: add a status
-
+    @Column
+    private boolean resolved;
 
     /**
      * JPA Constructor
@@ -51,6 +51,7 @@ public class Invitation {
     public Invitation(User user, Renovation renovation) {
         this.user = user;
         this.renovation = renovation;
+        this.resolved = false;
     }
 
     /**
@@ -105,5 +106,23 @@ public class Invitation {
      */
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;
+    }
+
+    /**
+     * Checks if the invite is resolved
+     *
+     * @return true if resolved, false if not
+     */
+    public boolean isResolved() {
+        return resolved;
+    }
+
+    /**
+     * Sets the state of the invite
+     *
+     * @param resolved if the invite is resolved or not
+     */
+    public void setResolved(boolean resolved) {
+        this.resolved = resolved;
     }
 }

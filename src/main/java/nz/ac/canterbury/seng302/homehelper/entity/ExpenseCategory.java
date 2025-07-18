@@ -2,21 +2,21 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 public enum ExpenseCategory {
 
-    MISCELLANEOUS("miscellaneous"),
+    MISCELLANEOUS("Miscellaneous"),
 
-    MATERIAL("material"),
+    MATERIAL("Material"),
 
-    LABOUR("labour"),
+    LABOUR("Labour"),
 
-    EQUIPMENT("equipment"),
+    EQUIPMENT("Equipment"),
 
-    PROFESSIONAL_SERVICES("professional services"),
+    PROFESSIONAL_SERVICES("Professional Services"),
 
-    PERMIT("permit"),
+    PERMIT("Permit"),
 
-    CLEANUP("cleanup"),
+    CLEANUP("Cleanup"),
 
-    DELIVERY("delivery");
+    DELIVERY("Delivery");
 
     private final String displayName;
 

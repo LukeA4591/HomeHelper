@@ -11,40 +11,54 @@
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
     <div class="container position-relative">
         <h3 class="m-0 text-center">Add Expenses</h3>
-        <form class="renovation-card" th:object="${expense}">
+        <div class="renovation-card">
             <div class="w-100">
-                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
-                            'Name',
-                            true,
-                            'expenseName',
-                            'text',
-                            'Name of expense',
-                            '',
-                            null,
-                            false
-                        )}"/>
+                <div class="form-group mb-3 mt-3">
+                    <label class="form-label">
+                        <span>Name</span>
+                        <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" id="expenseName"
+                           type="text"
+                           placeholder="Expense Name" />
+                </div>
 
-                <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
-                            'Price',
-                            true,
-                            'expenseCost',
-                            'text',
-                            'Name of expense',
-                            '',
-                            null,
-                            false
-                        )}"/>
+                <div class="form-group mb-3 mt-3">
+                    <label class="form-label">
+                        <span>Price</span>
+                        <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control"
+                           id="expensePrice"
+                           type="text"
+                           placeholder="Expense Price" />
+                </div>
+
 
                 <div class="d-flex flex-row gap-3 mb-3">
                     <div class="w-50">
-                        <label for="expenseCategory" class="form-label">Expense Category</label>
-                        <select id="expenseCategory" name="category" class="form-select">
-                            <option value="" disabled selected>Select a category</option>
-                            <option value="materials">Materials</option>
-                            <option value="labour">Labour</option>
-                            <option value="transport">Transport</option>
-                            <option value="misc">Miscellaneous</option>
-                        </select>
+                        <label class="form-label">Category</label>
+                        <div class="dropdown">
+                            <button id="expenseCategoryDropdown"
+                                    class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                Miscellaneous
+                            </button>
+                            <input type="hidden" name="state" id="stateInput" value="MISCELLANEOUS">
+                            <ul class="dropdown-menu w-100">
+                                <li th:each="category : ${T(nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory).values()}">
+                                    <button
+                                            class="dropdown-item"
+                                            type="button"
+                                            th:data-value="${category.getDisplayName()}"
+                                            th:text="${category.getDisplayName()}"
+                                            onclick="selectCategory(this)">
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
 
                     <div class="w-50">
@@ -55,11 +69,12 @@
 
 
                 <div class="d-flex justify-content-end mt-3">
-                    <button class="button button-primary">Add</button>
+                    <button class="button button-primary" onclick="onAddClicked()">Add</button>
                 </div>
             </div>
-        </form>
+        </div>
     </div>
+    <div id="created-expenses"></div>
 </div>
 <script th:src="@{/javascript/addTaskExpenses.js}"></script>
 </body>

@@ -257,8 +257,8 @@ public class DataInitializer implements CommandLineRunner {
         Task task1 = new Task(renovation, "Install new cabinets",
                 "Replace old cabinets with custom-made, modern cabinets.", getRandomTaskState(), "carpentry.png");
         task1.setDueDate(LocalDate.of(2025, 7, 17));
-        Expense expA = new Expense(task1, "Shiny new screws", new BigDecimal("10"));
-        Expense expB = new Expense(task1, "Lumber", new BigDecimal("40"));
+        Expense expA = new Expense(task1, "Shiny new screws", ExpenseCategory.EQUIPMENT, new BigDecimal("10"));
+        Expense expB = new Expense(task1, "Lumber", ExpenseCategory.EQUIPMENT, new BigDecimal("40"));
         task1.addExpense(expA);
         task1.addExpense(expB);
         renovation.addTask(task1);
@@ -266,9 +266,9 @@ public class DataInitializer implements CommandLineRunner {
         Task task2 = new Task(renovation, "Replace countertops with quartz",
                 "Install durable and stylish quartz countertops to replace the old ones.", getRandomTaskState(), "house.png");
         task2.setDueDate(LocalDate.of(2025, 7, 16));
-        Expense expC = new Expense(task2, "Installation fee", new BigDecimal("1000.1"));
-        Expense expD = new Expense(task2, "Countertops", new BigDecimal("2000"));
-        Expense expE = new Expense(task2, "Snacks", new BigDecimal("25.98"));
+        Expense expC = new Expense(task2, "Installation fee", ExpenseCategory.LABOUR, new BigDecimal("1000.1"));
+        Expense expD = new Expense(task2, "Countertops", ExpenseCategory.MATERIAL,  new BigDecimal("2000"));
+        Expense expE = new Expense(task2, "Snacks", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("25.98"));
         task2.addExpense(expC);
         task2.addExpense(expD);
         task2.addExpense(expE);

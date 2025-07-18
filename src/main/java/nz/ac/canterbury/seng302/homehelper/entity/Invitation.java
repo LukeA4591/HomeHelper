@@ -21,17 +21,20 @@ public class Invitation {
     /**
      * The user being invited to the renovation
      */
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     /**
      * The renovation the user is being invited to
      */
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
 
+    /**
+     * Whether the invitation has been responded to by the invitee
+     */
     @Column
     private boolean resolved;
 

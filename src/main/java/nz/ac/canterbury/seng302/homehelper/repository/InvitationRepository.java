@@ -27,7 +27,7 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
      * @return An optional containing the invitation if found, otherwise empty. Invitations between a user and
      * renovation are unique so no need for a list
      */
-    @Query("Select i FROM Invitation i WHERE i.renovation = :renovation and i.user.email = :user")
+    @Query("Select i FROM Invitation i WHERE i.renovation = :renovation and i.user = :user")
     Optional<Invitation> findByRenovationAndUser(Renovation renovation, User user);
 
 

@@ -9,6 +9,7 @@ public class InviteValidation {
 
     public static final String DUPLICATE_INVITE_ERROR = " has already been selected.";
     public static final String SELF_INVITE_ERROR = "You cannot invite yourself.";
+    public static final String ALREADY_MEMBER_ERROR = " is already a member.";
     public static final String USER_LIST_EMPTY_ERROR = "You must add at least one member before sending invitations.";
 
     /**
@@ -49,6 +50,21 @@ public class InviteValidation {
     public String checkUsers(ArrayList<User> inviteUsers) {
         if (!inviteUsers.isEmpty()) {
             return USER_LIST_EMPTY_ERROR;
+        }
+        return "";
+    }
+
+    /**
+     * Check that given user is not already a member of the renovation.
+     * @param currentMembers    List of renovation's current members.
+     * @param newUser           New user to be added.
+     * @return                  Empty string if user is not a member, otherwise error message.
+     */
+    public String checkMembership(ArrayList<User> currentMembers, User newUser) {
+        for (User member : currentMembers) {
+            if (Objects.equals(member.getId(), newUser.getId())) {
+                return member.getFname() + " " + member.getLname() + ALREADY_MEMBER_ERROR;
+            }
         }
         return "";
     }

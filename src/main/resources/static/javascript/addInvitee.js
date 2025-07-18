@@ -6,7 +6,6 @@ function User(fname, lname, email, image) {
 }
 
 async function fetchSuggestedInvitees() {
-    const addedInviteesDiv = document.getElementById('added-invitees-div')
     const autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
     const invitationInput = document.getElementById('invitation-input')
     const query = invitationInput.value
@@ -20,19 +19,17 @@ async function fetchSuggestedInvitees() {
         new User("Sophia", "Copley", "sophiacopley@live.com", null),
         new User("Susan", "Susanson", "susan@susan.com", null)]
 
-    const template = document.getElementById("user-badge-template")
+    const autocompleteSuggestionTemplate = document.getElementById("user-badge-template")
+
 
     results.forEach(result => {
-        const templateClone = template.content.cloneNode(true)
+        const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
         templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
         templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
-        userBadgeDiv.onclick = () => {
-            addedInviteesDiv.appendChild(userBadgeDiv);
-            autocompleteResultsDiv.innerHTML = "";
-            invitationInput.value = "";
 
-            clearErrors()
+        userBadgeDiv.onclick = () => {
+            addToInviteList(result.fname + ' ' + result.lname, result.image)
             // TODO append to a list that can be received by the controller
         }
         autocompleteResultsDiv.appendChild(templateClone);
@@ -50,15 +47,29 @@ function addInvitee() {
         document.getElementById("invitation-error").style.display = "block"
         document.getElementById("invitation-error-message").textContent = "Email address must be in the form 'jane@doe.nz'";
     } else {
-        clearErrors()
-        invitationInput.value = ""
+        addToInviteList(invitationInput.value, null)
     }
-
 }
 
 function clearErrors() {
     document.getElementById("invitation-error").style.display = "none"
     document.getElementById("invitation-error-message").textContent = "";
+}
+
+function addToInviteList(displayName, image) {
+    const addedInviteesDiv = document.getElementById('added-invitees-div')
+    const selectedInviteeTemplate = document.getElementById("invitee-badge-template")
+    const autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
+    const invitationInput = document.getElementById('invitation-input')
+
+    const selectedInviteeTemplateClone = selectedInviteeTemplate.content.cloneNode(true)
+    selectedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = image || '/test/images/PlaceholderIcon.png';
+    selectedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
+
+    addedInviteesDiv.appendChild(selectedInviteeTemplateClone);
+    autocompleteResultsDiv.innerHTML = "";
+    invitationInput.value = "";
+    clearErrors()
 }
 
 // drop down with names in it

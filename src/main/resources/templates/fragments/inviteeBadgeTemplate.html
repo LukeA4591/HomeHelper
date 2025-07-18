@@ -1,0 +1,17 @@
+<th:block th:fragment="inviteeBadgeTemplate">
+    <template id="invitee-badge-template">
+        <div class="invitee-badge-container">
+            <div class="d-flex align-items-center text-decoration-none invitee-badge-template-div">
+                <div class="d-flex align-items-center text-decoration-none invitee-badge-template-div gap-2">
+                    <img
+                            src="/test/images/PlaceholderIcon.png"
+                            class="rounded-circle invitee-badge-template-image" height="30" width="30"  alt="User Image"/>
+                    <span class="me-1 d-none d-sm-inline invitee-badge-template-name"></span>
+                </div>
+                <button class="button tag-remove" id="remove-invitee-button">
+                    x
+                </button>
+            </div>
+        </div>
+    </template>
+</th:block>

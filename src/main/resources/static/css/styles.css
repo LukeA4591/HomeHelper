@@ -561,3 +561,10 @@ textarea.error:focus {
 .user-location {
     word-break: break-word;
 }
+
+.invitee-badge-container {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: inline-block;
+}

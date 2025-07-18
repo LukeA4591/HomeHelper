@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,9 +21,6 @@ import java.util.Optional;
 @Transactional
 @AutoConfigureMockMvc
 public class InvitationIntegrationTests {
-
-    @Autowired
-    private MockMvc mockMvc;
 
     @Autowired
     private InvitationRepository invitationRepository;
@@ -58,11 +54,11 @@ public class InvitationIntegrationTests {
         userRepository.save(testUser);
 
         renovation = new Renovation("Kitchen Remodel", "Remodel the kitchen");
-        renovation.setUser(inviter);
+        renovation.setOwner(inviter);
         renovationRepository.save(renovation);
 
         renovation2 = new Renovation("Bathroom Sink", "Get a new bathroom sink");
-        renovation2.setUser(testUser);
+        renovation2.setOwner(testUser);
         renovationRepository.save(renovation2);
 
         invitation = new Invitation(invitee, renovation);

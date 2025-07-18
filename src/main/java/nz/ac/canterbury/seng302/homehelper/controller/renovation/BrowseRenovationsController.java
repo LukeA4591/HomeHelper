@@ -71,8 +71,10 @@ public class BrowseRenovationsController {
         String normalizedSearch = search.trim();
         if (!normalizedSearch.isEmpty()) {
             model.addAttribute("searchUrl", "&search=" + normalizedSearch);
-            model.addAttribute("search", normalizedSearch);
         }
+
+        model.addAttribute("search", normalizedSearch);
+        model.addAttribute("selectedTagList", selectedTagList);
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);

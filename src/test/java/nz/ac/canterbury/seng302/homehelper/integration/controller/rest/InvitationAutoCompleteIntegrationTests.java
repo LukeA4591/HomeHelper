@@ -160,6 +160,95 @@ public class InvitationAutoCompleteIntegrationTests {
         assertEquals(0, users.size());
     }
 
+    @Test
+    void matchingKnownUsers_userDoesntOwnRenovation_returnsMembersOnCommonRenovations() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
+        User userC = makeUser("Bailey", "Bales", "bailey@gmail.com");
+        User userD = makeUser("Greg", "Smith", "smithy@gmail.com");
+        Renovation renoA = makeRenovation("University Upgrade", user);
+        Renovation renoB = makeRenovation("Man Cave", user);
+        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+        renoA.addMember(userB, RenovationMemberRole.MEMBER);
+        renoB.addMember(userC, RenovationMemberRole.MEMBER);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> expectedUsers = Stream.of(user, userB, userC)
+                .map(PublicUserDetails::new)
+                .toList();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(3, users.size());
+        assertTrue(users.containsAll(expectedUsers));
+    }
+
+    @Test
+    void matchingKnownUsers_userDoesntOwnRenovationAndHasEmailSearch_returnsMembersOnCommonRenovations() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
+        User userC = makeUser("Bailey", "Bales", "bailey@gmail.com");
+        User userD = makeUser("Greg", "Smith", "smithy@gmail.com");
+        Renovation renoA = makeRenovation("Golf course", user);
+        Renovation renoB = makeRenovation("Suspicious Warehouse", user);
+        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+        renoA.addMember(userB, RenovationMemberRole.MEMBER);
+        renoB.addMember(userC, RenovationMemberRole.MEMBER);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER"))
+                        .param("search", "corey@gmail.com"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> expectedUsers = Stream.of(user)
+                .map(PublicUserDetails::new)
+                .toList();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(1, users.size());
+        assertTrue(users.containsAll(expectedUsers));
+    }
+
+    @Test
+    void matchingKnownUsers_userDoesntOwnRenovationAndHasNameSearch_returnsMembersOnCommonRenovations() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
+        User userC = makeUser("Bailey", "Bales", "bailey@gmail.com");
+        User userD = makeUser("Greg", "Smith", "smithy@gmail.com");
+        Renovation renoA = makeRenovation("Witches hut", user);
+        Renovation renoB = makeRenovation("Minecraft dirt hut", user);
+        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+        renoA.addMember(userB, RenovationMemberRole.MEMBER);
+        renoB.addMember(userC, RenovationMemberRole.MEMBER);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
+
+        String response = mockMvc.perform(get("/invitation/user-matching")
+                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER"))
+                        .param("search", "coRey Hi"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<PublicUserDetails> expectedUsers = Stream.of(user)
+                .map(PublicUserDetails::new)
+                .toList();
+
+        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
+        assertEquals(1, users.size());
+        assertTrue(users.containsAll(expectedUsers));
+    }
+
     Renovation makeRenovation(String name, User user) {
         Renovation reno = new Renovation(name, "");
         reno.setOwner(user);

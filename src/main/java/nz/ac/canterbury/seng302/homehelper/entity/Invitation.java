@@ -1,0 +1,149 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+
+import jakarta.persistence.*;
+
+
+import java.util.UUID;
+
+
+/**
+ * Entity representing an invitation token for inviting users to a renovation. Each token is associated with a specific
+ * user and renovation
+ */
+@Entity
+public class Invitation {
+
+
+    /**
+     * Unique identifier for the invitation token, automatically generated as a UUID.
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+
+    /**
+     * The user being invited to the renovation
+     */
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+
+    /**
+     * The renovation the user is being invited to
+     */
+    @ManyToOne
+    @JoinColumn(name = "renovation_id", nullable = false)
+    private Renovation renovation;
+
+
+    /**
+     * Whether the invitation has been responded to by the invitee
+     */
+    @Column
+    private boolean resolved;
+
+
+    /**
+     * JPA Constructor
+     */
+    public Invitation() {
+
+
+    }
+
+
+    /**
+     * Constructs a ForgottenPasswordToken with a specified user and renovation.
+     *
+     * @param user the user being invited
+     * @param renovation the renovation the user is invited to
+     */
+    public Invitation(User user, Renovation renovation) {
+        this.user = user;
+        this.renovation = renovation;
+        this.resolved = false;
+    }
+
+
+    /**
+     * Gets the unique identifier of the token
+     *
+     * @return the UUID of the token
+     */
+    public UUID getId() {
+        return id;
+    }
+
+
+    /**
+     * Sets the unique identifier of the token
+     *
+     * @param id the UUID of the token
+     */
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+
+    /**
+     * Gets the user being invited
+     *
+     * @return the user linked to the token
+     */
+    public User getUser() {
+        return user;
+    }
+
+
+    /**
+     * Sets the user being invited
+     *
+     * @param user the user to link to the token
+     */
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+
+    /**
+     * Gets the renovation the user is invited to
+     *
+     * @return the renovation linked to the token
+     */
+    public Renovation getRenovation() {
+        return renovation;
+    }
+
+
+    /**
+     * Sets the renovation that the user will be invited to
+     *
+     * @param renovation the renovation that the user will be invited to
+     */
+    public void setRenovation(Renovation renovation) {
+        this.renovation = renovation;
+    }
+
+    /**
+     * Checks if the invite is resolved
+     *
+     * @return true if resolved, false if not
+     */
+    public boolean isResolved() {
+        return resolved;
+    }
+
+
+    /**
+     * Sets the state of the invite
+     *
+     * @param resolved if the invite is resolved or not
+     */
+    public void setResolved(boolean resolved) {
+        this.resolved = resolved;
+    }
+
+}

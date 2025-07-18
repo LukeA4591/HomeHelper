@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -257,8 +258,8 @@ public class DataInitializer implements CommandLineRunner {
         Task task1 = new Task(renovation, "Install new cabinets",
                 "Replace old cabinets with custom-made, modern cabinets.", getRandomTaskState(), "carpentry.png");
         task1.setDueDate(LocalDate.of(2025, 7, 17));
-        Expense expA = new Expense(task1, "A", 10);
-        Expense expB = new Expense(task1, "B", 20);
+        Expense expA = new Expense(task1, "A", new BigDecimal("10"));
+        Expense expB = new Expense(task1, "B", new BigDecimal("20"));
         task1.addExpense(expA);
         task1.addExpense(expB);
         renovation.addTask(task1);

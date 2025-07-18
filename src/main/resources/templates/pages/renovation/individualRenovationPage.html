@@ -15,9 +15,9 @@
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
 
 
-<div class="individual-renovation-page-container">
+<div class="individual-renovation-page-container container">
     <!-- Sidebar -->
-    <aside class="individual-renovation-sidebar-container">
+    <aside class="individual-renovation-sidebar-container renovation-card">
         <div class="individual-renovation-sidebar">
 
                 <!-- Members -->
@@ -64,7 +64,7 @@
 
     <!-- Main Content -->
     <div class="individual-renovation-content-container">
-        <main class="px-4 py-4 mx-auto container" style="flex-grow: 1;">
+        <main class="px-4 py-4 mx-auto" style="flex-grow: 1;">
             <div class="d-flex justify-content-between">
                 <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
                     &larr; My Renovations

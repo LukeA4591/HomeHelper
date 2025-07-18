@@ -4,15 +4,16 @@
 }
 
 .individual-renovation-sidebar-container {
+    margin-top: 6rem;
     height: 100%;
     width: 14rem;
     overflow-y: scroll;
 
-    /* bootstrap border-end */
-    border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+    /*!* bootstrap border-end *!*/
+    /*border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;*/
 
-    /* bootstrap shadow-sm **/
-    box-shadow: var(--bs-box-shadow-sm) !important;
+    /*!* bootstrap shadow-sm **!*/
+    /*box-shadow: var(--bs-box-shadow-sm) !important;*/
 }
 
 .individual-renovation-sidebar {

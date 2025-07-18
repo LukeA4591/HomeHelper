@@ -330,6 +330,8 @@ public class TaskController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
         model.addAttribute("task", task);
         if (task.getRenovation().equals(renovation)) {
+            model.addAttribute("expenseTotal", task.getTotalCost());
+            model.addAttribute("expenseItems", task.getExpenseCount());
             return "pages/task/individualTaskPage";
         } else {
             return "pages/notFoundPage";

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.auth.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -15,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -106,7 +106,7 @@ public class DataInitializer implements CommandLineRunner {
         // Create reno
         Renovation renovation = new Renovation(name, description);
         renovation.setPublic(isPublic);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         // Create rooms
@@ -248,7 +248,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createKitchenRenovation(User user) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         Room kitchen = new Room(renovation, "Kitchen");
@@ -257,11 +257,21 @@ public class DataInitializer implements CommandLineRunner {
         Task task1 = new Task(renovation, "Install new cabinets",
                 "Replace old cabinets with custom-made, modern cabinets.", getRandomTaskState(), "carpentry.png");
         task1.setDueDate(LocalDate.of(2025, 7, 17));
+        Expense expA = new Expense(task1, "Shiny new screws", new BigDecimal("10"));
+        Expense expB = new Expense(task1, "Lumber", new BigDecimal("40"));
+        task1.addExpense(expA);
+        task1.addExpense(expB);
         renovation.addTask(task1);
 
         Task task2 = new Task(renovation, "Replace countertops with quartz",
                 "Install durable and stylish quartz countertops to replace the old ones.", getRandomTaskState(), "house.png");
         task2.setDueDate(LocalDate.of(2025, 7, 16));
+        Expense expC = new Expense(task2, "Installation fee", new BigDecimal("1000.1"));
+        Expense expD = new Expense(task2, "Countertops", new BigDecimal("2000"));
+        Expense expE = new Expense(task2, "Snacks", new BigDecimal("25.98"));
+        task2.addExpense(expC);
+        task2.addExpense(expD);
+        task2.addExpense(expE);
         renovation.addTask(task2);
 
         Task task3 = new Task(renovation, "Upgrade appliances to energy-efficient models",
@@ -288,7 +298,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createBathroomRenovation(User user) {
         Renovation renovation = new Renovation("Luxury Bathroom Remodel",
                 "A complete renovation to transform the bathroom into a modern, luxury retreat with high-end fixtures, flooring, and a spa-like atmosphere.");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         Room bathroom = new Room(renovation, "Bathroom");

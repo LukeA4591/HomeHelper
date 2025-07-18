@@ -19,7 +19,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -100,7 +99,7 @@ public class BrowseRenovationsControllerTests {
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
         User user2 = mock(User.class);
-        when(renovation.getUser()).thenReturn(user2);
+        when(renovation.getOwner()).thenReturn(user2);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
@@ -121,7 +120,7 @@ public class BrowseRenovationsControllerTests {
     void testBrowseRenovation_validIdNotPublicBelongsToRequestingUser_ThenRedirectToMyRenovationsPage() throws NoResourceFoundException {
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
-        when(renovation.getUser()).thenReturn(user);
+        when(renovation.getOwner()).thenReturn(user);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {

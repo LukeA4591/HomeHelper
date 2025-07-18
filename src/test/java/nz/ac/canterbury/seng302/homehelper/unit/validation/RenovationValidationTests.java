@@ -59,7 +59,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
 
         String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName, -1, user);
@@ -72,7 +72,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
         String errors = RenovationValidation.validateRenovationName(renovationRepository, "   " + renovationName, -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);
@@ -84,7 +84,7 @@ public class RenovationValidationTests {
         String renovationName = "My Renovation";
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         RenovationRepository renovationRepository = Mockito.mock(RenovationRepository.class);
-        when(renovationRepository.findByNameandUser(Mockito.anyString(), Mockito.eq(user)))
+        when(renovationRepository.findByNameAndUser(Mockito.anyString(), Mockito.eq(user)))
                 .thenReturn(List.of(new Renovation(renovationName, "Description")));
         String errors = RenovationValidation.validateRenovationName(renovationRepository, renovationName + "   ", -1, user);
         assertEquals(RenovationValidation.RENOVATION_NAME_NOT_UNIQUE_MESSAGE, errors);

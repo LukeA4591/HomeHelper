@@ -19,12 +19,12 @@ public class RenovationValidation {
     /* Renovation validation and messages as per acceptance criteria */
     public static final String RENOVATION_NAME_EMPTY_MESSAGE = "Renovation record name cannot be empty";
     public static final String RENOVATION_NAME_NOT_UNIQUE_MESSAGE = "Renovation record name is not unique";
-    public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String RENOVATION_NAME_INVALID_MESSAGE = "Renovation record name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
     /* Room validation messages as per acceptance criteria */
     public static final String ROOM_NAME_EMPTY_MESSAGE = "Renovation record room name cannot be empty";
-    public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
+    public static final String ROOM_NAME_INVALID_MESSAGE = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens, or apostrophes, and must contain at least one letter or number";
     /* Task validation messages as per acceptance criteria */
-    public static final String TASK_NAME_INVALID_MESSAGE = "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String TASK_NAME_INVALID_MESSAGE = "Task name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
     public static final String TASK_DESCRIPTION_EMPTY_MESSAGE = "Task description cannot be empty";
     public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
     public static final String TASK_DUE_DATE_IN_PAST_MESSAGE = "Due date must be in the future";
@@ -93,7 +93,7 @@ public class RenovationValidation {
             return RENOVATION_NAME_EMPTY_MESSAGE;
         } else if (!isNameValid(renovationName)) {
             return RENOVATION_NAME_INVALID_MESSAGE;
-        } else if (!renovationRepository.findByNameandUser(renovationName.trim().replaceAll("\s\s+", " "), user).stream()
+        } else if (!renovationRepository.findByNameAndUser(renovationName.trim().replaceAll("\s\s+", " "), user).stream()
                 .filter(r -> r.getId() != renovationId).toList().isEmpty()) {
             return RENOVATION_NAME_NOT_UNIQUE_MESSAGE;
         } else if (renovationName.length() > RENOVATION_TITLES_CHAR_LIMIT) {

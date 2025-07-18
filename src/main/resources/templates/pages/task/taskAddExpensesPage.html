@@ -66,15 +66,16 @@
                         <input class="form-control" id="dateInput" name="taskDueDate" type="date">
                     </div>
                 </div>
-
-
                 <div class="d-flex justify-content-end mt-3">
                     <button class="button button-primary" onclick="onAddClicked()">Add</button>
                 </div>
             </div>
         </div>
+        <div id="created-expenses"></div>
+        <div class="d-flex justify-content-end mt-3">
+            <button class="button button-primary">Add to Task</button>
+        </div>
     </div>
-    <div id="created-expenses"></div>
 </div>
 <script th:src="@{/javascript/addTaskExpenses.js}"></script>
 </body>

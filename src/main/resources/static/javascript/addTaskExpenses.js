@@ -3,6 +3,10 @@ let name_field;
 let price_field;
 let category_field;
 let date_field;
+const monthAbbreviations = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
 
 document.addEventListener("DOMContentLoaded", () => {
     created_expenses = document.getElementById("created-expenses");
@@ -30,17 +34,54 @@ function resetFields() {
 
 function createPreview(name, price, category, date) {
     const expense_preview =  document.createElement("div");
+    const inner_div = document.createElement("div");
+    const title_div = document.createElement("div");
+    const info_delete_div = document.createElement("div");
+    const info_div = document.createElement("div");
+
     const delete_button = document.createElement("button");
 
-    expense_preview.className = "renovation-card"
-    expense_preview.textContent = name + " " + price + " " + category + " " + date;
+    const expense_name = document.createElement("span");
+    const price_badge = document.createElement("span");
+    const category_badge = document.createElement("span");
+    const date_badge = document.createElement("span");
+
+    const day = date.slice(8);
+    const month = date.slice(5, 7);
+    const year = date.slice(0, 4);
+
+    expense_name.textContent = name;
+    price_badge.textContent = "$" + price;
+    category_badge.textContent = category;
+    date_badge.textContent = monthAbbreviations[month - 1] + " " + day + ", " + year;
+
+    price_badge.className = "badge bg-secondary";
+    category_badge.className = "badge bg-secondary";
+    date_badge.className = "badge bg-secondary";
 
     delete_button.className = "button button-red";
     delete_button.textContent = "Delete";
-    expense_preview.appendChild(delete_button);
     delete_button.addEventListener("click", () => {
-        delete_button.parentElement.remove();
+        delete_button.parentElement.parentElement.remove();
     });
+
+    title_div.className = "d-flex justify-content-between align-items-start flex-wrap mb-2";
+    title_div.appendChild(expense_name);
+    title_div.appendChild(date_badge);
+
+    info_div.className = "d-flex align-items-center gap-2 mt-2 mt-sm-0";
+    info_div.appendChild(category_badge);
+    info_div.appendChild(price_badge);
+
+    info_delete_div.className = "d-flex justify-content-between align-items-center flex-wrap mb-2";
+
+    expense_preview.className = "renovation-card"
+    inner_div.className = "card-body"
+    inner_div.appendChild(title_div);
+    info_delete_div.appendChild(info_div);
+    info_delete_div.appendChild(delete_button);
+    expense_preview.appendChild(inner_div);
+    inner_div.appendChild(info_delete_div);
 
     created_expenses.appendChild(expense_preview);
 }

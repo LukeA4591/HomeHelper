@@ -47,7 +47,7 @@ public class SearchByTagsFeature {
     @Given("a user with email {string} adds a tag named {string} to renovation with title {string}")
     public void a_user_with_email_adds_a_tag_named_to_renovation_with_title(String email, String tagName, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Tag newTag = new Tag(tagName, renovation);
         testContext.tagRepository.save(newTag);
     }
@@ -73,7 +73,7 @@ public class SearchByTagsFeature {
     @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
     public void they_should_see_a_public_renovation_created_by_titled_with_tag(String email, String renovationTitle, String tagName) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());
         assertTrue(tagsForRenovations.stream().anyMatch( tag -> tag.getTag().equals(tagName)));
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();

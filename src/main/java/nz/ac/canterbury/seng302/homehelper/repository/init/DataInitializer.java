@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.auth.RegisterController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -107,7 +106,7 @@ public class DataInitializer implements CommandLineRunner {
         // Create reno
         Renovation renovation = new Renovation(name, description);
         renovation.setPublic(isPublic);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         // Create rooms
@@ -249,7 +248,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createKitchenRenovation(User user) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         Room kitchen = new Room(renovation, "Kitchen");
@@ -293,7 +292,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createBathroomRenovation(User user) {
         Renovation renovation = new Renovation("Luxury Bathroom Remodel",
                 "A complete renovation to transform the bathroom into a modern, luxury retreat with high-end fixtures, flooring, and a spa-like atmosphere.");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
 
         Room bathroom = new Room(renovation, "Bathroom");

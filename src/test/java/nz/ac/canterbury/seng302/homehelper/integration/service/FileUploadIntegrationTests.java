@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.controller.UploadController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;

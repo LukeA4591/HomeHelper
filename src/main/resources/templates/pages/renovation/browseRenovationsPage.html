@@ -7,34 +7,36 @@
     </th:block>
 </head>
 <body style="padding-top:70px">
-    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
-    <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-        <div class="d-flex align-content-center justify-content-between">
-            <h3 class="m-0">Browse Public Renovations</h3>
-        </div>
-        <div class="d-flex gap-2 mt-3 align-items-center" th:if="${search != '' || selectedTagList != null}">
-            <div class="d-flex flex-wrap align-items-center">
-                <span>Showing search results for:&nbsp;</span>
-                <i style="word-break: break-word" th:if="${search != ''}" th:text="'&quot;' + ${search} + '&quot;'">"Search"</i>
-                <span th:if="${selectedTagList.size() != null}" class="tag-badge" th:each="tag : ${selectedTagList}">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex align-content-center justify-content-between">
+        <h3 class="m-0">Browse Public Renovations</h3>
+    </div>
+    <div class="d-flex gap-2 mt-3 align-items-center" th:if="${search != '' || selectedTagList != null}">
+        <div class="d-flex flex-wrap align-items-center">
+            <span>Showing search results for:&nbsp;</span>
+            <i style="word-break: break-word" th:if="${search != ''}"
+               th:text="'&quot;' + ${search} + '&quot;'">"Search"</i>
+            <span th:if="${selectedTagList.size() != null}" class="tag-badge" th:each="tag : ${selectedTagList}">
                     <span style="display: inline-flex">
                         <span th:text="'#' + ${tag}">#Tag</span>
                     </span>
                 </span>
-            </div>
         </div>
-        <div th:if="${searchError != null}">
-            <div style="font-size: 20px;">
-                <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
-            </div>
-        </div>
-        <div class="d-flex flex-column gap-2 mt-3">
-            <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
-                                                                                                                        myRenovationsPage=${false})}"/>
-        </div>
-        <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
-
     </div>
+    <div th:if="${searchError != null}">
+        <div style="font-size: 20px;">
+            <th:block
+                    th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
+        </div>
+    </div>
+    <div class="d-flex flex-column gap-2 mt-3">
+        <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
+                                                                                                                        myRenovationsPage=${false})}"/>
+    </div>
+    <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
+
+</div>
 
 </body>
 </html>

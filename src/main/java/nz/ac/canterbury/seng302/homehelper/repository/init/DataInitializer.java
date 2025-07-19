@@ -123,6 +123,8 @@ public class DataInitializer implements CommandLineRunner {
             task.setDueDate(getRandomDateBetween(LocalDate.of(2025, 5, 1), LocalDate.of(2025, 6, 1)));
         }
 
+
+
         // Create tags
         for (String tagName : tagList) {
             Tag tag = new Tag(tagName, renovation);
@@ -164,16 +166,33 @@ public class DataInitializer implements CommandLineRunner {
                     String[] taskDescs = columns[4].split(";");
                     String[] taskIcons = columns[5].split(";");
                     List<String> tags = Arrays.asList(columns[6].split(";"));
-                    boolean isPublic = false;
-                    if (columns.length > 7) {
-                        isPublic = Boolean.parseBoolean(columns[7]);
+                    boolean isPublic = Boolean.parseBoolean(columns[7]);
+                    // Some tasks may not have expenses
+                    String[] expenseNames = new String[0];
+                    String[] expenseCosts = new String[0];
+                    if (columns.length > 9) {
+                        expenseNames = columns[8].split(";");
+                        expenseCosts = columns[9].split(";");
                     }
                     logger.info("Creating new Renovation: {}", name);
 
                     // Create tasks
                     List<Task> tasks = new ArrayList<>();
                     for (int i = 0; i < taskNames.length; i++) {
-                        tasks.add(new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim()));
+                        Task task = new Task(null, taskNames[i].trim(), taskDescs[i].trim(), taskIcons[i].trim());
+
+                        // Add expenses to task
+                        if (expenseNames.length > 0 && i < expenseNames.length && i < expenseCosts.length) {
+                            String[] expenseNamesForTask = expenseNames[i].split("\\|");
+                            String[] expenseCostsForTask = expenseCosts[i].split("\\|");
+
+                            for (int j = 0; j < expenseNamesForTask.length; j++) {
+                                BigDecimal cost = new BigDecimal(expenseCostsForTask[j]);
+                                Expense expense = new Expense(task, expenseNamesForTask[j].trim(), cost);
+                                task.addExpense(expense);
+                            }
+                        }
+                        tasks.add(task);
                     }
 
                     // Make sure all tags are lowercase

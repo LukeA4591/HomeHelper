@@ -17,8 +17,13 @@ public class InvitationController {
 
     @PostMapping("/myRenovations/{id}/invite")
     public String inviteMembersToRenovation(@PathVariable String id, @RequestParam(name = "invitees[]", required = false) List<String> invitees) {
+
         logger.info("Invitees {}", invitees);
-        logger.info("{}", invitees.size());
+        if (invitees == null) {
+            logger.info("Invitees is null");
+        } else {
+            logger.info("{}", invitees.size());
+        }
         return "redirect:/myRenovations/" + id;
     }
 }

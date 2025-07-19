@@ -101,7 +101,6 @@ function addToInviteList(email, displayName, image, recognised) {
     const addedInviteeTemplateClone = addedInviteeTemplate.content.cloneNode(true)
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = image || '/test/images/PlaceholderIcon.png';
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
-
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 
     if (recognised) {
@@ -111,12 +110,15 @@ function addToInviteList(email, displayName, image, recognised) {
         addedInviteeTemplateClone.querySelector(".warning-label").textContent = "You haven't interacted with this user before"
     }
 
-    //TODO add the x button functionality via an onclick here
+    //x delete button functionality
+    addedInviteeTemplateClone.querySelector("#remove-invitee-button").onclick = function() { this.closest(".invitee-badge-container").remove()}
 
     addedInviteesDiv.appendChild(addedInviteeTemplateClone);
     autocompleteResultsDiv.innerHTML = "";
     invitationInput.value = "";
     clearErrors()
 }
+
+
 
 

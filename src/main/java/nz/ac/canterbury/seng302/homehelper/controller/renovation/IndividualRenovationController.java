@@ -22,12 +22,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UriComponentsBuilder;
+
 
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.net.URI;
+
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -70,6 +74,7 @@ public class IndividualRenovationController {
                                                       @RequestParam(name = "month", required = false) String monthStr,
                                                       @RequestParam(name = "year", required = false) String yearStr,
                                                       @RequestParam(required = false) String dateStr,
+                                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
@@ -87,7 +92,7 @@ public class IndividualRenovationController {
         }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
-                renovationService.getTasksByDateRange(start, end, id).stream()
+                renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
                         .map(task -> (CalendarItem) task)
                         .toList();
         Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
@@ -126,6 +131,23 @@ public class IndividualRenovationController {
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
+        String referer = request.getHeader("referer");
+        if (referer != null && referer.contains("calendar")) {
+            tab = "calendar";
+        }
+        if (referer != null && referer.contains("month")) {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(referer);
+
+            String month = builder.build().getQueryParams().getFirst("month");
+            if (month != null && !month.trim().isEmpty()) {
+                model.addAttribute("month", month);
+            }
+
+            String year = builder.build().getQueryParams().getFirst("year");
+            if (year != null && !year.trim().isEmpty()) {
+                model.addAttribute("year", year);
+            }
+        }
         model.addAttribute("pagination", pagination);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);

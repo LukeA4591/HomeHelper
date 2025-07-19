@@ -4,7 +4,8 @@ let autocompleteResultsDiv,
     invitationError,
     invitationErrorMessage,
     addedInviteesDiv,
-    addedInviteeTemplate
+    addedInviteeTemplate,
+    invitationModal
 
 function User(fname, lname, email, image) {
     this.fname = fname
@@ -27,6 +28,13 @@ document.addEventListener("DOMContentLoaded", () => {
     invitationError = document.getElementById("invitation-error")
     invitationErrorMessage = document.getElementById("invitation-error-message")
 
+    invitationModal = document.getElementById("inviteModal" + id)
+    invitationModal.addEventListener('hidden.bs.modal', function (e) {
+        console.log("hello")
+        clearErrors()
+        clearInput()
+        addedInviteesDiv.innerHTML = ""
+    })
 })
 
 
@@ -90,6 +98,11 @@ function clearErrors() {
     invitationInput.classList.remove("error")
 }
 
+function clearInput() {
+    autocompleteResultsDiv.innerHTML = "";
+    invitationInput.value = "";
+}
+
 /**
  * Adds a new invitee badge to the added invitees div
  * @param email the email associated with the user
@@ -114,8 +127,7 @@ function addToInviteList(email, displayName, image, recognised) {
     addedInviteeTemplateClone.querySelector("#remove-invitee-button").onclick = function() { this.closest(".invitee-badge-container").remove()}
 
     addedInviteesDiv.appendChild(addedInviteeTemplateClone);
-    autocompleteResultsDiv.innerHTML = "";
-    invitationInput.value = "";
+    clearInput()
     clearErrors()
 }
 

@@ -71,7 +71,7 @@ public class BrowseRenovationsController {
             Model model, HttpServletRequest request) {
         logger.info("GET /browse");
         model.addAttribute("activeLink", "Browse Renovations");
-        model.addAttribute("showMyRenovations", onlyMine);
+        model.addAttribute("onlyMine", onlyMine);
 
         String normalizedSearch = search.trim();
         if (!normalizedSearch.isEmpty()) {

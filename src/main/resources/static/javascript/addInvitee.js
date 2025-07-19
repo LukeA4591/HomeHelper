@@ -29,7 +29,7 @@ async function fetchSuggestedInvitees() {
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
         userBadgeDiv.onclick = () => {
-            addToInviteList(result.fname + ' ' + result.lname, result.image)
+            addToInviteList(result.email, result.fname + ' ' + result.lname, result.image)
             // TODO append to a list that can be received by the controller
         }
         autocompleteResultsDiv.appendChild(templateClone);
@@ -47,7 +47,7 @@ function addInvitee() {
         document.getElementById("invitation-error").style.display = "block"
         document.getElementById("invitation-error-message").textContent = "Email address must be in the form 'jane@doe.nz'";
     } else {
-        addToInviteList(invitationInput.value, null)
+        addToInviteList(invitationInput.value, invitationInput.value, null)
     }
 }
 
@@ -56,7 +56,7 @@ function clearErrors() {
     document.getElementById("invitation-error-message").textContent = "";
 }
 
-function addToInviteList(displayName, image) {
+function addToInviteList(email, displayName, image) {
     const addedInviteesDiv = document.getElementById('added-invitees-div')
     const selectedInviteeTemplate = document.getElementById("invitee-badge-template")
     const autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
@@ -66,11 +66,12 @@ function addToInviteList(displayName, image) {
     selectedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = image || '/test/images/PlaceholderIcon.png';
     selectedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
 
+    selectedInviteeTemplateClone.querySelector(".invitation-input").value = email;
+
     addedInviteesDiv.appendChild(selectedInviteeTemplateClone);
     autocompleteResultsDiv.innerHTML = "";
     invitationInput.value = "";
     clearErrors()
 }
 
-// drop down with names in it
-// badges with names in it
+

@@ -8,8 +8,17 @@ import java.util.Objects;
 public class InviteValidation {
 
     public static final String DUPLICATE_INVITE_ERROR = " has already been selected.";
+    public static final String SELF_INVITE_ERROR = "You cannot invite yourself.";
+    public static final String ALREADY_MEMBER_ERROR = " is already a member.";
+    public static final String USER_LIST_EMPTY_ERROR = "You must add at least one member before sending invitations.";
 
-    public String checkForDuplicates(ArrayList<User> currentUsers, User newUser) {
+    /**
+     * Check the current list of users to invite and make sure the latest addition is not already there.
+     * @param currentUsers      Current list of users to invite.
+     * @param newUser           Next user to be added.
+     * @return                  Empty string if user is not already in list, otherwise error message.
+     */
+    public String checkDuplicates(ArrayList<User> currentUsers, User newUser) {
         for (User user : currentUsers) {
             if (Objects.equals(user.getId(), newUser.getId())) {
                 return user.getEmail() + DUPLICATE_INVITE_ERROR;
@@ -18,6 +27,46 @@ public class InviteValidation {
         return "";
     }
 
+    /**
+     * Check to ensure the current user is not in the invite list.
+     * @param inviteUsers       List of users to be invited.
+     * @param currentUser       Current user.
+     * @return                  Empty string if user is not in the list, otherwise error message.
+     */
+    public String checkSelf(ArrayList<User> inviteUsers, User currentUser) {
+        for (User user : inviteUsers) {
+            if (Objects.equals(user.getId(), currentUser.getId())) {
+                return user.getEmail() + SELF_INVITE_ERROR;
+            }
+        }
+        return "";
+    }
 
+    /**
+     * Check that the list of users to invite is not empty.
+     * @param inviteUsers       List of users to be invited.
+     * @return                  Empty string if list is nonempty, otherwise error message.
+     */
+    public String checkUsers(ArrayList<User> inviteUsers) {
+        if (!inviteUsers.isEmpty()) {
+            return USER_LIST_EMPTY_ERROR;
+        }
+        return "";
+    }
+
+    /**
+     * Check that given user is not already a member of the renovation.
+     * @param currentMembers    List of renovation's current members.
+     * @param newUser           New user to be added.
+     * @return                  Empty string if user is not a member, otherwise error message.
+     */
+    public String checkMembership(ArrayList<User> currentMembers, User newUser) {
+        for (User member : currentMembers) {
+            if (Objects.equals(member.getId(), newUser.getId())) {
+                return member.getFname() + " " + member.getLname() + ALREADY_MEMBER_ERROR;
+            }
+        }
+        return "";
+    }
 
 }

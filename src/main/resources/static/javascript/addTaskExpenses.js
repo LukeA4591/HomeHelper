@@ -30,6 +30,7 @@ function resetFields() {
     price_field.value = "";
     category_field.textContent = "Miscellaneous"
     date_field.value = new Date().toISOString().slice(0, 10);
+    clearAllErrors();
 }
 
 function createPreview(name, price, category, date) {
@@ -53,7 +54,7 @@ function createPreview(name, price, category, date) {
     const year = date.slice(0, 4);
 
     expense_name.textContent = name;
-    price_badge.textContent = "$" + price;
+    price_badge.textContent = "$" + parseFloat(price).toFixed(2);
     category_badge.textContent = category;
     date_badge.textContent = monthAbbreviations[month - 1] + " " + day + ", " + year;
 
@@ -181,6 +182,17 @@ function displayFieldError(inputElement, errorMessage) {
     }
 }
 
+function clearAllErrors() {
+    const inputs = [name_field, price_field, date_field];
+
+    inputs.forEach(input => {
+        input.classList.remove("error");
+
+        const existingError = input.parentElement.querySelector(".error-message");
+        if (existingError) existingError.remove();
+    });
+}
+
 function onAddClicked() {
     let name = name_field.value;
     let price = price_field.value;
@@ -193,4 +205,31 @@ function onAddClicked() {
         createPreview(name, price, category, date);
         resetFields();
     }
+}
+
+function onAddToTaskClicked() {
+    const expenses = Array.from(created_expenses.children).map(exp => {
+        const name = exp.querySelector("div.card-body div span").textContent;
+        const date = exp.querySelector("div.card-body div.ms-2 span").textContent;
+
+        const badges = exp.querySelectorAll(".badge.bg-secondary");
+        const category = badges[1].textContent;
+        const price = badges[2].textContent.replace("$", "");
+
+        return { name, date, category, price: parseFloat(price) };
+    });
+
+    fetch("/myRenovations/" + renoId + "/addTaskExpenses/" + taskId, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(expenses)
+    }).then(response => {
+        if (response.ok) {
+            alert("Expenses submitted!");
+        } else {
+            alert("Failed to submit expenses.");
+        }
+    });
 }

@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -363,7 +366,13 @@ public class TaskController {
 
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     public String submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
-                                         @PathVariable(name = "taskId") long taskId) {
+                                         @PathVariable(name = "taskId") long taskId,
+                                         @RequestBody List<ExpenseDto> expenses) {
+        for (ExpenseDto expense : expenses) {
+            System.out.println("Received: " + expense.name + " $" + expense.price);
+        }
+
         return "redirect:/myRenovations/" + renovationId + "/task/" + taskId;
     }
+
 }

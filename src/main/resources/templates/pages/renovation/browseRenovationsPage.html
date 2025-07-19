@@ -15,20 +15,16 @@
     <div class="d-flex gap-2 mt-3 align-items-center" th:if="${search != '' || selectedTagList != null}">
         <div class="d-flex flex-wrap align-items-center">
             <span>Showing search results for:&nbsp;</span>
-            <i style="word-break: break-word" th:if="${search != ''}"
-               th:text="'&quot;' + ${search} + '&quot;'">"Search"</i>
-            <span th:if="${selectedTagList.size() != null}" class="tag-badge" th:each="tag : ${selectedTagList}">
-                    <span style="display: inline-flex">
-                        <span th:text="'#' + ${tag}">#Tag</span>
-                    </span>
-                </span>
+            <i class="text-break" th:if="${search != ''}" th:text="'&quot;' + ${search} + '&quot;'"></i>
+            <span th:if="${selectedTagList?.size() != 0}"
+                  th:each="tag : ${selectedTagList}"
+                  th:text="'#' + ${tag}"
+                  class="tag-badge" >
+            </span>
         </div>
     </div>
 
-    <div>
-        <input id="show-my-renovations-checkbox" type="checkbox">
-        <label for="show-my-renovations-checkbox">Show my renovations</label>
-    </div>
+
 
     <div th:if="${searchError != null}">
         <div style="font-size: 20px;">

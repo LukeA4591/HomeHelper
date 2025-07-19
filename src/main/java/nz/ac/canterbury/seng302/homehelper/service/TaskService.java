@@ -57,15 +57,12 @@ public class TaskService {
     /**
      * Adds a new expense to the database.
      *
-     * @param expenseId The expense to be added
-     * @param taskId The task that the expense to be added belongs to
+     * @param expense The expense to add
      */
-    public void saveExpenseToTask(long expenseId, long taskId) {
-        Task task = taskRepository.findTaskById(taskId).orElseThrow();
-        Expense expense = expenseRepository.findById(expenseId).orElseThrow();
-
-        task.addExpense(expense);
+    public void saveExpense(Expense expense) {
+        Task task = expense.getTask();
         expenseRepository.save(expense);
+        task.addExpense(expense);
     }
 
     /**

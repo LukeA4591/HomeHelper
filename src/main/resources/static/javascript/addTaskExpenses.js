@@ -7,8 +7,14 @@ const monthAbbreviations = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 ];
+let baseUrl;
+let csrfToken;
+let csrfHeader;
 
 document.addEventListener("DOMContentLoaded", () => {
+    csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+    baseUrl = document.getElementById('app-data').dataset.baseUrl;
     created_expenses = document.getElementById("created-expenses");
     name_field = document.getElementById("expenseName");
     price_field = document.getElementById("expensePrice");
@@ -71,6 +77,8 @@ function createPreview(name, price, category, date) {
     inner_div.className = "card-body"
 
     name_wrap.style.flex = "1";
+
+    expense_preview.setAttribute("data-date", date);
 
     delete_button.textContent = "Delete";
     delete_button.addEventListener("click", () => {
@@ -193,6 +201,18 @@ function clearAllErrors() {
     });
 }
 
+function showAddExpenseError(message) {
+    const errorDiv = document.getElementById("add-expense-error");
+    errorDiv.textContent = message;
+    errorDiv.style.display = "block";
+}
+
+function clearAddExpenseError() {
+    const errorDiv = document.getElementById("add-expense-error");
+    errorDiv.textContent = "";
+    errorDiv.style.display = "none";
+}
+
 function onAddClicked() {
     let name = name_field.value;
     let price = price_field.value;
@@ -204,13 +224,17 @@ function onAddClicked() {
     } else {
         createPreview(name, price, category, date);
         resetFields();
+        clearAddExpenseError();
     }
 }
 
+
 function onAddToTaskClicked() {
+    clearAddExpenseError();
+
     const expenses = Array.from(created_expenses.children).map(exp => {
         const name = exp.querySelector("div.card-body div span").textContent;
-        const date = exp.querySelector("div.card-body div.ms-2 span").textContent;
+        const date = exp.getAttribute("data-date");
 
         const badges = exp.querySelectorAll(".badge.bg-secondary");
         const category = badges[1].textContent;
@@ -219,17 +243,25 @@ function onAddToTaskClicked() {
         return { name, date, category, price: parseFloat(price) };
     });
 
-    fetch("/myRenovations/" + renoId + "/addTaskExpenses/" + taskId, {
+    if (expenses.length === 0) {
+        showAddExpenseError("You must create one or more expenses to add to task.");
+        return;
+    }
+
+    fetch(`${baseUrl}myRenovations/${renoId}/addTaskExpenses/${taskId}`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            'Content-Type': 'application/json',
+            [csrfHeader]: csrfToken
         },
         body: JSON.stringify(expenses)
-    }).then(response => {
-        if (response.ok) {
-            alert("Expenses submitted!");
-        } else {
-            alert("Failed to submit expenses.");
-        }
-    });
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Failed to add expenses");
+            }
+            resetFields();
+            created_expenses.innerHTML = "";
+        });
 }
+

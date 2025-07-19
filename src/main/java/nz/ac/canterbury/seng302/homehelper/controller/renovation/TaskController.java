@@ -5,12 +5,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,8 +22,10 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class TaskController {
@@ -36,17 +36,21 @@ public class TaskController {
     private final TagService tagService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
+    private final ExpenseRepository expenseRepository;
+    private final TaskService taskService;
 
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
-    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService) {
+    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService, ExpenseRepository expenseRepository, TaskService taskService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
+        this.expenseRepository = expenseRepository;
+        this.taskService = taskService;
     }
 
     /**
@@ -368,11 +372,26 @@ public class TaskController {
     public String submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
                                          @PathVariable(name = "taskId") long taskId,
                                          @RequestBody List<ExpenseDto> expenses) {
-        for (ExpenseDto expense : expenses) {
-            System.out.println("Received: " + expense.name + " $" + expense.price);
+        Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
+
+        if (taskOpt.isEmpty()) {
+            return "error";
         }
 
+        Task task = taskOpt.get();
+
+        for (ExpenseDto expense : expenses) {
+
+            ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
+            BigDecimal cost = new BigDecimal(expense.price);
+            LocalDate date = LocalDate.parse(expense.date);
+
+            Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
+
+            taskService.saveExpense(expenseToAdd);
+        }
+
+        logger.info("redirect:/myRenovations/" + renovationId + "/task/" + taskId);
         return "redirect:/myRenovations/" + renovationId + "/task/" + taskId;
     }
-
 }

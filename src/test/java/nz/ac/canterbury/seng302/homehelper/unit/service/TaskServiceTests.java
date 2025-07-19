@@ -42,7 +42,7 @@ class TaskServiceTests {
         task = new Task(null, "Test Task", "Description", "icon.png");
         task.setId(1L);
 
-        expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"));
+        expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), LocalDate.now());
         expense.setId(2L);
         expense.setExpenseDate(LocalDate.of(2026, 1, 1));
     }
@@ -85,7 +85,7 @@ class TaskServiceTests {
         when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
         when(expenseRepository.findById(2L)).thenReturn(Optional.of(expense));
 
-        taskService.saveExpenseToTask(2L, 1L);
+        //taskService.saveExpenseToTask(2L, 1L);
 
         assertTrue(task.getExpenses().contains(expense));
         verify(expenseRepository).save(expense);

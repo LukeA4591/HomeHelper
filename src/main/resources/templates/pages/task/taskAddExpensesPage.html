@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Add Task Expenses</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
@@ -72,11 +74,14 @@
             </div>
         </div>
         <div id="created-expenses"></div>
-        <div class="d-flex justify-content-end mt-3">
+        <div class="d-flex justify-content-end mt-3 flex-column align-items-end">
             <button class="button button-primary" onclick="onAddToTaskClicked()">Add to Task</button>
+            <div id="add-expense-error" class="text-danger mt-2" style="display: none;"></div>
         </div>
+
     </div>
 </div>
+<div id="app-data" th:data-base-url="@{/}" style="display:none"></div>
 <script th:inline="javascript">
     const renoId = /*[[${renovation.id}]]*/ [];
     const taskId = /*[[${task.id}]]*/ [];

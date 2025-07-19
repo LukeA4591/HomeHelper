@@ -46,12 +46,12 @@ public class Expense {
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
-    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, BigDecimal expenseCost) {
+    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, BigDecimal expenseCost,  LocalDate expenseDate) {
         this.task = task;
         this.expenseName = expenseName;
         this.expenseCategory = expenseCategory;
         this.expenseCost = expenseCost;
-        this.expenseDate = LocalDate.now();
+        this.expenseDate = expenseDate;
     }
 
     /**

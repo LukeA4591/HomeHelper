@@ -97,11 +97,100 @@ function createPreview(name, price, category, date) {
     created_expenses.appendChild(expense_preview);
 }
 
+function parseLocalDate(dateStr) {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+// Chatgpt helped generate as was implemented in another task but in java instead of Javascript, chatgpt created similar
+// functionality before other some other changes
+function validateExpense(expenseName, expensePrice, expenseDateStr) {
+    const MAX_TITLE_LENGTH = 64;
+    const nameRegex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
+    const priceRegex = /^\d+(\.\d{1,2})?$/;
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+    const errors = {
+        name: "",
+        price: "",
+        date: ""
+    };
+
+    if (!expenseName || expenseName.trim() === "") {
+        errors.name = "Expense name cannot be empty";
+    } else if (!nameRegex.test(expenseName)) {
+        errors.name = "Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
+    } else if (expenseName.length > MAX_TITLE_LENGTH) {
+        errors.name = `Expense name must be ${MAX_TITLE_LENGTH} characters or less`;
+    }
+
+    if (!expensePrice || expensePrice.trim() === "") {
+        errors.price = "Price cannot be empty";
+    } else if (!priceRegex.test(expensePrice)) {
+        errors.price = "Price must be a positive number in the form '5.99'";
+    } else if (parseFloat(expensePrice) < 0) {
+        errors.price = "Price must be a positive number in the form '5.99'";
+    }
+
+    if (!dateRegex.test(expenseDateStr)) {
+        errors.date = "Date is not in valid format, DD/MM/YYYY";
+    } else {
+        const expenseDate = parseLocalDate(expenseDateStr);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (expenseDate > today) {
+            errors.date = "Expense date must be in the past";
+        }
+    }
+
+    return errors;
+}
+
+function displayErrors(errors) {
+    displayFieldError(name_field, errors.name);
+    displayFieldError(price_field, errors.price);
+    displayFieldError(date_field, errors.date);
+}
+
+function displayFieldError(inputElement, errorMessage) {
+    const existingError = inputElement.parentElement.querySelector(".error-message");
+    if (existingError) existingError.remove();
+
+    if (errorMessage !== "") {
+        inputElement.classList.add("error");
+    } else {
+        inputElement.classList.remove("error");
+    }
+
+    if (errorMessage !== "") {
+        const errorDiv = document.createElement("div");
+        errorDiv.className = "error-message";
+
+        // from errorMessageFragment.html for consistent errors when incorrect input provided
+        errorDiv.innerHTML = `
+            <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 1em; height: 1em; margin-right: 0.25em;">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <span>${errorMessage}</span>
+        `;
+
+        inputElement.parentElement.appendChild(errorDiv);
+    }
+}
+
 function onAddClicked() {
     let name = name_field.value;
     let price = price_field.value;
     let category = category_field.textContent;
     let date = date_field.value;
-    createPreview(name, price, category, date);
-    resetFields();
+    const errors = validateExpense(name, price, date);
+    if (errors.date !== "" || errors.name !== "" || errors.price !== "") {
+        displayErrors(errors);
+    } else {
+        createPreview(name, price, category, date);
+        resetFields();
+    }
 }

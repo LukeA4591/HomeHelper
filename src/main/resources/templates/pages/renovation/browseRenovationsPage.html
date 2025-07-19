@@ -12,26 +12,36 @@
     <div class="d-flex align-content-center justify-content-between">
         <h3 class="m-0">Browse Public Renovations</h3>
     </div>
-    <div class="d-flex gap-2 mt-3 align-items-center" th:if="${search != '' || selectedTagList != null}">
-        <div class="d-flex flex-wrap align-items-center">
-            <span>Showing search results for:&nbsp;</span>
-            <i class="text-break" th:if="${search != ''}" th:text="'&quot;' + ${search} + '&quot;'"></i>
-            <span th:if="${selectedTagList?.size() != 0}"
-                  th:each="tag : ${selectedTagList}"
-                  th:text="'#' + ${tag}"
-                  class="tag-badge" >
-            </span>
+
+    <div class="mb-4">
+        <div  class="d-flex flex-column gap-2 mt-2">
+            <!-- showing search results -->
+            <div class="d-flex flex-wrap align-items-center" th:if="${!#strings.isEmpty(search) || !#lists.isEmpty(selectedTagList)}">
+                    <span class="mb-0">Showing search results for:&nbsp;</span>
+                    <i class="text-break" th:if="${!#strings.isEmpty(search)}" th:text="'&quot;' + ${search} + '&quot;'"></i>
+                    <span class="d-flex flex-wrap align-items-center">
+                        <span th:if="${!#lists.isEmpty(selectedTagList)}"
+                              th:each="tag : ${selectedTagList}"
+                              th:text="'#' + ${tag}"
+                              class="tag-badge">
+                        </span>
+                    </span>
+            </div>
+
+            <!-- show my renovations -->
+            <div class="form-check form-switch" style="margin-left: 0.5rem">
+                <input class="form-check-input" type="checkbox" id="publicRenovation">
+                <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                    Show my renovations
+                </label>
+            </div>
         </div>
     </div>
 
-
-
-    <div th:if="${searchError != null}">
-        <div style="font-size: 20px;">
-            <th:block
-                    th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
-        </div>
+    <div th:if="${searchError != null}" class="text-muted text-center">
+        No renovations match your search
     </div>
+
     <div class="d-flex flex-column gap-2 mt-3">
         <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         myRenovationsPage=${false})}"/>

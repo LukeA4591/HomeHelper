@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -369,13 +370,14 @@ public class TaskController {
     }
 
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
-    public String submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+    @ResponseBody
+    public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
                                          @PathVariable(name = "taskId") long taskId,
                                          @RequestBody List<ExpenseDto> expenses) {
         Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
 
         if (taskOpt.isEmpty()) {
-            return "error";
+            return ResponseEntity.notFound().build();
         }
 
         Task task = taskOpt.get();
@@ -391,7 +393,6 @@ public class TaskController {
             taskService.saveExpense(expenseToAdd);
         }
 
-        logger.info("redirect:/myRenovations/" + renovationId + "/task/" + taskId);
-        return "redirect:/myRenovations/" + renovationId + "/task/" + taskId;
+        return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);
     }
 }

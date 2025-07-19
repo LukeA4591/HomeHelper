@@ -256,12 +256,12 @@ function onAddToTaskClicked() {
         },
         body: JSON.stringify(expenses)
     })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Failed to add expenses");
-            }
-            resetFields();
-            created_expenses.innerHTML = "";
+        .then(response => response.text())
+        .then(redirectUrl => {
+            window.location.href = baseUrl + redirectUrl;
+        })
+        .catch(error => {
+            showAddExpenseError("Unable to add your expenses, please try again later.");
         });
 }
 

@@ -91,8 +91,8 @@ const loadCalendar = (year, month, day) => {
  */
 document.addEventListener("DOMContentLoaded", () => {
     const searchParams = new URLSearchParams(window.location.search);
-    const year = searchParams.get("year");
-    const month = searchParams.get("month");
+    if( year === "") {year = searchParams.get("year");}
+    if( month === "") {month = searchParams.get("month");}
     const day = searchParams.get("day");
     loadCalendar(year, month, day);
 })

@@ -78,4 +78,13 @@ public class RenovationMember {
     public void setRole(RenovationMemberRole role) {
         this.role = role;
     }
+
+    @Override
+    public String toString() {
+        return "RenovationMember{" +
+                ", renovation=" + renovation.getName() +
+                ", user=" + user.getFname() + " " + user.getLname() +
+                ", role=" + role +
+                '}';
+    }
 }

@@ -75,6 +75,7 @@ function addInviteeManually() {
     if (!emailRegex.test(email)) {
         invitationError.style.display = "block"
         invitationErrorMessage.textContent = "Email address must be in the form 'jane@doe.nz'";
+        invitationInput.classList.add("error")
     } else {
         addToInviteList(invitationInput.value, invitationInput.value, null, false)
     }
@@ -86,6 +87,7 @@ function addInviteeManually() {
 function clearErrors() {
     invitationError.style.display = "none"
     invitationErrorMessage.textContent = "";
+    invitationInput.classList.remove("error")
 }
 
 /**

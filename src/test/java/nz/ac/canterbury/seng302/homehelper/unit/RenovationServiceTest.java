@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -17,8 +18,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.time.LocalDate;
+import java.util.List;
+
+import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class RenovationServiceTest {
@@ -134,6 +138,55 @@ class RenovationServiceTest {
         Task task = new Task(renovation, "Valid Name", longDescription, "image");
         renovationService.saveTask(1L, task, null);
         verify(renovationRepository, times(1)).save(renovation);
+    }
+
+    @Test
+    void filterTaskStates_noStates_returnsAllTasks() {
+        LocalDate startDate = LocalDate.of(2025, 1, 1);
+        LocalDate endDate = LocalDate.of(2025, 1, 31);
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        when(taskRepository.findTasksByDateRange(startDate, endDate, renovation.getId()))
+                .thenReturn(List.of(mockTask));
+
+        List<Task> result = renovationService.getTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), null);
+
+        assertEquals(1, result.size());
+        assertEquals(mockTask, result.get(0));
+        verify(taskRepository).findTasksByDateRange(startDate, endDate, renovation.getId());
+        verify(taskRepository, never()).findTasksByDateRangeAndStates(any(), any(), any(), any());
+    }
+
+    @Test
+    void filterTaskStates_completeStates_returnsAllTasks() {
+        LocalDate startDate = LocalDate.of(2025, 1, 1);
+        LocalDate endDate = LocalDate.of(2025, 1, 31);
+        List<TaskState> states = List.of(TaskState.IN_PROGRESS, COMPLETED);
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+
+        when(taskRepository.findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states)).thenReturn(List.of(mockTask));
+        List<Task> result = renovationService.getTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
+
+        assertEquals(mockTask, result.getFirst());
+        verify(taskRepository).findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
+        verify(taskRepository, never()).findTasksByDateRange(any(), any(), any());
+
+    }
+
+    @Test
+    void filterTaskStates_irrelevantStates_returnsEmptyList() {
+        LocalDate startDate = LocalDate.of(2025, 1, 1);
+        LocalDate endDate = LocalDate.of(2025, 1, 31);
+
+        List<TaskState> states = List.of(TaskState.IN_PROGRESS);
+
+        when(taskRepository.findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states))
+                .thenReturn(List.of());
+
+        List<Task> result = renovationService.getTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
+
+        assertTrue(result.isEmpty());
+        verify(taskRepository).findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
+        verify(taskRepository, never()).findTasksByDateRange(any(), any(), any());
     }
 
 

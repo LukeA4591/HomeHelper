@@ -42,9 +42,9 @@
                 </div>
 
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
-                            <span th:text="${tag.tag}">Tag</span>
+                            <span th:text="'#' + ${tag.tag}">Tag</span>
                             <form th:if="${canEdit}" class="tag-display"
                                   th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}"
                                   method="post">
@@ -280,3 +280,4 @@
         <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>
+

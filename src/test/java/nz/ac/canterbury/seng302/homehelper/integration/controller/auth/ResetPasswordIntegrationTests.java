@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.controller.auth;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;

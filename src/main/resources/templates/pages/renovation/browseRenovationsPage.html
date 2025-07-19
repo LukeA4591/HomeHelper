@@ -12,6 +12,17 @@
         <div class="d-flex align-content-center justify-content-between">
             <h3 class="m-0">Browse Public Renovations</h3>
         </div>
+        <div class="d-flex gap-2 mt-3 align-items-center" th:if="${search != '' || selectedTagList != null}">
+            <div class="d-flex flex-wrap align-items-center">
+                <span>Showing search results for:&nbsp;</span>
+                <i style="word-break: break-word" th:if="${search != ''}" th:text="'&quot;' + ${search} + '&quot;'">"Search"</i>
+                <span th:if="${selectedTagList.size() != null}" class="tag-badge" th:each="tag : ${selectedTagList}">
+                    <span style="display: inline-flex">
+                        <span th:text="'#' + ${tag}">#Tag</span>
+                    </span>
+                </span>
+            </div>
+        </div>
         <div th:if="${searchError != null}">
             <div style="font-size: 20px;">
                 <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>

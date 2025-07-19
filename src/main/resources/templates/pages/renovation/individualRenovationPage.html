@@ -13,7 +13,6 @@
 <body style="padding-top:64px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
 
-
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="d-flex justify-content-between">
         <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
@@ -22,7 +21,7 @@
 
         <div class="d-flex gap-3 justify-content-end">
             <a class="button button-primary" data-bs-toggle="modal"
-               th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                    th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
                 Invite Member
             </a>
             <a class="button button-outline-primary"
@@ -45,7 +44,10 @@
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
     const states = /*[[${states}]]*/ [];
-    const canEdit = true;
+    const tab = /*[[${tab}]]*/ "tasks";
+    let month = /*[[${month}]]*/ "";
+    let year = /*[[${year}]]*/ "";
+    const canEdit =  true;
 
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>

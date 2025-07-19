@@ -38,6 +38,8 @@ function createPreview(name, price, category, date) {
     const title_div = document.createElement("div");
     const info_delete_div = document.createElement("div");
     const info_div = document.createElement("div");
+    const name_wrap = document.createElement("div");
+    const date_wrap = document.createElement("div");
 
     const delete_button = document.createElement("button");
 
@@ -58,30 +60,39 @@ function createPreview(name, price, category, date) {
     price_badge.className = "badge bg-secondary";
     category_badge.className = "badge bg-secondary";
     date_badge.className = "badge bg-secondary";
-
+    info_div.className = "d-flex align-items-center gap-2 mt-2 mt-sm-0";
     delete_button.className = "button button-red";
+    title_div.className = "d-flex justify-content-between align-items-start mb-2";
+    name_wrap.className = "text-break";
+    date_wrap.className = "ms-2";
+    info_delete_div.className = "d-flex justify-content-between align-items-center flex-wrap mb-2";
+    expense_preview.className = "renovation-card"
+    inner_div.className = "card-body"
+
+    name_wrap.style.flex = "1";
+
     delete_button.textContent = "Delete";
     delete_button.addEventListener("click", () => {
-        delete_button.parentElement.parentElement.remove();
+        delete_button.parentElement.parentElement.parentElement.remove();
     });
 
-    title_div.className = "d-flex justify-content-between align-items-start flex-wrap mb-2";
-    title_div.appendChild(expense_name);
-    title_div.appendChild(date_badge);
+    name_wrap.appendChild(expense_name);
 
-    info_div.className = "d-flex align-items-center gap-2 mt-2 mt-sm-0";
+    date_wrap.appendChild(date_badge);
+
+    title_div.appendChild(name_wrap);
+    title_div.appendChild(date_wrap);
+
     info_div.appendChild(category_badge);
     info_div.appendChild(price_badge);
 
-    info_delete_div.className = "d-flex justify-content-between align-items-center flex-wrap mb-2";
-
-    expense_preview.className = "renovation-card"
-    inner_div.className = "card-body"
     inner_div.appendChild(title_div);
+    inner_div.appendChild(info_delete_div);
+
     info_delete_div.appendChild(info_div);
     info_delete_div.appendChild(delete_button);
+
     expense_preview.appendChild(inner_div);
-    inner_div.appendChild(info_delete_div);
 
     created_expenses.appendChild(expense_preview);
 }

@@ -9,31 +9,31 @@
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="d-flex align-content-center justify-content-between">
+    <div class="d-flex align-items-center justify-content-between">
         <h3 class="m-0">Browse Renovations</h3>
+
+        <!-- show my renovations -->
+        <div class="form-check form-switch" style="margin-left: 0.5rem">
+            <input class="form-check-input" type="checkbox" id="publicRenovation">
+            <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                Show my renovations
+            </label>
+        </div>
     </div>
 
     <div class="mb-4">
         <div  class="d-flex flex-column gap-2 mt-2">
             <!-- showing search results -->
-            <div class="d-flex flex-wrap align-items-center" th:if="${!#strings.isEmpty(search) || !#lists.isEmpty(selectedTagList)}">
+            <div class="d-flex flex-wrap align-items-center" th:if="${!#strings.isEmpty(search) || !#lists.isEmpty(tags)}">
                     <span class="mb-0">Showing search results for:&nbsp;</span>
                     <i class="text-break" th:if="${!#strings.isEmpty(search)}" th:text="'&quot;' + ${search} + '&quot;'"></i>
                     <span class="d-flex flex-wrap align-items-center">
-                        <span th:if="${!#lists.isEmpty(selectedTagList)}"
-                              th:each="tag : ${selectedTagList}"
+                        <span th:if="${!#lists.isEmpty(tags)}"
+                              th:each="tag : ${tags}"
                               th:text="'#' + ${tag}"
                               class="tag-badge">
                         </span>
                     </span>
-            </div>
-
-            <!-- show my renovations -->
-            <div class="form-check form-switch" style="margin-left: 0.5rem">
-                <input class="form-check-input" type="checkbox" id="publicRenovation">
-                <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                    Show my renovations
-                </label>
             </div>
         </div>
     </div>

@@ -52,7 +52,7 @@ public class BrowseRenovationsController {
      * @param page            the current page number to display, defaults to the first page
      * @param gotoPage        an optional specific page to navigate to
      * @param search          an optional search query string used to filter renovations by keyword
-     * @param selectedTagList an optional list of tags used to filter renovations
+     * @param tags an optional list of tags used to filter renovations
      * @param model           the Model object used to pass attributes to the view
      * @param request         the HttpServletRequest object containing request data and parameters
      * @return the name of the view template to render
@@ -62,7 +62,7 @@ public class BrowseRenovationsController {
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
             @RequestParam(name = "search", required = false, defaultValue = "") String search,
-            @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
+            @RequestParam(name = "tags", required = false) List<String> tags,
             Model model, HttpServletRequest request
     ) {
         logger.info("GET /browse");
@@ -74,10 +74,10 @@ public class BrowseRenovationsController {
         }
 
         model.addAttribute("search", normalizedSearch);
-        model.addAttribute("selectedTagList", selectedTagList);
+        model.addAttribute("tags", tags);
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findPublicRenovations(search, selectedTagList, pageable);
+                renovationService.findPublicRenovations(search, tags, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
 

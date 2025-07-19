@@ -20,7 +20,7 @@ public class InviteValidation {
      * @param newUser           Next user to be added.
      * @return                  Empty string if user is not already in list, otherwise error message.
      */
-    public String checkDuplicates(ArrayList<User> currentUsers, User newUser) {
+    public static String checkDuplicates(ArrayList<User> currentUsers, User newUser) {
         for (User user : currentUsers) {
             if (Objects.equals(user.getId(), newUser.getId())) {
                 return user.getEmail() + DUPLICATE_INVITE_ERROR;
@@ -35,7 +35,7 @@ public class InviteValidation {
      * @param currentUser       Current user.
      * @return                  Empty string if user is not in the list, otherwise error message.
      */
-    public String checkSelf(ArrayList<User> inviteUsers, User currentUser) {
+    public static String checkSelf(ArrayList<User> inviteUsers, User currentUser) {
         for (User user : inviteUsers) {
             if (Objects.equals(user.getId(), currentUser.getId())) {
                 return user.getEmail() + SELF_INVITE_ERROR;
@@ -49,8 +49,8 @@ public class InviteValidation {
      * @param inviteUsers       List of users to be invited.
      * @return                  Empty string if list is nonempty, otherwise error message.
      */
-    public String checkUsers(ArrayList<User> inviteUsers) {
-        if (!inviteUsers.isEmpty()) {
+    public static String checkUsers(ArrayList<User> inviteUsers) {
+        if (inviteUsers.isEmpty()) {
             return USER_LIST_EMPTY_ERROR;
         }
         return "";
@@ -62,7 +62,7 @@ public class InviteValidation {
      * @param newUser           New user to be added.
      * @return                  Empty string if user is not a member, otherwise error message.
      */
-    public String checkMembership(ArrayList<User> currentMembers, User newUser) {
+    public static String checkMembership(ArrayList<User> currentMembers, User newUser) {
         for (User member : currentMembers) {
             if (Objects.equals(member.getId(), newUser.getId())) {
                 return member.getFname() + " " + member.getLname() + ALREADY_MEMBER_ERROR;
@@ -78,7 +78,7 @@ public class InviteValidation {
      * @param newUser         New user to be added
      * @return                Empty string if user is not invited (member or pending), otherwise error message
      */
-    public String checkEmail(ArrayList<User> invitedUsers, User newUser) {
+    public static String checkEmail(ArrayList<User> invitedUsers, User newUser) {
         for (User user : invitedUsers) {
             if (Objects.equals(user.getId(), newUser.getId())) {
                 return EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + user.getEmail() + EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR;

@@ -1,11 +1,13 @@
 <div aria-hidden="true" aria-labelledby="${id}+'Label" class="modal fade" tabindex="-1"
      th:fragment="inviteMemberModal(renovation, modalId)" th:id="${modalId}">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <form  method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/invite'}">
+
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="renovationFormLongTitle">Invite Member</h5>
             </div>
+            <form  method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/invite'}">
+                <div>
             <div class="modal-body">
                 <div class="form-group mb-3">
                     <label class="form-label" for="invitation-input">Invite Members</label>
@@ -42,8 +44,9 @@
                     Invite
                 </button>
             </div>
+                </div>
+            </form>
         </div>
-        </form>
         <script th:src="@{/javascript/addInvitee.js}"></script>
         <style>
             #autocomplete-results-div:empty {

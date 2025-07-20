@@ -37,6 +37,10 @@ public class PublicUserDetails {
         return lastName;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof PublicUserDetails that)) return false;

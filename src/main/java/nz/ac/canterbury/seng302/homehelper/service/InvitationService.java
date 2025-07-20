@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Service responsible for handling invitation related operations.
@@ -51,9 +53,16 @@ public class InvitationService {
      * @return a list of public user details to show as autocompletion.
      */
     public List<PublicUserDetailsInvitation> findUserAutoCompletionMatches(User user, Renovation renovation, String input) {
+        Set<Long> memberIds = renovation.getMembers()
+                .stream()
+                .map(u -> u.getUser().getId())
+                .collect(Collectors.toSet());
+        System.out.println("memberIds=" + memberIds.size());
+        memberIds.forEach(m -> System.out.println(" - memberId=" + m));
         List<PublicUserDetailsInvitation> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
                 .stream()
-                .map(u -> new PublicUserDetailsInvitation(user, renovation.isMember(u), false))
+                .peek(u -> System.out.println("loop u id=" + u.getId() + " is in memberIds=" + memberIds.contains(u.getId())))
+                .map(u -> new PublicUserDetailsInvitation(u, memberIds.contains(u.getId()), false))
                 .toList();
 
         logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());

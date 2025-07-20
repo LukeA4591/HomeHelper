@@ -22,10 +22,6 @@
     <!-- Main Content -->
     <div class="individual-renovation-content-container">
         <div class="d-flex gap-3 justify-content-end">
-            <a class="button button-primary" data-bs-toggle="modal"
-                    th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
-                Invite Member
-            </a>
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
                 Edit

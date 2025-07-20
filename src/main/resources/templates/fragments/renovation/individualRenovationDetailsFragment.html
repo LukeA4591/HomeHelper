@@ -152,7 +152,8 @@
     <div id="members" class="tab-content p-4">
         <div class="d-flex align-items-center justify-content-between mb-4">
             <h3 class="m-0">Members</h3>
-            <a th:if="${canEdit}" class="button button-primary">
+            <a th:if="${canEdit}" class="button button-primary" data-bs-toggle="modal"
+               th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
                 Invite Member
             </a>
         </div>

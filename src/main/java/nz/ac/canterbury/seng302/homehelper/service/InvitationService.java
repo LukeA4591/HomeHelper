@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
+import jakarta.persistence.criteria.CriteriaBuilder;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -84,13 +85,35 @@ public class InvitationService {
     }
 
     /**
-     * Finds a list of Invites for the specified Renovation.
+     * Finds a list of Invitations for the specified Renovation.
      * @param reno      Renovation
      * @return          Invitation list
      */
     public List<Invitation> findInvitesByRenovation(Renovation reno) {
         List<Invitation> invites = invitationRepository.findByRenovation(reno);
         logger.info("Found {} invites for renovation {}", invites.size(), reno.getId());
+        return invites;
+    }
+
+    /**
+     * Finds a list of Invitations for the specified User.
+     * @param user      User
+     * @return          Invitation list
+     */
+    public List<Invitation> findInvitesByUser(User user) {
+        List<Invitation> invites = invitationRepository.findByUser(user);
+        logger.info("Found {} invites for user {} {}", invites.size(), user.getFname(), user.getLname());
+        return invites;
+    }
+
+    /**
+     * Finds a list of Invitations for the specified email address.
+     * @param email     Email address
+     * @return          Invitation list
+     */
+    public List<Invitation> findInvitesByEmail(String email) {
+        List<Invitation> invites = invitationRepository.findByEmail(email);
+        logger.info("Found {} invites for email {}", invites.size(), email);
         return invites;
     }
 

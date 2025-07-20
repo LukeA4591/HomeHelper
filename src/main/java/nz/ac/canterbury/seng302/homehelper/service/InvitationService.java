@@ -2,17 +2,24 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 
 /**
- * Service class for handling invitations.
+ * Service responsible for handling invitation related operations.
  */
 @Service
 public class InvitationService {
 
+    private final Logger logger = LoggerFactory.getLogger(InvitationService.class);
+    private final RenovationMemberRepository renovationMemberRepository;
 
     private final EmailService emailService;
 
@@ -38,6 +45,7 @@ public class InvitationService {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationService = renovationService;
+        this.renovationMemberRepository = renovationMemberRepository;
     }
 
 
@@ -61,4 +69,20 @@ public class InvitationService {
 
         emailService.sendInvitationMail(user);
     }
+
+        /**
+         * Finds a list of public user detail suggestions where the users name or email matches the provided
+         * input. Only users that the searching user has collaborated with will be considered in the result.
+         *
+         * @param input the input to find autocompletion matches for.
+         * @return a list of public user details to show as autocompletion.
+         */
+        public List<PublicUserDetails> findUserAutoCompletionMatches(User user, String input) {
+            List<PublicUserDetails> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
+                    .stream()
+                    .map(PublicUserDetails::new)
+                    .toList();
+            logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());
+            return users;
+        }
 }

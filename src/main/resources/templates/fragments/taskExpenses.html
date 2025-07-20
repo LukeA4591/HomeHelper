@@ -1,0 +1,28 @@
+<div class="tasks-container" th:fragment="taskExpenses(canEdit)">
+  <link rel="stylesheet" href="../../static/css/styles.css">
+
+  <div class="d-flex flex-column gap-2">
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap">
+      <!-- Header -->
+      <h1 th:text="'Expenses'"></h1>
+
+      <!-- Button -->
+      <a class="button button-primary">Add Expenses</a>
+    </div>
+
+    <!-- Expense Sum -->
+    <p class="renovation-description">
+      <b>Current total expenditure:</b>
+      <span class="expense-highlight" th:text="'$' + ${expenseTotal}"></span>
+      NZD across
+      <span class="expense-highlight" th:text="${expenseItems}"></span>
+      expense items.
+    </p>
+
+    <!-- Expense List -->
+    <p th:text="'Expense list goes here.'"></p>
+
+  </div>
+
+</div>

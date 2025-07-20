@@ -1,11 +1,10 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +48,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_ValidAddress_Successful() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -65,7 +64,7 @@ public class RenovationLocationIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser("Test Renovation", user).get(0);
+        Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
         assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
@@ -73,7 +72,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_ValidAddress_AllFieldsEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -89,7 +88,7 @@ public class RenovationLocationIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser("Test Renovation", user).get(0);
+        Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
         assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
@@ -97,7 +96,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_ValidAddressWithEmptySuburb_Successful() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -113,7 +112,7 @@ public class RenovationLocationIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        Renovation createdRenovation = renovationRepository.findByNameandUser("Test Renovation", user).get(0);
+        Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
         assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
     }
 
@@ -121,7 +120,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_StreetContainsInvalidCharacters() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -142,7 +141,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_StreetEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -163,7 +162,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_SuburbContainsInvalidCharacters() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -185,7 +184,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_CityContainsInvalidCharacters() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -207,7 +206,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_CityEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -229,7 +228,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_PostcodeContainsInvalidCharacters() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -251,7 +250,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_PostcodeEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -273,7 +272,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_CountryContainsInvalidCharacters() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -295,7 +294,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_CountryEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")
@@ -317,7 +316,7 @@ public class RenovationLocationIntegrationTests {
     void createRenovation_InvalidAddress_FieldCheck() throws Exception {
         List<User> users = userRepository.findByEmail("john@dude.com");
         User user = users.get(0);
-        Assertions.assertTrue(renovationRepository.findByNameandUser("Test Renovation", user).isEmpty());
+        Assertions.assertTrue(renovationRepository.findByNameAndUser("Test Renovation", user).isEmpty());
 
         mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", "Test Renovation")

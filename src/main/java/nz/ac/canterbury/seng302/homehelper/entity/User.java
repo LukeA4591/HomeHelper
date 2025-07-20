@@ -6,7 +6,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Entity class for a user to be put into the database
@@ -48,8 +50,11 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles = new ArrayList<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Renovation> renovations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<RenovationMember> memberships = new HashSet<>();
 
 
     /**
@@ -272,7 +277,7 @@ public class User {
     public void addRenovation(Renovation renovation) {
         if (!renovations.contains(renovation)) {
             renovations.add(renovation);
-            renovation.setUser(this);
+            renovation.setOwner(this);
         }
     }
 
@@ -294,8 +299,16 @@ public class User {
         this.activated = activated;
     }
 
-    public void setLocation(Location location) {this.location = location;}
+    public void setLocation(Location location) {
+        this.location = location;
+    }
 
-    public Location getLocation(){return this.location;}
+    public Location getLocation() {
+        return this.location;
+    }
+
+    public Set<RenovationMember> getMemberships() {
+        return memberships;
+    }
 }
 

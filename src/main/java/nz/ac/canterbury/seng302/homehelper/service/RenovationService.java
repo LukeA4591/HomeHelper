@@ -88,7 +88,7 @@ public class RenovationService {
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
             // fix to prevent spring automatically saving the renovation before we do manually
             // only connect the renovation to the user when we are ready to save
-            renovation.setUser(user);
+            renovation.setOwner(user);
             renovationRepository.save(renovation);
         } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
@@ -218,8 +218,21 @@ public class RenovationService {
         return taskRepository.findTaskById(taskId).orElseThrow();
     }
 
-    public List<Task> getTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId) {
-        return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+    /**
+     * Gets tasks of a renovationId within a date range and is in a relevant state.
+     *
+     * @param startDate
+     * @param endDate
+     * @param renovationId
+     * @param states
+     * @return
+     */
+    public List<Task> getTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, List<TaskState> states) {
+        if (states == null || states.isEmpty()) {
+            return taskRepository.findTasksByDateRange(startDate, endDate, renovationId);
+        } else {
+            return taskRepository.findTasksByDateRangeAndStates(startDate, endDate, renovationId, states);
+        }
     }
 
     /**

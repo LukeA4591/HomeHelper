@@ -40,8 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.remove('active')
         }
     });
-    const params = new URLSearchParams(window.location.search);
-    const tabName = params.get('tab');
+    const tabName = tab // tab is a model attribute passed through the HTML document
     if (tabName !== null) {
         const tabElement = document.getElementById(tabName);
         if (tabElement) {

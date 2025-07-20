@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
@@ -164,7 +164,7 @@ public class BrowseRenovationsIntegrationTests {
 
     private Renovation createRenovation(User user, String name, String description, boolean isPublic, LocalDateTime date) {
         Renovation renovation = new Renovation(name, description);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovation.setPublic(isPublic);
         renovation.setCreatedTimestamp(date);
         return renovationRepository.save(renovation);

@@ -22,12 +22,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UriComponentsBuilder;
+
 
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.net.URI;
+
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -70,6 +74,7 @@ public class IndividualRenovationController {
                                                       @RequestParam(name = "month", required = false) String monthStr,
                                                       @RequestParam(name = "year", required = false) String yearStr,
                                                       @RequestParam(required = false) String dateStr,
+                                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
@@ -80,14 +85,14 @@ public class IndividualRenovationController {
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (!renovation.getIsPublic() && renovation.getUser() != user) {
+            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
         } catch (UnauthenticatedException ignored) {
         }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
-                renovationService.getTasksByDateRange(start, end, id).stream()
+                renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
                         .map(task -> (CalendarItem) task)
                         .toList();
         Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
@@ -126,6 +131,23 @@ public class IndividualRenovationController {
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
+        String referer = request.getHeader("referer");
+        if (referer != null && referer.contains("calendar")) {
+            tab = "calendar";
+        }
+        if (referer != null && referer.contains("month")) {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(referer);
+
+            String month = builder.build().getQueryParams().getFirst("month");
+            if (month != null && !month.trim().isEmpty()) {
+                model.addAttribute("month", month);
+            }
+
+            String year = builder.build().getQueryParams().getFirst("year");
+            if (year != null && !year.trim().isEmpty()) {
+                model.addAttribute("year", year);
+            }
+        }
         model.addAttribute("pagination", pagination);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
@@ -195,6 +217,7 @@ public class IndividualRenovationController {
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("isNewRenovation", false);
+            model.addAttribute("redirectedUrl", request.getHeader("Referer"));
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -203,11 +226,12 @@ public class IndividualRenovationController {
     /**
      * Posts a renovation form from editing
      *
-     * @param id        the id of the renovation that has been edited
-     * @param roomNames a new list of room names for the renovation
-     * @param roomIds   a list of roomIds with -1 if the room is a new room
-     * @param model     the model give the html if updating renovation is not successful
-     * @param request   the request sent by the browser to get the authenticated user from
+     * @param id                    the id of the renovation that has been edited
+     * @param roomNames             a new list of room names for the renovation
+     * @param roomIds               a list of roomIds with -1 if the room is a new room
+     * @param model                 the model give the html if updating renovation is not successful
+     * @param request               the request sent by the browser to get the authenticated user from
+     * @param redirectedUrl         the url that directed the user to the edit page
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -215,6 +239,7 @@ public class IndividualRenovationController {
                                        @ModelAttribute(name = "renovation") Renovation renovation,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
+                                       @RequestParam(required = false) String redirectedUrl,
                                        @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
         Renovation renovationFromDB = renovationService.getRenovation(id)
@@ -258,7 +283,7 @@ public class IndividualRenovationController {
             renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + (redirectedUrl != null ? redirectedUrl : "/myRenovations/" + id);
     }
 
     /**
@@ -266,6 +291,7 @@ public class IndividualRenovationController {
      *
      * @param id                 the ID of the renovation
      * @param tagName            the name of the tag
+     * @param request   HttpServletRequest object
      * @param redirectAttributes container for flash attributes used during a redirect
      * @return redirection string to the renovation page
      */
@@ -273,7 +299,7 @@ public class IndividualRenovationController {
     public String submitTag(
             @PathVariable(name = "id") long id,
             @RequestParam(name = "tagName") String tagName,
-            RedirectAttributes redirectAttributes
+            HttpServletRequest request, RedirectAttributes redirectAttributes
     ) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -285,7 +311,7 @@ public class IndividualRenovationController {
         } catch (TagException e) {
             redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + request.getHeader("Referer");
     }
 
     /**
@@ -293,13 +319,14 @@ public class IndividualRenovationController {
      *
      * @param id                 the ID of the renovation
      * @param tagName            the name of the tag
+     * @param request       HttpServletRequest object
      * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")
     public String deleteTag(
             @PathVariable(name = "id") long id,
-            @RequestParam(name = "tag") String tagName
-    ) {
+            @RequestParam(name = "tag") String tagName,
+            HttpServletRequest request) {
         logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
@@ -307,6 +334,6 @@ public class IndividualRenovationController {
             tagService.remove(tag);
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + request.getHeader("Referer");
     }
 }

@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -40,7 +41,7 @@ class TaskServiceTests {
         task = new Task(null, "Test Task", "Description", "icon.png");
         task.setId(1L);
 
-        expense = new Expense(task, "Test Expense", 100L);
+        expense = new Expense(task, "Test Expense", new BigDecimal("100"));
         expense.setId(2L);
         expense.setExpenseDate(LocalDate.of(2026, 1, 1));
     }
@@ -100,6 +101,8 @@ class TaskServiceTests {
         assertFalse(task.getExpenses().contains(expense));
         verify(expenseRepository).delete(expense);
     }
+
+
 
 
 }

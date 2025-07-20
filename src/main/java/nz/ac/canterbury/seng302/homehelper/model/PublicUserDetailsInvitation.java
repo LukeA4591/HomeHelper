@@ -4,16 +4,38 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import java.util.Objects;
 
-public class PublicUserDetailsInvitation extends PublicUserDetails{
+/**
+ * Represents the public details of a user that can be shared or displayed without revealing
+ * sensitive information. Also contains the users relationship to a specific renovation including if they are a member
+ * of a given renovation or if they have a pending invitation.
+ */
+public class PublicUserDetailsInvitation extends PublicUserDetails {
     private final boolean member;
     private final boolean invited;
 
+    /**
+     * Constructs a new PublicUserDetailsInvitation from a User entity.
+     *
+     * @param user    the user entity whose public details are being represented
+     * @param member  true if the user is currently a member of the renovation
+     * @param invited true if the user has been invited to the renovation
+     */
     public PublicUserDetailsInvitation(User user, boolean member, boolean invited) {
         super(user);
         this.member = member;
         this.invited = invited;
     }
 
+    /**
+     * Constructs a new RenovationUserSummary with provided user details.
+     *
+     * @param id        the user's ID
+     * @param firstName the user's first name
+     * @param lastName  the user's last name
+     * @param email     the user's email
+     * @param member    true if the user is a renovation member
+     * @param invited   true if the user has been invited
+     */
     public PublicUserDetailsInvitation(long id, String firstName, String lastName, String email, boolean member, boolean invited) {
         super(id, firstName, lastName, email);
         this.member = member;

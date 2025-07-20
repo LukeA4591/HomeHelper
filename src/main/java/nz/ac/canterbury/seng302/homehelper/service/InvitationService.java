@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,15 +25,9 @@ public class InvitationService {
     private final RenovationMemberRepository renovationMemberRepository;
 
     private final EmailService emailService;
-
-
     private final UserService userService;
-
-
     private final RenovationService renovationService;
-
-    // This repo exists on another branch, need to add this back later
-    // private final InvitationRepository invitationRepository;
+    private final InvitationRepository invitationRepository;
 
 
     /**
@@ -41,11 +38,13 @@ public class InvitationService {
      * @param renovationService The service for renovation-related operations.
      */
     @Autowired
-    public InvitationService(EmailService emailService, UserService userService, RenovationService renovationService) {
+    public InvitationService(EmailService emailService, UserService userService, RenovationService renovationService,
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationService = renovationService;
         this.renovationMemberRepository = renovationMemberRepository;
+        this.invitationRepository = invitationRepository;
     }
 
 
@@ -70,19 +69,31 @@ public class InvitationService {
         emailService.sendInvitationMail(user);
     }
 
-        /**
-         * Finds a list of public user detail suggestions where the users name or email matches the provided
-         * input. Only users that the searching user has collaborated with will be considered in the result.
-         *
-         * @param input the input to find autocompletion matches for.
-         * @return a list of public user details to show as autocompletion.
-         */
-        public List<PublicUserDetails> findUserAutoCompletionMatches(User user, String input) {
-            List<PublicUserDetails> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
-                    .stream()
-                    .map(PublicUserDetails::new)
-                    .toList();
-            logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());
-            return users;
-        }
+    /**
+     * Finds a list of public user detail suggestions where the users name or email matches the provided
+     * input. Only users that the searching user has collaborated with will be considered in the result.
+     *
+     * @param input the input to find autocompletion matches for.
+     * @return a list of public user details to show as autocompletion.
+     */
+    public List<PublicUserDetails> findUserAutoCompletionMatches(User user, String input) {
+        List<PublicUserDetails> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
+                .stream()
+                .map(PublicUserDetails::new)
+                .toList();
+        logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());
+        return users;
+    }
+
+    /**
+     * Finds a list of Invites for the specified Renovation.
+     * @param reno      Renovation
+     * @return          Invitation list
+     */
+    public List<Invitation> findInvitesByRenovation(Renovation reno) {
+        List<Invitation> invites = invitationRepository.findByRenovation(reno);
+        logger.info("Found {} invites for renovation {}", invites.size(), reno.getId());
+        return invites;
+    }
+
 }

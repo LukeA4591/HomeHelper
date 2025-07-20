@@ -61,10 +61,11 @@ public class Invitation {
 
 
     /**
-     * Constructs an Invitation with a specified user and renovation.
+     * Constructs an Invitation with a specified User and Renovation.
+     * Use if the invite recipient already has an account.
      *
-     * @param user the user being invited
-     * @param renovation the renovation the user is invited to
+     * @param user          User being invited
+     * @param renovation    Renovation the User is invited to
      */
     public Invitation(User user, Renovation renovation) {
         this.user = user;
@@ -73,11 +74,11 @@ public class Invitation {
     }
 
     /**
-     * Constructs an Invitation with a specified email and renovation.
-     * Use if there is no user registered with the invitee's email address.
+     * Constructs an Invitation with a specified email and Renovation.
+     * Use if there is no User registered to the invitee's email address.
      *
-     * @param email the user being invited
-     * @param renovation the renovation the user is invited to
+     * @param email         Invitee's email
+     * @param renovation    Renovation the recipient is invited to
      */
     public Invitation(String email, Renovation renovation) {
         this.email = email;

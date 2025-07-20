@@ -17,8 +17,8 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     /**
      * Finds an invitation by its id
      *
-     * @param id the id of the invitation
-     * @return An optional containing the invitation if found, otherwise empty.
+     * @param id    the id of the invitation
+     * @return      An optional containing the invitation if found, otherwise empty.
      */
     @Query("SELECT i from Invitation i WHERE i.id = :id")
     Optional<Invitation> findByInvitationId(UUID id);
@@ -27,15 +27,37 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     /**
      * Finds an invitation by its renovation and user
      *
-     * @param renovation the associated renovation
-     * @param user the associated user
-     * @return An optional containing the invitation if found, otherwise empty. Invitations between a user and
-     * renovation are unique so no need for a list
+     * @param renovation    the associated renovation
+     * @param user          the associated user
+     * @return              An optional containing the invitation if found, otherwise empty.
+     *                      Invitations between a user and renovation are unique so no need for a list.
      */
     @Query("Select i FROM Invitation i WHERE i.renovation = :renovation and i.user = :user")
     Optional<Invitation> findByRenovationAndUser(Renovation renovation, User user);
 
+    /**
+     * Returns a list of Invitations associated with the specified Renovation.
+     * @param reno      Renovation
+     * @return          List of Invitations
+     */
     @Query("SELECT i FROM Invitation i WHERE i.renovation = :reno")
     List<Invitation> findByRenovation(Renovation reno);
+
+    /**
+     * Returns a list of Invitations associated with the specified User.
+     * @param user      User
+     * @return          List of Invitations
+     */
+    @Query("SELECT i FROM Invitation i WHERE i.user = :user")
+    List<Invitation> findByUser(User user);
+
+    /**
+     * Returns a list of Invitations associated with the specified email address.
+     * These invitations may or may not have been sent to registered Users.
+     * @param email     Email address string
+     * @return          List of Invitations
+     */
+    @Query("SELECT i FROM Invitation i WHERE i.email =: email OR i.user.email =: email")
+    List<Invitation> findByEmail(String email);
 
 }

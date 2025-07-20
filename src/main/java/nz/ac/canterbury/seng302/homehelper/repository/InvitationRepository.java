@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,5 +35,7 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("Select i FROM Invitation i WHERE i.renovation = :renovation and i.user = :user")
     Optional<Invitation> findByRenovationAndUser(Renovation renovation, User user);
 
+    @Query("SELECT i FROM Invitation i WHERE i.renovation = :reno")
+    List<Invitation> findByRenovation(Renovation reno);
 
 }

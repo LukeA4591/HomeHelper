@@ -56,7 +56,28 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     @Query("SELECT t from Task  t WHERE t.id = :id")
     Optional<Task> findTaskById(long id);
 
-
+    /**
+     * Finds tasks by its renovation ID and between a date range
+     *
+     *
+     * @param startDate the start of the date range
+     * @param endDate the end of the date range
+     * @param renovationId the id of the renovation
+     * @return An optional containing the task if found, otherwise empty.
+     */
     @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId")
     List<Task> findTasksByDateRange(LocalDate startDate, LocalDate endDate, Long renovationId);
+
+    /**
+     * Finds tasks by its renovation ID and between a date range, filters the tasks so that only tasks with relevant states are returned.
+     *
+     *
+     * @param startDate the start of the date range
+     * @param endDate the end of the date range
+     * @param renovationId the id of the renovation
+     * @param states a collection of wanted task states
+     * @return An optional containing the task if found, otherwise empty.
+     */
+    @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId AND t.state IN :states")
+    List<Task> findTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, Collection<TaskState> states);
 }

@@ -6,7 +6,6 @@
     <link th:href="@{/css/calendar.css}" rel="stylesheet"/>
     <link th:href="@{/css/tabs.css}" rel="stylesheet"/>
     <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
-    <link th:href="@{/css/sidebar.css}" rel="stylesheet"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
 </head>
@@ -14,6 +13,7 @@
 <body style="padding-top:64px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
 
+<<<<<<< HEAD
 
 <div class="individual-renovation-page-container container">
     <!-- Sidebar -->
@@ -59,9 +59,15 @@
 
                 <hr class="w-100 my-2">
 
+=======
+<div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+    <div class="d-flex justify-content-between">
+        <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
+            &larr; My Renovations
+>>>>>>> 7d0ab29c1ec21d664823643e3c751257dcf2de23
         </div>
-    </aside>
 
+<<<<<<< HEAD
     <!-- Main Content -->
     <div class="individual-renovation-content-container">
         <main class="px-4 py-4 mx-auto" style="flex-grow: 1;">
@@ -88,7 +94,25 @@
 
             <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
         </main>
+=======
+        <div class="d-flex gap-3 justify-content-end">
+            <a class="button button-primary" data-bs-toggle="modal"
+                    th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                Invite Member
+            </a>
+            <a class="button button-outline-primary"
+               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                Edit
+            </a>
+            <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
+                Delete
+            </button>
+        </div>
+>>>>>>> 7d0ab29c1ec21d664823643e3c751257dcf2de23
     </div>
+
+    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
 </div>
 
 <div id="app-data" th:data-base-url="@{/}" style="display: none"></div>
@@ -97,7 +121,10 @@
     const id = /*[[${renovation.id}]]*/ 0;
     const page = /*[[${page}]]*/ "0";
     const states = /*[[${states}]]*/ [];
-    const canEdit = true;
+    const tab = /*[[${tab}]]*/ "tasks";
+    let month = /*[[${month}]]*/ "";
+    let year = /*[[${year}]]*/ "";
+    const canEdit =  true;
 
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>

@@ -42,9 +42,9 @@
                 </div>
 
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
-                            <span th:text="${tag.tag}">Tag</span>
+                            <span th:text="'#' + ${tag.tag}">Tag</span>
                             <form th:if="${canEdit}" class="tag-display"
                                   th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}"
                                   method="post">
@@ -159,24 +159,22 @@
         </div>
 
         <div class="row row-cols-1 gy-3">
-            <!-- Repeat for each member -->
-            <div th:each="i: ${#numbers.sequence(1, 5)}" class="col">
+            <div th:each="member : ${renovation.getSortedMembers()}"
+                 class="col">
                 <div class="d-flex align-items-center p-3 renovation-card">
                     <div class="d-flex align-items-center">
-
-                    <img src="/test/images/PlaceholderIcon.png"
-                         class="rounded-circle me-3 border shadow-sm"
-                         height="50"
-                         width="50"
-                         alt="User Image">
-                    <div>
-                        <h6 class="mb-0">Bob Smith</h6>
-                        <small class="text-muted" th:text="${i == 1 ? 'Owner' : 'Member'}"></small>
-                    </div>
+                        <img src="/test/images/PlaceholderIcon.png"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50"
+                             width="50"
+                             alt="User Image">
+                        <div>
+                            <h6 class="mb-0" th:text="${member.user.fname +  ' ' + member.user.lname}"></h6>
+                            <small class="text-muted" th:text="${member.role.displayName}"></small>
+                        </div>
                     </div>
                 </div>
             </div>
-            <!-- Repeat ends -->
         </div>
     </div>
 
@@ -280,3 +278,4 @@
         <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>
+

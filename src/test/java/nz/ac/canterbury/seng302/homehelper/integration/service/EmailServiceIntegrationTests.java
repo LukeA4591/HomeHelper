@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;

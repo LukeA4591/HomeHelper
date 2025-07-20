@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Entity class representing a renovation project.
@@ -254,6 +255,21 @@ public class Renovation {
      */
     public Set<RenovationMember> getMembers() {
         return members;
+    }
+
+    /**
+     * Gets the members associated with this renovation sorted by role. Includes the owner of the renovation.
+     *
+     * @return a sorted list of members associated this renovation.
+     */
+    public List<RenovationMember> getSortedMembers() {
+        return members.stream()
+                .sorted(Comparator.comparing(member -> member.getRole().ordinal()))
+                .collect(Collectors.toList());
+    }
+
+    public boolean isMember(User user) {
+        return members.stream().anyMatch(member -> member.getUser().equals(user));
     }
 
     /**

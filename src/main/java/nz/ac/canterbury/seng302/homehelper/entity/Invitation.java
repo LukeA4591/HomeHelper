@@ -61,13 +61,26 @@ public class Invitation {
 
 
     /**
-     * Constructs a ForgottenPasswordToken with a specified user and renovation.
+     * Constructs an Invitation with a specified user and renovation.
      *
      * @param user the user being invited
      * @param renovation the renovation the user is invited to
      */
     public Invitation(User user, Renovation renovation) {
         this.user = user;
+        this.renovation = renovation;
+        this.resolved = false;
+    }
+
+    /**
+     * Constructs an Invitation with a specified email and renovation.
+     * Use if there is no user registered with the invitee's email address.
+     *
+     * @param email the user being invited
+     * @param renovation the renovation the user is invited to
+     */
+    public Invitation(String email, Renovation renovation) {
+        this.email = email;
         this.renovation = renovation;
         this.resolved = false;
     }

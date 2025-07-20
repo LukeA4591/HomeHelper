@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service responsible for handling invitation related operations.
@@ -94,13 +95,25 @@ public class InvitationService {
     }
 
     /**
-     * Create a new Invitation between the specified User and Renovation.
-     * @param user      User
-     * @param reno      Renovation
-     * @return          New Invitation
+     * Create a new Invitation for the specified Renovation.
+     * The User with the given email will be invited if they exist, otherwise an invitation is sent to the unregistered email.
+     * @param email     Email to send invite to; user with this email may or may not exist
+     * @param reno      Renovation to invite the recipient to
+     * @return          New Invitation object
      */
-    public Invitation createInvite(User user, Renovation reno) {
-        return new Invitation(user, reno);
+    public Invitation createInvite(String email, Renovation reno) {
+        User user = userService.findUserByEmail(email);
+        Invitation invite;
+        if (user == null) {
+            // User does not exist; create an Invitation that stores the invitee's email instead
+            invite = new Invitation(email, reno);
+            invitationRepository.save(invite);
+        } else {
+            // User exists; create an Invitation that stores their User object
+            invite = new Invitation(user, reno);
+            invitationRepository.save(invite);
+        }
+        return invite;
     }
 
 }

@@ -111,12 +111,12 @@ public class InvitationIntegrationTests {
     }
 
     @Test
-    void searchInvitesByReno_OneResult() {
+    void searchInvitesByReno_OneRegisteredResult() {
         assertEquals(invitee, invitationRepository.findByRenovation(renovation).getFirst().getUser());
     }
 
     @Test
-    void searchInvitesByReno_TwoResults() {
+    void searchInvitesByReno_TwoRegisteredResults() {
         invitation2 = new Invitation(testUser, renovation);
         invitationRepository.save(invitation2);
 

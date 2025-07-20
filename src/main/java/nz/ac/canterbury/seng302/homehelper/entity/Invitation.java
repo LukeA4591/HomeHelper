@@ -24,12 +24,17 @@ public class Invitation {
 
 
     /**
-     * The user being invited to the renovation
+     * The user being invited to the renovation, if they exist
      */
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
+    /**
+     * Store invitee's email only if they do not have an account already
+     */
+    @Column
+    private String email;
 
     /**
      * The renovation the user is being invited to

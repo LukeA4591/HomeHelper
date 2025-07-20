@@ -268,6 +268,13 @@ public class Renovation {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Indicates if the provided user is a member of this renovation. If the user is the owner or a member, it will
+     * return true.
+     *
+     * @param user the user to check membership.
+     * @return true if the user is the owner or member of this renovation, false otherwise.
+     */
     public boolean isMember(User user) {
         return members.stream().anyMatch(member -> member.getUser().equals(user));
     }

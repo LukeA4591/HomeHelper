@@ -15,5 +15,23 @@ Feature: U9 - As Kaia, I want to create a record of my renovation so that I can 
     Then A new renovation record is created with name 'RenovationName' and description 'RenovationDescription'
     And The user is redirected to the created renovation page
 
+    Scenario Outline: AC3 - Invalid Name input
+      Given A user with the email 'user@test.com' is logged in
+      And I input "<RenovationName>" into the renovation record 'name' field
+      And I input 'RenovationDescription' into the renovation record 'description' field
+      When I click the Create button
+      Then I should see an error message indicating invalid characters in the renovation record name field
+      And No Renovation record is created
+      Examples:
+        | RenovationName |
+        |    []   |
+      |           ,|
+      |            :|
 
-
+    Scenario: AC3.1 Empty Name Input
+      Given A user with the email 'user@test.com' is logged in
+      And I input "" into the renovation record 'name' field
+      And I input 'RenovationDescription' into the renovation record 'description' field
+      When I click the Create button
+      Then I should see an error message indicating the renovation record name field cannot be blank
+      And No Renovation record is created

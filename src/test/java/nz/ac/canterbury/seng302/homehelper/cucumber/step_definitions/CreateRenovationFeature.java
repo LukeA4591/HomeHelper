@@ -9,14 +9,19 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.ui.ModelMap;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static java.util.Objects.requireNonNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.util.AssertionErrors.assertEquals;
@@ -59,7 +64,7 @@ public class CreateRenovationFeature {
     @Then("I see a form to create a new renovation record")
     public void iSeeAFormToCreateARenovationRecord() throws Exception {
         String view = testContext.getResult().getModelAndView().getViewName();
-        assertEquals("Incorrect View",view, "pages/renovation/createEditRenovationPage");
+        assertEquals(view, "pages/renovation/createEditRenovationPage");
     }
 
 
@@ -74,42 +79,59 @@ public class CreateRenovationFeature {
         String name = formInput.getOrDefault("name", "");
         String description = formInput.getOrDefault("description", "");
 
-        testContext.setResult(mockMvc.perform(post("/myRenovations/newRenovation")
+        // Perform the POST request
+        MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", name)
                         .param("description", description)
                         .param("roomName[]", "")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().is3xxRedirection())
-                .andReturn());
+                .andReturn();
 
-        String redirectUrl = testContext.getResult().getResponse().getRedirectedUrl();
+        testContext.setResult(result);
 
-        // Parse ID from redirect URL (assuming last segment is the ID)
-        String[] parts = redirectUrl.split("/");
-        long renovationId = Long.parseLong(parts[parts.length - 1]);
+        // Check if the result is a redirect
+        int status = result.getResponse().getStatus();
+        if (status >= 300 && status < 400) {
+            String redirectUrl = result.getResponse().getRedirectedUrl();
+            String[] parts = redirectUrl.split("/");
+            long renovationId = Long.parseLong(parts[parts.length - 1]);
 
-        // Fetch Renovation from repository
-        Renovation renovation = testContext.renovationRepository.findById(renovationId).orElse(null);
-
-        // Set Renovation in testContext for later assertions
-        assert renovation != null;
-        testContext.setRenovation(renovation);
+            Renovation renovation = testContext.renovationRepository.findById(renovationId).orElse(null);
+            assert renovation != null;
+            testContext.setRenovation(renovation);
+        } else {
+            String viewName = result.getModelAndView() != null ? result.getModelAndView().getViewName() : "No view";
+            System.out.println("Form submission failed. Stayed on view: " + viewName);
+        }
     }
 
     @Then("A new renovation record is created with name {string} and description {string}")
     public void renovationIsCreated(String name, String description) throws Exception {
         Renovation renovation = testContext.getRenovation();
-        assertEquals("Renovation's name should be the same as input", name, renovation.getName());
-        assertEquals("Renovation's description should be the same as input", description, renovation.getDescription());
+        assertEquals(name, renovation.getName());
+        assertEquals(description, renovation.getDescription());
     }
 
     @Then("The user is redirected to the created renovation page")
     public void userIsRedirectedToTheCreatedRenovationPage() throws Exception {
         Renovation renovation = testContext.getRenovation();
         String expectedUrl = "/myRenovations/" + renovation.getId();
-        Assertions.assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
+        assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
 
+    }
+
+    @Then("I should see an error message indicating invalid characters in the renovation record name field")
+    public void errorMessageIndicatingInvalidCharactersInRenovationRecordNameField() throws Exception {
+        ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
+        String errorMessage = (String) model.getAttribute("renovationNameError");
+        System.out.println(errorMessage);
+        assertEquals("Renovation record name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number",errorMessage);
+    }
+
+    @Then("No Renovation record is created")
+    public void noRenovationRecordIsCreated() throws Exception {
+        assertEquals(0,testContext.renovationRepository.findAll().size());
     }
 
 

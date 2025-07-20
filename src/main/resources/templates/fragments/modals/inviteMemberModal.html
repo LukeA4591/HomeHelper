@@ -19,7 +19,7 @@
                             <div id="autocomplete-results-div"></div>
                         </div>
                         <div>
-                            <button class="button button-primary" id="add-invitee-button" type="button" onclick="addInviteeManually()">Add</button>
+                            <button class="button button-primary" id="add-invitee-button" type="button" onclick="addButtonClicked()">Add</button>
                         </div>
                     </div>
                     <!-- TODO: Hook up error messages here -->
@@ -48,13 +48,13 @@
             </form>
         </div>
         <script th:src="@{/javascript/addInvitee.js}"></script>
+        <script th:src="@{/javascript/autocompleteKeyBehaviour.js}"></script>
         <style>
             #autocomplete-results-div:empty {
                 display: none;
             }
 
             #autocomplete-results-div {
-                overflow-y: auto;
                 background-color: white;
                 border: 1px solid #ccc; /* outline */
                 border-radius: 4px; /* optional rounded corners */

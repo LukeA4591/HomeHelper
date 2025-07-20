@@ -5,7 +5,8 @@ let autocompleteResultsDiv,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal
+    invitationModal, items
+
 
 function User(fname, lname, email, image) {
     this.fname = fname
@@ -13,29 +14,39 @@ function User(fname, lname, email, image) {
     this.email = email
     this.image = image
 }
+let currentFocusIndex = -1;
 
 /**
  * Get all html elements and templates for adding invitees
  */
 document.addEventListener("DOMContentLoaded", () => {
+    // Load HTML elements
     autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
     invitationInput = document.getElementById('invitation-input')
+    invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')
+    invitationModal = document.getElementById("inviteModal" + id)
 
+    // Load HTML templates
     autocompleteSuggestionTemplate = document.getElementById("user-badge-template")
     addedInviteeTemplate = document.getElementById("invitee-badge-template")
 
+    // Load error elements
     invitationError = document.getElementById("invitation-error")
     invitationErrorMessage = document.getElementById("invitation-error-message")
 
-    invitationModal = document.getElementById("inviteModal" + id)
+    // Add event listeners
     invitationModal.addEventListener('hidden.bs.modal', function (e) {
-        console.log("hello")
         clearErrors()
         clearInput()
         addedInviteesDiv.innerHTML = ""
     })
+    invitationInput.addEventListener("keydown", function (e)  {
+        currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+    })
+
 })
+
 
 
 /**
@@ -55,16 +66,25 @@ async function fetchSuggestedInvitees() {
         new User("Sophia", "Copley", "sophiacopley@live.com", null),
         new User("Susan", "Susanson", "susan@susan.com", null)]
 
+    // List to collect divs of autocomplete suggestions
+    items = [];
 
-    results.forEach(result => {
+    results.forEach((result, index) => {
         const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
         templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
         templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
+        items.push(userBadgeDiv);
+
+        userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
         userBadgeDiv.onclick = () => {
             addToInviteList(result.email, result.fname + ' ' + result.lname, result.image, true)
         }
+        userBadgeDiv.addEventListener("keydown", (e) => {
+                currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+            });
+
         autocompleteResultsDiv.appendChild(templateClone);
     }
     )
@@ -75,7 +95,14 @@ async function fetchSuggestedInvitees() {
  * Validates the email input, if the email is valid, the email is added to the invitee list and div.
  * If the email is invalid, and error message is shown
  */
-function addInviteeManually() {
+function addButtonClicked() {
+    // If focused on an autocomplete suggestion, simulate clicking on that user
+    if (document.activeElement.classList.contains("user-badge-template-div")) {
+        document.activeElement.click()
+        return;
+    }
+
+    // If focused on the input box, validate email manually
     const emailRegex = /^\w+([\-+.'']\w+)*@\w+([\-\.]\w+)*\.([A-Za-z]{2,})$/;
     const email = invitationInput.value
     document.getElementById('autocomplete-results-div').innerHTML = "";
@@ -98,9 +125,16 @@ function clearErrors() {
     invitationInput.classList.remove("error")
 }
 
+/**
+ * Clear input from invitation input box, including autocomplete results
+ */
 function clearInput() {
     autocompleteResultsDiv.innerHTML = "";
     invitationInput.value = "";
+
+    // Focus back on the input box
+    currentFocusIndex = -1;
+    invitationInput.focus()
 }
 
 /**
@@ -116,6 +150,7 @@ function addToInviteList(email, displayName, image, recognised) {
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 
+    // Add warning for manually entered emails
     if (recognised) {
         addedInviteeTemplateClone.querySelector(".warning-container").style.display = "none"
     } else {
@@ -123,7 +158,7 @@ function addToInviteList(email, displayName, image, recognised) {
         addedInviteeTemplateClone.querySelector(".warning-label").textContent = "You haven't interacted with this user before"
     }
 
-    //x delete button functionality
+    // x delete button functionality
     addedInviteeTemplateClone.querySelector("#remove-invitee-button").onclick = function() { this.closest(".invitee-badge-container").remove()}
 
     addedInviteesDiv.appendChild(addedInviteeTemplateClone);

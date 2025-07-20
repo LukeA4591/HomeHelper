@@ -69,9 +69,7 @@ public class BrowseRenovationsController {
         model.addAttribute("activeLink", "Browse Renovations");
 
         String normalizedSearch = search.trim();
-        if (!normalizedSearch.isEmpty()) {
-            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
-        }
+
 
         model.addAttribute("search", normalizedSearch);
         model.addAttribute("selectedTagList", selectedTagList);

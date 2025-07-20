@@ -9,18 +9,18 @@ import java.util.Objects;
  * sensitive information. Also contains the users relationship to a specific renovation including if they are a member
  * of a given renovation or if they have a pending invitation.
  */
-public class PublicUserDetailsInvitation extends PublicUserDetails {
+public class PublicUserDetailsRenovation extends PublicUserDetails {
     private final boolean member;
     private final boolean invited;
 
     /**
-     * Constructs a new PublicUserDetailsInvitation from a User entity.
+     * Constructs a new PublicUserDetailsRenovation from a User entity.
      *
      * @param user    the user entity whose public details are being represented
      * @param member  true if the user is currently a member of the renovation
      * @param invited true if the user has been invited to the renovation
      */
-    public PublicUserDetailsInvitation(User user, boolean member, boolean invited) {
+    public PublicUserDetailsRenovation(User user, boolean member, boolean invited) {
         super(user);
         this.member = member;
         this.invited = invited;
@@ -36,7 +36,7 @@ public class PublicUserDetailsInvitation extends PublicUserDetails {
      * @param member    true if the user is a renovation member
      * @param invited   true if the user has been invited
      */
-    public PublicUserDetailsInvitation(long id, String firstName, String lastName, String email, boolean member, boolean invited) {
+    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, boolean member, boolean invited) {
         super(id, firstName, lastName, email);
         this.member = member;
         this.invited = invited;
@@ -52,7 +52,7 @@ public class PublicUserDetailsInvitation extends PublicUserDetails {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof PublicUserDetailsInvitation that)) return false;
+        if (!(o instanceof PublicUserDetailsRenovation that)) return false;
         if (!super.equals(o)) return false;
         return member == that.member && invited == that.invited;
     }
@@ -64,7 +64,7 @@ public class PublicUserDetailsInvitation extends PublicUserDetails {
 
     @Override
     public String toString() {
-        return "PublicUserDetailsInvitation{" +
+        return "PublicUserDetailsRenovation{" +
                 "isMember=" + member +
                 ", isInvited=" + invited +
                 "} " + super.toString();

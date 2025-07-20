@@ -3,8 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.rest_controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsInvitation;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -43,7 +42,7 @@ public class InvitationAutoCompleteController {
      * @return a list of public user details matching the search criteria.
      */
     @GetMapping("/invitation/user-matching")
-    public List<PublicUserDetailsInvitation> getInvitationNames(
+    public List<PublicUserDetailsRenovation> getInvitationNames(
             @RequestParam int renovationId,
             @RequestParam(required = false, defaultValue = "") String search,
             HttpServletRequest request

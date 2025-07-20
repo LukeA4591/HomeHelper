@@ -6,7 +6,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsInvitation;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -18,9 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -67,9 +65,9 @@ public class InvitationAutoCompleteIntegrationTests {
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
-        PublicUserDetailsInvitation expectedMember = new PublicUserDetailsInvitation(userA, true, false);
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, true, false);
         assertEquals(1, members.size());
         assertTrue(members.contains(expectedMember));
     }
@@ -87,9 +85,9 @@ public class InvitationAutoCompleteIntegrationTests {
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
-        PublicUserDetailsInvitation expectedMember = new PublicUserDetailsInvitation(userA, false, false);
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, false, false);
         assertEquals(1, members.size());
         assertTrue(members.contains(expectedMember));
     }
@@ -114,15 +112,15 @@ public class InvitationAutoCompleteIntegrationTests {
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
         // userA, userB are members of the users office renovation
         // userC is a member of the users house renovation
         // userD is not apart of the users renovations
-        List<PublicUserDetailsInvitation> expectedUsers = List.of(
-                new PublicUserDetailsInvitation(userA, true, false),
-                new PublicUserDetailsInvitation(userB, true, false),
-                new PublicUserDetailsInvitation(userC, false, false)
+        List<PublicUserDetailsRenovation> expectedUsers = List.of(
+                new PublicUserDetailsRenovation(userA, true, false),
+                new PublicUserDetailsRenovation(userB, true, false),
+                new PublicUserDetailsRenovation(userC, false, false)
         );
         assertEquals(3, members.size());
         assertTrue(members.containsAll(expectedUsers));
@@ -143,10 +141,10 @@ public class InvitationAutoCompleteIntegrationTests {
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
         assertEquals(1, members.size());
-        assertEquals(new PublicUserDetailsInvitation(userA, true, false), members.getFirst());
+        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
     }
 
     @Test
@@ -162,9 +160,9 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(1, members.size());
-        assertEquals(new PublicUserDetailsInvitation(userA, true, false), members.getFirst());
+        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
     }
 
     @Test
@@ -180,7 +178,7 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(0, members.size());
     }
 
@@ -194,7 +192,7 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(0, members.size());
     }
 
@@ -217,13 +215,13 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        List<PublicUserDetailsInvitation> expectedUsers = List.of(
-                new PublicUserDetailsInvitation(userA, true, false),
-                new PublicUserDetailsInvitation(userB, true, false),
-                new PublicUserDetailsInvitation(userC, false, false)
+        List<PublicUserDetailsRenovation> expectedUsers = List.of(
+                new PublicUserDetailsRenovation(userA, true, false),
+                new PublicUserDetailsRenovation(userB, true, false),
+                new PublicUserDetailsRenovation(userC, false, false)
         );
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(3, members.size());
         assertTrue(members.containsAll(expectedUsers));
     }
@@ -248,9 +246,9 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(1, members.size());
-        assertTrue(members.contains(new PublicUserDetailsInvitation(user, true, false)));
+        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
     }
 
     @Test
@@ -277,9 +275,9 @@ public class InvitationAutoCompleteIntegrationTests {
                 .map(PublicUserDetails::new)
                 .toList();
 
-        List<PublicUserDetailsInvitation> members = extractMembersFromResult(result);
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(1, members.size());
-        assertTrue(members.contains(new PublicUserDetailsInvitation(user, true, false)));
+        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
     }
 
     Renovation makeRenovation(String name, User user) {
@@ -295,10 +293,10 @@ public class InvitationAutoCompleteIntegrationTests {
         return user;
     }
 
-    List<PublicUserDetailsInvitation> extractMembersFromResult(MvcResult result) throws Exception {
+    List<PublicUserDetailsRenovation> extractMembersFromResult(MvcResult result) throws Exception {
         String content = result.getResponse().getContentAsString();
         JsonNode arrayNode = objectMapper.readTree(content);
-        List<PublicUserDetailsInvitation> list = new ArrayList<>();
+        List<PublicUserDetailsRenovation> list = new ArrayList<>();
         for (JsonNode node : arrayNode) {
             long id = node.get("id").asLong();
             String firstName = node.get("firstName").asText();
@@ -306,7 +304,7 @@ public class InvitationAutoCompleteIntegrationTests {
             String email = node.get("email").asText();
             boolean isMember = node.get("member").asBoolean();     // or "isMember" depending on JSON
             boolean isInvited = node.get("invited").asBoolean();   // or "isInvited"
-            list.add(new PublicUserDetailsInvitation(id, firstName, lastName, email, isMember, isInvited));
+            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, isMember, isInvited));
         }
         return list;
     }

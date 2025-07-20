@@ -19,9 +19,12 @@ import org.springframework.ui.ModelMap;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static java.util.Objects.requireNonNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.util.AssertionErrors.assertEquals;
@@ -78,12 +81,12 @@ public class CreateRenovationFeature {
         User user = testContext.getUser();
         String name = formInput.getOrDefault("name", "");
         String description = formInput.getOrDefault("description", "");
-
+        String room = formInput.getOrDefault("room", "");
         // Perform the POST request
         MvcResult result = mockMvc.perform(post("/myRenovations/newRenovation")
                         .param("name", name)
                         .param("description", description)
-                        .param("roomName[]", "")
+                        .param("roomName[]", room)
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andReturn();
@@ -113,6 +116,15 @@ public class CreateRenovationFeature {
         assertEquals(description, renovation.getDescription());
     }
 
+
+    @Then("A new renovation record is created with name {string}, description {string} and room {string}")
+    public void renovationWithRoomIsCreated(String name, String description, String room) throws Exception {
+        Renovation renovation = testContext.getRenovation();
+        assertEquals(name, renovation.getName());
+        assertEquals(description, renovation.getDescription());
+        assertEquals(room, renovation.getRooms().getFirst().getName());
+    }
+
     @Then("The user is redirected to the created renovation page")
     public void userIsRedirectedToTheCreatedRenovationPage() throws Exception {
         Renovation renovation = testContext.getRenovation();
@@ -125,7 +137,6 @@ public class CreateRenovationFeature {
     public void errorMessageIndicatingInvalidCharactersInRenovationRecordNameField() throws Exception {
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
         String errorMessage = (String) model.getAttribute("renovationNameError");
-        System.out.println(errorMessage);
         assertEquals("Renovation record name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number",errorMessage);
     }
 
@@ -134,5 +145,41 @@ public class CreateRenovationFeature {
         assertEquals(0,testContext.renovationRepository.findAll().size());
     }
 
+    @Then("I should see an error message indicating the renovation record name field cannot be blank")
+    public void errorMessageIndicatingTheRenovationRecordNameFieldCannotBeBlank() throws Exception {
+        ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
+        String errorMessage = (String) model.getAttribute("renovationNameError");
+        assertEquals("Renovation record name cannot be empty", errorMessage);
+    }
 
+    @Given("There is a renovation record with name {string} and description {string}")
+    public void createARenovationRecord(String name, String description) throws Exception {
+        mockMvc.perform(post("/myRenovations/newRenovation")
+                        .param("name", name)
+                        .param("description", description)
+                        .param("roomName[]", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")));
+    }
+    @Then("I should see an error message indicating the renovation record name is not unique")
+    public void nonUniqueNameError(){
+        ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
+        String errorMessage = (String) model.getAttribute("renovationNameError");
+        assertEquals("Renovation record name is not unique", errorMessage);
+    }
+
+    @Then("No new Renovation record is created")
+    public void noNewRenovationRecordIsCreated() throws Exception {
+        assertEquals(1,testContext.renovationRepository.findAll().size());
+    }
+
+    //Used ChatGPT to figure out how to check for this error because error message is injected via Javascript
+    @Then("I should see an error message indicating the renovation record room name is not valid")
+    public void errorMessageIndicatingTheRenovationRecordRoomNameIsNotValid() throws Exception {
+        String htmlContent = requireNonNull(testContext.getResult().getResponse().getContentAsString());
+        Pattern pattern = Pattern.compile(
+                "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens, or apostrophes, and must contain at least one letter or number"
+        );
+        Matcher matcher = pattern.matcher(htmlContent);
+        assertTrue(matcher.find(), "Expected error message was not found in the HTML content.");    }
 }

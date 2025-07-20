@@ -7,6 +7,7 @@ let autocompleteResultsDiv,
     addedInviteeTemplate,
     invitationModal
 
+
 function User(fname, lname, email, image) {
     this.fname = fname
     this.lname = lname
@@ -30,12 +31,66 @@ document.addEventListener("DOMContentLoaded", () => {
 
     invitationModal = document.getElementById("inviteModal" + id)
     invitationModal.addEventListener('hidden.bs.modal', function (e) {
-        console.log("hello")
         clearErrors()
         clearInput()
         addedInviteesDiv.innerHTML = ""
     })
+
+    autocompleteKeyBehaviour(invitationInput, autocompleteResultsDiv, ".user-badge-template-div", () => addInviteeManually())
+
+
 })
+
+
+
+/**
+ * Function for general autocomplete key behaviour
+ * @param inputBox The input box where autocomplete results are coming from
+ * @param resultsDiv the div that contains all the autocomplete results
+ * @param resultsItemSelector the .class-name selector of individual autocomplete results
+ * @param manualInputFunction the function to be invoked when the user manually enters input i.e. equivalent to user
+ * typing in something and pressing add rather than choosing an autocomplete result
+ */
+function autocompleteKeyBehaviour(inputBox, resultsDiv, resultsItemSelector, manualInputFunction) {
+    let currentFocusIndex = -1
+    // ChatGPT assisted in creating the tabbing and entering functionality
+
+    function updateHighlight(items) {
+        items.forEach((item, index) => {
+            item.classList.toggle("invitation-autocomplete-active", index === currentFocusIndex);
+        });
+    }
+
+    inputBox.addEventListener("keydown", function (e) {
+        const items = resultsDiv.querySelectorAll(resultsItemSelector);
+        if (e.key === "ArrowDown" || e.key === "Tab") {
+            e.preventDefault()
+            currentFocusIndex++;
+            if (currentFocusIndex >= items.length) {
+                currentFocusIndex = 0; // Wrap around back to first suggestion
+            }
+            updateHighlight(items);
+
+        } else if (e.key === "ArrowUp") {
+            currentFocusIndex--;
+            if (currentFocusIndex < 0) {
+                currentFocusIndex = items.length - 1; // Wrap around back to last suggestion
+            }
+            updateHighlight(items);
+            e.preventDefault()
+        } else if (e.key === "Enter") {
+            if (currentFocusIndex > -1) {
+                items[currentFocusIndex].click();
+            } else {
+                manualInputFunction()
+            }
+            currentFocusIndex = -1
+            e.preventDefault()
+        }
+    });
+}
+
+
 
 
 /**
@@ -56,7 +111,7 @@ async function fetchSuggestedInvitees() {
         new User("Susan", "Susanson", "susan@susan.com", null)]
 
 
-    results.forEach(result => {
+    results.forEach((result, index) => {
         const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
         templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
         templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
@@ -76,6 +131,7 @@ async function fetchSuggestedInvitees() {
  * If the email is invalid, and error message is shown
  */
 function addInviteeManually() {
+
     const emailRegex = /^\w+([\-+.'']\w+)*@\w+([\-\.]\w+)*\.([A-Za-z]{2,})$/;
     const email = invitationInput.value
     document.getElementById('autocomplete-results-div').innerHTML = "";
@@ -98,6 +154,9 @@ function clearErrors() {
     invitationInput.classList.remove("error")
 }
 
+/**
+ * Clear input from invitation input box, including autocomplete results
+ */
 function clearInput() {
     autocompleteResultsDiv.innerHTML = "";
     invitationInput.value = "";
@@ -116,6 +175,7 @@ function addToInviteList(email, displayName, image, recognised) {
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 
+    // Add warning for manually entered emails
     if (recognised) {
         addedInviteeTemplateClone.querySelector(".warning-container").style.display = "none"
     } else {
@@ -123,7 +183,7 @@ function addToInviteList(email, displayName, image, recognised) {
         addedInviteeTemplateClone.querySelector(".warning-label").textContent = "You haven't interacted with this user before"
     }
 
-    //x delete button functionality
+    // x delete button functionality
     addedInviteeTemplateClone.querySelector("#remove-invitee-button").onclick = function() { this.closest(".invitee-badge-container").remove()}
 
     addedInviteesDiv.appendChild(addedInviteeTemplateClone);

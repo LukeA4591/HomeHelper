@@ -27,6 +27,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -80,9 +81,8 @@ public class BrowseRenovationsController {
         model.addAttribute("search", normalizedSearch);
         model.addAttribute("tags", tags);
 
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        if (onlyMine && user == null) {
-            // remove showMyRenovations param if the user is not authenticated
+        Optional<User> user = onlyMine ? UserUtil.getOptionalUserFromHttpServletRequest(userService, request) : null;
+        if (onlyMine && user.isEmpty()) {
             return "redirect:" + appConfig.buildUriFromRequest(request)
                     .replaceQueryParam("showMyRenovations")
                     .build();
@@ -90,7 +90,7 @@ public class BrowseRenovationsController {
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 onlyMine ?
-                        renovationService.findUsersRenovations(user, search, tags, pageable) :
+                        renovationService.findUsersRenovations(user.get(), search, tags, pageable) :
                         renovationService.findPublicRenovations(search, tags, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);

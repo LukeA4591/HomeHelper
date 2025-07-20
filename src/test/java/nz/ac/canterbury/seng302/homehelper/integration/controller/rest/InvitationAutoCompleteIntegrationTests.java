@@ -78,7 +78,8 @@ public class InvitationAutoCompleteIntegrationTests {
     void matchingKnownUsers_emptyQueryUserNotApartOfRenovation_returnsUserWithIsMemberFalse() throws Exception {
         User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
         Renovation renoA = makeRenovation("Office", user);
-        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+        Renovation renoB = makeRenovation("Home", user);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
         MvcResult result = mockMvc.perform(get("/invitation/user-matching")
                         .param("renovationId", String.valueOf(renoA.getId()))
@@ -212,7 +213,7 @@ public class InvitationAutoCompleteIntegrationTests {
 
         MvcResult result = mockMvc.perform(get("/invitation/user-matching")
                         .param("renovationId", String.valueOf(renoA.getId()))
-                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
 

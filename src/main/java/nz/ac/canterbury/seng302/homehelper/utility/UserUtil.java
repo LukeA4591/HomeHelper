@@ -9,6 +9,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 /**
  * Utility class for user-related operations.
@@ -31,6 +32,23 @@ public class UserUtil {
             return userService.findUserById(id);
         }
         throw new UnauthenticatedException();
+    }
+
+    /**
+     * Retrieves the {@link User} object associated with the current HTTP request as an optional.
+     *
+     * @param userService The {@link UserService} used to fetch user details.
+     * @param request     The {@link HttpServletRequest} containing the user principal.
+     * @return The optional {@link User} object corresponding to the authenticated user, otherwise an empty optional.
+     * @throws UnauthenticatedException if the user is unauthenticated.
+     */
+    public static Optional<User> getOptionalUserFromHttpServletRequest(UserService userService, HttpServletRequest request) {
+        Principal userPrincipal = request.getUserPrincipal();
+        if (userPrincipal != null) {
+            long id = Long.parseLong(userPrincipal.getName());
+            return Optional.ofNullable(userService.findUserById(id));
+        }
+        return Optional.empty();
     }
 
     /**

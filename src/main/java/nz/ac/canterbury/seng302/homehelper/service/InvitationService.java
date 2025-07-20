@@ -85,6 +85,22 @@ public class InvitationService {
     }
 
     /**
+     * Finds an Invitation for the given User and Renovation if it exists.
+     * @param user      User
+     * @param reno      Renovation
+     * @return          Invite
+     */
+    public Optional<Invitation> findByRenovationAndUser(User user, Renovation reno) {
+        Optional<Invitation> invite = invitationRepository.findByRenovationAndUser(reno, user);
+        if (invite.isEmpty()) {
+            logger.info("Invite for user {} {} and renovation {} not found", user.getFname(), user.getLname(), reno.getId());
+        } else {
+            logger.info("Found invite for user {} {} for renovation {}", user.getFname(), user.getLname(), reno.getId());
+        }
+        return invite;
+    }
+
+    /**
      * Finds a list of Invitations for the specified Renovation.
      * @param reno      Renovation
      * @return          Invitation list
@@ -129,10 +145,12 @@ public class InvitationService {
         Invitation invite;
         if (user == null) {
             // User does not exist; create an Invitation that stores the invitee's email instead
+            logger.info("Creating invite for unregistered email {} and renovation {}", email, reno.getId());
             invite = new Invitation(email, reno);
             invitationRepository.save(invite);
         } else {
             // User exists; create an Invitation that stores their User object
+            logger.info("Creating invite for user {} {} and renovation {}", user.getFname(), user.getLname(), reno.getId());
             invite = new Invitation(user, reno);
             invitationRepository.save(invite);
         }

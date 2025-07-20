@@ -57,7 +57,7 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
      * @param email     Email address string
      * @return          List of Invitations
      */
-    @Query("SELECT i FROM Invitation i WHERE i.email =: email OR i.user.email =: email")
+    @Query("SELECT i FROM Invitation i LEFT JOIN i.user u WHERE i.email = :email OR (u.email = :email)")
     List<Invitation> findByEmail(String email);
 
 }

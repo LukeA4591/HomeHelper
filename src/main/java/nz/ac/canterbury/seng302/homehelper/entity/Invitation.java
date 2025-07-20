@@ -126,6 +126,17 @@ public class Invitation {
         this.user = user;
     }
 
+    /**
+     * Set email address if recipient does not have an account.
+     * @param email     Email address string
+     */
+    public void setEmail(String email) { this.email = email; }
+
+    /**
+     * Get email address if recipient does not have an account.
+     * @return          Email address string
+     */
+    public String getEmail() { return email; }
 
     /**
      * Gets the renovation the user is invited to

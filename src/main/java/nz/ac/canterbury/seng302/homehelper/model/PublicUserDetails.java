@@ -14,10 +14,23 @@ public class PublicUserDetails {
     private final String lastName;
     private final String email;
 
+    /**
+     * Constructs a new PublicUserDetails from a User entity.
+     *
+     * @param user the user entity to extract public details from.
+     */
     public PublicUserDetails(User user) {
         this(user.getId(), user.getFname(), user.getLname(), user.getEmail());
     }
 
+    /**
+     * Constructs a new PublicUserDetails with the provided user information.
+     *
+     * @param id        the user's unique ID
+     * @param firstName the user's first name
+     * @param lastName  the user's last name
+     * @param email     the user's email address
+     */
     public PublicUserDetails(long id, String firstName, String lastName, String email) {
         this.id = id;
         this.firstName = firstName;

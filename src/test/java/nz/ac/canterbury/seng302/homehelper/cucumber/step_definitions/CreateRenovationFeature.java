@@ -4,6 +4,7 @@ import io.cucumber.core.internal.com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
@@ -20,6 +21,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.util.AssertionErrors.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
@@ -28,12 +30,13 @@ public class CreateRenovationFeature {
     @Autowired
     private MockMvc mockMvc;
     private final TestContext testContext;
-    private Map<String, String> formInput;
+    private final Map<String, String> formInput;
 
     public CreateRenovationFeature(TestContext testContext) {
         formInput = new HashMap<>();
         this.testContext = testContext;
     }
+
     /**
      * Ensures that the database is fully reset between scenario outline examples
      */
@@ -43,12 +46,29 @@ public class CreateRenovationFeature {
         testContext.userRepository.deleteAll();
     }
 
+    @When("I click Create New Renovation Record")
+    public void iClickCreateNewRenovationRecord() throws Exception {
+        User user = testContext.getUser();
+        testContext.setResult(mockMvc.perform(get("/myRenovations/newRenovation")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn());
+    }
+
+    @Then("I see a form to create a new renovation record")
+    public void iSeeAFormToCreateARenovationRecord() throws Exception {
+        String view = testContext.getResult().getModelAndView().getViewName();
+        assertEquals("Incorrect View",view, "pages/renovation/createEditRenovationPage");
+    }
+
+
     @Given("I input {string} into the renovation record {string} field")
-    public void insertRenovationName(String value, String field){
+    public void insertRenovationName(String value, String field) {
         formInput.put(field, value);
     }
 
-    @Given("I click the Create button")
+    @When("I click the Create button")
     public void clickCreateButton() throws Exception {
         User user = testContext.getUser();
         String name = formInput.getOrDefault("name", "");
@@ -76,12 +96,14 @@ public class CreateRenovationFeature {
         assert renovation != null;
         testContext.setRenovation(renovation);
     }
+
     @Then("A new renovation record is created with name {string} and description {string}")
     public void renovationIsCreated(String name, String description) throws Exception {
         Renovation renovation = testContext.getRenovation();
         assertEquals("Renovation's name should be the same as input", name, renovation.getName());
         assertEquals("Renovation's description should be the same as input", description, renovation.getDescription());
     }
+
     @Then("The user is redirected to the created renovation page")
     public void userIsRedirectedToTheCreatedRenovationPage() throws Exception {
         Renovation renovation = testContext.getRenovation();
@@ -89,9 +111,6 @@ public class CreateRenovationFeature {
         Assertions.assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
 
     }
-
-
-
 
 
 }

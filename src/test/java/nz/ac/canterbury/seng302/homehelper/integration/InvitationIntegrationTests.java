@@ -105,6 +105,8 @@ public class InvitationIntegrationTests {
     @Test
     void searchInvitesByReno_NoResults() {
         Renovation newReno = new Renovation("Name", "Desc");
+        newReno.setOwner(inviter);
+        renovationRepository.save(newReno);
         assertTrue(invitationRepository.findByRenovation(newReno).isEmpty());
     }
 

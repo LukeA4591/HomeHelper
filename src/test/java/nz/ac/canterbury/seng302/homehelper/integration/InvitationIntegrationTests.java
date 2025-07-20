@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @SpringBootTest
@@ -63,8 +64,6 @@ public class InvitationIntegrationTests {
 
         invitation = new Invitation(invitee, renovation);
         invitationRepository.save(invitation);
-
-
     }
 
     @Test
@@ -103,6 +102,25 @@ public class InvitationIntegrationTests {
         assertEquals(Optional.of(invitation3), result);
     }
 
+    @Test
+    void searchInvitesByReno_NoResults() {
+        Renovation newReno = new Renovation("Name", "Desc");
+        assertTrue(invitationRepository.findByRenovation(newReno).isEmpty());
+    }
 
+    @Test
+    void searchInvitesByReno_OneResult() {
+        assertEquals(invitee, invitationRepository.findByRenovation(renovation).getFirst().getUser());
+    }
+
+    @Test
+    void searchInvitesByReno_TwoResults() {
+        invitation2 = new Invitation(testUser, renovation);
+        invitationRepository.save(invitation2);
+
+        List<Invitation> result = invitationRepository.findByRenovation(renovation);
+        assertEquals(2, result.size());
+        assertTrue(result.contains(invitation) && result.contains(invitation2));
+    }
 
 }

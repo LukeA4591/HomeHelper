@@ -26,7 +26,6 @@ public class InvitationService {
 
     private final EmailService emailService;
     private final UserService userService;
-    private final RenovationService renovationService;
     private final InvitationRepository invitationRepository;
 
 
@@ -35,14 +34,12 @@ public class InvitationService {
      *
      * @param emailService The service responsible for sending emails.
      * @param userService The service for user-related operations.
-     * @param renovationService The service for renovation-related operations.
      */
     @Autowired
-    public InvitationService(EmailService emailService, UserService userService, RenovationService renovationService,
+    public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository) {
         this.emailService = emailService;
         this.userService = userService;
-        this.renovationService = renovationService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
     }
@@ -94,6 +91,16 @@ public class InvitationService {
         List<Invitation> invites = invitationRepository.findByRenovation(reno);
         logger.info("Found {} invites for renovation {}", invites.size(), reno.getId());
         return invites;
+    }
+
+    /**
+     * Create a new Invitation between the specified User and Renovation.
+     * @param user      User
+     * @param reno      Renovation
+     * @return          New Invitation
+     */
+    public Invitation createInvite(User user, Renovation reno) {
+        return new Invitation(user, reno);
     }
 
 }

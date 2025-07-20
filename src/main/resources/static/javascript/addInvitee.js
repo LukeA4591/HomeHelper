@@ -5,7 +5,7 @@ let autocompleteResultsDiv,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal
+    invitationModal, items
 
 
 function User(fname, lname, email, image) {
@@ -14,82 +14,38 @@ function User(fname, lname, email, image) {
     this.email = email
     this.image = image
 }
+let currentFocusIndex = -1;
 
 /**
  * Get all html elements and templates for adding invitees
  */
 document.addEventListener("DOMContentLoaded", () => {
+    // Load HTML elements
     autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
     invitationInput = document.getElementById('invitation-input')
+    invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')
+    invitationModal = document.getElementById("inviteModal" + id)
 
+    // Load HTML templates
     autocompleteSuggestionTemplate = document.getElementById("user-badge-template")
     addedInviteeTemplate = document.getElementById("invitee-badge-template")
 
+    // Load error elements
     invitationError = document.getElementById("invitation-error")
     invitationErrorMessage = document.getElementById("invitation-error-message")
 
-    invitationModal = document.getElementById("inviteModal" + id)
+    // Add event listeners
     invitationModal.addEventListener('hidden.bs.modal', function (e) {
         clearErrors()
         clearInput()
         addedInviteesDiv.innerHTML = ""
     })
-
-    autocompleteKeyBehaviour(invitationInput, autocompleteResultsDiv, ".user-badge-template-div", () => addInviteeManually())
-
+    invitationInput.addEventListener("keydown", function (e)  {
+        currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+    })
 
 })
-
-
-
-/**
- * Function for general autocomplete key behaviour
- * @param inputBox The input box where autocomplete results are coming from
- * @param resultsDiv the div that contains all the autocomplete results
- * @param resultsItemSelector the .class-name selector of individual autocomplete results
- * @param manualInputFunction the function to be invoked when the user manually enters input i.e. equivalent to user
- * typing in something and pressing add rather than choosing an autocomplete result
- */
-function autocompleteKeyBehaviour(inputBox, resultsDiv, resultsItemSelector, manualInputFunction) {
-    let currentFocusIndex = -1
-    // ChatGPT assisted in creating the tabbing and entering functionality
-
-    function updateHighlight(items) {
-        items.forEach((item, index) => {
-            item.classList.toggle("invitation-autocomplete-active", index === currentFocusIndex);
-        });
-    }
-
-    inputBox.addEventListener("keydown", function (e) {
-        const items = resultsDiv.querySelectorAll(resultsItemSelector);
-        if (e.key === "ArrowDown" || e.key === "Tab") {
-            e.preventDefault()
-            currentFocusIndex++;
-            if (currentFocusIndex >= items.length) {
-                currentFocusIndex = 0; // Wrap around back to first suggestion
-            }
-            updateHighlight(items);
-
-        } else if (e.key === "ArrowUp") {
-            currentFocusIndex--;
-            if (currentFocusIndex < 0) {
-                currentFocusIndex = items.length - 1; // Wrap around back to last suggestion
-            }
-            updateHighlight(items);
-            e.preventDefault()
-        } else if (e.key === "Enter") {
-            if (currentFocusIndex > -1) {
-                items[currentFocusIndex].click();
-            } else {
-                manualInputFunction()
-            }
-            currentFocusIndex = -1
-            e.preventDefault()
-        }
-    });
-}
-
 
 
 
@@ -110,6 +66,8 @@ async function fetchSuggestedInvitees() {
         new User("Sophia", "Copley", "sophiacopley@live.com", null),
         new User("Susan", "Susanson", "susan@susan.com", null)]
 
+    // List to collect divs of autocomplete suggestions
+    items = [];
 
     results.forEach((result, index) => {
         const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
@@ -117,9 +75,16 @@ async function fetchSuggestedInvitees() {
         templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
+        items.push(userBadgeDiv);
+
+        userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
         userBadgeDiv.onclick = () => {
             addToInviteList(result.email, result.fname + ' ' + result.lname, result.image, true)
         }
+        userBadgeDiv.addEventListener("keydown", (e) => {
+                currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+            });
+
         autocompleteResultsDiv.appendChild(templateClone);
     }
     )
@@ -130,8 +95,14 @@ async function fetchSuggestedInvitees() {
  * Validates the email input, if the email is valid, the email is added to the invitee list and div.
  * If the email is invalid, and error message is shown
  */
-function addInviteeManually() {
+function addButtonClicked() {
+    // If focused on an autocomplete suggestion, simulate clicking on that user
+    if (document.activeElement.classList.contains("user-badge-template-div")) {
+        document.activeElement.click()
+        return;
+    }
 
+    // If focused on the input box, validate email manually
     const emailRegex = /^\w+([\-+.'']\w+)*@\w+([\-\.]\w+)*\.([A-Za-z]{2,})$/;
     const email = invitationInput.value
     document.getElementById('autocomplete-results-div').innerHTML = "";
@@ -160,6 +131,10 @@ function clearErrors() {
 function clearInput() {
     autocompleteResultsDiv.innerHTML = "";
     invitationInput.value = "";
+
+    // Focus back on the input box
+    currentFocusIndex = -1;
+    invitationInput.focus()
 }
 
 /**

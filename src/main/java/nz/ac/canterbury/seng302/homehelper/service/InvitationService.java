@@ -15,6 +15,8 @@ import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -92,16 +94,36 @@ public class InvitationService {
                 .stream()
                 .map(u -> u.getUser().getId())
                 .collect(Collectors.toSet());
-        System.out.println("memberIds=" + memberIds.size());
-        memberIds.forEach(m -> System.out.println(" - memberId=" + m));
-        List<PublicUserDetailsInvitation> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
+        List<Invitation> invitations = findInvitesByRenovation(renovation);
+
+        List<PublicUserDetailsInvitation> memberDetails = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
                 .stream()
-                .peek(u -> System.out.println("loop u id=" + u.getId() + " is in memberIds=" + memberIds.contains(u.getId())))
                 .map(u -> new PublicUserDetailsInvitation(u, memberIds.contains(u.getId()), false))
                 .toList();
+        List<PublicUserDetailsInvitation> invitationDetails = invitations.stream()
+                        .map(invitation -> {
+                            User invitedUser = invitation.getUser();
+                            if (invitedUser != null) {
+                                return new PublicUserDetailsInvitation(invitedUser, false, true);
+                            }
 
-        logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());
-        return users;
+                            // attempt to resolve user by email (in case they registered later)
+                            String email = invitation.getEmail();
+                            User resolvedUser = userService.findUserByEmail(email);
+
+                            if (resolvedUser != null) {
+                                return new PublicUserDetailsInvitation(resolvedUser, false, true);
+                            }
+                            return new PublicUserDetailsInvitation(-1, "", "", invitation.getEmail(), false, true);
+                        })
+                .toList();
+
+        List<PublicUserDetailsInvitation> combined = new LinkedList<>();
+        combined.addAll(memberDetails);
+        combined.addAll(invitationDetails);
+
+        logger.info("Found {} users that user with ID {} has collabrated with", combined.size(), user.getId());
+        return combined;
     }
 
     /**

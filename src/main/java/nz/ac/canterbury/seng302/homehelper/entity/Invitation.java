@@ -112,6 +112,9 @@ public class Invitation {
         this.user = user;
     }
 
+    public String getEmail() {
+        return email;
+    }
 
     /**
      * Gets the renovation the user is invited to

@@ -81,7 +81,7 @@ public class BrowseRenovationsController {
         model.addAttribute("search", normalizedSearch);
         model.addAttribute("tags", tags);
 
-        Optional<User> user = onlyMine ? UserUtil.getOptionalUserFromHttpServletRequest(userService, request) : null;
+        Optional<User> user = onlyMine ? UserUtil.getOptionalUserFromHttpServletRequest(userService, request) : Optional.empty();
         if (onlyMine && user.isEmpty()) {
             return "redirect:" + appConfig.buildUriFromRequest(request)
                     .replaceQueryParam("showMyRenovations")

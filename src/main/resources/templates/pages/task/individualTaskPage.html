@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <div class="d-flex flex-column gap-5 mt-3">
+    <div class="d-flex flex-column gap-4 mt-3">
 
         <!-- Task Details Box -->
         <div class="renovation-card">
@@ -74,9 +74,9 @@
         </div>
 
         <!-- Expenses -->
-        <div class="renovation-card">
+        <div class="expense-card">
             <div class="renovation-content">
-                Insert expense fragment(s) here.
+                <div th:replace="~{fragments/taskExpenses :: taskExpenses(canEdit=${true})}"></div>
             </div>
         </div>
 

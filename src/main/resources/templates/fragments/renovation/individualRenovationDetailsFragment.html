@@ -41,9 +41,9 @@
                 </div>
 
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
-                            <span th:text="${tag.tag}">Tag</span>
+                            <span th:text="'#' + ${tag.tag}">Tag</span>
                             <form th:if="${canEdit}" class="tag-display"
                                   th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}"
                                   method="post">
@@ -82,9 +82,9 @@
                     <i class="my-auto renovation-date"
                        th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)} + ' by '"></i>
                     <div class="d-flex justify-content-start align-items-center gap-2">
-                        <img th:src="@{/{image}(image=${renovation.user.image})}"
+                        <img th:src="@{/{image}(image=${renovation.owner.image})}"
                              class="rounded-circle d-inline" height="40" width="40" alt="User Image"/>
-                        <p class="my-auto" th:text="${renovation.user.fname} + ' ' + ${renovation.user.lname}"></p>
+                        <p class="my-auto" th:text="${renovation.owner.fname} + ' ' + ${renovation.owner.lname}"></p>
                     </div>
                 </div>
                 <!-- Div for date for my own renovations-->
@@ -247,3 +247,4 @@
         <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>
+

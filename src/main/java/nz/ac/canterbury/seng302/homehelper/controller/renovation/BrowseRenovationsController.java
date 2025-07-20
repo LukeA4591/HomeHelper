@@ -69,10 +69,10 @@ public class BrowseRenovationsController {
         model.addAttribute("activeLink", "Browse Renovations");
 
         String normalizedSearch = search.trim();
-        if (!normalizedSearch.isEmpty()) {
-            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
-            model.addAttribute("search", normalizedSearch);
-        }
+
+
+        model.addAttribute("search", normalizedSearch);
+        model.addAttribute("selectedTagList", selectedTagList);
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findPublicRenovations(search, selectedTagList, pageable);
@@ -113,7 +113,7 @@ public class BrowseRenovationsController {
         if (!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (renovation.getUser().equals(user)) {
+                if (renovation.getOwner().equals(user)) {
                     return "redirect:/myRenovations/" + id;
                 }
             } catch (UnauthenticatedException ignored) {

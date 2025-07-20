@@ -102,6 +102,24 @@ public class EmailService {
     }
 
     /**
+     * Sends an invitation email to a user
+     *
+     * @param user the user to send the email to
+     * @return a {@link CompletableFuture} that completes when the email has been sent.
+     */
+    @Async
+    public CompletableFuture<Void> sendInvitationMail(User user) {
+        String inviteResponseLink = appConfig.getFullBaseUrl(); //TODO: add invite response link once its made
+        Map<String, Object> model = Map.of();
+        sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                user.getEmail(),
+                "HomeHelper Renovation Invitation",
+                model);
+        return CompletableFuture.completedFuture(null);
+    }
+
+
+    /**
      * Sends a Html email using a template for styling
      *
      * @param emailTemplate The template the email uses

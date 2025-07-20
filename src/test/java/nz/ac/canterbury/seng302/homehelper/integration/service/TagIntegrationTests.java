@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration;
+package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
@@ -18,7 +18,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -60,7 +59,7 @@ public class TagIntegrationTests {
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         userRepository.save(user);
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovationRepository.save(renovation);
         when(profanityService.containsProfanity(any())).thenReturn(false); // prevent sending api requests
     }
@@ -196,13 +195,14 @@ public class TagIntegrationTests {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
-        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        List<Renovation> renovations = renovationRepository.findByNameAndUser("TestRenovationName", mockUser);
         Renovation testRenovation = renovations.get(0);
 
         when(profanityService.containsProfanity("fuck")).thenReturn(true);
 
         mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
                     .param("tagName", "fuck")
+                        .header("Referer", "/myRenovations/" + testRenovation.getId())
                     .with(csrf())
                     .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
@@ -215,13 +215,14 @@ public class TagIntegrationTests {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.get(0);
 
-        List<Renovation> renovations = renovationRepository.findByNameandUser("TestRenovationName", mockUser);
+        List<Renovation> renovations = renovationRepository.findByNameAndUser("TestRenovationName", mockUser);
         Renovation testRenovation = renovations.get(0);
 
         when(profanityService.containsProfanity("fück")).thenReturn(true);
 
         mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
                         .param("tagName", "fück")
+                        .header("Referer", "/myRenovations/" + testRenovation.getId())
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
@@ -236,15 +237,15 @@ public class TagIntegrationTests {
 
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(true);
-        testRenovationOne.setUser(mockUser);
+        testRenovationOne.setOwner(mockUser);
 
         Renovation testRenovationTwo = new Renovation("Reno2", "Description");
         testRenovationTwo.setPublic(true);
-        testRenovationTwo.setUser(mockUser);
+        testRenovationTwo.setOwner(mockUser);
 
         Renovation testRenovationThree = new Renovation("Reno3", "Description");
         testRenovationThree.setPublic(false);
-        testRenovationThree.setUser(mockUser);
+        testRenovationThree.setOwner(mockUser);
 
         renovationRepository.save(testRenovationOne);
         renovationRepository.save(testRenovationTwo);
@@ -277,12 +278,12 @@ public class TagIntegrationTests {
 
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(true);
-        testRenovationOne.setUser(mockUser);
+        testRenovationOne.setOwner(mockUser);
         testRenovationOne.setCreatedTimestamp(LocalDateTime.of(2024, 1, 5, 5, 1));
 
         Renovation testRenovationTwo = new Renovation("Reno2", "Description");
         testRenovationTwo.setPublic(true);
-        testRenovationTwo.setUser(mockUser);
+        testRenovationTwo.setOwner(mockUser);
         testRenovationTwo.setCreatedTimestamp(LocalDateTime.of(2025, 1, 5, 5, 1));
 
         renovationRepository.save(testRenovationOne);
@@ -315,7 +316,7 @@ public class TagIntegrationTests {
 
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(true);
-        testRenovationOne.setUser(mockUser);
+        testRenovationOne.setOwner(mockUser);
 
         renovationRepository.save(testRenovationOne);
 
@@ -338,7 +339,7 @@ public class TagIntegrationTests {
 
         Renovation testRenovationOne = new Renovation("Reno1", "Description");
         testRenovationOne.setPublic(false);
-        testRenovationOne.setUser(mockUser);
+        testRenovationOne.setOwner(mockUser);
 
         renovationRepository.save(testRenovationOne);
 

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
@@ -26,6 +27,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -37,24 +39,27 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final PaginationService paginationService;
+    private final AppConfig appConfig;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, PaginationService paginationService) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService, PaginationService paginationService, AppConfig appConfig) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.paginationService = paginationService;
+        this.appConfig = appConfig;
     }
 
     /**
      * Handles HTTP GET requests to the /browse endpoint for displaying a paginated list
      * of public renovations.
      *
-     * @param page            the current page number to display, defaults to the first page
-     * @param gotoPage        an optional specific page to navigate to
-     * @param search          an optional search query string used to filter renovations by keyword
-     * @param selectedTagList an optional list of tags used to filter renovations
-     * @param model           the Model object used to pass attributes to the view
-     * @param request         the HttpServletRequest object containing request data and parameters
+     * @param page              the current page number to display, defaults to the first page
+     * @param gotoPage          an optional specific page to navigate to
+     * @param search            an optional search query string used to filter renovations by keyword
+     * @param tags              an optional list of tags used to filter renovations
+     * @param onlyMine          an optional flag indicating whether to show only the users own renovations.
+     * @param model             the Model object used to pass attributes to the view
+     * @param request           the HttpServletRequest object containing request data and parameters
      * @return the name of the view template to render
      */
     @GetMapping("/browse")
@@ -62,20 +67,31 @@ public class BrowseRenovationsController {
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
             @RequestParam(name = "search", required = false, defaultValue = "") String search,
-            @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
-            Model model, HttpServletRequest request
-    ) {
+            @RequestParam(name = "tags", required = false) List<String> tags,
+            @RequestParam(defaultValue = "false") boolean onlyMine,
+            Model model, HttpServletRequest request) {
         logger.info("GET /browse");
         model.addAttribute("activeLink", "Browse Renovations");
+        model.addAttribute("onlyMine", onlyMine);
 
         String normalizedSearch = search.trim();
-
-
+        if (!normalizedSearch.isEmpty()) {
+            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
+        }
         model.addAttribute("search", normalizedSearch);
-        model.addAttribute("selectedTagList", selectedTagList);
+        model.addAttribute("tags", tags);
+
+        Optional<User> user = onlyMine ? UserUtil.getOptionalUserFromHttpServletRequest(userService, request) : Optional.empty();
+        if (onlyMine && user.isEmpty()) {
+            return "redirect:" + appConfig.buildUriFromRequest(request)
+                    .replaceQueryParam("showMyRenovations")
+                    .build();
+        }
 
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findPublicRenovations(search, selectedTagList, pageable);
+                onlyMine ?
+                        renovationService.findUsersRenovations(user.get(), search, tags, pageable) :
+                        renovationService.findPublicRenovations(search, tags, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
 

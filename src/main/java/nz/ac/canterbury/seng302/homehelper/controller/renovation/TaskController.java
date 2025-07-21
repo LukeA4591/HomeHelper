@@ -385,14 +385,15 @@ public class TaskController {
 
         for (ExpenseDto expense : expenses) {
 
-            ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
-            BigDecimal cost = new BigDecimal(expense.price);
-            LocalDate date = LocalDate.parse(expense.date);
-
-            Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
             try {
+                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
+                BigDecimal cost = new BigDecimal(expense.price);
+                LocalDate date = LocalDate.parse(expense.date);
+
+                Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
+
                 taskService.saveExpense(expenseToAdd);
-            } catch (TaskExpenseException e) {
+            } catch (Exception e) {
                 return ResponseEntity.badRequest().body("Expense not added");
             }
         }

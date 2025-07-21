@@ -1,20 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +42,8 @@ class TaskIntegrationTests {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private MockHttpSession authenticationSession;
     private Renovation renovation;
@@ -249,4 +257,109 @@ class TaskIntegrationTests {
         assertEquals(1, findTask.getRooms().size());
     }
 
+    @Test
+    void submitAddExpenseForm_AddSingleExpense_UpdatesExistingTaskTotalCost() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("expenseName", "Equipment", "2025-01-03", 123.50));
+        mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().isOk());
+
+        assertThat(task.getTotalCost()).isEqualTo(new BigDecimal("123.5"));
+    }
+
+    @Test
+    void submitAddExpenseForm_AddMultipleExpenses_UpdatesExistingTaskTotalCost() throws Exception {
+        List<ExpenseDto> expenses = List.of(new ExpenseDto("expenseName", "Equipment", "2025-01-03", 23.5),
+                new ExpenseDto("expenseName1", "Equipment", "2025-05-03", 26.5),
+                new ExpenseDto("expenseName2", "Equipment", "2025-01-09", 30.0));
+        mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expenses)))
+                .andExpect(status().isOk());
+
+        assertThat(task.getTotalCost()).isEqualTo(new BigDecimal("80.0"));
+    }
+
+    @Test
+    void submitAddExpenseForm_AddExpenseWithToLongName_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Equipment", "2025-01-03", 123.50));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Expense not added");
+    }
+
+    @Test
+    void submitAddExpenseForm_AddExpenseWithNoName_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("", "Equipment", "2025-01-03", 123.50));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Expense not added");
+    }
+
+    @Test
+    void submitAddExpenseForm_AddExpenseWithNegativePrice_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("expenseName", "Equipment", "2025-01-03", -12.0));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Expense not added");
+    }
+
+    @Test
+    void submitAddExpenseForm_AddExpenseWithDateInFuture_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("expenseName", "Equipment", "2030-01-03", 123.50));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Expense not added");
+    }
+
+    @Test
+    void submitAddExpenseForm_AddExpenseWithInvalidDateFormat_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("expenseName", "Equipment", "01/01/2025", 123.50));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, taskId)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Expense not added");
+    }
+
+    @Test
+    void submitAddExpenseForm_InvalidTaskId_CorrectErrorReturned() throws Exception {
+        List<ExpenseDto> expense = List.of(new ExpenseDto("expenseName", "Equipment", "2030-01-03", 123.50));
+        MvcResult result = mockMvc.perform(post("/myRenovations/{id}/addTaskExpenses/{taskId}", renovationId, -1)
+                        .session(authenticationSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expense)))
+                .andExpect(status().is4xxClientError())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).isEqualTo("Task not found");
+    }
 }

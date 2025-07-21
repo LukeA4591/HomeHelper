@@ -6,6 +6,10 @@ public class ExpenseDto {
     public String date;
     public double price;
 
+    public ExpenseDto() {
+
+    }
+
     public ExpenseDto(String name, String category, String date, double price) {
         this.name = name;
         this.category = category;

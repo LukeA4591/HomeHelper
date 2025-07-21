@@ -8,6 +8,8 @@ import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +26,7 @@ import java.util.List;
 @RestController
 public class InvitationAutoCompleteController {
 
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final RenovationService renovationService;
     private final UserService userService;
     private final InvitationService invitationService;

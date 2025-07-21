@@ -63,6 +63,7 @@ public class PaginationService {
         IntFunction<String> pageUrlSupplier = i -> appConfig
                 .buildUriFromRequest(request)
                 .replaceQueryParam("page", i)
+                .build(true)
                 .toUriString();
         return new Pagination<>(page, pageUrlSupplier);
     }

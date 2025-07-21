@@ -31,6 +31,10 @@ public class RenovationMemberKey {
         this.userId = userId;
     }
 
+    public long getUserId() {
+        return userId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof RenovationMemberKey key)) return false;

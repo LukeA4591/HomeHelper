@@ -71,6 +71,7 @@ async function fetchSuggestedInvitees() {
     // List to collect divs of autocomplete suggestions
     items = [];
 
+    // This snippet was GPT generated, used to get the already invited emails
     const alreadyInvitedEmails = new Set(
         Array.from(addedInviteesDiv.querySelectorAll(".invitation-input"))
             .map(input => input.value.trim().toLowerCase())
@@ -89,17 +90,32 @@ async function fetchSuggestedInvitees() {
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
         items.push(userBadgeDiv);
-
         userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
 
-        userBadgeDiv.onclick = () => {
-            addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
-        }
+        //TODO: invited members are not detected to be disabled
+        if (result.member || result.invited) {
+            const statusSpan = document.createElement('span');
+            if (result.member) {
+                statusSpan.textContent = user.fname + ' ' + user.lname + ' is already a member';
+            } else {
+                statusSpan.textContent = user.fname + ' ' + user.lname + ' already has a pending invitation';
+            }
+            statusSpan.classList.add("autocomplete-disabled-message");
 
-        userBadgeDiv.addEventListener("keydown", (e) => {
+            userBadgeDiv.appendChild(statusSpan);
+            userBadgeDiv.style.pointerEvents = "none";
+            userBadgeDiv.style.opacity = "0.5";
+            userBadgeDiv.classList.add("disabled");
+            userBadgeDiv.onclick = () => {};
+
+        } else {
+            userBadgeDiv.onclick = () => {
+                addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
+            }
+            userBadgeDiv.addEventListener("keydown", (e) => {
                 currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
             });
-
+        }
         autocompleteResultsDiv.appendChild(templateClone);
     })
 }

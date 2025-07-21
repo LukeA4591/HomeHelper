@@ -86,7 +86,7 @@ public class InvitationServiceTests {
     }
 
     @Test
-    void findUserAutoCompletionMatches_GivenMatchingInvitationForThisRenovationAndOtherRenovation_ThenThisRenovationInvitationDetailsIsReturned() {
+    void findUserAutoCompletionMatches_GivenMatchingForThisRenovationAndOtherRenovation_ThenThisRenovationInvitationDetailsIsReturned() {
         String search = "";
         User susan = mock(User.class);
         RenovationMember susanMember = mock(RenovationMember.class);

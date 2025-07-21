@@ -29,7 +29,7 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
      * Finds an invitation by its renovation and user
      *
      * @param renovation the associated renovation
-     * @param user the associated user
+     * @param user       the associated user
      * @return An optional containing the invitation if found, otherwise empty. Invitations between a user and
      * renovation are unique so no need for a list
      */
@@ -42,9 +42,7 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("""
             SELECT i FROM Invitation i
             WHERE i.renovation.owner = :owner
-              AND (
-                  (i.user != null AND i.user.email like LOWER(CONCAT('%', :query, '%')))
-              )
+              AND LOWER(COALESCE(i.user.email, i.email)) LIKE LOWER(CONCAT('%', :query, '%'))
             """)
     List<Invitation> findByRenovationOwner(User owner, String query);
 }

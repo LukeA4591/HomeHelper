@@ -27,7 +27,7 @@
                     <ul class="dropdown-menu" aria-labelledby="searchInput">
                         <!-- suggestions will be inserted here -->
                     </ul>
-                    <button type="reset">&times</button>
+                    <button id="clearButton" type="button">&times</button>
                     <div id="search-selected-tags-input" class="d-none">
                         <!-- hidden container containing hidden inputs for selected tag names -->
                     </div>
@@ -97,5 +97,6 @@
 <script th:src="@{/javascript/browseRenovationsSearch.js}"></script>
 <script th:src="@{/javascript/tooltips.js}"></script>
 <script th:src="@{/javascript/autocompletion.js}"></script>
+<script th:src="@{/javascript/clearInput.js}"></script>
 </body>
 </html>

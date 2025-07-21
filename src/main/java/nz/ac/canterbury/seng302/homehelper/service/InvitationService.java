@@ -74,11 +74,35 @@ public class InvitationService {
                 .map(u -> u.getUser().getId())
                 .collect(Collectors.toSet());
         List<Invitation> invitations = invitationRepository.findByRenovationOwner(user, input);
-        List<PublicUserDetailsRenovation> memberDetails = getMemberDetails(user, input, memberIds);
+        List<PublicUserDetailsRenovation> memberDetails = getMemberDetails(renovation, user, input, memberIds);
         List<PublicUserDetailsRenovation> invitationDetails = getInvitationDetails(invitations);
 
         Map<String, PublicUserDetailsRenovation> uniqueByEmail = new LinkedHashMap<>();
         memberDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
+
+        invitationDetails.forEach(details -> {
+            PublicUserDetailsRenovation existing = uniqueByEmail.get(details.getEmail());
+            if (existing == null) {
+                // if the email is not in uniqueByEmail yet add them
+                uniqueByEmail.put(details.getEmail(), details);
+                return;
+            }
+
+            // if the user is a member (already in uniqueByEmail) then disregard it (we want to keep the entry that
+            // shows they are a member)
+            if (existing.isMember()) {
+                return;
+            }
+
+            // if they are already marked as invited on this renovation, then disregard (they will have been invited to
+            // another renovation)
+            if (existing.getRenovationId() == renovation.getId() && existing.isInvited()) {
+                return;
+            }
+
+            uniqueByEmail.put(details.getEmail(), details);
+        });
+
         invitationDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
         logger.info("Found {} users that user with ID {} has collaborated with", uniqueByEmail.size(), user.getId());
         return new ArrayList<>(uniqueByEmail.values());
@@ -94,10 +118,10 @@ public class InvitationService {
      * @param memberIds a set of user IDs that are already members of the renovation.
      * @return a list of matching public user details for collaborators.
      */
-    private List<PublicUserDetailsRenovation> getMemberDetails(User user, String input, Set<Long> memberIds) {
+    private List<PublicUserDetailsRenovation> getMemberDetails(Renovation renovation, User user, String input, Set<Long> memberIds) {
         return renovationMemberRepository.findCollaboratorsInRenovations(user, input)
                 .stream()
-                .map(u -> new PublicUserDetailsRenovation(u, memberIds.contains(u.getId()), false))
+                .map(u -> new PublicUserDetailsRenovation(u, memberIds.contains(u.getId()), false, renovation.getId()))
                 .toList();
     }
 
@@ -116,16 +140,16 @@ public class InvitationService {
                 .map(invite -> {
                     User invitedUser = invite.getUser();
                     if (invitedUser != null) {
-                        return new PublicUserDetailsRenovation(invitedUser, false, true);
+                        return new PublicUserDetailsRenovation(invitedUser, false, true, invite.getRenovation().getId());
                     }
 
                     String email = invite.getEmail();
                     User resolvedUser = userService.findUserByEmail(email);
                     if (resolvedUser != null) {
-                        return new PublicUserDetailsRenovation(resolvedUser, false, true);
+                        return new PublicUserDetailsRenovation(resolvedUser, false, true, invite.getRenovation().getId());
                     }
 
-                    return new PublicUserDetailsRenovation(-1, "", "", email, false, true);
+                    return new PublicUserDetailsRenovation(-1, "", "", email, false, true, invite.getRenovation().getId());
                 })
                 .toList();
     }

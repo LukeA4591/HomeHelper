@@ -14,9 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -53,75 +51,83 @@ public class InvitationService {
         if (!emailValidationError.isEmpty()) {
             throw new IllegalArgumentException(emailValidationError);
         }
-
-
         User user = userService.findUserByEmail(email);
         if (user == null) {
             return;
         }
-
         emailService.sendInvitationMail(user);
     }
 
     /**
-     * Finds a list of public user detail suggestions where the users name or email matches the provided
-     * input. Only users that the searching user has collaborated with will be considered in the result.
+     * Finds a list of public user detail suggestions based on a user's past collaboration history
+     * and existing invitations for a specific renovation. The resulting list contains unique users or invitees
+     * whose email matches the given input. Each user detail object includes metadata indicating whether the
+     * user is already a member of the renovation or has been invited to it.
      *
-     * @param input the input to find autocompletion matches for.
-     * @return a list of public user details to show as autocompletion.
-     */
-    public List<PublicUserDetails> findUserAutoCompletionMatches(User user, String input) {
-        List<PublicUserDetails> users = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
-                .stream()
-                .map(PublicUserDetails::new)
-                .toList();
-        logger.info("Found {} users that user with ID {} has collabrated with", users.size(), user.getId());
-        return users;
-    }
-
-    /**
-     * Finds a list of public user detail suggestions where the users name or email matches the provided
-     * input. Only users that the searching user has collaborated with will be considered in the result. The returned
-     * objects include information about if the user is in the provided renovation or has is currently invited.
-     *
-     * @param input the input to find autocompletion matches for.
-     * @return a list of public user details to show as autocompletion.
+     * @param user        the user performing the search.
+     * @param renovation  the renovation for which collaborators/invitees are being queried.
+     * @param input       the partial email to autocomplete against.
+     * @return a list of distinct public user details matching the input, including membership/invitation status.
      */
     public List<PublicUserDetailsRenovation> findUserAutoCompletionMatches(User user, Renovation renovation, String input) {
-        Set<Long> memberIds = renovation.getMembers()
-                .stream()
+        Set<Long> memberIds = renovation.getMembers().stream()
                 .map(u -> u.getUser().getId())
                 .collect(Collectors.toSet());
         List<Invitation> invitations = findInvitesByRenovation(renovation);
+        List<PublicUserDetailsRenovation> memberDetails = getMemberDetails(user, input, memberIds);
+        List<PublicUserDetailsRenovation> invitationDetails = getInvitationDetails(invitations);
 
-        List<PublicUserDetailsRenovation> memberDetails = renovationMemberRepository.findCollaboratorsInRenovations(user, input)
+        Map<String, PublicUserDetailsRenovation> uniqueByEmail = new LinkedHashMap<>();
+        memberDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
+        invitationDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
+        logger.info("Found {} users that user with ID {} has collaborated with", uniqueByEmail.size(), user.getId());
+        return new ArrayList<>(uniqueByEmail.values());
+    }
+
+    /**
+     * Retrieves a list of collaborators the given user has previously worked with, filtered
+     * by the provided input. Adds flags indicating whether each user is already a member
+     * of the current renovation.
+     *
+     * @param user      the user performing the search.
+     * @param input     the name or email input to match against collaborators.
+     * @param memberIds a set of user IDs that are already members of the renovation.
+     * @return a list of matching public user details for collaborators.
+     */
+    private List<PublicUserDetailsRenovation> getMemberDetails(User user, String input, Set<Long> memberIds) {
+        return renovationMemberRepository.findCollaboratorsInRenovations(user, input)
                 .stream()
                 .map(u -> new PublicUserDetailsRenovation(u, memberIds.contains(u.getId()), false))
                 .toList();
-        List<PublicUserDetailsRenovation> invitationDetails = invitations.stream()
-                        .map(invitation -> {
-                            User invitedUser = invitation.getUser();
-                            if (invitedUser != null) {
-                                return new PublicUserDetailsRenovation(invitedUser, false, true);
-                            }
+    }
 
-                            // attempt to resolve user by email (in case they registered later)
-                            String email = invitation.getEmail();
-                            User resolvedUser = userService.findUserByEmail(email);
+    /**
+     * Converts a list of renovation invitations into public user detail objects.
+     * For each invitation:
+     * - If the invite is linked to a registered user, use their details.
+     * - If not, attempt to resolve the user by email.
+     * - If resolution fails, return a placeholder user detail using the invitation's email.
+     *
+     * @param invitations the list of invitations associated with the renovation.
+     * @return a list of public user details representing the invitees.
+     */
+    private List<PublicUserDetailsRenovation> getInvitationDetails(List<Invitation> invitations) {
+        return invitations.stream()
+                .map(invite -> {
+                    User invitedUser = invite.getUser();
+                    if (invitedUser != null) {
+                        return new PublicUserDetailsRenovation(invitedUser, false, true);
+                    }
 
-                            if (resolvedUser != null) {
-                                return new PublicUserDetailsRenovation(resolvedUser, false, true);
-                            }
-                            return new PublicUserDetailsRenovation(-1, "", "", invitation.getEmail(), false, true);
-                        })
+                    String email = invite.getEmail();
+                    User resolvedUser = userService.findUserByEmail(email);
+                    if (resolvedUser != null) {
+                        return new PublicUserDetailsRenovation(resolvedUser, false, true);
+                    }
+
+                    return new PublicUserDetailsRenovation(-1, "", "", email, false, true);
+                })
                 .toList();
-
-        List<PublicUserDetailsRenovation> combined = new LinkedList<>();
-        combined.addAll(memberDetails);
-        combined.addAll(invitationDetails);
-
-        logger.info("Found {} users that user with ID {} has collabrated with", combined.size(), user.getId());
-        return combined;
     }
 
     /**

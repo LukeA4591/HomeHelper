@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.repository.init;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
+import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -35,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RoomRepository roomRepository;
     private final PasswordEncoder passwordEncoder;
     private static final TaskState[] TASK_STATES = TaskState.values();
+    private final InvitationRepository invitationRepository;
 
     /**
      * DataInitializer constructor.
@@ -44,11 +46,14 @@ public class DataInitializer implements CommandLineRunner {
      * @param passwordEncoder           PasswordEncoder object
      */
     @Autowired
-    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
+                           RoomRepository roomRepository, PasswordEncoder passwordEncoder,
+                           InvitationRepository invitationRepository) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
+        this.invitationRepository = invitationRepository;
     }
 
 
@@ -70,6 +75,9 @@ public class DataInitializer implements CommandLineRunner {
         User anotherEmptyUser = createDefaultUser("Sam", "Smith", "sam.smith@gmail.com", "Abc123!!");
         anotherEmptyUser = userRepository.save(anotherEmptyUser);
 
+        User invitedEmptyUser = createDefaultUser("Susan", "Susanson", "susan.susanson@gmail.com", "Abc123!!");
+        invitedEmptyUser = userRepository.save(invitedEmptyUser);
+
         User user = createDefaultUser("Jane", "Doe", "jane.doe@gmail.com", "Abc123!!");
         user = userRepository.save(user);
 
@@ -85,7 +93,7 @@ public class DataInitializer implements CommandLineRunner {
             logger.info(e.getMessage());
         }
 
-        createKitchenRenovation(user, anotherEmptyUser);
+        createKitchenRenovation(user, anotherEmptyUser, invitedEmptyUser);
         createBathroomRenovation(user, emptyUser);
     }
 
@@ -271,12 +279,14 @@ public class DataInitializer implements CommandLineRunner {
      * @param user          Default User object; Renovation's owner
      * @param userToAdd     Default User object; Member
      */
-    private void createKitchenRenovation(User user, User userToAdd) {
+    private void createKitchenRenovation(User user, User userToAdd, User userToInvite) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
         renovation.setOwner(user);
         renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
         renovationRepository.save(renovation);
+        Invitation invitation = new Invitation(userToInvite, renovation);
+        invitationRepository.save(invitation);
 
         Room kitchen = new Room(renovation, "Kitchen");
         kitchen = roomRepository.save(kitchen);

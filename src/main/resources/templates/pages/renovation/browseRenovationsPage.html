@@ -19,13 +19,15 @@
                 <div class="dropdown flex-grow-1">
                     <input name="search"
                            id="searchInput"
-                           type="text"
+                           type="search"
                            class="form-control"
+                           style="padding-right: 2.5em"
                            placeholder="Search Renovations... "
                            th:value="${search}"/>
                     <ul class="dropdown-menu" aria-labelledby="searchInput">
                         <!-- suggestions will be inserted here -->
                     </ul>
+                    <button type="reset">&times</button>
                     <div id="search-selected-tags-input" class="d-none">
                         <!-- hidden container containing hidden inputs for selected tag names -->
                     </div>

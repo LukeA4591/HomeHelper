@@ -576,3 +576,32 @@ textarea.error:focus {
 .user-location {
     word-break: break-word;
 }
+
+form input:placeholder-shown+button {
+    opacity: 0;
+    pointer-events: none;
+}
+
+form button {
+     position: absolute;
+     border: none;
+     display: block;
+     width: 30px;
+     height: 15px;
+     line-height: 16px;
+     font-size: 25px;
+     top: 0;
+     bottom: 0;
+     right: 5px;
+     margin: auto;
+     background: transparent;
+     padding: 0;
+     outline: none;
+     cursor: pointer;
+     transition: .1s;
+    color: #888888;
+ }
+
+form button:hover {
+    color: #444444;
+}

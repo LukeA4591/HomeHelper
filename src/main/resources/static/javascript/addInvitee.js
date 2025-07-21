@@ -5,7 +5,7 @@ let autocompleteResultsDiv,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal, items
+    invitationModal, items, autocompleteResults
 
 
 function User(fname, lname, email, image) {
@@ -66,7 +66,7 @@ async function fetchSuggestedInvitees() {
         throw new Error("Failed to fetch suggestions");
     }
 
-    const results = await resultsFetch.json();
+    autocompleteResults = await resultsFetch.json();
     autocompleteResultsDiv.innerHTML = ""
 
     // List to collect divs of autocomplete suggestions
@@ -78,7 +78,7 @@ async function fetchSuggestedInvitees() {
             .map(input => input.value.trim().toLowerCase())
     );
 
-    results.forEach((result, index) => {
+    autocompleteResults.forEach((result, index) => {
         if (alreadyInvitedEmails.has(result.email.trim().toLowerCase())) {
             return;
         }
@@ -93,10 +93,11 @@ async function fetchSuggestedInvitees() {
         items.push(userBadgeDiv);
         userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
         userBadgeDiv.addEventListener("keydown", (e) => {
-            currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked(results))
+            currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
         });
 
         //TODO: invited members are not detected to be disabled
+
         if (result.member || result.invited) {
             const statusSpan = document.createElement('span');
             if (result.member) {
@@ -138,18 +139,32 @@ function addButtonClicked() {
     document.getElementById('autocomplete-results-div').innerHTML = "";
 
     if (!emailRegex.test(email)) {
-        invitationError.style.display = "block"
-        invitationErrorMessage.textContent = "Email address must be in the form 'jane@doe.nz'";
-        invitationInput.classList.add("error")
-    } else if (isEmailInAddedInvitees(email)) {
-        invitationError.style.display = "block";
-        invitationErrorMessage.textContent = "User with email address " + email + " has already been invited";
-        invitationInput.classList.add("error");
+        addError("Email address must be in the form 'jane@doe.nz'");
+    } else if (isEmailInAddedInvitees(email) || isEmailInMemberList(email) || isEmailInPendingInvitationList(email)) {
+        addError("User with email address " + email + " has already been invited");
     } else {
-        // Check email against memberList
-        // If user is in list, then they are recognized
+
+        for (const result of autocompleteResults) {
+            if (result.email.trim().toLowerCase() === invitationInput.value.trim().toLowerCase()) {
+                addToInviteList(invitationInput.value, result.firstName + ' ' + result.lastName,
+                    null, true)
+                return;
+
+            }
+        }
         addToInviteList(invitationInput.value, invitationInput.value, null, false)
     }
+}
+
+/**
+ * Adds an error message to the invitation input
+ *
+ * @param errorMessage
+ */
+function addError(errorMessage) {
+    invitationError.style.display = "block";
+    invitationErrorMessage.textContent = errorMessage;
+    invitationInput.classList.add("error");
 }
 
 /**
@@ -219,13 +234,31 @@ function isEmailInAddedInvitees(email) {
 }
 
 /**
- * Checks if a given email is recognised (the email has worked with the renovation owner before)
- *
- * @param email The email to check
+ * Checks if an email is associated with a member of the renovation
  */
-function isEmailRecognised(email, results) {
-
+function isEmailInMemberList(email) {
+    for (const result of autocompleteResults) {
+        if (result.email.trim().toLowerCase() === email.trim().toLowerCase() && result.member) {
+            return true
+        }
+    }
+    return false;
 }
+
+/**
+ * Checks if an email is associated with a member of the renovation
+ */
+function isEmailInPendingInvitationList(email) {
+    for (const result of autocompleteResults) {
+        if (result.email.trim().toLowerCase() === email.trim().toLowerCase() && result.invited) {
+            return true
+        }
+    }
+    //This can only find pending invitations of recognised
+    return false;
+}
+
+
 
 
 

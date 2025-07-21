@@ -56,38 +56,50 @@ document.addEventListener("DOMContentLoaded", () => {
 async function fetchSuggestedInvitees() {
     const query = invitationInput.value
     autocompleteResultsDiv.innerHTML = ""
-    if (query.length < 3 ) {
+    if (query.length < 2 ) {
         return;
     }
 
     //TODO fetch suggestions from the REST controller here
-    const results = [new User("Jane", "Doe", "jane.doe@gmail.com", null),
-        new User("Bob", "Smith", "bob.smith@gmail.com", null),
-        new User("Sophia", "Copley", "sophiacopley@live.com", null),
-        new User("Susan", "Susanson", "susan@susan.com", null)]
+    // const results = [new User("Jane", "Doe", "jane.doe@gmail.com", null),
+    //     new User("Bob", "Smith", "bob.smith@gmail.com", null),
+    //     new User("Sophia", "Copley", "sophiacopley@live.com", null),
+    //     new User("Susan", "Susanson", "susan@susan.com", null)]
+
+    const resultsFetch = await fetch(`${baseUrl}invitation/user-matching?renovationId=${id}&query=${encodeURIComponent(query)}`)
+    console.log(`${baseUrl}invitation/user-matching?renovationId=${id}&query=${encodeURIComponent(query)}`)
+
+    if (!resultsFetch.ok) {
+        throw new Error("Failed to fetch suggestions");
+    }
+
+    const results = await resultsFetch.json();
 
     // List to collect divs of autocomplete suggestions
     items = [];
 
     results.forEach((result, index) => {
+        const user = new User(result.firstName, result.lastName, result.email, result.image);
+        console.log(user);
         const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
-        templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
-        templateClone.querySelector(".user-badge-template-name").textContent = result.fname + ' ' + result.lname;
+        templateClone.querySelector(".user-badge-template-image").src = user.image || '/test/images/PlaceholderIcon.png';
+        templateClone.querySelector(".user-badge-template-name").textContent = user.fname + ' ' + user.lname;
         const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
         items.push(userBadgeDiv);
 
         userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
+
         userBadgeDiv.onclick = () => {
-            addToInviteList(result.email, result.fname + ' ' + result.lname, result.image, true)
+            addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
         }
+
         userBadgeDiv.addEventListener("keydown", (e) => {
                 currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
             });
 
         autocompleteResultsDiv.appendChild(templateClone);
-    }
-    )
+    })
 }
 
 /**

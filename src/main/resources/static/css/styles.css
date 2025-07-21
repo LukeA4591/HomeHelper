@@ -231,9 +231,6 @@ body {
 }
 
 .checkbox-wrapper {
-    position: absolute;
-    top: 0;
-    right: 0;
 }
 
 .checkbox-wrapper .form-check-input:checked {

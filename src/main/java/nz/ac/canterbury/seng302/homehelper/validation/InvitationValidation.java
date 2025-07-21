@@ -23,9 +23,13 @@ public class InvitationValidation {
      * @return                  Empty string if user is not already in list, otherwise error message.
      */
     public static String checkDuplicates(ArrayList<String> currentUsers, String newUser) {
+        int counter = 0;
         for (String user : currentUsers) {
             if (Objects.equals(user, newUser)) {
-                return user + DUPLICATE_INVITE_ERROR;
+                counter++;
+                if (counter > 1) {
+                    return user + DUPLICATE_INVITE_ERROR;
+                }
             }
         }
         return "";
@@ -82,6 +86,12 @@ public class InvitationValidation {
      */
     public static String checkEmail(List<Invitation> invitedUsers, String newUser) {
         for (Invitation invite : invitedUsers) {
+            // ChatGPT fix for validation failing:
+            // If invite has associated User
+            if (invite.getUser() != null && Objects.equals(invite.getUser().getEmail(), newUser)) {
+                return EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + newUser + EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR;
+            }
+            // If invite has associated email address
             if (Objects.equals(invite.getEmail(), newUser)) {
                 return EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + invite.getEmail() + EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR;
             }

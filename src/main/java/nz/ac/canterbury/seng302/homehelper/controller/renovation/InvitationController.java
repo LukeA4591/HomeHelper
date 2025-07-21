@@ -57,7 +57,7 @@ public class InvitationController {
             return "redirect:/myRenovations/" + renovation.getId();
         } catch (InvitationException e) {
             // One or more validation errors occurred
-            // TODO: populate error messages on page
+            // TODO: populate error messages on page if necessary?
             model.addAttribute("renovation", renovation);
             return "pages/renovation/individualRenovationPage";
         }

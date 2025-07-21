@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -16,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -228,7 +230,7 @@ public class InvitationIntegrationTests {
     }
 
     @Test
-    void createInvite_UnregisteredEmail() {
+    void createInvite_UnregisteredEmail_Passes() {
         invitation1 = invitationService.createInvite("unregistered@email.com", renovation1);
         assertEquals("unregistered@email.com", invitation1.getEmail());
         assertNull(invitation1.getUser());
@@ -236,10 +238,89 @@ public class InvitationIntegrationTests {
     }
 
     @Test
-    void createInvite_RegisteredEmail() {
+    void createInvite_RegisteredEmail_Passes() {
         invitation1 = invitationService.createInvite(invitee1.getEmail(), renovation1);
         assertEquals(invitee1, invitation1.getUser());
         assertNull(invitation1.getEmail());
         assertEquals(renovation1, invitation1.getRenovation());
+    }
+
+    @Test
+    void inviteValidation_RegisteredEmails_Passes() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(invitee1.getEmail());
+        invitees.add(invitee2.getEmail());
+        assertDoesNotThrow(() -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_UnregisteredEmails_Passes() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add("blah@email.com");
+        invitees.add("hah@email.com");
+        assertDoesNotThrow(() -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_MixedEmails_Passes() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(invitee1.getEmail());
+        invitees.add("blah@email.com");
+        assertDoesNotThrow(() -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_DuplicateUsers_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(invitee1.getEmail());
+        invitees.add(invitee1.getEmail());
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_DuplicateEmail_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add("blah@email.com");
+        invitees.add("blah@email.com");
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_EmptyList_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_InvitingSelf_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(renovation1.getOwner().getEmail());
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_InvitingSelfAndOthers_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(invitee1.getEmail());
+        invitees.add(renovation1.getOwner().getEmail());
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_AlreadyInvitedUser_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add(invitee1.getEmail());
+        invitees.add(invitee2.getEmail());
+        invitationService.createInvite(invitee1.getEmail(), renovation1);
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
+    }
+
+    @Test
+    void inviteValidation_AlreadyInvitedEmail_Fails() {
+        ArrayList<String> invitees = new ArrayList<>();
+        invitees.add("blah@email.com");
+        invitees.add(invitee2.getEmail());
+        invitationService.createInvite("blah@email.com", renovation1);
+        assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
     }
 }

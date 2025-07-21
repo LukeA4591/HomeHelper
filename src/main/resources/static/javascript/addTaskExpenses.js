@@ -23,8 +23,25 @@ document.addEventListener("DOMContentLoaded", () => {
     date_field = document.getElementById("dateInput");
     category_text = document.getElementById("expenseCategorySpan");
     resetFields();
+
+    // Event listener to only allow 0-9 and one . input in the price field
+    price_field.addEventListener("input", (event) => {
+        let value = price_field.value;
+
+        const valid = value.replace(/[^0-9.]/g, '');
+
+        const firstDotIndex = valid.indexOf(".");
+        const cleaned = firstDotIndex !== -1
+            ? valid.slice(0, firstDotIndex + 1) + valid.slice(firstDotIndex + 1).replace(/\./g, "")
+            : valid;
+
+        if (value !== cleaned) {
+            price_field.value = cleaned;
+        }
+    });
 })
 
+// Set the selected category when clicked on the dropdown
 function selectCategory(element) {
     const selectedText = element.textContent;
     const selectedValue = element.getAttribute("data-value");
@@ -35,6 +52,7 @@ function selectCategory(element) {
     document.getElementById("stateInput").value = selectedValue;
 }
 
+// Reset all fields to default
 function resetFields() {
     name_field.value = "";
     price_field.value = "";
@@ -47,6 +65,7 @@ function resetFields() {
     clearAllErrors();
 }
 
+// Create preview of expense when add is clicked
 function createPreview(name, price, category, date) {
     const expense_preview =  document.createElement("div");
     const inner_div = document.createElement("div");
@@ -115,6 +134,7 @@ function createPreview(name, price, category, date) {
     created_expenses.appendChild(expense_preview);
 }
 
+
 function parseLocalDate(dateStr) {
     const [year, month, day] = dateStr.split("-").map(Number);
     return new Date(year, month - 1, day);
@@ -160,7 +180,6 @@ function validateExpense(expenseName, expensePrice, expenseDateStr) {
             errors.date = "Expense date must be in the past";
         }
     }
-
     return errors;
 }
 
@@ -170,6 +189,8 @@ function displayErrors(errors) {
     displayFieldError(date_field, errors.date);
 }
 
+// Display error for relevant field when needed, error html was copied from errorMessage fragment for consistent
+// form errors across the app
 function displayFieldError(inputElement, errorMessage) {
     const existingError = inputElement.parentElement.querySelector(".error-message");
     if (existingError) existingError.remove();
@@ -199,6 +220,7 @@ function displayFieldError(inputElement, errorMessage) {
     }
 }
 
+// Clears errors
 function clearAllErrors() {
     const inputs = [name_field, price_field, date_field];
 
@@ -210,6 +232,7 @@ function clearAllErrors() {
     });
 }
 
+// Error message for Add to task button
 function showAddExpenseError(message) {
     const errorDiv = document.getElementById("add-expense-error");
     errorDiv.textContent = message;
@@ -222,6 +245,7 @@ function clearAddExpenseError() {
     errorDiv.style.display = "none";
 }
 
+// Try to create preview when add is clicked
 function onAddClicked() {
     let name = name_field.value;
     let price = price_field.value;
@@ -237,7 +261,7 @@ function onAddClicked() {
     }
 }
 
-
+// Try to submit all previewed expenses, sends post request and if successful redirects back to task page
 function onAddToTaskClicked() {
     clearAddExpenseError();
 

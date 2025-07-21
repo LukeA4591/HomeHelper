@@ -173,13 +173,12 @@ public class CreateRenovationFeature {
         assertEquals(1,testContext.renovationRepository.findAll().size());
     }
 
-    //Used ChatGPT to figure out how to check for this error because error message is injected via Javascript
-    @Then("I should see an error message indicating the renovation record room name is not valid")
-    public void errorMessageIndicatingTheRenovationRecordRoomNameIsNotValid() throws Exception {
-        String htmlContent = requireNonNull(testContext.getResult().getResponse().getContentAsString());
-        Pattern pattern = Pattern.compile(
-                "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens, or apostrophes, and must contain at least one letter or number"
-        );
-        Matcher matcher = pattern.matcher(htmlContent);
-        assertTrue(matcher.find(), "Expected error message was not found in the HTML content.");    }
+    @Then("I should see an error message indicating the renovation description is too long")
+    public void errorIndicatingDescriptionIsTooLong() {
+        ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
+        String errorMessage = (String) model.getAttribute("renovationDescriptionError");
+        assertEquals("Renovation record description must be 512 characters or less", errorMessage);
+    }
+
+
 }

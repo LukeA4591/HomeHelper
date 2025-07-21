@@ -97,7 +97,7 @@ class Autocompletion {
 
     setup() {
         // setup input changes listener
-        this.inputElement.addEventListener('input', async () => {
+        const onType = async () => {
             const query = this.inputElement.value;
             const filteredSuggestions = await this.filterSuggestions(query);
             this.populateDropdown(query, filteredSuggestions);
@@ -106,6 +106,11 @@ class Autocompletion {
             } else {
                 this.hideDropdown();
             }
+        }
+
+        this.inputElement.addEventListener('input', () => {
+            clearTimeout(this.debounceTimer);
+            this.debounceTimer = setTimeout(onType, 250);
         });
 
         // setup keyboard navigation

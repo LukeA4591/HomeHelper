@@ -31,7 +31,7 @@ public class InvitationController {
      * @param request
      * @return
      */
-    @PostMapping("/")
+    @PostMapping("/submitInvitation")
     public String submitInvitation(@RequestParam("invitee") String email,
                                    @RequestParam("renovation") Renovation renovation,
                                    Model model, HttpServletRequest request) {

@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class InviteValidation {
@@ -20,10 +22,10 @@ public class InviteValidation {
      * @param newUser           Next user to be added.
      * @return                  Empty string if user is not already in list, otherwise error message.
      */
-    public static String checkDuplicates(ArrayList<User> currentUsers, User newUser) {
-        for (User user : currentUsers) {
-            if (Objects.equals(user.getId(), newUser.getId())) {
-                return user.getEmail() + DUPLICATE_INVITE_ERROR;
+    public static String checkDuplicates(ArrayList<String> currentUsers, String newUser) {
+        for (String user : currentUsers) {
+            if (Objects.equals(user, newUser)) {
+                return user + DUPLICATE_INVITE_ERROR;
             }
         }
         return "";
@@ -35,10 +37,10 @@ public class InviteValidation {
      * @param currentUser       Current user.
      * @return                  Empty string if user is not in the list, otherwise error message.
      */
-    public static String checkSelf(ArrayList<User> inviteUsers, User currentUser) {
-        for (User user : inviteUsers) {
-            if (Objects.equals(user.getId(), currentUser.getId())) {
-                return user.getEmail() + SELF_INVITE_ERROR;
+    public static String checkSelf(List<String> inviteUsers, User currentUser) {
+        for (String user : inviteUsers) {
+            if (Objects.equals(user, currentUser.getEmail())) {
+                return SELF_INVITE_ERROR;
             }
         }
         return "";
@@ -49,7 +51,7 @@ public class InviteValidation {
      * @param inviteUsers       List of users to be invited.
      * @return                  Empty string if list is nonempty, otherwise error message.
      */
-    public static String checkUsers(ArrayList<User> inviteUsers) {
+    public static String checkUsers(ArrayList<String> inviteUsers) {
         if (inviteUsers.isEmpty()) {
             return USER_LIST_EMPTY_ERROR;
         }
@@ -78,10 +80,10 @@ public class InviteValidation {
      * @param newUser         New user to be added
      * @return                Empty string if user is not invited (member or pending), otherwise error message
      */
-    public static String checkEmail(ArrayList<User> invitedUsers, User newUser) {
-        for (User user : invitedUsers) {
-            if (Objects.equals(user.getId(), newUser.getId())) {
-                return EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + user.getEmail() + EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR;
+    public static String checkEmail(List<Invitation> invitedUsers, String newUser) {
+        for (Invitation invite : invitedUsers) {
+            if (Objects.equals(invite.getEmail(), newUser)) {
+                return EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + invite.getEmail() + EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR;
             }
         }
         return "";

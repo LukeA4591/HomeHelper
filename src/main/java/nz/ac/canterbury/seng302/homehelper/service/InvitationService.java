@@ -4,7 +4,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;

@@ -67,7 +67,7 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andReturn();
         List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
-        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, true, false);
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, true, false, renoA.getId());
         assertEquals(1, members.size());
         assertTrue(members.contains(expectedMember));
     }
@@ -87,7 +87,7 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andReturn();
         List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
-        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, false, false);
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, false, false, renoA.getId());
         assertEquals(1, members.size());
         assertTrue(members.contains(expectedMember));
     }
@@ -118,9 +118,9 @@ public class InvitationAutoCompleteIntegrationTests {
         // userC is a member of the users house renovation
         // userD is not apart of the users renovations
         List<PublicUserDetailsRenovation> expectedUsers = List.of(
-                new PublicUserDetailsRenovation(userA, true, false),
-                new PublicUserDetailsRenovation(userB, true, false),
-                new PublicUserDetailsRenovation(userC, false, false)
+                new PublicUserDetailsRenovation(userA, true, false, renoA.getId()),
+                new PublicUserDetailsRenovation(userB, true, false, renoA.getId()),
+                new PublicUserDetailsRenovation(userC, false, false, renoA.getId())
         );
         assertEquals(3, members.size());
         assertTrue(members.containsAll(expectedUsers));
@@ -144,7 +144,7 @@ public class InvitationAutoCompleteIntegrationTests {
         List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
         assertEquals(1, members.size());
-        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
+        assertEquals(new PublicUserDetailsRenovation(userA, true, false, renovation.getId()), members.getFirst());
     }
 
     @Test
@@ -198,9 +198,9 @@ public class InvitationAutoCompleteIntegrationTests {
                 .andReturn();
 
         List<PublicUserDetailsRenovation> expectedUsers = List.of(
-                new PublicUserDetailsRenovation(userA, true, false),
-                new PublicUserDetailsRenovation(userB, true, false),
-                new PublicUserDetailsRenovation(userC, false, false)
+                new PublicUserDetailsRenovation(userA, true, false, renoA.getId()),
+                new PublicUserDetailsRenovation(userB, true, false, renoA.getId()),
+                new PublicUserDetailsRenovation(userC, false, false, renoA.getId())
         );
 
         List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
@@ -230,9 +230,8 @@ public class InvitationAutoCompleteIntegrationTests {
 
         List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
         assertEquals(1, members.size());
-        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
+        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false, renoA.getId())));
     }
-
 
     Renovation makeRenovation(String name, User user) {
         Renovation reno = new Renovation(name, "");
@@ -258,7 +257,8 @@ public class InvitationAutoCompleteIntegrationTests {
             String email = node.get("email").asText();
             boolean isMember = node.get("member").asBoolean();     // or "isMember" depending on JSON
             boolean isInvited = node.get("invited").asBoolean();   // or "isInvited"
-            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, isMember, isInvited));
+            long renovationId = node.get("renovationId").asLong();
+            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, isMember, isInvited, renovationId));
         }
         return list;
     }

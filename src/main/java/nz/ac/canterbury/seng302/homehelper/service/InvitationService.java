@@ -45,26 +45,13 @@ public class InvitationService {
         this.invitationRepository = invitationRepository;
     }
 
-
     /**
-     * Sends a password reset email to the specified email address.
-     *
-     * @param email the email of the user requesting the password reset.
-     * @throws IllegalArgumentException If the email format is invalid.
+     * Send an email informing recipient about the provided Invitation.
+     * Probably redundant, consider removing.
+     * @param invitation        Invitation object
      */
-    public void sendInvitationEmail(String email) {
-        String emailValidationError = UserValidation.validateEmailFormat(email);
-        if (!emailValidationError.isEmpty()) {
-            throw new IllegalArgumentException(emailValidationError);
-        }
-
-
-        User user = userService.findUserByEmail(email);
-        if (user == null) {
-            return;
-        }
-
-        emailService.sendInvitationMail(user);
+    public void sendInvitationEmail(Invitation invitation) {
+        emailService.sendInvitationMail(invitation);
     }
 
     /**
@@ -184,7 +171,11 @@ public class InvitationService {
      * @param reno      Renovation to invite the recipient to
      * @return          New Invitation object
      */
-    public Invitation createInvite(String email, Renovation reno) {
+    public Invitation createInvite(String email, Renovation reno) throws IllegalArgumentException {
+        String emailValidationError = UserValidation.validateEmailFormat(email);
+        if (!emailValidationError.isEmpty()) {
+            throw new IllegalArgumentException(emailValidationError);
+        }
         User user = userService.findUserByEmail(email);
         Invitation invite;
         if (user == null) {

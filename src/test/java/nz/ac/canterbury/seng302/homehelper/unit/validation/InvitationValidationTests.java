@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.validation.InviteValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,69 +52,69 @@ public class InvitationValidationTests {
     public void checkDuplicate_userNotInUserList_returnEmptyString() {
         User newUser = new User("New", "User", "new@test.com", "Password123!", "Password123!");
         newUser.setId(4L);
-        String result = InviteValidation.checkDuplicates(userEmails, newUser.getEmail());
+        String result = InvitationValidation.checkDuplicates(userEmails, newUser.getEmail());
         assertEquals("", result);
     }
 
     @Test
     public void checkDuplicate_userInUserList_returnErrorString() {
-        String result = InviteValidation.checkDuplicates(userEmails, testUserOne.getEmail());
-        assertEquals(testUserOne.getEmail() + InviteValidation.DUPLICATE_INVITE_ERROR, result);
+        String result = InvitationValidation.checkDuplicates(userEmails, testUserOne.getEmail());
+        assertEquals(testUserOne.getEmail() + InvitationValidation.DUPLICATE_INVITE_ERROR, result);
     }
 
     @Test
     public void checkSelf_userIsNotSelf_returnEmptyString() {
         User newUser = new User("New", "User", "new@test.com", "Password123!", "Password123!");
         newUser.setId(4L);
-        String result = InviteValidation.checkSelf(userEmails, newUser);
+        String result = InvitationValidation.checkSelf(userEmails, newUser);
         assertEquals("", result);
     }
 
     @Test
     public void checkSelf_userIsSelf_returnErrorString() {
-        String result = InviteValidation.checkSelf(userEmails, testUserOne);
-        assertEquals(InviteValidation.SELF_INVITE_ERROR, result);
+        String result = InvitationValidation.checkSelf(userEmails, testUserOne);
+        assertEquals(InvitationValidation.SELF_INVITE_ERROR, result);
     }
 
     @Test
     public void checkUserList_listNonEmpty_returnEmptyString() {
-        String result = InviteValidation.checkUsers(userEmails);
+        String result = InvitationValidation.checkUsers(userEmails);
         assertEquals("", result);
     }
 
     @Test
     public void checkUserList_listEmpty_returnErrorString() {
-        String result = InviteValidation.checkUsers(new ArrayList<>());
-        assertEquals(InviteValidation.USER_LIST_EMPTY_ERROR, result);
+        String result = InvitationValidation.checkUsers(new ArrayList<>());
+        assertEquals(InvitationValidation.USER_LIST_EMPTY_ERROR, result);
     }
 
     @Test
     public void checkMembership_userNotMember_returnEmptyString() {
         User newUser = new User("New", "User", "new@test.com", "Password123!", "Password123!");
         newUser.setId(4L);
-        String result = InviteValidation.checkMembership(users, newUser);
+        String result = InvitationValidation.checkMembership(users, newUser);
         assertEquals("", result);
     }
 
     @Test
     public void checkMembership_userInUserList_returnErrorString() {
-        String result = InviteValidation.checkMembership(users, testUserOne);
-        assertEquals(testUserOne.getFname() + " " + testUserOne.getLname() + InviteValidation.ALREADY_MEMBER_ERROR, result);
+        String result = InvitationValidation.checkMembership(users, testUserOne);
+        assertEquals(testUserOne.getFname() + " " + testUserOne.getLname() + InvitationValidation.ALREADY_MEMBER_ERROR, result);
     }
 
     @Test
     public void checkEmailInvited_emailNotAMemberOrInvited_returnEmptyString() {
         User newUser = new User("New", "User", "new@test.com", "Password123!", "Password123!");
         newUser.setId(4L);
-        String result = InviteValidation.checkEmail(invitations, newUser.getEmail());
+        String result = InvitationValidation.checkEmail(invitations, newUser.getEmail());
         assertEquals("", result);
     }
 
     @Test
     public void checkEmailInvited_emailInUserList_returnErrorString() {
-        String result = InviteValidation.checkEmail(invitations, testUserOne.getEmail());
-        assertEquals(InviteValidation.EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + testUserOne.getEmail()
-                + InviteValidation.EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR, result);
+        String result = InvitationValidation.checkEmail(invitations, testUserOne.getEmail());
+        assertEquals(InvitationValidation.EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR + testUserOne.getEmail()
+                + InvitationValidation.EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR, result);
     }
 
 }

@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class InviteValidation {
+public class InvitationValidation {
 
     public static final String DUPLICATE_INVITE_ERROR = " has already been selected.";
     public static final String SELF_INVITE_ERROR = "You cannot invite yourself.";

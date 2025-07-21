@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import jakarta.persistence.criteria.CriteriaBuilder;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
@@ -10,7 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.InviteValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
@@ -201,11 +200,12 @@ public class InvitationService {
      * @param renovation    Renovation to invite to
      */
     public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
+        // TODO: how do we make this less wildly inefficient
         InvitationException exception = new InvitationException();
         boolean valid = true;
 
         // Check list is nonempty
-        String listEmptyError = InviteValidation.checkUsers(emails);
+        String listEmptyError = InvitationValidation.checkUsers(emails);
         if (!listEmptyError.isEmpty()) {
             valid = false;
             exception.addEmail("");
@@ -224,7 +224,7 @@ public class InvitationService {
 
         // Check Renovation owner's email is not in list
         User owner = renovation.getOwner();
-        String ownerEmailError = InviteValidation.checkSelf(emails, owner);
+        String ownerEmailError = InvitationValidation.checkSelf(emails, owner);
         if (!ownerEmailError.isEmpty()) {
             valid = false;
             exception.addEmail(owner.getEmail());
@@ -233,7 +233,7 @@ public class InvitationService {
 
         // Check there are no duplicates in list
         for (String email : emails) {
-            String duplicateUserError = InviteValidation.checkDuplicates(emails, email);
+            String duplicateUserError = InvitationValidation.checkDuplicates(emails, email);
             if (!duplicateUserError.isEmpty()) {
                 valid = false;
                 exception.addEmail(email);
@@ -243,7 +243,7 @@ public class InvitationService {
 
         // Check no one has been invited to this Reno already
         for (String email : emails) {
-            String userAlreadyInvitedError = InviteValidation.checkEmail(invitationRepository.findByRenovation(renovation), email);
+            String userAlreadyInvitedError = InvitationValidation.checkEmail(invitationRepository.findByRenovation(renovation), email);
             if (!userAlreadyInvitedError.isEmpty()) {
                 valid = false;
                 exception.addEmail(email);

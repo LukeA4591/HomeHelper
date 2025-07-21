@@ -1,19 +1,14 @@
-let autocompleteResultsDiv,
+let autocompleteResultsContainer,
     invitationInput,
     autocompleteSuggestionTemplate,
     invitationError,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal, items, autocompleteResults
+    invitationModal, autocompleteResultsDivs, autocompleteResults
 
 
-function User(fname, lname, email, image) {
-    this.fname = fname
-    this.lname = lname
-    this.email = email
-    this.image = image
-}
+
 let currentFocusIndex = -1;
 
 /**
@@ -21,7 +16,8 @@ let currentFocusIndex = -1;
  */
 document.addEventListener("DOMContentLoaded", () => {
     // Load HTML elements
-    autocompleteResultsDiv = document.getElementById('autocomplete-results-div')
+    autocompleteResultsContainer = document.getElementById('autocomplete-results-container')
+    console.log(autocompleteResultsContainer)
     invitationInput = document.getElementById('invitation-input')
     invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')
@@ -42,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         addedInviteesDiv.innerHTML = ""
     })
     invitationInput.addEventListener("keydown", function (e)  {
-        currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+        currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     })
 
 })
@@ -56,21 +52,20 @@ document.addEventListener("DOMContentLoaded", () => {
 async function fetchSuggestedInvitees() {
     const query = invitationInput.value
     if (query.length < 2) {
-        autocompleteResultsDiv.innerHTML = ""
+        autocompleteResultsContainer.innerHTML = ""
         return;
     }
 
+    // Fetch autocomplete results from REST controller
     const resultsFetch = await fetch(`${baseUrl}invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
-
     if (!resultsFetch.ok) {
         throw new Error("Failed to fetch suggestions");
     }
-
     autocompleteResults = await resultsFetch.json();
-    autocompleteResultsDiv.innerHTML = ""
+    autocompleteResultsContainer.innerHTML = ""
 
     // List to collect divs of autocomplete suggestions
-    items = [];
+    autocompleteResultsDivs = [];
 
     // This snippet was GPT generated, used to get the already invited emails
     const alreadyInvitedEmails = new Set(
@@ -79,46 +74,66 @@ async function fetchSuggestedInvitees() {
     );
 
     autocompleteResults.forEach((result, index) => {
+        // Checks if user is already be added to the list of invites to be sent off.
+        // if it is, this prevents it from appearing in the autocomplete
         if (alreadyInvitedEmails.has(result.email.trim().toLowerCase())) {
-            return;
+            return; // Exits the current iteration
         }
+        createAutcompleteOption(result);
 
-        const user = new User(result.firstName, result.lastName, result.email, result.image);
-
-        const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
-        templateClone.querySelector(".user-badge-template-image").src = user.image || '/test/images/PlaceholderIcon.png';
-        templateClone.querySelector(".user-badge-template-name").textContent = user.fname + ' ' + user.lname;
-        const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
-
-        items.push(userBadgeDiv);
-        userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
-        userBadgeDiv.addEventListener("keydown", (e) => {
-            currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
-        });
-
-        //TODO: invited members are not detected to be disabled
-
-        if (result.member || result.invited) {
-            const statusSpan = document.createElement('span');
-            if (result.member) {
-                statusSpan.textContent = user.fname + ' ' + user.lname + ' is already a member';
-            } else {
-                statusSpan.textContent = user.fname + ' ' + user.lname + ' already has a pending invitation';
-            }
-            statusSpan.classList.add("autocomplete-disabled-message");
-
-            userBadgeDiv.appendChild(statusSpan);
-            userBadgeDiv.style.pointerEvents = "none";
-            userBadgeDiv.style.opacity = "0.5";
-            userBadgeDiv.classList.add("disabled");
-            userBadgeDiv.onclick = () => {};
-        } else {
-            userBadgeDiv.onclick = () => {
-                addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
-            }
-        }
-        autocompleteResultsDiv.appendChild(templateClone);
     })
+}
+
+/**
+ * Creates the user badge div for a given autocomplete result
+ * and appends it to the autocomplete results div
+ *
+ * @param result the autocomplete result to create
+ */
+function createAutcompleteOption(result) {
+    const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
+    templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
+    templateClone.querySelector(".user-badge-template-name").textContent = result.firstName + ' ' + result.lastName;
+    const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
+
+    autocompleteResultsDivs.push(userBadgeDiv);
+    userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
+    userBadgeDiv.addEventListener("keydown", (e) => {
+        currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
+    });
+
+    //TODO: invited members are not detected to be disabled
+    if (result.member || result.invited) {
+        disableAutocompleteOption(result, userBadgeDiv)
+    } else {
+        userBadgeDiv.onclick = () => {
+            addToInviteList(result.email, result.firstName + ' ' + result.lastName, result.image, true)
+        }
+    }
+    autocompleteResultsContainer.appendChild(templateClone);
+}
+
+/**
+ * Disables an autocomplete option if the user is invited or a member of
+ * that renovation already
+ *
+ * @param result the autocomplete result to disable
+ * @param userBadgeDiv the div for the autocomplete result to disable
+ */
+function disableAutocompleteOption(result, userBadgeDiv) {
+    const statusSpan = document.createElement('span');
+    if (result.member) {
+        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' is already a member';
+    } else {
+        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' already has a pending invitation';
+    }
+    statusSpan.classList.add("autocomplete-disabled-message");
+
+    userBadgeDiv.appendChild(statusSpan);
+    userBadgeDiv.style.pointerEvents = "none";
+    userBadgeDiv.style.opacity = "0.5";
+    userBadgeDiv.classList.add("disabled");
+    userBadgeDiv.onclick = () => {};
 }
 
 /**
@@ -136,7 +151,7 @@ function addButtonClicked() {
     // If focused on the input box, validate email manually
     const emailRegex = /^\w+([\-+.'']\w+)*@\w+([\-\.]\w+)*\.([A-Za-z]{2,})$/;
     const email = invitationInput.value
-    document.getElementById('autocomplete-results-div').innerHTML = "";
+    autocompleteResultsContainer.innerHTML = "";
 
     if (!emailRegex.test(email)) {
         addError("Email address must be in the form 'jane@doe.nz'");
@@ -144,14 +159,18 @@ function addButtonClicked() {
         addError("User with email address " + email + " has already been invited");
     } else {
 
+        // Allows recognised users to be shown without warning even when manually entered their email
         for (const result of autocompleteResults) {
             if (result.email.trim().toLowerCase() === invitationInput.value.trim().toLowerCase()) {
+                //TODO use the profile picture of the recognised user here
                 addToInviteList(invitationInput.value, result.firstName + ' ' + result.lastName,
                     null, true)
                 return;
 
             }
         }
+
+        // Add the email to the invite list when the user is not recognised
         addToInviteList(invitationInput.value, invitationInput.value, null, false)
     }
 }
@@ -180,7 +199,7 @@ function clearErrors() {
  * Clear input from invitation input box, including autocomplete results
  */
 function clearInput() {
-    autocompleteResultsDiv.innerHTML = "";
+    autocompleteResultsContainer.innerHTML = "";
     invitationInput.value = "";
 
     // Focus back on the input box
@@ -254,7 +273,7 @@ function isEmailInPendingInvitationList(email) {
             return true
         }
     }
-    //This can only find pending invitations of recognised
+    //TODO This can only find pending invitations of recognised users currently
     return false;
 }
 

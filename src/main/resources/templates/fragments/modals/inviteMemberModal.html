@@ -17,7 +17,7 @@
                                     <input class="form-control" id="invitation-input"
                                            placeholder="Enter email"
                                            type="text" oninput="fetchSuggestedInvitees()">
-                                    <div id="autocomplete-results-div"></div>
+                                    <div id="autocomplete-results-container"></div>
                                 </div>
                                 <div>
                                     <button class="button button-primary" id="add-invitee-button" type="button"
@@ -54,24 +54,24 @@
         <script th:src="@{/javascript/addInvitee.js}"></script>
         <script th:src="@{/javascript/autocompleteKeyBehaviour.js}"></script>
         <style>
-            #autocomplete-results-div:empty {
+            #autocomplete-results-container:empty {
                 display: none;
             }
 
-            #autocomplete-results-div {
+            #autocomplete-results-container {
                 background-color: white;
                 border: 1px solid #ccc; /* outline */
                 border-radius: 4px; /* optional rounded corners */
                 z-index: 10;
             }
 
-            #autocomplete-results-div .user-badge-template-div {
+            #autocomplete-results-container .user-badge-template-div {
                 cursor: pointer;
                 padding: 5px;
                 margin: 0;
             }
 
-            #autocomplete-results-div .user-badge-template-div:hover {
+            #autocomplete-results-container .user-badge-template-div:hover {
                 background-color: #f0f0f0;
             }
 
@@ -82,9 +82,7 @@
         </style>
         <div th:replace="~{fragments/userBadgeTemplate :: userBadgeTemplate}"></div>
         <div th:replace="~{fragments/inviteeBadgeTemplate :: inviteeBadgeTemplate}"></div>
-<!--        <script th:inline="javascript">-->
-<!--            const currentMembers = /*[[${renovation.members}]]*/ [];-->
-<!--        </script>-->
+
     </div>
 
 </div>

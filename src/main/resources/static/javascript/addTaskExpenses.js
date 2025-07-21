@@ -1,7 +1,8 @@
 let created_expenses;
 let name_field;
 let price_field;
-let category_field;
+let category_field
+let category_text;
 let date_field;
 const monthAbbreviations = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -20,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     price_field = document.getElementById("expensePrice");
     category_field = document.getElementById("expenseCategoryDropdown");
     date_field = document.getElementById("dateInput");
+    category_text = document.getElementById("expenseCategorySpan");
     resetFields();
 })
 
@@ -27,14 +29,20 @@ function selectCategory(element) {
     const selectedText = element.textContent;
     const selectedValue = element.getAttribute("data-value");
 
-    document.getElementById("expenseCategoryDropdown").textContent = selectedText;
+    document.getElementById("expenseCategorySpan").textContent = selectedText;
+    category_text.classList.remove(category_text.classList[category_text.classList.length - 1]);
+    category_text.classList.add(selectedValue.toLowerCase().replace(/\s+/g, '-'));
     document.getElementById("stateInput").value = selectedValue;
 }
 
 function resetFields() {
     name_field.value = "";
     price_field.value = "";
-    category_field.textContent = "Miscellaneous"
+    category_text.textContent = "Miscellaneous"
+    if (category_text.classList) {
+        category_text.classList.remove(category_text.classList[category_text.classList.length - 1]);
+        category_text.classList.add('miscellaneous');
+    }
     date_field.value = new Date().toISOString().slice(0, 10);
     clearAllErrors();
 }
@@ -65,7 +73,8 @@ function createPreview(name, price, category, date) {
     date_badge.textContent = monthAbbreviations[month - 1] + " " + day + ", " + year;
 
     price_badge.className = "badge bg-secondary";
-    category_badge.className = "badge bg-secondary";
+    category_badge.className = "badge";
+    category_badge.classList.add(category.toLowerCase().trim().replace(/\s+/g, '-'))
     date_badge.className = "badge bg-secondary";
     info_div.className = "d-flex align-items-center gap-2 mt-2 mt-sm-0";
     delete_button.className = "button button-red";
@@ -216,7 +225,7 @@ function clearAddExpenseError() {
 function onAddClicked() {
     let name = name_field.value;
     let price = price_field.value;
-    let category = category_field.textContent;
+    let category = category_text.textContent;
     let date = date_field.value;
     const errors = validateExpense(name, price, date);
     if (errors.date !== "" || errors.name !== "" || errors.price !== "") {
@@ -236,7 +245,7 @@ function onAddToTaskClicked() {
         const name = exp.querySelector("div.card-body div span").textContent;
         const date = exp.getAttribute("data-date");
 
-        const badges = exp.querySelectorAll(".badge.bg-secondary");
+        const badges = exp.querySelectorAll(".badge");
         const category = badges[1].textContent;
         const price = badges[2].textContent.replace("$", "");
 

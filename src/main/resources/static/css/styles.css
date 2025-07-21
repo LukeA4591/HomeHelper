@@ -579,3 +579,43 @@ textarea.error:focus {
 .user-location {
     word-break: break-word;
 }
+
+.expense-category-badge {
+    border-radius: 0.375rem;
+    padding: 4px 8px;
+    margin: 6px;
+    font-weight: bold;
+    color: white;
+}
+
+.miscellaneous {
+    background-color: #7F7F7F;
+}
+
+.material {
+    background-color: #E06B29;
+}
+
+.labour {
+    background-color: #BF4353;
+}
+
+.equipment {
+    background-color: #B28C7F;
+}
+
+.professional-services {
+    background-color: #7857E6;
+}
+
+.permit {
+    background-color: #D4B400;
+}
+
+.cleanup {
+    background-color: #4A9B58;
+}
+
+.delivery {
+    background-color: #5F9DE1;
+}

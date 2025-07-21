@@ -42,21 +42,23 @@
                         <label class="form-label">Category</label>
                         <div class="dropdown">
                             <button id="expenseCategoryDropdown"
-                                    class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
                                     type="button"
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false">
-                                Miscellaneous
+                                <span id="expenseCategorySpan" class="expense-category-badge miscellaneous">Miscellaneous</span>
                             </button>
                             <input type="hidden" name="state" id="stateInput" value="MISCELLANEOUS">
                             <ul class="dropdown-menu w-100">
                                 <li th:each="category : ${T(nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory).values()}">
                                     <button
-                                            class="dropdown-item"
+                                            class="dropdown-item d-flex justify-content-between align-items-center px-3 py-1"
                                             type="button"
                                             th:data-value="${category.getDisplayName()}"
-                                            th:text="${category.getDisplayName()}"
                                             onclick="selectCategory(this)">
+                                            <span class="expense-category-badge"
+                                                  th:classappend="${category.displayName.replaceAll(' ', '-').toLowerCase()}"
+                                                  th:text="${category.getDisplayName()}"></span>
                                     </button>
                                 </li>
                             </ul>
@@ -65,7 +67,7 @@
 
                     <div class="w-50">
                         <label class="form-label text-decoration-none" for="dateInput">Select Date</label>
-                        <input class="form-control" id="dateInput" name="taskDueDate" type="date">
+                        <input class="form-control py-3" id="dateInput" name="taskDueDate" type="date">
                     </div>
                 </div>
                 <div class="d-flex justify-content-end mt-3">

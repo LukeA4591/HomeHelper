@@ -39,6 +39,16 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("SELECT i FROM Invitation i WHERE i.renovation = :reno")
     List<Invitation> findByRenovation(Renovation reno);
 
+    /**
+     * Retrieves a list of invitations for a given renovation owner where the email associated
+     * with the invitation matches the provided query string (case-insensitive).
+     * If the invitation is linked to a registered user, the user's email is used for matching.
+     * Otherwise, the fallback email field on the invitation entity is used.
+     *
+     * @param owner the owner of the renovation for which invitations are being searched
+     * @param query the email query string to match against the user or invitation email
+     * @return a list of invitations matching the email query under the specified renovation owner
+     */
     @Query("""
             SELECT i FROM Invitation i
             WHERE i.renovation.owner = :owner

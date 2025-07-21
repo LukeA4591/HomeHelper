@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.rest;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -14,8 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -51,6 +54,46 @@ public class InvitationAutoCompleteIntegrationTests {
     }
 
     @Test
+    void matchingKnownUsers_emptyQueryUserApartOfRenovation_returnsUserWithIsMemberTrue() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        Renovation renoA = makeRenovation("Office", user);
+        renoA.addMember(userA, RenovationMemberRole.MEMBER);
+
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
+                        .with(user(String.valueOf(user.getId()))
+                                .password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, true, false);
+        assertEquals(1, members.size());
+        assertTrue(members.contains(expectedMember));
+    }
+
+    @Test
+    void matchingKnownUsers_emptyQueryUserNotApartOfRenovation_returnsUserWithIsMemberFalse() throws Exception {
+        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
+        Renovation renoA = makeRenovation("Office", user);
+        Renovation renoB = makeRenovation("Home", user);
+        renoB.addMember(userA, RenovationMemberRole.MEMBER);
+
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
+                        .with(user(String.valueOf(user.getId()))
+                                .password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+
+        PublicUserDetailsRenovation expectedMember = new PublicUserDetailsRenovation(userA, false, false);
+        assertEquals(1, members.size());
+        assertTrue(members.contains(expectedMember));
+    }
+
+
+    @Test
     void matchingKnownUsers_emptyQuery_returnsAllCollaboratedUsers() throws Exception {
         User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
         User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
@@ -63,24 +106,24 @@ public class InvitationAutoCompleteIntegrationTests {
         renoB.addMember(userC, RenovationMemberRole.MEMBER);
         renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
                         .with(user(String.valueOf(user.getId()))
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
         // userA, userB are members of the users office renovation
         // userC is a member of the users house renovation
         // userD is not apart of the users renovations
-        List<PublicUserDetails> expectedUsers = Stream.of(userA, userB, userC)
-                .map(PublicUserDetails::new)
-                .toList();
-
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(3, users.size());
-        assertTrue(users.containsAll(expectedUsers));
+        List<PublicUserDetailsRenovation> expectedUsers = List.of(
+                new PublicUserDetailsRenovation(userA, true, false),
+                new PublicUserDetailsRenovation(userB, true, false),
+                new PublicUserDetailsRenovation(userC, false, false)
+        );
+        assertEquals(3, members.size());
+        assertTrue(members.containsAll(expectedUsers));
     }
 
     @Test
@@ -91,73 +134,66 @@ public class InvitationAutoCompleteIntegrationTests {
         renovation.addMember(userA, RenovationMemberRole.MEMBER);
         renovation.addMember(userB, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renovation.getId()))
                         .param("search", "brendanJ@GMAIL")
                         .with(user(String.valueOf(user.getId()))
                                 .password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
 
-        System.out.println(response);
-
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(1, users.size());
-        assertEquals(new PublicUserDetails(userA), users.getFirst());
+        assertEquals(1, members.size());
+        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
     }
 
     @Test
     void matchingKnownUsers_queryByName_returnsMatchingUsers() throws Exception {
         User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
-        makeRenovation("Kitchen", user).addMember(userA, RenovationMemberRole.MEMBER);
+        Renovation renovation = makeRenovation("Kitchen", user);
+        renovation.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result  = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renovation.getId()))
                         .param("search", "angEL cheeTO")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
-        System.out.println(response);
-
-
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(1, users.size());
-        assertEquals(new PublicUserDetails(userA), users.getFirst());
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(1, members.size());
+        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
     }
 
     @Test
     void matchingKnownUsers_queryNoMatch_returnsEmptyList() throws Exception {
         User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
-        makeRenovation("Kitchen", user).addMember(userA, RenovationMemberRole.MEMBER);
+        Renovation renovation = makeRenovation("Kitchen", user);
+        renovation.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renovation.getId()))
                         .param("search", "unknown-user")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(0, users.size());
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(0, members.size());
     }
 
     @Test
     void matchingKnownUsers_renovationWithNoOtherMembers_returnsEmptyList() throws Exception {
-        makeRenovation("SoloProject", user);
+        Renovation renovation = makeRenovation("SoloProject", user);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renovation.getId()))
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(0, users.size());
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(0, members.size());
     }
 
     @Test
@@ -173,20 +209,21 @@ public class InvitationAutoCompleteIntegrationTests {
         renoB.addMember(userC, RenovationMemberRole.MEMBER);
         renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
-                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER")))
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
-        List<PublicUserDetails> expectedUsers = Stream.of(user, userB, userC)
-                .map(PublicUserDetails::new)
-                .toList();
+        List<PublicUserDetailsRenovation> expectedUsers = List.of(
+                new PublicUserDetailsRenovation(userA, true, false),
+                new PublicUserDetailsRenovation(userB, true, false),
+                new PublicUserDetailsRenovation(userC, false, false)
+        );
 
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(3, users.size());
-        assertTrue(users.containsAll(expectedUsers));
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(3, members.size());
+        assertTrue(members.containsAll(expectedUsers));
     }
 
     @Test
@@ -202,21 +239,16 @@ public class InvitationAutoCompleteIntegrationTests {
         renoB.addMember(userC, RenovationMemberRole.MEMBER);
         renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
                         .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER"))
                         .param("search", "corey@gmail.com"))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
-        List<PublicUserDetails> expectedUsers = Stream.of(user)
-                .map(PublicUserDetails::new)
-                .toList();
-
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(1, users.size());
-        assertTrue(users.containsAll(expectedUsers));
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(1, members.size());
+        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
     }
 
     @Test
@@ -232,21 +264,20 @@ public class InvitationAutoCompleteIntegrationTests {
         renoB.addMember(userC, RenovationMemberRole.MEMBER);
         renoB.addMember(userA, RenovationMemberRole.MEMBER);
 
-        String response = mockMvc.perform(get("/invitation/user-matching")
-                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER"))
-                        .param("search", "coRey Hi"))
+        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
+                        .param("renovationId", String.valueOf(renoA.getId()))
+                        .param("search", "coRey Hi")
+                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .andReturn();
 
         List<PublicUserDetails> expectedUsers = Stream.of(user)
                 .map(PublicUserDetails::new)
                 .toList();
 
-        List<PublicUserDetails> users = Arrays.asList(objectMapper.readValue(response, PublicUserDetails[].class));
-        assertEquals(1, users.size());
-        assertTrue(users.containsAll(expectedUsers));
+        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
+        assertEquals(1, members.size());
+        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
     }
 
     Renovation makeRenovation(String name, User user) {
@@ -262,4 +293,19 @@ public class InvitationAutoCompleteIntegrationTests {
         return user;
     }
 
+    List<PublicUserDetailsRenovation> extractMembersFromResult(MvcResult result) throws Exception {
+        String content = result.getResponse().getContentAsString();
+        JsonNode arrayNode = objectMapper.readTree(content);
+        List<PublicUserDetailsRenovation> list = new ArrayList<>();
+        for (JsonNode node : arrayNode) {
+            long id = node.get("id").asLong();
+            String firstName = node.get("firstName").asText();
+            String lastName = node.get("lastName").asText();
+            String email = node.get("email").asText();
+            boolean isMember = node.get("member").asBoolean();     // or "isMember" depending on JSON
+            boolean isInvited = node.get("invited").asBoolean();   // or "isInvited"
+            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, isMember, isInvited));
+        }
+        return list;
+    }
 }

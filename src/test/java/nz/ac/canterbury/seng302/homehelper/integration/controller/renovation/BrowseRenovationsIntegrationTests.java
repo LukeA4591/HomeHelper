@@ -243,7 +243,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
 
 
-        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen"))
+        MvcResult result = mockMvc.perform(get("/browse?search=&tags=Kitchen"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();
@@ -279,7 +279,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
         tagService.save(renovationTag);
 
-        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen,Renovation"))
+        MvcResult result = mockMvc.perform(get("/browse?search=&tags=Kitchen,Renovation"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();
@@ -314,7 +314,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
 
 
-        MvcResult result = mockMvc.perform(get("/browse?search=1&selectedTagList=Kitchen"))
+        MvcResult result = mockMvc.perform(get("/browse?search=1&tags=Kitchen"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();
@@ -349,7 +349,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag2);
 
 
-        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen")
+        MvcResult result = mockMvc.perform(get("/browse?search=&tags=Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -388,7 +388,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(renovationTag);
 
 
-        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Kitchen,Renovation")
+        MvcResult result = mockMvc.perform(get("/browse?search=&tags=Kitchen,Renovation")
                         .with(csrf())
                         .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -425,7 +425,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag1);
         tagService.save(kitchenTag2);
 
-        MvcResult result = mockMvc.perform(get("/browse?search=3&selectedTagList=Kitchen")
+        MvcResult result = mockMvc.perform(get("/browse?search=3&tags=Kitchen")
                         .with(csrf())
                         .with(user(String.valueOf(testUser1.getId())).password(testUser1.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -507,7 +507,7 @@ public class BrowseRenovationsIntegrationTests {
         tagService.save(kitchenTag1);
         tagService.save(kitchenTag2);
 
-        MvcResult result = mockMvc.perform(get("/browse?search=&selectedTagList=Bathroom"))
+        MvcResult result = mockMvc.perform(get("/browse?search=&tags=Bathroom"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/browseRenovationsPage"))
                 .andReturn();

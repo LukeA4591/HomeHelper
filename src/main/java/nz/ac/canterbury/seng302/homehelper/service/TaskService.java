@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +24,7 @@ import java.util.Optional;
 public class TaskService {
     private final TaskRepository taskRepository;
     private final ExpenseRepository expenseRepository;
-
+    private Logger logger = LoggerFactory.getLogger(TaskService.class);
     /**
      * Constructs a {@code RenovationService} with the given repositories.
      *

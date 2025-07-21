@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -41,10 +42,10 @@ class TaskServiceTests {
     void setUp() {
         task = new Task(null, "Test Task", "Description", "icon.png");
         task.setId(1L);
-
-        expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), LocalDate.now());
+        LocalDateTime now = LocalDateTime.now();
+        String formattedDate = String.format("%d-%02d-%02d", now.getYear(), now.getMonthValue(), now.getDayOfMonth());
+        expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), LocalDate.parse(formattedDate));
         expense.setId(2L);
-        expense.setExpenseDate(LocalDate.of(2026, 1, 1));
     }
 
     @Test
@@ -82,10 +83,7 @@ class TaskServiceTests {
 
     @Test
     void saveExpenseToTask_validIds_savesExpense() {
-        when(taskRepository.findTaskById(1L)).thenReturn(Optional.of(task));
-        when(expenseRepository.findById(2L)).thenReturn(Optional.of(expense));
-
-        //taskService.saveExpenseToTask(2L, 1L);
+        taskService.saveExpense(expense);
 
         assertTrue(task.getExpenses().contains(expense));
         verify(expenseRepository).save(expense);

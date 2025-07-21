@@ -378,7 +378,7 @@ public class TaskController {
         Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
 
         if (taskOpt.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().body("Task not found");
         }
 
         Task task = taskOpt.get();
@@ -393,7 +393,7 @@ public class TaskController {
             try {
                 taskService.saveExpense(expenseToAdd);
             } catch (TaskExpenseException e) {
-                return ResponseEntity.notFound().build();
+                return ResponseEntity.badRequest().body("Expense not added");
             }
         }
 

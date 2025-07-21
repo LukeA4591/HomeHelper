@@ -39,4 +39,12 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("SELECT i FROM Invitation i WHERE i.renovation = :reno")
     List<Invitation> findByRenovation(Renovation reno);
 
+    @Query("""
+            SELECT i FROM Invitation i
+            WHERE i.renovation.owner = :owner
+              AND (
+                  (i.user != null AND i.user.email like LOWER(CONCAT('%', :query, '%')))
+              )
+            """)
+    List<Invitation> findByRenovationOwner(User owner, String query);
 }

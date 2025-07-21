@@ -73,7 +73,7 @@ public class InvitationService {
         Set<Long> memberIds = renovation.getMembers().stream()
                 .map(u -> u.getUser().getId())
                 .collect(Collectors.toSet());
-        List<Invitation> invitations = findInvitesByRenovation(renovation);
+        List<Invitation> invitations = invitationRepository.findByRenovationOwner(user, input);
         List<PublicUserDetailsRenovation> memberDetails = getMemberDetails(user, input, memberIds);
         List<PublicUserDetailsRenovation> invitationDetails = getInvitationDetails(invitations);
 

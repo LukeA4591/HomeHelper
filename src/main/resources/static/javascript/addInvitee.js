@@ -92,6 +92,9 @@ async function fetchSuggestedInvitees() {
 
         items.push(userBadgeDiv);
         userBadgeDiv.setAttribute("tabindex", "-1"); //Make div focusable
+        userBadgeDiv.addEventListener("keydown", (e) => {
+            currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked(results))
+        });
 
         //TODO: invited members are not detected to be disabled
         if (result.member || result.invited) {
@@ -108,14 +111,10 @@ async function fetchSuggestedInvitees() {
             userBadgeDiv.style.opacity = "0.5";
             userBadgeDiv.classList.add("disabled");
             userBadgeDiv.onclick = () => {};
-
         } else {
             userBadgeDiv.onclick = () => {
                 addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
             }
-            userBadgeDiv.addEventListener("keydown", (e) => {
-                currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked(results))
-            });
         }
         autocompleteResultsDiv.appendChild(templateClone);
     })
@@ -126,7 +125,7 @@ async function fetchSuggestedInvitees() {
  * Validates the email input, if the email is valid, the email is added to the invitee list and div.
  * If the email is invalid, and error message is shown
  */
-function addButtonClicked(memberList) {
+function addButtonClicked() {
     // If focused on an autocomplete suggestion, simulate clicking on that user
     if (document.activeElement.classList.contains("user-badge-template-div")) {
         document.activeElement.click()
@@ -142,7 +141,7 @@ function addButtonClicked(memberList) {
         invitationError.style.display = "block"
         invitationErrorMessage.textContent = "Email address must be in the form 'jane@doe.nz'";
         invitationInput.classList.add("error")
-    } else if (isEmailAlreadyInvited(email)) {
+    } else if (isEmailInAddedInvitees(email)) {
         invitationError.style.display = "block";
         invitationErrorMessage.textContent = "User with email address " + email + " has already been invited";
         invitationInput.classList.add("error");
@@ -209,7 +208,7 @@ function addToInviteList(email, displayName, image, recognised) {
  * @param email        The email to check
  * @returns {boolean}  True if email is already in the list, false otherwise
  */
-function isEmailAlreadyInvited(email) {
+function isEmailInAddedInvitees(email) {
     const currentInvitees = addedInviteesDiv.querySelectorAll(".invitation-input");
     for (const invitee of currentInvitees) {
         if (invitee.value.trim().toLowerCase() === email.trim().toLowerCase()) {

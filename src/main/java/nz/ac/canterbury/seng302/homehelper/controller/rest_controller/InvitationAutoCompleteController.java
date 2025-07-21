@@ -1,15 +1,21 @@
 package nz.ac.canterbury.seng302.homehelper.controller.rest_controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 
@@ -20,11 +26,14 @@ import java.util.List;
 @RestController
 public class InvitationAutoCompleteController {
 
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final RenovationService renovationService;
     private final UserService userService;
     private final InvitationService invitationService;
 
     @Autowired
-    public InvitationAutoCompleteController(UserService userService, InvitationService invitationService) {
+    public InvitationAutoCompleteController(RenovationService renovationService, UserService userService, InvitationService invitationService) {
+        this.renovationService = renovationService;
         this.userService = userService;
         this.invitationService = invitationService;
     }
@@ -36,12 +45,17 @@ public class InvitationAutoCompleteController {
      * @return a list of public user details matching the search criteria.
      */
     @GetMapping("/invitation/user-matching")
-    public List<PublicUserDetails> getInvitationNames(
+    public List<PublicUserDetailsRenovation> getInvitationNames(
+            @RequestParam int renovationId,
             @RequestParam(required = false, defaultValue = "") String search,
             HttpServletRequest request
-    ) {
+    ) throws NoResourceFoundException {
+
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         String normalisedSearch = search.trim().toLowerCase();
-        return invitationService.findUserAutoCompletionMatches(user, normalisedSearch);
+        return invitationService.findUserAutoCompletionMatches(user, renovation, normalisedSearch);
     }
 }

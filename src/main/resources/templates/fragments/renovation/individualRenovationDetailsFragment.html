@@ -3,20 +3,23 @@
         <!-- title card -->
         <div class="renovation-card">
             <div class="renovation-content">
-                <!-- if can edit is true, show the make public option -->
-                <div th:if="${canEdit}" class="checkbox-wrapper form-check form-switch form-check-reverse">
-                    <form id="visibilityForm" method="POST"
-                          th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
-                        <input type="hidden" name="isPublic" value="false">
-                    </form>
-                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                           th:checked="${renovation.isPublic}">
-                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                        Make my renovation public
-                    </label>
-                </div>
+                <div class="d-flex justify-content-between">
+                    <h1 class="text-break" th:text="${renovation.name}"></h1>
+                    <!-- if can edit is true, show the make public option -->
+                    <div th:if="${canEdit}" class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
+                        <form id="visibilityForm" method="POST"
+                              th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                               th:checked="${renovation.isPublic}">
+                        <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                            Make my renovation public
+                        </label>
+                    </div>
 
-                <h1 th:text="${renovation.name}"></h1>
+
+                </div>
                 <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}" th:text="${renovation.location.streetAddress}">Not Found</span>
                 <br th:if="${renovation.location.streetAddress != ''}" />
                 <span class="renovation-location" th:if="${renovation.location.suburb != ''}" th:text="${renovation.location.suburb}">Not Found</span>
@@ -100,6 +103,7 @@
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
+            <button class="tab-links tab-members tab-button" onClick="openTab('members')">Members</button>
         </div>
 
         <div class="dropdown" >
@@ -147,6 +151,36 @@
     <div id="calendar" class="tab-content">
 
     </div>
+
+    <div id="members" class="tab-content p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="m-0">Members</h3>
+            <a th:if="${canEdit}" class="button button-primary" data-bs-toggle="modal"
+               th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                Invite Member
+            </a>
+        </div>
+
+        <div class="row row-cols-1 gy-3">
+            <div th:each="member : ${renovation.getSortedMembers()}"
+                 class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+                        <img src="/test/images/PlaceholderIcon.png"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50"
+                             width="50"
+                             alt="User Image">
+                        <div>
+                            <h6 class="mb-0" th:text="${member.user.fname +  ' ' + member.user.lname}"></h6>
+                            <small class="text-muted" th:text="${member.role.displayName}"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">

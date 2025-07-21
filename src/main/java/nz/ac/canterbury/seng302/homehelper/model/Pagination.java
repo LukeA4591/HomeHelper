@@ -160,8 +160,8 @@ public class Pagination<T> {
      * @return a list of PageLink objects where each contains the page number and the corresponding URL
      */
     public List<PageLink> getVisiblePageLinks() {
-        int minPage = Math.max(0, getCurrentPage() - DEFAULT_PAGES_AROUND_CURRENT);
-        int maxPage = Math.min(getTotalPages(), getCurrentPage() + DEFAULT_PAGES_AROUND_CURRENT + 1);
+        int minPage = Math.max(0, getCurrentPage() - DEFAULT_PAGES_AROUND_CURRENT - 1);
+        int maxPage = Math.min(getTotalPages(), getCurrentPage() + DEFAULT_PAGES_AROUND_CURRENT);
 
         return IntStream.range(minPage, maxPage)
                 .mapToObj(i ->

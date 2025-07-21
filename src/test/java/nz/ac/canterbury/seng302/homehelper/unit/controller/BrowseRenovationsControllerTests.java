@@ -65,7 +65,7 @@ public class BrowseRenovationsControllerTests {
                 eq(request))
         ).thenReturn(pagination);
 
-        String result = controller.getBrowseRenovations(1, null, "", null, model, request);
+        String result = controller.getBrowseRenovations(1, null, "", null, false, model, request);
 
         assertEquals("pages/renovation/browseRenovationsPage", result);
         verify(model).addAttribute("activeLink", "Browse Renovations");

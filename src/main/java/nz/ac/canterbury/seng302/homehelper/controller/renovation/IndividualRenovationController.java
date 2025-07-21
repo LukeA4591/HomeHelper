@@ -29,6 +29,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.net.URI;
 
@@ -131,6 +132,8 @@ public class IndividualRenovationController {
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
+        model.addAttribute("pagination", pagination);
+
         String referer = request.getHeader("referer");
         if (referer != null && referer.contains("calendar")) {
             tab = "calendar";
@@ -148,7 +151,7 @@ public class IndividualRenovationController {
                 model.addAttribute("year", year);
             }
         }
-        model.addAttribute("pagination", pagination);
+
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
         return "pages/renovation/individualRenovationPage";

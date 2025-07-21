@@ -3,20 +3,23 @@
         <!-- title card -->
         <div class="renovation-card">
             <div class="renovation-content">
-                <!-- if can edit is true, show the make public option -->
-                <div th:if="${canEdit}" class="checkbox-wrapper form-check form-switch form-check-reverse">
-                    <form id="visibilityForm" method="POST"
-                          th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
-                        <input type="hidden" name="isPublic" value="false">
-                    </form>
-                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                           th:checked="${renovation.isPublic}">
-                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                        Make my renovation public
-                    </label>
-                </div>
+                <div class="d-flex justify-content-between">
+                    <h1 class="text-break" th:text="${renovation.name}"></h1>
+                    <!-- if can edit is true, show the make public option -->
+                    <div th:if="${canEdit}" class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
+                        <form id="visibilityForm" method="POST"
+                              th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                               th:checked="${renovation.isPublic}">
+                        <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                            Make my renovation public
+                        </label>
+                    </div>
 
-                <h1 th:text="${renovation.name}"></h1>
+
+                </div>
                 <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}" th:text="${renovation.location.streetAddress}">Not Found</span>
                 <br th:if="${renovation.location.streetAddress != ''}" />
                 <span class="renovation-location" th:if="${renovation.location.suburb != ''}" th:text="${renovation.location.suburb}">Not Found</span>

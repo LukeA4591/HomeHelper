@@ -71,9 +71,18 @@ async function fetchSuggestedInvitees() {
     // List to collect divs of autocomplete suggestions
     items = [];
 
+    const alreadyInvitedEmails = new Set(
+        Array.from(addedInviteesDiv.querySelectorAll(".invitation-input"))
+            .map(input => input.value.trim().toLowerCase())
+    );
+
     results.forEach((result, index) => {
+        if (alreadyInvitedEmails.has(result.email.trim().toLowerCase())) {
+            return;
+        }
+
         const user = new User(result.firstName, result.lastName, result.email, result.image);
-        console.log(user);
+
         const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
         templateClone.querySelector(".user-badge-template-image").src = user.image || '/test/images/PlaceholderIcon.png';
         templateClone.querySelector(".user-badge-template-name").textContent = user.fname + ' ' + user.lname;
@@ -116,6 +125,10 @@ function addButtonClicked() {
         invitationError.style.display = "block"
         invitationErrorMessage.textContent = "Email address must be in the form 'jane@doe.nz'";
         invitationInput.classList.add("error")
+    } else if (isEmailAlreadyInvited(email)) {
+        invitationError.style.display = "block";
+        invitationErrorMessage.textContent = "User with email address " + email + " has already been invited";
+        invitationInput.classList.add("error");
     } else {
         addToInviteList(invitationInput.value, invitationInput.value, null, false)
     }
@@ -169,6 +182,22 @@ function addToInviteList(email, displayName, image, recognised) {
     addedInviteesDiv.appendChild(addedInviteeTemplateClone);
     clearInput()
     clearErrors()
+}
+
+/**
+ * Checks if a given email has already been added to the invite list
+ *
+ * @param email        The email to check
+ * @returns {boolean}  True if email is already in the list, false otherwise
+ */
+function isEmailAlreadyInvited(email) {
+    const currentInvitees = addedInviteesDiv.querySelectorAll(".invitation-input");
+    for (const invitee of currentInvitees) {
+        if (invitee.value.trim().toLowerCase() === email.trim().toLowerCase()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 

@@ -100,6 +100,7 @@
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
+            <button class="tab-links tab-members tab-button" onClick="openTab('members')">Members</button>
         </div>
 
         <div class="dropdown" >
@@ -147,6 +148,36 @@
     <div id="calendar" class="tab-content">
 
     </div>
+
+    <div id="members" class="tab-content p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="m-0">Members</h3>
+            <a th:if="${canEdit}" class="button button-primary" data-bs-toggle="modal"
+               th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                Invite Member
+            </a>
+        </div>
+
+        <div class="row row-cols-1 gy-3">
+            <div th:each="member : ${renovation.getSortedMembers()}"
+                 class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+                        <img src="/test/images/PlaceholderIcon.png"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50"
+                             width="50"
+                             alt="User Image">
+                        <div>
+                            <h6 class="mb-0" th:text="${member.user.fname +  ' ' + member.user.lname}"></h6>
+                            <small class="text-muted" th:text="${member.role.displayName}"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -247,3 +278,4 @@
         <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>
+

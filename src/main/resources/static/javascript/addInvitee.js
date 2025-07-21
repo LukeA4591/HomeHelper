@@ -79,7 +79,7 @@ async function fetchSuggestedInvitees() {
         if (alreadyInvitedEmails.has(result.email.trim().toLowerCase())) {
             return; // Exits the current iteration
         }
-        createAutcompleteOption(result);
+        createAutocompleteOption(result);
 
     })
 }
@@ -90,7 +90,7 @@ async function fetchSuggestedInvitees() {
  *
  * @param result the autocomplete result to create
  */
-function createAutcompleteOption(result) {
+function createAutocompleteOption(result) {
     const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
     templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
     templateClone.querySelector(".user-badge-template-name").textContent = result.firstName + ' ' + result.lastName;
@@ -253,7 +253,9 @@ function isEmailInAddedInvitees(email) {
 }
 
 /**
- * Checks if an email is associated with a member of the renovation
+ * Checks if an email is associated with a member of this renovation
+ *
+ * @param email email to check if it is an email of a member of this renovation
  */
 function isEmailInMemberList(email) {
     for (const result of autocompleteResults) {
@@ -265,7 +267,9 @@ function isEmailInMemberList(email) {
 }
 
 /**
- * Checks if an email is associated with a member of the renovation
+ * Checks if an email is associated with someone who has a pending invitation to this renovation
+ *
+ * @param email email to check if it is an email of someone who has a pending invitation
  */
 function isEmailInPendingInvitationList(email) {
     for (const result of autocompleteResults) {

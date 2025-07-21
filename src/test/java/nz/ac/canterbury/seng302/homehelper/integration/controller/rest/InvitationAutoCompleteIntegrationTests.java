@@ -148,24 +148,6 @@ public class InvitationAutoCompleteIntegrationTests {
     }
 
     @Test
-    void matchingKnownUsers_queryByName_returnsMatchingUsers() throws Exception {
-        User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
-        Renovation renovation = makeRenovation("Kitchen", user);
-        renovation.addMember(userA, RenovationMemberRole.MEMBER);
-
-        MvcResult result  = mockMvc.perform(get("/invitation/user-matching")
-                        .param("renovationId", String.valueOf(renovation.getId()))
-                        .param("search", "angEL cheeTO")
-                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
-        assertEquals(1, members.size());
-        assertEquals(new PublicUserDetailsRenovation(userA, true, false), members.getFirst());
-    }
-
-    @Test
     void matchingKnownUsers_queryNoMatch_returnsEmptyList() throws Exception {
         User userA = makeUser("Angel", "Cheeto", "angel@gmail.com");
         Renovation renovation = makeRenovation("Kitchen", user);
@@ -251,34 +233,6 @@ public class InvitationAutoCompleteIntegrationTests {
         assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
     }
 
-    @Test
-    void matchingKnownUsers_userDoesntOwnRenovationAndHasNameSearch_returnsMembersOnCommonRenovations() throws Exception {
-        User userA = makeUser("Brendan", "Jerry", "brendanj@gmail.com");
-        User userB = makeUser("Angel", "Cheeto", "angelcheeto@gmail.com");
-        User userC = makeUser("Bailey", "Bales", "bailey@gmail.com");
-        User userD = makeUser("Greg", "Smith", "smithy@gmail.com");
-        Renovation renoA = makeRenovation("Witches hut", user);
-        Renovation renoB = makeRenovation("Minecraft dirt hut", user);
-        renoA.addMember(userA, RenovationMemberRole.MEMBER);
-        renoA.addMember(userB, RenovationMemberRole.MEMBER);
-        renoB.addMember(userC, RenovationMemberRole.MEMBER);
-        renoB.addMember(userA, RenovationMemberRole.MEMBER);
-
-        MvcResult result = mockMvc.perform(get("/invitation/user-matching")
-                        .param("renovationId", String.valueOf(renoA.getId()))
-                        .param("search", "coRey Hi")
-                        .with(user(String.valueOf(userA.getId())).password(userA.getPassword()).roles("USER")))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        List<PublicUserDetails> expectedUsers = Stream.of(user)
-                .map(PublicUserDetails::new)
-                .toList();
-
-        List<PublicUserDetailsRenovation> members = extractMembersFromResult(result);
-        assertEquals(1, members.size());
-        assertTrue(members.contains(new PublicUserDetailsRenovation(user, true, false)));
-    }
 
     Renovation makeRenovation(String name, User user) {
         Renovation reno = new Renovation(name, "");

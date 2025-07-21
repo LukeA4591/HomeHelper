@@ -347,6 +347,16 @@ public class TaskController {
         }
     }
 
+    /**
+     * Displays the form to add expenses to a task.
+     *
+     * @param renovationId ID of the renovation
+     * @param taskId ID of the task
+     * @param model Spring model
+     * @param request HTTP request to retrieve user
+     * @return expense form page or not found page
+     * @throws NoResourceFoundException if task or renovation not found
+     */
     @GetMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     public String getTaskExpensesForm(@PathVariable(name = "id") long renovationId,
                                       @PathVariable(name = "taskId") long taskId,
@@ -370,6 +380,14 @@ public class TaskController {
         }
     }
 
+    /**
+     * Handles submission of expense list to be added to a task.
+     *
+     * @param renovationId ID of the renovation
+     * @param taskId ID of the task
+     * @param expenses list of expenses (as DTOs) to add
+     * @return HTTP 200 OK or 400 Bad Request with error message
+     */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
     public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,

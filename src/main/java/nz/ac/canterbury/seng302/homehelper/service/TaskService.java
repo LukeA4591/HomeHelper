@@ -60,6 +60,7 @@ public class TaskService {
 
     /**
      * Adds a new expense to the database.
+     * Make sure all params are valid
      *
      * @param expense The expense to add
      */

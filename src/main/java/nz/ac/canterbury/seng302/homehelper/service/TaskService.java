@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -60,6 +62,12 @@ public class TaskService {
      * @param expense The expense to add
      */
     public void saveExpense(Expense expense) {
+        String expenseNameError = RenovationValidation.validateExpenseName(expense.getExpenseName());
+        String expenseDateError = RenovationValidation.validateExpenseDate(expense.getExpenseDate().toString());
+        String expensePriceError = RenovationValidation.validateExpensePrice(expense.getExpenseCost().toString());
+        if(!expenseNameError.isEmpty() || !expenseDateError.isEmpty() || !expensePriceError.isEmpty()) {
+            throw new TaskExpenseException(expenseNameError, expenseDateError, expensePriceError);
+        }
         Task task = expense.getTask();
         expenseRepository.save(expense);
         task.addExpense(expense);

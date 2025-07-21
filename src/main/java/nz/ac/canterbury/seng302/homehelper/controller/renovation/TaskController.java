@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -389,8 +390,11 @@ public class TaskController {
             LocalDate date = LocalDate.parse(expense.date);
 
             Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
-
-            taskService.saveExpense(expenseToAdd);
+            try {
+                taskService.saveExpense(expenseToAdd);
+            } catch (TaskExpenseException e) {
+                return ResponseEntity.notFound().build();
+            }
         }
 
         return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);

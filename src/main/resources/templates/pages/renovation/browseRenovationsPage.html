@@ -14,10 +14,17 @@
     </div>
 
     <div class="mb-4">
-        <div  class="d-flex align-items-center justify-content-between gap-2 mt-2">
-            <!-- showing search results -->
-            <div class="d-flex flex-wrap align-items-center"
-                 th:with="isSearching=${!#strings.isEmpty(search) or !#lists.isEmpty(tags)}">
+        <div class="d-flex flex-column align-items-center gap-2 mt-2 w-100">
+            <form class="d-flex gap-2 w-100">
+                <input class="form-control w-100" />
+                <button class="button button-primary">Search</button>
+            </form>
+
+            <!-- Search result + checkbox row -->
+            <div class="d-flex justify-content-between align-items-start w-100 mt-2">
+                <!-- Search result text and tags -->
+                <div class="d-flex flex-wrap align-items-center w-100"
+                     th:with="isSearching=${!#strings.isEmpty(search) or !#lists.isEmpty(tags)}">
                 <span class="mb-0 me-1"
                       th:text="'Showing '
                               + ${isSearching ? 'search ' : ''}
@@ -27,34 +34,37 @@
                               + ${isSearching ? ' for:' : ''}">
                 </span>
 
-                <!-- searched text -->
-                <i class="text-break" th:if="${!#strings.isEmpty(search)}" th:text="' &quot;' + ${search} + '&quot;'"></i>
+                    <!-- searched text -->
+                    <i class="text-break" th:if="${!#strings.isEmpty(search)}"
+                       th:text="' &quot;' + ${search} + '&quot;'"></i>
 
-                <!-- searched tags -->
-                <span class="d-flex flex-wrap align-items-center"
-                      th:if="${!#lists.isEmpty(tags)}">
+                    <!-- searched tags -->
+                    <span class="d-flex flex-wrap align-items-center"
+                          th:if="${!#lists.isEmpty(tags)}">
                     <span th:each="tag : ${tags}"
                           th:text="'#' + ${tag}"
                           class="tag-badge">
                     </span>
                 </span>
-            </div>
+                </div>
 
-            <!-- show my renovations -->
-            <div class="form-check form-switch auth-tooltip" style="margin-left: 0.5rem"
-                 th:attr="data-bs-toggle=${!isAuthenticated ? 'tooltip' : null},
+                <!-- Show my renovations checkbox -->
+                <div class="form-check form-switch auth-tooltip ms-3 flex-shrink-0"
+                     th:attr="data-bs-toggle=${!isAuthenticated ? 'tooltip' : null},
                           title=${!isAuthenticated ? 'You must be logged in to use this option' : null}">
-                <input class="form-check-input"
-                       type="checkbox"
-                       id="show-my-renovations-checkbox"
-                       th:checked="${onlyMine}"
-                       th:disabled="${!isAuthenticated}">
-                <label class="form-check-label" for="show-my-renovations-checkbox" style="margin-left: 5px">
-                    Show my renovations
-                </label>
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="show-my-renovations-checkbox"
+                           th:checked="${onlyMine}"
+                           th:disabled="${!isAuthenticated}">
+                    <label class="form-check-label ms-1" for="show-my-renovations-checkbox">
+                        Show my renovations
+                    </label>
+                </div>
             </div>
         </div>
     </div>
+
 
     <div th:if="${searchError != null}" class="text-muted text-center">
         No renovations match your search

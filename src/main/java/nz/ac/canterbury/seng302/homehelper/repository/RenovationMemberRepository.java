@@ -51,8 +51,7 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
       AND r2.user != :user
       AND (
           :query = '' OR
-          LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%')) OR
-          LOWER(CONCAT(r2.user.fname, ' ', r2.user.lname)) LIKE LOWER(CONCAT('%', :query, '%'))
+          LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%'))
       )
     """)
     List<User> findCollaboratorsInRenovations(User user, String query);

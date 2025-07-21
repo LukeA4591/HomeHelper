@@ -55,8 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 async function fetchSuggestedInvitees() {
     const query = invitationInput.value
-    autocompleteResultsDiv.innerHTML = ""
     if (query.length < 2) {
+        autocompleteResultsDiv.innerHTML = ""
         return;
     }
 
@@ -67,6 +67,7 @@ async function fetchSuggestedInvitees() {
     }
 
     const results = await resultsFetch.json();
+    autocompleteResultsDiv.innerHTML = ""
 
     // List to collect divs of autocomplete suggestions
     items = [];
@@ -113,7 +114,7 @@ async function fetchSuggestedInvitees() {
                 addToInviteList(user.email, user.fname + ' ' + user.lname, user.image, true)
             }
             userBadgeDiv.addEventListener("keydown", (e) => {
-                currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked())
+                currentFocusIndex = autocompleteKeyBehaviour(e, items, currentFocusIndex, () => addButtonClicked(results))
             });
         }
         autocompleteResultsDiv.appendChild(templateClone);
@@ -125,7 +126,7 @@ async function fetchSuggestedInvitees() {
  * Validates the email input, if the email is valid, the email is added to the invitee list and div.
  * If the email is invalid, and error message is shown
  */
-function addButtonClicked() {
+function addButtonClicked(memberList) {
     // If focused on an autocomplete suggestion, simulate clicking on that user
     if (document.activeElement.classList.contains("user-badge-template-div")) {
         document.activeElement.click()
@@ -146,6 +147,8 @@ function addButtonClicked() {
         invitationErrorMessage.textContent = "User with email address " + email + " has already been invited";
         invitationInput.classList.add("error");
     } else {
+        // Check email against memberList
+        // If user is in list, then they are recognized
         addToInviteList(invitationInput.value, invitationInput.value, null, false)
     }
 }
@@ -216,6 +219,14 @@ function isEmailAlreadyInvited(email) {
     return false;
 }
 
+/**
+ * Checks if a given email is recognised (the email has worked with the renovation owner before)
+ *
+ * @param email The email to check
+ */
+function isEmailRecognised(email, results) {
+
+}
 
 
 

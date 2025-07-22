@@ -62,6 +62,7 @@ public class PaginationService {
         Page<T> page = (resolvedPage == 1) ? firstPage : pageSupplier.apply(pageable);
         IntFunction<String> pageUrlSupplier = i -> appConfig
                 .buildUriFromRequest(request)
+                .replaceQueryParam("gotoPage")
                 .replaceQueryParam("page", i)
                 .build(true)
                 .toUriString();

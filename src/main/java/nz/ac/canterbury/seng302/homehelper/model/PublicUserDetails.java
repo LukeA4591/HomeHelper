@@ -13,6 +13,7 @@ public class PublicUserDetails {
     private final String firstName;
     private final String lastName;
     private final String email;
+    private final String image;
 
     /**
      * Constructs a new PublicUserDetails from a User entity.
@@ -20,7 +21,7 @@ public class PublicUserDetails {
      * @param user the user entity to extract public details from.
      */
     public PublicUserDetails(User user) {
-        this(user.getId(), user.getFname(), user.getLname(), user.getEmail());
+        this(user.getId(), user.getFname(), user.getLname(), user.getEmail(), user.getImage());
     }
 
     /**
@@ -30,12 +31,14 @@ public class PublicUserDetails {
      * @param firstName the user's first name
      * @param lastName  the user's last name
      * @param email     the user's email address
+     * @param image     the user's image
      */
-    public PublicUserDetails(long id, String firstName, String lastName, String email) {
+    public PublicUserDetails(long id, String firstName, String lastName, String email, String image) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
+        this.image = image;
     }
 
     public long getId() {
@@ -52,6 +55,10 @@ public class PublicUserDetails {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getImage() {
+        return image;
     }
 
     @Override

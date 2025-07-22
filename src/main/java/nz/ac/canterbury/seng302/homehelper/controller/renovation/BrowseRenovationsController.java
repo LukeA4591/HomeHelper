@@ -129,12 +129,13 @@ public class BrowseRenovationsController {
         if (!renovation.getIsPublic()) {
             try {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (renovation.getOwner().equals(user)) {
-                    return "redirect:/myRenovations/" + id;
+                if (!renovation.getOwner().equals(user)) {
+                    throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
                 }
             } catch (UnauthenticatedException ignored) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+
         }
 
         Pagination<Task> pagination = paginationService.paginate(

@@ -61,7 +61,7 @@ public class Invitation {
 
 
     /**
-     * Constructs a ForgottenPasswordToken with a specified user and renovation.
+     * Constructs an Invitation with a specified user and renovation.
      *
      * @param user the user being invited
      * @param renovation the renovation the user is invited to
@@ -72,6 +72,17 @@ public class Invitation {
         this.resolved = false;
     }
 
+    /**
+     * Constructs an Invitation with a specified email and renovation
+     *
+     * @param email the email being invited
+     * @param renovation the renovation the user is invited to
+     */
+    public Invitation(String email, Renovation renovation) {
+        this.email = email;
+        this.renovation = renovation;
+        this.resolved = false;
+    }
 
     /**
      * Gets the unique identifier of the token
@@ -101,7 +112,6 @@ public class Invitation {
     public User getUser() {
         return user;
     }
-
 
     /**
      * Sets the user being invited

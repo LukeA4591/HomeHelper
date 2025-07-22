@@ -92,7 +92,7 @@ public class InvitationService {
 
             // if the user is a member (already in uniqueByEmail) then disregard it (we want to keep the entry that
             // shows they are a member)
-            if (existing.isMember() || existing.isKnown()) {
+            if (existing.isMember()) {
                 return;
             }
 
@@ -122,7 +122,7 @@ public class InvitationService {
     private List<PublicUserDetailsRenovation> getMemberDetails(Renovation renovation, User user, String input, Set<Long> memberIds) {
         return renovationMemberRepository.findCollaboratorsInRenovations(user, input)
                 .stream()
-                .map(u -> new PublicUserDetailsRenovation(u, memberIds.contains(u.getId()), false, true, renovation.getId()))
+                .map(u -> new PublicUserDetailsRenovation(u, memberIds.contains(u.getId()), false, renovation.getId()))
                 .toList();
     }
 
@@ -141,16 +141,16 @@ public class InvitationService {
                 .map(invite -> {
                     User invitedUser = invite.getUser();
                     if (invitedUser != null) {
-                        return new PublicUserDetailsRenovation(invitedUser, false, true, false, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(invitedUser, false, true, invite.getRenovation().getId());
                     }
 
                     String email = invite.getEmail();
                     User resolvedUser = userService.findUserByEmail(email);
                     if (resolvedUser != null) {
-                        return new PublicUserDetailsRenovation(resolvedUser, false, true, false, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(resolvedUser, false, true, invite.getRenovation().getId());
                     }
 
-                    return new PublicUserDetailsRenovation(-1, "", "", email, null, false, true, false, invite.getRenovation().getId());
+                    return new PublicUserDetailsRenovation(-1, "", "", email, null, false, true, invite.getRenovation().getId());
                 })
                 .toList();
     }

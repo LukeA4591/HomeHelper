@@ -617,6 +617,16 @@ textarea.error:focus {
     background-color: #5F9DE1;
 }
 
+.invitee-badge-container {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: inline-block;
+}
+
+
+
+
 form input:placeholder-shown+button {
     opacity: 0;
     pointer-events: none;

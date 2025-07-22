@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
+import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -34,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RoomRepository roomRepository;
     private final PasswordEncoder passwordEncoder;
     private static final TaskState[] TASK_STATES = TaskState.values();
+    private final InvitationRepository invitationRepository;
 
     /**
      * DataInitializer constructor.
@@ -43,11 +46,14 @@ public class DataInitializer implements CommandLineRunner {
      * @param passwordEncoder           PasswordEncoder object
      */
     @Autowired
-    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository, RoomRepository roomRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
+                           RoomRepository roomRepository, PasswordEncoder passwordEncoder,
+                           InvitationRepository invitationRepository) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
+        this.invitationRepository = invitationRepository;
     }
 
 
@@ -61,18 +67,41 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
+        // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe
+        User emptyUserJohn = createDefaultUser("John", "Lee", "john.lee@gmail.com", "Abc123!!");
+        emptyUserJohn = userRepository.save(emptyUserJohn);
+
+        // This user has no Renovations, but has worked on the Modern Kitchen Remodel renovation with user Jane Doe
+        User emptyUserSam = createDefaultUser("Sam", "Smith", "sam.smith@gmail.com", "Abc123!!");
+        emptyUserSam = userRepository.save(emptyUserSam);
+
+        // This user has no Renovations, but has worked on the Modern Kitchen Remodel renovation with user Jane Doe
+        User emptyUserBen = createDefaultUser("Ben", "Benjamin", "ben.benjamin@gmail.com", "Abc123!!");
+        emptyUserBen = userRepository.save(emptyUserBen);
+
+        // This user has no Renovations, but has worked on the Modern Kitchen Remodel renovation with user Jane Doe
+        User emptyUserJerry = createDefaultUser("Jerry", "Brown", "jerry.brownjamin@gmail.com", "Abc123!!");
+        emptyUserJerry = userRepository.save(emptyUserJerry);
+
+        // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
+        User emptyUserSusan = createDefaultUser("Susan", "Susanson", "susan.susanson@gmail.com", "Abc123!!");
+        emptyUserSusan = userRepository.save(emptyUserSusan);
+
+        // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
+        User emptyUserMichael = createDefaultUser("Michael", "Tanner", "michael.tanner@gmail.com", "Abc123!!");
+        emptyUserMichael = userRepository.save(emptyUserMichael);
+
+        // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
+        User emptyUserMary = createDefaultUser("Mary", "Poppins", "mary.poppins@gmail.com", "Abc123!!");
+        emptyUserMary = userRepository.save(emptyUserMary);
+
+        // All renovations for this user are private
         User user = createDefaultUser("Jane", "Doe", "jane.doe@gmail.com", "Abc123!!");
         user = userRepository.save(user);
-        createKitchenRenovation(user);
-        createBathroomRenovation(user);
 
         // All renovations for this user are public
         User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
-
-        // This user has no Renovations
-        User emptyUser = createDefaultUser("Sam", "Smith", "sam.smith@gmail.com", "Abc123!!");
-        emptyUser = userRepository.save(emptyUser);
 
         try {
             insertFromCsv(user, "static/data/InitialRenovationData.csv");
@@ -81,6 +110,15 @@ public class DataInitializer implements CommandLineRunner {
         } catch (IOException e) {
             logger.info(e.getMessage());
         }
+
+        createKitchenRenovation(user,
+                List.of(emptyUserSam, emptyUserBen, emptyUserJerry),
+                List.of(emptyUserSusan.getEmail(), "hayden.topperwien@gmail.com", emptyUserMichael.getEmail(), emptyUserMary.getEmail()));
+
+        createBathroomRenovation(user,
+                List.of(emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary),
+                List.of("sophia.copeley@gmail.com"));
+
     }
 
     /**
@@ -263,12 +301,23 @@ public class DataInitializer implements CommandLineRunner {
     /**
      * Create the default "kitchen" Renovation with provided data.
      * @param user          Default User object; Renovation's owner
+     * @param usersToAdd    List of default User objects; Members
+     * @param emailsToInvite List of email strings; Invitees
      */
-    private void createKitchenRenovation(User user) {
+    private void createKitchenRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
         renovation.setOwner(user);
+
+        for (User userToAdd: usersToAdd) {
+            renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+        }
         renovationRepository.save(renovation);
+
+        for (String email: emailsToInvite) {
+            Invitation invitation = new Invitation(email, renovation);
+            invitationRepository.save(invitation);
+        }
 
         Room kitchen = new Room(renovation, "Kitchen");
         kitchen = roomRepository.save(kitchen);
@@ -314,12 +363,23 @@ public class DataInitializer implements CommandLineRunner {
      * Includes enough Tasks to demonstrate all pagination functionality as per NFRs.
      * Expense data was generated by ChatGPT and sanity-checked
      * @param user          Default User object; Renovation's owner
+     * @param usersToAdd    List of default User objects; Members
+     * @param emailsToInvite List of email strings; Invitees
      */
-    private void createBathroomRenovation(User user) {
+    private void createBathroomRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
         Renovation renovation = new Renovation("Luxury Bathroom Remodel",
                 "A complete renovation to transform the bathroom into a modern, luxury retreat with high-end fixtures, flooring, and a spa-like atmosphere.");
         renovation.setOwner(user);
+        for (User userToAdd: usersToAdd) {
+            renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+        }
         renovationRepository.save(renovation);
+
+        for (String email: emailsToInvite) {
+            Invitation invitation = new Invitation(email, renovation);
+            invitationRepository.save(invitation);
+        }
+
 
         Room bathroom = new Room(renovation, "Bathroom");
         bathroom = roomRepository.save(bathroom);

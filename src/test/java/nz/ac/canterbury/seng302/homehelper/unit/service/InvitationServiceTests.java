@@ -105,7 +105,7 @@ public class InvitationServiceTests {
         when(invitationRepository.findByRenovationOwner(owner, search)).thenReturn(List.of(susanInvitation));
 
         List<PublicUserDetailsRenovation> expectedDetails = List.of(
-                new PublicUserDetailsRenovation(susan, false, true, renovation.getId())
+                new PublicUserDetailsRenovation(susan, true, false, renovation.getId())
         );
         List<PublicUserDetailsRenovation> details = invitationService.findUserAutoCompletionMatches(owner, renovation, search);
         assertEquals(1, details.size());

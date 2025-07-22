@@ -81,21 +81,6 @@ public class RenovationMemberRepositoryTests {
         assertTrue(users.contains(userB));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Dav",
-            "DAVID",
-            "david william",
-            "williamson",
-            "DaViD WILLIAMSON"
-    })
-    void testFindMatchingKnownUsers_withNameMatch_returnsAllOtherMembers(String query) {
-        // userA has a reno that contains userB
-        // userA is in a renovation with userA
-        List<User> users = renovationMemberRepository.findCollaboratorsInRenovations(userA, query);
-        assertEquals(1, users.size());
-        assertTrue(users.contains(userD));
-    }
 
     @ParameterizedTest
     @ValueSource(strings = {

@@ -50,9 +50,10 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
      * @return a list of invitations matching the email query under the specified renovation owner
      */
     @Query("""
-            SELECT i FROM Invitation i
-            WHERE i.renovation.owner = :owner
-              AND LOWER(COALESCE(i.user.email, i.email)) LIKE LOWER(CONCAT('%', :query, '%'))
+                SELECT i FROM Invitation i
+                LEFT JOIN i.user u
+                WHERE i.renovation.owner = :owner
+                  AND LOWER(COALESCE(u.email, i.email)) LIKE LOWER(CONCAT('%', :query, '%'))
             """)
     List<Invitation> findByRenovationOwner(User owner, String query);
 }

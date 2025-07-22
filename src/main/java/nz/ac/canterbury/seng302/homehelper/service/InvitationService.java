@@ -1,15 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -63,9 +62,9 @@ public class InvitationService {
      * whose email matches the given input. Each user detail object includes metadata indicating whether the
      * user is already a member of the renovation or has been invited to it.
      *
-     * @param user        the user performing the search.
-     * @param renovation  the renovation for which collaborators/invitees are being queried.
-     * @param input       the partial email to autocomplete against.
+     * @param user       the user performing the search.
+     * @param renovation the renovation for which collaborators/invitees are being queried.
+     * @param input      the partial email to autocomplete against.
      * @return a list of distinct public user details matching the input, including membership/invitation status.
      */
     public List<PublicUserDetailsRenovation> findUserAutoCompletionMatches(User user, Renovation renovation, String input) {
@@ -75,17 +74,21 @@ public class InvitationService {
         List<Invitation> invitations = invitationRepository.findByRenovationOwner(user, input);
         List<PublicUserDetailsRenovation> memberDetails = getMemberDetails(renovation, user, input, memberIds);
         List<PublicUserDetailsRenovation> invitationDetails = getInvitationDetails(invitations);
-
         Map<String, PublicUserDetailsRenovation> uniqueByEmail = new LinkedHashMap<>();
         memberDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
 
         invitationDetails.forEach(details -> {
+            if (details.isInvited() && details.getRenovationId() != renovation.getId()) {
+                details.setInvited(false);
+            }
+
             PublicUserDetailsRenovation existing = uniqueByEmail.get(details.getEmail());
             if (existing == null) {
                 // if the email is not in uniqueByEmail yet add them
                 uniqueByEmail.put(details.getEmail(), details);
                 return;
             }
+
 
             // if the user is a member (already in uniqueByEmail) then disregard it (we want to keep the entry that
             // shows they are a member)
@@ -102,7 +105,6 @@ public class InvitationService {
             uniqueByEmail.put(details.getEmail(), details);
         });
 
-        invitationDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
         logger.info("Found {} users that user with ID {} has collaborated with", uniqueByEmail.size(), user.getId());
         return new ArrayList<>(uniqueByEmail.values());
     }
@@ -148,15 +150,16 @@ public class InvitationService {
                         return new PublicUserDetailsRenovation(resolvedUser, false, true, invite.getRenovation().getId());
                     }
 
-                    return new PublicUserDetailsRenovation(-1, "", "", email, false, true, invite.getRenovation().getId());
+                    return new PublicUserDetailsRenovation(-1, "", "", email, null, false, true, invite.getRenovation().getId());
                 })
                 .toList();
     }
 
     /**
      * Finds a list of Invites for the specified Renovation.
-     * @param reno      Renovation
-     * @return          Invitation list
+     *
+     * @param reno Renovation
+     * @return Invitation list
      */
     public List<Invitation> findInvitesByRenovation(Renovation reno) {
         List<Invitation> invites = invitationRepository.findByRenovation(reno);
@@ -166,9 +169,10 @@ public class InvitationService {
 
     /**
      * Create a new Invitation between the specified User and Renovation.
-     * @param user      User
-     * @param reno      Renovation
-     * @return          New Invitation
+     *
+     * @param user User
+     * @param reno Renovation
+     * @return New Invitation
      */
     public Invitation createInvite(User user, Renovation reno) {
         return new Invitation(user, reno);

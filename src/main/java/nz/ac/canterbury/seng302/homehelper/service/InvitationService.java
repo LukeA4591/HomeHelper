@@ -250,6 +250,7 @@ public class InvitationService {
             valid = false;
             exception.addEmail("");
             exception.addMessage(listEmptyError);
+            throw exception;
         }
 
         // Check all emails are in a valid format

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
@@ -63,6 +64,9 @@ public class InvitationController {
             // One or more validation errors occurred
             // TODO: populate error messages on page if necessary?
             model.addAttribute("renovation", renovation);
+            if (e.getMessages().contains(InvitationValidation.USER_LIST_EMPTY_ERROR)) {
+                model.addAttribute("invitationErrorMessage", InvitationValidation.USER_LIST_EMPTY_ERROR);
+            }
             return "pages/renovation/individualRenovationPage";
         }
     }

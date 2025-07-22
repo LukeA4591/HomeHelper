@@ -11,10 +11,10 @@ import java.util.Set;
 
 public class InvitationValidation {
 
-    public static final String DUPLICATE_INVITE_ERROR = " has already been selected.";
-    public static final String SELF_INVITE_ERROR = "You cannot invite yourself.";
-    public static final String ALREADY_MEMBER_ERROR = " is already a member.";
-    public static final String USER_LIST_EMPTY_ERROR = "You must add at least one member before sending invitations.";
+    public static final String DUPLICATE_INVITE_ERROR = " has already been selected";
+    public static final String SELF_INVITE_ERROR = "You cannot invite yourself";
+    public static final String ALREADY_MEMBER_ERROR = " is already a member";
+    public static final String USER_LIST_EMPTY_ERROR = "You must add at least one member before sending invitations";
     public static final String EMAIL_ALREADY_INVITED_FIRST_HALF_ERROR = "User with email address ";
     public static final String EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR = " has already been invited";
 
@@ -59,7 +59,7 @@ public class InvitationValidation {
      * @return                  Empty string if list is nonempty, otherwise error message.
      */
     public static String checkUsers(ArrayList<String> inviteUsers) {
-        if (inviteUsers.isEmpty()) {
+        if (inviteUsers == null || inviteUsers.isEmpty()) {
             return USER_LIST_EMPTY_ERROR;
         }
         return "";

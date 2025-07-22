@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
@@ -19,7 +20,8 @@ public class Expense {
     private String expenseName;
 
     @Column(nullable = false)
-    private String expenseCategory;
+    @Enumerated(EnumType.STRING)
+    private ExpenseCategory expenseCategory;
 
     @Column(nullable = false)
     private BigDecimal expenseCost;
@@ -34,8 +36,7 @@ public class Expense {
     /**
      * JPA constructor
      */
-    protected Expense() {
-
+    public Expense() {
     }
 
     /**
@@ -45,12 +46,12 @@ public class Expense {
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
-    public Expense(Task task, String expenseName, BigDecimal expenseCost) {
+    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, BigDecimal expenseCost,  LocalDate expenseDate) {
         this.task = task;
         this.expenseName = expenseName;
-        this.expenseCategory = "Miscellaneous";
+        this.expenseCategory = expenseCategory;
         this.expenseCost = expenseCost;
-        this.expenseDate = LocalDate.now();
+        this.expenseDate = expenseDate;
     }
 
     /**
@@ -106,7 +107,7 @@ public class Expense {
      * @return the expense's category
      */
     public String getExpenseCategory() {
-        return expenseCategory;
+        return expenseCategory.getDisplayName();
     }
 
     /**
@@ -114,7 +115,7 @@ public class Expense {
      * @param expenseCategory the category of the expense
      */
     public void setExpenseCategory(String expenseCategory) {
-        this.expenseCategory = expenseCategory;
+        this.expenseCategory = ExpenseCategory.valueOf(expenseCategory);
     }
 
     /**

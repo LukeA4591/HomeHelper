@@ -8,7 +8,8 @@
       <h1 th:text="'Expenses'"></h1>
 
       <!-- Button -->
-      <a class="button button-primary">Add Expenses</a>
+      <a class="button button-outline-primary mt-1"
+         th:href="@{/myRenovations/{id}/addTaskExpenses/{taskId}(id=${renovation.id}, taskId=${task.id})}">Add Expenses</a>
     </div>
 
     <!-- Expense Sum -->

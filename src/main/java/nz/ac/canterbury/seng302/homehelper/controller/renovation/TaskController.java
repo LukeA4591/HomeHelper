@@ -405,7 +405,7 @@ public class TaskController {
 
             try {
                 ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
-                BigDecimal cost = new BigDecimal(expense.price);
+                BigDecimal cost = new BigDecimal(String.format("%s", expense.price));
                 LocalDate date = LocalDate.parse(expense.date);
 
                 Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);

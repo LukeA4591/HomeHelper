@@ -1,11 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class InvitationValidation {
 
@@ -17,9 +19,9 @@ public class InvitationValidation {
     public static final String EMAIL_ALREADY_INVITED_SECOND_HALF_ERROR = " has already been invited";
 
     /**
-     * Check the current list of users to invite and make sure the latest addition is not already there.
+     * Check the current list of users to invite and make sure the given user is not already there.
      * @param currentUsers      Current list of users to invite.
-     * @param newUser           Next user to be added.
+     * @param newUser           User to check.
      * @return                  Empty string if user is not already in list, otherwise error message.
      */
     public static String checkDuplicates(ArrayList<String> currentUsers, String newUser) {
@@ -28,6 +30,7 @@ public class InvitationValidation {
             if (Objects.equals(user, newUser)) {
                 counter++;
                 if (counter > 1) {
+                    // User shouldn't be in list twice
                     return user + DUPLICATE_INVITE_ERROR;
                 }
             }
@@ -36,9 +39,9 @@ public class InvitationValidation {
     }
 
     /**
-     * Check to ensure the current user is not in the invite list.
+     * Check to ensure the current (logged in) user is not in the invite list.
      * @param inviteUsers       List of users to be invited.
-     * @param currentUser       Current user.
+     * @param currentUser       Current (logged in) user.
      * @return                  Empty string if user is not in the list, otherwise error message.
      */
     public static String checkSelf(List<String> inviteUsers, User currentUser) {
@@ -68,10 +71,25 @@ public class InvitationValidation {
      * @param newUser           New user to be added.
      * @return                  Empty string if user is not a member, otherwise error message.
      */
-    public static String checkMembership(ArrayList<User> currentMembers, User newUser) {
+    public static String checkUserMembership(ArrayList<User> currentMembers, User newUser) {
         for (User member : currentMembers) {
             if (Objects.equals(member.getId(), newUser.getId())) {
                 return member.getFname() + " " + member.getLname() + ALREADY_MEMBER_ERROR;
+            }
+        }
+        return "";
+    }
+
+    /**
+     * Check that given email is not already a member of the renovation.
+     * @param currentMembers    List of renovation's current members.
+     * @param email             New email to be added.
+     * @return                  Empty string if email is not a member, otherwise error message.
+     */
+    public static String checkEmailMembership(Set<RenovationMember> currentMembers, String email) {
+        for (RenovationMember member : currentMembers) {
+            if (Objects.equals(member.getUser().getEmail(), email)) {
+                return email + ALREADY_MEMBER_ERROR;
             }
         }
         return "";

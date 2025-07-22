@@ -200,7 +200,7 @@ public class InvitationService {
      * @param renovation    Renovation to invite to
      */
     public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
-        // TODO: how do we make this less wildly inefficient
+        // For later refactoring: make this less wildly inefficient
         InvitationException exception = new InvitationException();
         boolean valid = true;
 
@@ -241,7 +241,7 @@ public class InvitationService {
             }
         }
 
-        // Check no one has been invited to this Reno already
+        // Check no one in the list has been invited to this Reno already
         for (String email : emails) {
             String userAlreadyInvitedError = InvitationValidation.checkEmail(invitationRepository.findByRenovation(renovation), email);
             if (!userAlreadyInvitedError.isEmpty()) {
@@ -253,13 +253,11 @@ public class InvitationService {
 
         // Check emails are not already members of this Reno
         for (String email : emails) {
-            for (RenovationMember member : renovation.getMembers()) {
-                if (member.getUser().getEmail().equals(email)) {
-                    valid = false;
-                    exception.addEmail(email);
-                    exception.addMessage(member.getUser().getEmail() + " is already a member of this renovation.");
-                    // TODO: extract this to InviteValidation
-                }
+            String emailAlreadyAMemberError = InvitationValidation.checkEmailMembership(renovation.getMembers(), email);
+            if (!emailAlreadyAMemberError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(emailAlreadyAMemberError);
             }
         }
 

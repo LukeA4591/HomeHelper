@@ -93,13 +93,13 @@ public class InvitationValidationTests {
     public void checkMembership_userNotMember_returnEmptyString() {
         User newUser = new User("New", "User", "new@test.com", "Password123!", "Password123!");
         newUser.setId(4L);
-        String result = InvitationValidation.checkMembership(users, newUser);
+        String result = InvitationValidation.checkUserMembership(users, newUser);
         assertEquals("", result);
     }
 
     @Test
     public void checkMembership_userInUserList_returnErrorString() {
-        String result = InvitationValidation.checkMembership(users, testUserOne);
+        String result = InvitationValidation.checkUserMembership(users, testUserOne);
         assertEquals(testUserOne.getFname() + " " + testUserOne.getLname() + InvitationValidation.ALREADY_MEMBER_ERROR, result);
     }
 

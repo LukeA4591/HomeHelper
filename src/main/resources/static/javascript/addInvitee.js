@@ -105,7 +105,6 @@ function createAutocompleteOption(result) {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
 
-    //TODO: invited members are not detected to be disabled
     if (result.member || result.invited) {
         disableAutocompleteOption(result, userBadgeDiv)
     } else {

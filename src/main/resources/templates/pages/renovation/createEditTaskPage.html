@@ -64,7 +64,7 @@
                             <button id="roomDropdown"
                                     class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
                                     type="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false" style="padding-top: 18px; padding-bottom: 18px">
+                                    data-bs-toggle="dropdown" aria-expanded="false">
                                 Select rooms
                             </button>
                             <ul class="dropdown-menu w-100 p-1">
@@ -88,7 +88,7 @@
                             <button id="taskStateDropdownButton"
                                     class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
                                     type="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false" style="padding-top: 18px; padding-bottom: 18px">
+                                    data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
                             </button>
                             <ul class="dropdown-menu w-100">
@@ -120,7 +120,7 @@
                     </div>
                 </div>
 
-                <div class="renovation-rooms" id="addedRooms" style="padding-top: 25px;">
+                <div class="renovation-rooms" id="addedRooms">
 
                 </div>
                 <!-- Carries over information we need to determine where to send user after editing a task -->
@@ -129,7 +129,7 @@
                 <input name="dateStr" th:value="${isNewTask ? '' : taskDueDate}" type="hidden">
 
                 <!-- These cancel buttons only appear in certain circumstances so that only one appears at any given time -->
-                <div class="d-flex justify-content-end align-items-center gap-2" style="padding-top: 10px">
+                <div class="d-flex justify-content-end align-items-center gap-2">
                     <!-- If tab is 'calendar', include both tab and dateStr -->
                     <a class="button button-secondary"
                        th:if="${tab == 'calendar' && taskDueDate != null && !isNewTask}"

@@ -5,14 +5,13 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,7 @@ public class SearchByTagsFeature {
     @Given("a user with email {string} adds a tag named {string} to renovation with title {string}")
     public void a_user_with_email_adds_a_tag_named_to_renovation_with_title(String email, String tagName, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Tag newTag = new Tag(tagName, renovation);
         testContext.tagRepository.save(newTag);
     }
@@ -74,7 +73,7 @@ public class SearchByTagsFeature {
     @Then("they should see a public renovation created by {string}, titled {string} with tag {string}")
     public void they_should_see_a_public_renovation_created_by_titled_with_tag(String email, String renovationTitle, String tagName) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());
         assertTrue(tagsForRenovations.stream().anyMatch( tag -> tag.getTag().equals(tagName)));
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
@@ -117,11 +116,5 @@ public class SearchByTagsFeature {
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                         .andReturn());
-    }
-
-    @Then("they are redirected to the my renovations page")
-    public void they_are_redirected_to_the_my_renovations_page() {
-        String expectedUrl = "redirect:/myRenovations?search=" + searchString;
-        assertEquals(expectedUrl, Objects.requireNonNull(testContext.getResult().getModelAndView()).getViewName());
     }
 }

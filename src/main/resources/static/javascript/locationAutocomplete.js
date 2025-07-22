@@ -32,7 +32,7 @@ async function fetchSuggestions() {
         return;
     }
 
-    // Loop through each location feature returned from  ata source
+    // Loop through each location feature returned from  data source
     data.features.forEach(location => {
         // Create a new paragraph element to display the full address
         const p = document.createElement("p");

@@ -14,9 +14,8 @@
         <h3 class="m-0 text-center">Sign in</h3>
         <form class="renovation-card" method="post" th:action="@{/do_login}" th:object="${user}">
             <div class="w-100">
-                <div class="pb-2" th:if="${successMessage != null or errorMessage != null}">
-                    <th:block th:insert="~{fragments/infoMessageFragment.html :: infoMessage(${successMessage})}"/>
-                    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errorMessage})}"/>
+                <div class="pb-2" th:if="${errors?.getCredentialsError() != null}">
+                    <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${errors.getCredentialsError()})}"/>
                 </div>
                 <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
                             'Email address',
@@ -25,8 +24,8 @@
                             'text',
                             'Enter email',
                             'We\'ll never share your email with anyone else.',
-                            ${emailError},
-                            ${passwordError == null}
+                            ${errors?.emailError ?: errors?.credentialsError},
+                            ${(errors?.emailError) != null}
                         )}"/>
 
                 <th:block th:insert="~{fragments/formInputFragment.html :: formInput(
@@ -36,8 +35,8 @@
                             'password',
                             'Enter password',
                             '',
-                            ${passwordError},
-                            true
+                            ${errors?.passwordError ?: errors?.credentialsError},
+                            ${(errors?.passwordError) != null}
                         )}"/>
                 <small class="form-text text-muted"><a th:href="@{/forgotten-password}">Forgot your
                     password?</a></small>

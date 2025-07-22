@@ -132,7 +132,7 @@ public class ProfanityService {
      *
      * @param input The message to be checked.
      * @param start The start index of the word.
-     * @param end The end index of the word.
+     * @param end   The end index of the word.
      * @return true if the word is standalone, false otherwise.
      */
     private boolean isStandaloneWord(String input, int start, int end) {
@@ -183,6 +183,7 @@ public class ProfanityService {
     /**
      * Normalises the input message by lowercasing, replacing common leetspeak/symbols with letters, and removing
      * punctuation.
+     *
      * @param input The raw user input.
      * @return The normalized version of the input string.
      */

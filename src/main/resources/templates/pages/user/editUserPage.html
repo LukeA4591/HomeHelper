@@ -7,7 +7,6 @@
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
-<h1 class="welcome-message">User Profile</h1>
 
 <div class="container mt-5">
 
@@ -67,7 +66,7 @@
                             'text',
                             'Enter your first name',
                             '',
-                            ${firstNameError},
+                            ${errors?.firstNameError},
                             true
                         )}"/>
 
@@ -78,7 +77,7 @@
                             'text',
                             'Enter your last name',
                             '',
-                            ${lastNameError},
+                            ${errors?.lastNameError},
                             true
                         )}"/>
 
@@ -89,7 +88,7 @@
                             'text',
                             'Enter email',
                             'We\'ll never share your email with anyone else.',
-                            ${emailError},
+                            ${errors?.emailError},
                             true
                         )}"/>
                     <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>

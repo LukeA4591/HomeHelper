@@ -212,15 +212,25 @@ body {
     color: var(--color-text-dark);
 }
 
+.expense-card {
+    display: flex;
+    flex-direction: row;
+    border-radius: 8px;
+    border: 1px solid var(--color-card-border);
+    background-color: white;
+    padding: 24px;
+    margin-top: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    justify-content: space-between;
+    color: var(--color-text-dark);
+}
+
 .renovation-content, .task-content {
     flex-grow: 1;
     position: relative;
 }
 
 .checkbox-wrapper {
-    position: absolute;
-    top: 0;
-    right: 0;
 }
 
 .checkbox-wrapper .form-check-input:checked {
@@ -244,6 +254,10 @@ body {
     word-break: break-word;
 }
 
+.renovation-location {
+    color: #374151;
+    word-break: break-word;
+}
 .renovation-date {
     color: #6b7280;
     word-break: break-word;
@@ -412,6 +426,11 @@ h1, h2, h3, h4, h5 {
     flex-shrink: 0; /* Prevents shrinking of the icon */
 }
 
+.expense-highlight {
+    color: #ff0012;
+    font-weight: bold;
+}
+
 .info-message {
     display: flex;
     align-items: center;
@@ -539,4 +558,100 @@ textarea.error:focus {
 .small-label {
     font-size: 13px;
     color: #4b5563;
+}
+
+.user-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    border: 1px solid var(--color-card-border);
+    background-color: white;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-top: 0.5rem;
+    justify-content: space-between;
+    color: var(--color-text-dark);
+}
+
+.user-location {
+    word-break: break-word;
+}
+
+.expense-category-badge {
+    border-radius: 0.375rem;
+    padding: 4px 8px;
+    margin: 6px;
+    font-weight: bold;
+    color: white;
+}
+
+.miscellaneous {
+    background-color: #7F7F7F;
+}
+
+.material {
+    background-color: #E06B29;
+}
+
+.labour {
+    background-color: #BF4353;
+}
+
+.equipment {
+    background-color: #B28C7F;
+}
+
+.professional-services {
+    background-color: #7857E6;
+}
+
+.permit {
+    background-color: #D4B400;
+}
+
+.cleanup {
+    background-color: #4A9B58;
+}
+
+.delivery {
+    background-color: #5F9DE1;
+}
+
+.invitee-badge-container {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: inline-block;
+}
+
+
+
+
+form input:placeholder-shown+button {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#clearButton {
+    position: absolute;
+    border: none;
+    display: block;
+    width: 30px;
+    height: 15px;
+    line-height: 16px;
+    font-size: 25px;
+    top: 0;
+    bottom: 0;
+    right: 5px;
+    margin: auto;
+    background: transparent;
+    padding: 0;
+    outline: none;
+    cursor: pointer;
+    transition: .1s;
+    color: #888888;
+}
+
+#clearButton:hover {
+    color: #444444;
 }

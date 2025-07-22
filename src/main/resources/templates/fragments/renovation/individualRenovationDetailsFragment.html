@@ -3,20 +3,38 @@
         <!-- title card -->
         <div class="renovation-card">
             <div class="renovation-content">
-                <!-- if can edit is true, show the make public option -->
-                <div th:if="${canEdit}" class="checkbox-wrapper form-check form-switch form-check-reverse">
-                    <form id="visibilityForm" method="POST"
-                          th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
-                        <input type="hidden" name="isPublic" value="false">
-                    </form>
-                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                           th:checked="${renovation.isPublic}">
-                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                        Make my renovation public
-                    </label>
+                <div class="d-flex justify-content-between">
+                    <h1 class="text-break" th:text="${renovation.name}"></h1>
+                    <!-- if can edit is true, show the make public option -->
+                    <div th:if="${canEdit}"
+                         class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
+                        <form id="visibilityForm" method="POST"
+                              th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                               th:checked="${renovation.isPublic}">
+                        <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                            Make my renovation public
+                        </label>
+                    </div>
+
+
                 </div>
-                <h1 th:text="${renovation.name}"></h1>
-                <p class="renovation-description" th:text="${renovation.description}"></p>
+                <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}"
+                      th:text="${renovation.location.streetAddress}">Not Found</span>
+                <br th:if="${renovation.location.streetAddress != ''}"/>
+                <span class="renovation-location" th:if="${renovation.location.suburb != ''}"
+                      th:text="${renovation.location.suburb}">Not Found</span>
+                <br th:if="${renovation.location.suburb != ''}"/>
+                <span class="renovation-location" th:if="${renovation.location.postcode != ''}"
+                      th:text="${ renovation.location.city + ' ' + renovation.location.postcode}">Not Found</span>
+                <br th:if="${renovation.location.postcode != ''}"/>
+                <span class="renovation-location" th:if="${renovation.location.country != ''}"
+                      th:text="${renovation.location.country}">Not Found</span>
+                <div style="padding-top: 10px">
+                    <p class="renovation-description" th:text="${renovation.description}"></p>
+                </div>
                 <!-- Room display-->
                 <div>
                     <h6 th:if="${renovation.rooms.size > 0}">Rooms:</h6>
@@ -31,9 +49,9 @@
                 </div>
 
                 <div class="renovation-rooms">
-                    <span class="room-badge" th:each="tag : ${renovation.tags}">
+                    <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
-                            <span th:text="${tag.tag}">Tag</span>
+                            <span th:text="'#' + ${tag.tag}">Tag</span>
                             <form th:if="${canEdit}" class="tag-display"
                                   th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}"
                                   method="post">
@@ -61,8 +79,8 @@
                             </div>
                         </div>
                         <div class="col-md-2 mb-1 d-grid">
-                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">Add
-                                Tag
+                            <button class="button button-primary submit-button" id="add-tag-button" type="submit">
+                                Add Tag
                             </button>
                         </div>
                     </div>
@@ -73,9 +91,9 @@
                     <i class="my-auto renovation-date"
                        th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)} + ' by '"></i>
                     <div class="d-flex justify-content-start align-items-center gap-2">
-                        <img th:src="@{/{image}(image=${renovation.user.image})}"
+                        <img th:src="@{/{image}(image=${renovation.owner.image})}"
                              class="rounded-circle d-inline" height="40" width="40" alt="User Image"/>
-                        <p class="my-auto" th:text="${renovation.user.fname} + ' ' + ${renovation.user.lname}"></p>
+                        <p class="my-auto" th:text="${renovation.owner.fname} + ' ' + ${renovation.owner.lname}"></p>
                     </div>
                 </div>
                 <!-- Div for date for my own renovations-->
@@ -87,13 +105,14 @@
         </div>
     </div>
 
-    <div class="tab d-flex flex-row justify-content-between align-items-center w-100">
+    <div class="tab d-flex flex-row justify-content-between align-items-center w-100 mt-4">
         <div>
             <button class="tab-links tab-tasks tab-button" onClick="openTab('tasks')" id="defaultOpen">Tasks</button>
             <button class="tab-links tab-calendar tab-button" onClick="openTab('calendar')">Task Calendar</button>
+            <button class="tab-links tab-members tab-button" onClick="openTab('members')">Members</button>
         </div>
 
-        <div class="dropdown" >
+        <div class="dropdown">
             <button class="dropdown-toggle w-100 d-flex justify-content-between align-items-center tab-button"
                     type="button" id="filterStatesBtn"
                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -111,11 +130,13 @@
                                    th:id="${state.getDisplayName}"
                                    name="states"
                                    th:value="${state}">
-                            <span class="badge" th:classappend="${state.getBadgeClassName()}" th:text="${state.getDisplayName}"></span>
+                            <span class="badge" th:classappend="${state.getBadgeClassName()}"
+                                  th:text="${state.getDisplayName}"></span>
                         </label>
                     </li>
                     <button class="button button-primary submit-button task-filter-button" type="submit"
-                            id="filterApply" style="margin-inline-start: 9px">Apply Filters</button>
+                            id="filterApply" style="margin-inline-start: 9px">Apply Filters
+                    </button>
                 </ul>
             </form>
         </div>
@@ -125,8 +146,9 @@
         <div class="d-flex align-content-center justify-content-between">
             <h3 class="m-0">Tasks</h3>
             <a th:if="${canEdit}" class="button button-primary"
-               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">Add New
-                Task</a>
+               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
+                Add New Task
+            </a>
 
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
@@ -137,6 +159,68 @@
     <div id="calendar" class="tab-content">
 
     </div>
+
+    <div id="members" class="tab-content p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="m-0">Members</h3>
+            <a th:if="${canEdit}" class="button button-primary" data-bs-toggle="modal"
+               th:data-bs-target="'#inviteModal' + ${renovation.id}" type="button">
+                Invite Member
+            </a>
+        </div>
+
+        <div class="row row-cols-1 gy-3">
+            <div th:each="member : ${renovation.getSortedMembers()}"
+                 class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+                        <img th:if="${member.user.image != null}"
+                             th:src="@{${'/'} + ${member.user.image}}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <img th:if="${member.user.image == null}"
+                             th:src="@{/images/PlaceholderIcon.png}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <div>
+                            <h6 class="mb-0" th:text="${member.user.fname +  ' ' + member.user.lname}"></h6>
+                            <small class="text-muted" th:text="${member.role.displayName}"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:each="invitation : ${renovation.getInvitations()}"
+                 th:if="${!invitation.isResolved()}" class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+                        <img th:if="${invitation.user != null and invitation.user.image != null}"
+                             th:src="@{${'/'} + ${invitation.user.image}}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <img th:if="${invitation.user != null and invitation.user.image == null}"
+                             th:src="@{/images/PlaceholderIcon.png}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <img th:if="${invitation.user == null}"
+                             th:src="@{/images/PlaceholderIcon.png}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <div>
+                            <h6 class="mb-0" th:text="${invitation.user != null ?
+                        invitation.user.fname + ' ' + invitation.user.lname : invitation.email}"></h6>
+                            <small class="text-muted">Pending Invitation</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <div th:if="${canEdit}" aria-hidden="true" aria-labelledby="taskIconModalLabel" class="modal fade" id="iconModal"
          tabindex="-1">
@@ -236,7 +320,9 @@
         </div>
     </div>
     <th:block th:if="${canEdit}">
-        <div th:replace="~{fragments/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
-        <div th:replace="~{fragments/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+        <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+        <div th:replace="~{fragments/modals/inviteMemberModal :: inviteMemberModal(renovation=${renovation}, modalId='inviteModal' + ${renovation.id})}"></div>
+        <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
     </th:block>
 </th:block>
+

@@ -8,15 +8,11 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Pagination;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -39,8 +35,6 @@ public class PublicRenovationFeature {
 
     private final TestContext testContext;
 
-
-    private User testUser;
     private Renovation testRenovation;
 
     @Autowired
@@ -60,15 +54,15 @@ public class PublicRenovationFeature {
 
     @Given("A user with the email {string} is logged in")
     public void a_user_with_the_email_is_logged_in(String email) {
-        testUser = new User("Test", "user", email, "Password123!", "Password123!");
-        testContext.userRepository.save(testUser);
+        User testUser = new User("Test", "user", email, "Password123!", "Password123!");
+        testUser = testContext.userRepository.save(testUser);
         testContext.setUser(testUser);
     }
 
     @And("They own a renovation titled {string}")
     public void they_own_a_renovation_titled(String title) {
         testRenovation = new Renovation(title, "Test description");
-        testRenovation.setUser(testUser);
+        testRenovation.setOwner(testContext.getUser());
         testContext.renovationRepository.save(testRenovation);
         testContext.setRenovation(testRenovation);
     }
@@ -84,7 +78,7 @@ public class PublicRenovationFeature {
         testContext.setResult(mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
                         .param("isPublic", isPublic)
                         .with(csrf())
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andReturn());
     }
@@ -116,7 +110,8 @@ public class PublicRenovationFeature {
     public void a_user_registers_with_first_name_last_name_email_password_retype_password(String firstName, String lastName, String email, String password, String retypePassword) {
         User user = new User(firstName, lastName, email, password, retypePassword);
         user.setActivated(true);
-        testContext.userRepository.save(user);
+        user = testContext.userRepository.save(user);
+        testContext.setUser(user);
     }
 
     @Given("a user with email {string} creates a renovation with title {string}, description {string}, timestamp {string}")
@@ -125,7 +120,7 @@ public class PublicRenovationFeature {
         Renovation renovation = new Renovation(renovationTitle, renovationDescription);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         LocalDateTime dateTime = LocalDateTime.parse(renovationTimestamp, formatter);
-        renovation.setUser(user);
+        renovation.setOwner(user);
         renovation.setCreatedTimestamp(dateTime);
         testContext.renovationRepository.save(renovation);
     }
@@ -133,7 +128,7 @@ public class PublicRenovationFeature {
     @Given("a user with email {string} makes the renovation with title {string} public")
     public void a_user_with_email_makes_the_renovation_with_title_public(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         renovation.setPublic(true);
         testContext.renovationRepository.save(renovation);
     }
@@ -159,7 +154,7 @@ public class PublicRenovationFeature {
     @Then("they should see a public renovation created by {string}, titled {string}")
     public void they_should_see_a_public_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
@@ -168,7 +163,7 @@ public class PublicRenovationFeature {
     @Then("they should not see a private renovation created by {string}, titled {string}")
     public void they_should_not_see_a_private_renovation_created_by_titled(String email, String renovationTitle) {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
-        Renovation renovation = testContext.renovationRepository.findByNameandUser(renovationTitle, user).stream().findFirst().orElseThrow();
+        Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertFalse(pagination.getItems().contains(renovation));

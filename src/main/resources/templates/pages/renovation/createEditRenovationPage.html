@@ -80,11 +80,17 @@
                 <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <span th:if="${isNewRenovation}">
-                        <a class="button button-secondary"  onclick="goBack()">Cancel</a>
+                        <button type="button" class="button button-secondary"  onclick="goBack()">Cancel</button>
                     </span>
                     <span th:if="${!isNewRenovation}">
-                        <a class="button button-secondary" th:href="@{/myRenovations/{id}(id=${renovation.id})}">Cancel</a>
+                        <span th:if="${redirectedUrl != null}">
+                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="${redirectedUrl}">Cancel</a>
+                        </span>
+                        <span th:if="${redirectedUrl == null}">
+                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="@{/myRenovations/{id}(id=${renovation.id})}">Cancel</a>
+                        </span>
                     </span>
+                    <input type="hidden" th:if="${!isNewRenovation}" name="redirectedUrl" th:value="${redirectedUrl}" />
                     <button autofocus class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewRenovation ? 'Create' : 'Submit'}"
                             type="submit"></button>

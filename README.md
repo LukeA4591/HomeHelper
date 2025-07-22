@@ -83,7 +83,7 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 #### Default user credentials to sign in with:
 
-> User with enough tasks and records for pagination, "Luxury Bathroom Remodel" has enough tasks for pagination
+> User with enough tasks and records for pagination, "Luxury Bathroom Remodel" and "Modern Kitchen Remodel" has enough tasks for testing
 > - Email: jane.doe@gmail.com
 > - Password: Abc123!!
 
@@ -94,7 +94,10 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 
 Everything should now be up and running, so you can load up your preferred browser and connect to the application at
-[http://localhost:8080](http://localhost:8080).
+[http://localhost:8080](http://localhost:8080)
+
+You can also check the [Deployed Production Server](https://csse-seng302-team900.canterbury.ac.nz/prod/home.)  or the
+[Deployed Staging Server](https://csse-seng302-team900.canterbury.ac.nz/test/)
 
 To register an account, you will need to use an email that you can access because the application will email
 confirm the account.

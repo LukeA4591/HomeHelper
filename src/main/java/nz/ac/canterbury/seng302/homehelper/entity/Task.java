@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,9 @@ public class Task implements CalendarItem {
             inverseJoinColumns = @JoinColumn(name = "room_id"))
     private List<Room> rooms;
 
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<Expense> expenses = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -63,6 +67,7 @@ public class Task implements CalendarItem {
         this.state = TaskState.NOT_STARTED;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     /**
@@ -81,6 +86,7 @@ public class Task implements CalendarItem {
         this.state = state;
         this.iconFileName = iconFileName;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     /**
@@ -238,6 +244,63 @@ public class Task implements CalendarItem {
         if (!rooms.contains(room)) {
             rooms.add(room);
         }
+    }
+
+    /**
+     * Adds a new expense to this task
+     *
+     * @param expense the expense to add
+     */
+    public void addExpense(Expense expense) {
+        if (expenses == null) {
+            expenses = new ArrayList<>();
+        }
+        if (!expenses.contains(expense)) {
+            expenses.add(expense);
+        }
+    }
+
+    /**
+     * Removes an expense from this task
+     *
+     * @param expense the expense to remove
+     */
+    public void removeExpense(Expense expense) {
+        if (expenses.contains(expense)) {
+            expenses.remove(expense);
+            expense.setTask(null);
+        }
+    }
+
+    /**
+     * Gets all of this task's expenses
+     *
+     * @return a list of expenses for this task
+     */
+    public List<Expense> getExpenses() {
+        return expenses;
+    }
+
+    /**
+     * Calculates the total cost of the task
+     * @return the sum of the task's expense costs
+     */
+    @Transient
+    public BigDecimal getTotalCost() {
+        BigDecimal total = new BigDecimal(("0"));
+        for (Expense expense : expenses) {
+            total = total.add(expense.getExpenseCost());
+        }
+        return total;
+    }
+
+    /**
+     * Count the total number of individual expenses.
+     * @return Integer number of individual expense items for this task.
+     */
+    @Transient
+    public int getExpenseCount() {
+        return expenses.size();
     }
 
     @Override

@@ -3,8 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.component.BaseUrl;
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import org.slf4j.Logger;
@@ -15,7 +16,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -31,7 +31,7 @@ public class EmailService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final JavaMailSender mailSender;
     private final SpringTemplateEngine templateEngine;
-    private final BaseUrl baseUrl;
+    private final AppConfig appConfig;
 
     // Gets From email from application.properties
     @Value("${spring.mail.username}")
@@ -42,13 +42,13 @@ public class EmailService {
      *
      * @param mailSender     the Spring Mail object that handles email sending
      * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
-     * @param baseUrl        component to get the base URL the app is running on
+     * @param appConfig        component to get the base URL the app is running on
      */
     @Autowired
-    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine, BaseUrl baseUrl) {
+    public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine, AppConfig appConfig) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
-        this.baseUrl = baseUrl;
+        this.appConfig = appConfig;
     }
 
     /**
@@ -59,7 +59,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendResetPasswordMail(User user, ForgottenPasswordToken token) {
-        String resetLink = baseUrl.getBaseUrl() + "/reset-password?token=" + token.getId();
+        String resetLink = appConfig.getFullBaseUrl() + "/reset-password?token=" + token.getId();
         Map<String, Object> model = Map.of("resetLink", resetLink);
         sendHtmlTemplateEmail("email/forgottenPasswordMailTemplate.html",
                 user.getEmail(),
@@ -76,7 +76,7 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendRegistrationVerificationMail(User user, VerificationToken token) {
-        String verifyLink = baseUrl.getBaseUrl() + "/verification";
+        String verifyLink = appConfig.getFullBaseUrl() + "/verification";
         Map<String, Object> model = Map.of(
                 "verificationCode", token.getToken(),
                 "verifyLink", verifyLink);
@@ -101,6 +101,35 @@ public class EmailService {
                 model);
         return CompletableFuture.completedFuture(null);
     }
+
+    /**
+     * Sends an invitation email to its intended recipient.
+     * Recipient may be a registered user or have an unregistered email.
+     *
+     * @param invitation    Invitation object
+     * @return a {@link CompletableFuture} that completes when the email has been sent.
+     */
+    @Async
+    public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
+        String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        Map<String, Object> model = Map.of("invitationLink", invitationLink,
+                "invitation", invitation);
+        if (invitation.getUser() != null) {
+            // User is registered; send to user's stored email address
+            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                    invitation.getUser().getEmail(),
+                    "HomeHelper Renovation Invitation",
+                    model);
+        } else if (invitation.getEmail() != null) {
+            // User is not registered; send to provided email address
+            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                    invitation.getEmail(),
+                    "HomeHelper Renovation Invitation",
+                    model);
+        }
+        return CompletableFuture.completedFuture(null);
+    }
+
 
     /**
      * Sends a Html email using a template for styling

@@ -1,11 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.security;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -35,14 +37,20 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      *
      * @param authentication An authentication object containing the user's email and password.
      * @return A UsernamePasswordAuthenticationToken if authentication is successful.
-     * @throws BadCredentialsException If the email is not found or the password is incorrect.
+     * @throws UserDetailsInvalidException if the email and password combination is incorrect.
+     * @throws UserNotActivatedException     if the user's account is not activated.
      */
     @Override
-    public Authentication authenticate(Authentication authentication) throws BadCredentialsException {
+    public Authentication authenticate(Authentication authentication) throws UserDetailsInvalidException {
         String email = authentication.getName();
         User user = userService.findUserByEmail(email);
-        if (user == null) {
-            throw new BadCredentialsException("Invalid username or password.");
+        if (user == null || !userService.verifyPassword(authentication.getCredentials().toString(), user.getPassword())) {
+            UserDetailsInvalidException exception = new UserDetailsInvalidException();
+            exception.setCredentialsError(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
+            throw exception;
+        }
+        if (!user.isActivated()) {
+            throw new UserNotActivatedException(UserValidation.USER_NOT_ACTIVATED);
         }
         return new UsernamePasswordAuthenticationToken(user.getId(), null, user.getAuthorities());
     }

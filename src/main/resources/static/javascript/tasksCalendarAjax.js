@@ -18,7 +18,7 @@ const bindCalendarNavigation = () => {
  */
 const preventNewTaskDirect = () => {
     const calendarCells = document.querySelectorAll('.calendar-cell');
-    calendarCells.forEach(function(calendarCell) {
+    calendarCells.forEach(function (calendarCell) {
         calendarCell.addEventListener('click', function (event) {
             event.preventDefault();
         })
@@ -76,12 +76,13 @@ const loadCalendar = (year, month, day) => {
         ajax.removeParam("day");
     }
 
-    ajax.fetchHtmlAndUpdate("#calendar").then(() => {
+    ajax.fetchHtmlAndUpdate("#calendar", ["month", "year"]).then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
-        if(canEdit) {preventNewTaskDirect();}
+        if (canEdit) {
+            preventNewTaskDirect();
+        }
         modalOpeners()
-
     });
 }
 
@@ -90,11 +91,10 @@ const loadCalendar = (year, month, day) => {
  */
 document.addEventListener("DOMContentLoaded", () => {
     const searchParams = new URLSearchParams(window.location.search);
-    const year = searchParams.get("year");
-    const month = searchParams.get("month");
+    if( year === "") {year = searchParams.get("year");}
+    if( month === "") {month = searchParams.get("month");}
     const day = searchParams.get("day");
     loadCalendar(year, month, day);
-
 })
 
 /**
@@ -124,7 +124,7 @@ const modalOpeners = () => {
 
             window.__modalTimers.push(modalTimer);
         });
-        if(canEdit) {
+        if (canEdit) {
 
             button.addEventListener('dblclick', function (e) {
                 e.stopPropagation();

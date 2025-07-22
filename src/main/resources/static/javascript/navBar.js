@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * Fetches matching tags from the server and displays suggestions.
      */
     async function onType() {
-        const q = input.value.trim();
+        let q = input.value.trim();
         // dont search white space
         if (!q) {
             closeAllLists();
@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error(err);
         }
+        q = q.replace(/</g, "&lt;")
+             .replace(/>/g, "&gt;");
         closeAllLists();
         if (tags.length === 0 && selectedTagList.length === 0) {
             searchBar.classList.remove('drop');
@@ -125,10 +127,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.createElement('div');
         container.className = 'autocomplete-items';
         container.id = 'autocomplete-list';
-        selectedTagContainer.appendChild(container);
+        outsideDiv.appendChild(container);
 
         // Fill in the suggestions
         tags.forEach(tag => {
+            tag = tag.replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
             if (!selectedTagList.includes(tag)) {
                 const idx = tag.toLowerCase().indexOf(q.toLowerCase());
                 let display;
@@ -229,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function addSelectedTag(tagValue) {
         selectedTagList.push(tagValue)
-        selectedTagContainer.classList.add("open")
         const tagBadge = document.createElement('span')
         tagBadge.classList.add("tag-badge")
         tagBadge.textContent = "#" + tagValue
@@ -255,7 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedTagList = selectedTagList.filter(tag => tag !== removeTag)
 
         if (selectedTagList.length === 0) {
-            selectedTagContainer.classList.remove("open")
             searchBar.classList.remove('expanded');
         }
     }

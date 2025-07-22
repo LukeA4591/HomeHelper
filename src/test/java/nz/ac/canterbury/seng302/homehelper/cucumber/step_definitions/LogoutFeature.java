@@ -41,8 +41,6 @@ public class LogoutFeature {
 
     private final TestContext testContext;
 
-    private User testUser;
-
     public LogoutFeature(TestContext testContext) {
         this.testContext = testContext;
     }
@@ -52,9 +50,8 @@ public class LogoutFeature {
         String encryptedPassword = passwordEncoder.encode(password);
         User user = new User(fname, lname, email, encryptedPassword, encryptedPassword);
         user.setActivated(true);
-        userRepository.save(user);
+        user = userRepository.save(user);
         testContext.setUser(user);
-        testUser = user;
     }
 
     @When("A user logs in with the email {string} and password {string}")

@@ -15,16 +15,17 @@
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation</a>
     </div>
     <div class="d-flex flex-column gap-2 mt-3">
-        <div th:if="${renovations.empty} and ${searchError == null}">
+        <div th:if="${pagination.getItems().isEmpty()} and ${searchError == null}">
             <p style="font-size: 20px;">No renovations have been made yet</p>
         </div>
-        <div th:if="${renovations.empty} and ${searchError != null}">
+        <div th:if="${pagination.getItems().isEmpty()} and ${searchError != null}">
             <div style="font-size: 20px;">
-            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
+                <th:block
+                        th:insert="~{fragments/errorMessageFragment.html :: errorMessage('No renovations match your search')}"/>
             </div>
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
-            <th:block th:each="renovation : ${renovations}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
+            <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         myRenovationsPage = ${true})}"/>
         </div>
 

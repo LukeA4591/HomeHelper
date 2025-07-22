@@ -3,14 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,16 +22,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
+
 
 import java.security.Principal;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.function.BiFunction;
 
-import static java.util.Objects.requireNonNullElse;
+
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -45,84 +44,72 @@ public class IndividualRenovationController {
     private final CalendarService calendarService;
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
+    private final PaginationService paginationService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
+        this.paginationService = paginationService;
     }
 
     /**
+     * Handles GET requests for displaying the task calendar of an individual renovation.
      *
-     *
-     * @param id the ID of the renovation requesting the task calendar.
-     * @param month the month of the calendar to show.
-     * @param year the year of the calendar to view.
-     * @param model the model to populate attributes for the view.
-     * @param request the HTTP servlet request,
+     * @param id       the ID of the renovation requesting the task calendar.
+     * @param monthStr the month string of the calendar to show.
+     * @param yearStr  the year string of the calendar to view.
+     * @param dateStr  the date string of the calendar to view.
+     * @param model    the model to populate attributes for the view.
+     * @param request  the HTTP servlet request,
      * @return the name of the tasks calendar fragment template.
      * @throws UnauthenticatedException if the user is not unauthenticated.
      * @throws NoResourceFoundException if the renovation with the given ID was not found.
      */
     @GetMapping("/tasks-calendar/{id}")
     public String getIndividualRenovationTaskCalendar(@PathVariable long id,
-                                                      @RequestParam(required = false) Integer month,
-                                                      @RequestParam(required = false) Integer year,
+                                                      @RequestParam(name = "month", required = false) String monthStr,
+                                                      @RequestParam(name = "year", required = false) String yearStr,
                                                       @RequestParam(required = false) String dateStr,
+                                                      @RequestParam(name = "states", required = false) List<TaskState> states,
                                                       Model model,
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
-        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, month, year);
+        logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, monthStr, yearStr);
         Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (!renovation.getIsPublic() && renovation.getUser() != user) {
+            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-        } catch (UnauthenticatedException ignored) {}
-
-        try {
-            if ((month == null || year == null) && dateStr != null) {
-                LocalDate date = LocalDate.parse(dateStr);
-                year = date.getYear();
-                month = date.getMonthValue();
-                logger.info("YEAR={}, MONTH={}", year, month);
-            }
-            Calendar calendar = calendarService.generateTasksCalendar(
-                    renovation,
-                    requireNonNullElse(year, LocalDate.now().getYear()),
-                    requireNonNullElse(month, LocalDate.now().getMonthValue()));
-            model.addAttribute("calendar", calendar);
-            model.addAttribute("renovation", renovation);
-
-            // Convert strings to integers
-            if(dateStr != null) {
-                model.addAttribute("highlightedDate", dateStr);
-            }
-
-
-        } catch (DateTimeException exception) {
-            logger.error("Generate calendar error: {}", exception.getMessage());
+        } catch (UnauthenticatedException ignored) {
         }
 
+        BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
+                renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
+                        .map(task -> (CalendarItem) task)
+                        .toList();
+        Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
+        model.addAttribute("calendar", calendar);
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("highlightedDate", dateStr);
         return "fragments/renovation/individualRenovationTasksCalendarFragment";
     }
 
     /**
      * Gets an individual renovation to be shown if the user owns the renovation
      *
-     * @param id                 the id of the renovation.
-     * @param page               the current page of tasks to be shown.
-     * @param gotoPage           the page requested to go to entered on the form.
-     * @param model              map-like representation of user email and error message
-     * @param request            the request which we get the session from to carry over the user email from register page
-     * @param redirectAttributes sends a success message to the sign-in page
+     * @param id       the id of the renovation.
+     * @param page     the current page of tasks to be shown.
+     * @param gotoPage the page requested to go to entered on the form.
+     * @param model    map-like representation of user email and error message
+     * @param request  the request which we get the session from to carry over the user email from register page
      * @return thymeleaf template/redirection to be shown
      */
     @GetMapping("/myRenovations/{id}")
@@ -130,40 +117,38 @@ public class IndividualRenovationController {
                                 @RequestParam(name = "tab", required = false) String tab,
                                 @RequestParam(name = "page", defaultValue = "1") int page,
                                 @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                @RequestParam(name = "month", required = false) Integer monthId,
-                                @RequestParam(name = "year", required = false) Integer yearId,
                                 @RequestParam(name = "states", required = false) List<TaskState> states,
-                                Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
-        logger.info("GET /myRenovations/" + id + " - page {}", page);
+                                Model model, HttpServletRequest request
+    ) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{} - page {}", id, page);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("states", states);
 
-        String redirect = Pagination.handlePagination(page,
+        Pagination<Task> pagination = paginationService.paginate(
+                page,
                 gotoPage,
-                "/myRenovations/" + id,
-                (pageable) -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
-                model,
-                redirectAttributes, Map.of("search", ""));
-        if (redirect != null) {
-            return redirect;
+                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
+                request);
+        model.addAttribute("pagination", pagination);
+
+        String referer = request.getHeader("referer");
+        if (referer != null && referer.contains("calendar")) {
+            tab = "calendar";
         }
+        if (referer != null && referer.contains("month")) {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(referer);
 
-        // generateCalendar will throw an error if yearId is too large or too small, or if year is not in [1, 12]
-        try {
-            Calendar calendar = calendarService.generateCalendar(yearId, monthId, List.of());
-            model.addAttribute("calendar", calendar);
-        } catch (DateTimeException exception) {
-            logger.error("Generate calendar error: {}", exception.getMessage());
+            String month = builder.build().getQueryParams().getFirst("month");
+            if (month != null && !month.trim().isEmpty()) {
+                model.addAttribute("month", month);
+            }
 
-            // redirect the user to the same page they are on, but it will use the current month and year
-            String redirectUrl = ServletUriComponentsBuilder.fromCurrentRequest()
-                    .replaceQueryParam("year")
-                    .replaceQueryParam("month")
-                    .toUriString();
-
-            return "redirect:" + redirectUrl;
+            String year = builder.build().getQueryParams().getFirst("year");
+            if (year != null && !year.trim().isEmpty()) {
+                model.addAttribute("year", year);
+            }
         }
 
         model.addAttribute("renovation", renovation);
@@ -173,14 +158,15 @@ public class IndividualRenovationController {
 
     /**
      * PostMapping for setting a renovation to public or private
-     * @param id the id of the renovation to change visibility
+     *
+     * @param id       the id of the renovation to change visibility
      * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request the request sent, need to retrieve the user to ensure they own the renovation
+     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
      * @return redirect back to the renovation whose publicity was being changed
      */
     @PostMapping("/myRenovations/{id}/setVisibility")
-    public String setRenovationVisibility(@PathVariable(name="id") long id,
-                                          @RequestParam(name="isPublic") Boolean isPublic,
+    public String setRenovationVisibility(@PathVariable(name = "id") long id,
+                                          @RequestParam(name = "isPublic") Boolean isPublic,
                                           HttpServletRequest request) {
         User user;
         try {
@@ -233,6 +219,7 @@ public class IndividualRenovationController {
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("isNewRenovation", false);
+            model.addAttribute("redirectedUrl", request.getHeader("Referer"));
             return "pages/renovation/createEditRenovationPage";
         }
         return "redirect:/login";
@@ -246,6 +233,7 @@ public class IndividualRenovationController {
      * @param roomIds               a list of roomIds with -1 if the room is a new room
      * @param model                 the model give the html if updating renovation is not successful
      * @param request               the request sent by the browser to get the authenticated user from
+     * @param redirectedUrl         the url that directed the user to the edit page
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -253,6 +241,7 @@ public class IndividualRenovationController {
                                        @ModelAttribute(name = "renovation") Renovation renovation,
                                        @RequestParam(name = "roomName[]", required = false) List<String> roomNames,
                                        @RequestParam(name = "roomIds[]", required = false) List<String> roomIds,
+                                       @RequestParam(required = false) String redirectedUrl,
                                        @ModelAttribute("location") Location location,
                                        Model model, HttpServletRequest request) {
         Renovation renovationFromDB = renovationService.getRenovation(id)
@@ -291,26 +280,31 @@ public class IndividualRenovationController {
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("location", location);
             model.addAttribute("isNewRenovation", false);
+            model.addAttribute("redirectedUrl", redirectedUrl);
 
             // Add errors to model
             renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
-        return "redirect:/myRenovations/" + id;
+
+        return "redirect:" + (redirectedUrl != null ? redirectedUrl : "/myRenovations/" + id);
     }
 
     /**
      * POST method to create a new tag and add it to a renovation
-     * @param id        Renovation ID
-     * @param tagName   Tag string
-     * @param model     Model object
+     *
+     * @param id                 the ID of the renovation
+     * @param tagName            the name of the tag
      * @param request   HttpServletRequest object
-     * @return          Redirect to renovation page
+     * @param redirectAttributes container for flash attributes used during a redirect
+     * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}")
-    public String submitTag(@PathVariable(name = "id") long id,
-                            @RequestParam(name = "tagName") String tagName,
-                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    public String submitTag(
+            @PathVariable(name = "id") long id,
+            @RequestParam(name = "tagName") String tagName,
+            HttpServletRequest request, RedirectAttributes redirectAttributes
+    ) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
@@ -321,21 +315,22 @@ public class IndividualRenovationController {
         } catch (TagException e) {
             redirectAttributes.addFlashAttribute("tagError", e.getMessage());
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + request.getHeader("Referer");
     }
 
     /**
      * Delete a tag from renovation
-     * @param id            Renovation ID
-     * @param tagName       Tag text
-     * @param model         Model object
+     *
+     * @param id                 the ID of the renovation
+     * @param tagName            the name of the tag
      * @param request       HttpServletRequest object
-     * @return              Redirect to renovation page
+     * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")
-    public String deleteTag(@PathVariable(name = "id") long id,
-                            @RequestParam(name = "tag") String tagName,
-                            Model model, HttpServletRequest request) {
+    public String deleteTag(
+            @PathVariable(name = "id") long id,
+            @RequestParam(name = "tag") String tagName,
+            HttpServletRequest request) {
         logger.info("POST /myRenovations/{id}/deleteTag/");
         List<Tag> tags = tagService.getByRenovationID(id);
         Tag tag = tags.stream().filter(t -> t.getTag().equals(tagName)).findFirst().orElse(null);
@@ -343,6 +338,6 @@ public class IndividualRenovationController {
             tagService.remove(tag);
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:" + request.getHeader("Referer");
     }
 }

@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserActivationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -413,51 +413,6 @@ public class UserServiceTests {
                     .thenReturn(UserValidation.EMAIL_INVALID_FORMAT);
             UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
             assertEquals(UserValidation.EMAIL_INVALID_FORMAT, exception.getEmailError());
-            assertEquals("", exception.getPasswordError());
-        }
-    }
-
-    @Test
-    void validateUserForSignIn_EmailDoesNotExist_ThrowsUserDetailsInvalidException() {
-        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
-            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
-                    .thenReturn(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID);
-            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
-            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getEmailError());
-            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getPasswordError());
-        }
-    }
-
-    @Test
-    void validateUserForSignIn_PasswordStrengthIncorrect_ThrowsUserDetailsInvalidException() {
-        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
-            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
-                    .thenReturn("");
-            when(userRepository.findByEmail(any())).thenReturn(List.of(user));
-            when(userService.verifyPassword(any(), any())).thenReturn(false);
-            UserDetailsInvalidException exception = assertThrows(UserDetailsInvalidException.class, () -> userService.validateUserForSignIn(user));
-            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getEmailError());
-            assertEquals(UserValidation.EMAIL_UNKNOWN_OR_PASSWORD_INVALID, exception.getPasswordError());
-        }
-    }
-
-    @Test
-    void validateUserForSignIn_UserNotActivated_ThrowsUserValidationException() {
-        try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
-            mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
-                    .thenReturn(UserValidation.USER_NOT_ACTIVATED);
-            when(userRepository.findByEmail(any())).thenReturn(List.of(user));
-            when(userService.verifyPassword(any(), any())).thenReturn(true);
-            UserActivationException exception = assertThrows(UserActivationException.class, () -> userService.validateUserForSignIn(user));
-            assertEquals(UserValidation.USER_NOT_ACTIVATED, exception.getMessage());
         }
     }
 
@@ -465,10 +420,6 @@ public class UserServiceTests {
     void validateUserForSignIn_LoginValid() {
         try (MockedStatic<UserValidation> mockedUserValidation = mockStatic(UserValidation.class)) {
             mockedUserValidation.when(() -> UserValidation.validateEmailFormat(any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.checkLoginEmail(any(), any()))
-                    .thenReturn("");
-            mockedUserValidation.when(() -> UserValidation.validateUserActivated(any()))
                     .thenReturn("");
             when(userRepository.findByEmail(any())).thenReturn(List.of(user));
             when(userService.verifyPassword(any(), any())).thenReturn(true);

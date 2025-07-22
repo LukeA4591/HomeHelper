@@ -86,7 +86,7 @@
                         <label for="taskStateDropdownButton" class="form-label">State</label>
                         <div class="dropdown">
                             <button id="taskStateDropdownButton"
-                                    class="form-control py-2 btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    class="form-control btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center"
                                     type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <!-- Badge will appear here -->
@@ -151,13 +151,18 @@
                         Cancel
                     </a>
 
+                    <a class="button button-secondary"
+                       th:if="${tab != 'calendar' && tab != 'tasks' && !isNewTask}"
+                       th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                        Cancel
+                    </a>
+
                     <button autofocus class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewTask ? 'Create' : 'Submit'}"
                             type="submit"></button>
                 </div>
             </div>
         </form>
-    </div>
 </div>
 <script> const isNewTask = /*[[${isNewTask}]]*/ false; </script>
 <script th:src="@{/javascript/setStateColour.js}"></script>

@@ -131,12 +131,13 @@ public class RenovationController {
      * @param id    the id of the renovation to delete
      * @param model the model only has which link to show as active
      * @param previousUrl the url that was used to access the individual renovation
+     * @param request the server request to check if the user came from myRenovations page
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")
     public String deleteRenovation(@RequestParam(name = "renovationInstance") String id,
                                    @RequestParam(name = "previousUrl") String previousUrl,
-                                   Model model) {
+                                   Model model, HttpServletRequest request) {
         Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
         if (renovation.isPresent()) {
             Renovation r = renovation.get();
@@ -146,6 +147,10 @@ public class RenovationController {
             logger.info("Renovation not found");
         }
         model.addAttribute("activeLink", "My Renovations");
+        String referer = request.getHeader("referer");
+        if (referer.matches(".*/myRenovations$")) {
+            return "redirect:/myRenovations";
+        }
         return "redirect:" + (previousUrl != null ? previousUrl : "/myRenovations");
     }
 

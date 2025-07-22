@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.createElement('div');
         container.className = 'autocomplete-items';
         container.id = 'autocomplete-list';
-        selectedTagContainer.appendChild(container);
+        outsideDiv.appendChild(container);
 
         // Fill in the suggestions
         tags.forEach(tag => {
@@ -233,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function addSelectedTag(tagValue) {
         selectedTagList.push(tagValue)
-        selectedTagContainer.classList.add("open")
         const tagBadge = document.createElement('span')
         tagBadge.classList.add("tag-badge")
         tagBadge.textContent = "#" + tagValue
@@ -259,7 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedTagList = selectedTagList.filter(tag => tag !== removeTag)
 
         if (selectedTagList.length === 0) {
-            selectedTagContainer.classList.remove("open")
             searchBar.classList.remove('expanded');
         }
     }

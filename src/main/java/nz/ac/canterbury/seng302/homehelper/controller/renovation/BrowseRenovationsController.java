@@ -84,7 +84,7 @@ public class BrowseRenovationsController {
         Optional<User> user = onlyMine ? UserUtil.getOptionalUserFromHttpServletRequest(userService, request) : Optional.empty();
         if (onlyMine && user.isEmpty()) {
             return "redirect:" + appConfig.buildUriFromRequest(request)
-                    .replaceQueryParam("showMyRenovations")
+                    .replaceQueryParam("onlyMine")
                     .build();
         }
 

@@ -33,6 +33,14 @@ public class InvitationController {
         this.renovationService = renovationService;
     }
 
+    /**
+     * Post mapping request for inviting users to a renovation
+     *
+     * @param id renovation id
+     * @param invitees list of emails from invitees
+     * @param model the model
+     * @return returns the individual renovation page
+     */
     @PostMapping("/myRenovations/{id}/invite")
     public String inviteMembersToRenovation(@PathVariable String id,
                                             @RequestParam(name = "invitees[]", required = false) ArrayList<String> invitees,

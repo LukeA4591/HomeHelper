@@ -55,7 +55,7 @@ Feature: U9 - As Kaia, I want to create a record of my renovation so that I can 
     Then I should see an error message indicating the renovation record name is not unique
     And No new Renovation record is created
 
-  Scenario Outline: AC3 - Invalid Name input
+  Scenario Outline: AC5 - Long description input
     Given A user with the email 'user@test.com' is logged in
     And I input 'RenovationName' into the renovation record 'name' field
     And I input "<RenovationDescription>" into the renovation record 'description' field

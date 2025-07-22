@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.ModelMap;
 
@@ -80,9 +81,29 @@ public class ViewRenovationFeature {
         assertEquals(renovations.getFirst(), testContext.getRenovation());
     }
 
-    @And("user {string} has a renovation with name {string} and description {string}")
+    @Given("user {string} has a renovation with name {string} and description {string}")
     public void userHasARenovationWithNameRenovationNameAndDescriptionRenovationDescription(String userEmail, String renovationName, String renovationDescription) {
         User user = testContext.userRepository.findByEmail(userEmail).getFirst();
+        Renovation renovation = new Renovation(renovationName, renovationDescription);
+        renovation.setOwner(user);
+        testContext.renovationRepository.save(renovation);
+    }
 
+    @When("I try to access user {string} renovation")
+    public void accessUserRenovation(String email) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).getFirst();
+        Renovation userRenovation = user.getRenovations().getFirst();
+        assertNotNull(userRenovation, "Renovation should not be null");
+        testContext.setResult(mockMvc.perform(get("/myRenovations/" + userRenovation.getId())
+                .with(csrf())
+                .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
+                .andReturn());
+    }
+
+    @Then("I am redirected to a \"Not Found\" page")
+    public void redirectedToNotFoundPage() throws Exception {
+        MvcResult result = testContext.getResult();
+        assertEquals(302, result.getResponse().getStatus());
+        assertEquals( "/notFound", result.getResponse().getHeader("Location"));
     }
 }

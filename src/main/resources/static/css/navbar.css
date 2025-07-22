@@ -60,183 +60,26 @@
     color: #FFFFFF;
 }
 
-#navbarOffcanvas .nav-link {
-    color: black !important;
-}
-
-
-.search-bar {
-    --size: 40px;
-    --padding: 3px;
-    --expanded-width: 280px;
-
-    box-sizing: border-box;
-    align-items: center;
-    display: flex;
-    justify-content: flex-end;
-    background-color: #fff;
-    border-radius: 100px;
-    overflow: hidden;
-
-    padding: var(--padding);
-    margin-inline: auto;
-    width: var(--size);
-    height: var(--size);
-    max-width: 100%;
-    transition: width 0.5s;
-}
-
-.search-bar.drop {
-    /* square off the bottom corners so the dropdown looks attached */
-    border-radius: 20px 20px 0 0;
-}
-
-.search-input {
-    font-size: 18px;
-    color: #3a3a3a;
-    background-color: transparent;
-    border: none;
-    flex: auto;
-    margin-inline: 1rem;
-    outline: none;
-
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.search-submit {
-    flex: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 18px;
-    background-color: oklch(0.424 0.199 265.638);
-    border-radius: 50%;
-    border: none;
-    width: 34px;
-    height: 34px;
-    aspect-ratio: 1;
-    cursor: pointer;
-}
-
-/* both buttons share the same core style */
-.search-bar .search-btn {
-    flex: none;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    background-color: oklch(0.424 0.199 265.638);
-    border-radius: 50%;
-    border: none;
-    width: 34px;
-    height: 34px;
-    aspect-ratio: 1;
-    cursor: pointer;
-}
-
-.search-bar .search-input {
-    flex: 1 1 auto;      /* grow & shrink as needed */
-    min-width: 0;        /* allow it to get smaller than its content’s intrinsic width */
-    margin: 0;           /* ditch the margin-inline that was pushing it out */
-    padding: 0 0.75rem;  /* horizontal breathing room for the placeholder */
-}
-
-/* Default (collapsed) */
-.search-bar {
-    transition: width 0.5s;
-    width: var(--size);
-}
-
-/* When any child (input or button) has focus */
-.search-bar:focus-within {
-    width: var(--expanded-width);
-}
-
-/* Reveal input on focus-within */
-.search-bar:focus-within .search-input {
-    opacity: 1;
-}
-
-/* Swap buttons on focus-within */
-.search-bar .submit-btn {
-    display: none;
-}
-
-.search-bar .expand-btn {
-    display: inline-flex;
-}
-
-.search-bar:focus-within .submit-btn {
-    display: inline-flex;
-}
-
-.search-bar:focus-within .expand-btn {
-    display: none;
-}
-
-.search-bar.expanded {
-    width: var(--expanded-width);
-}
-
-.search-bar.expanded .search-input {
-    opacity: 1;
-}
-
-.search-bar.expanded .submit-btn {
-    display: inline-flex;
-}
-
-.search-bar.expanded .expand-btn {
-    display: none;
-}
-
-* { box-sizing: border-box; }
-body {
-    font: 16px Arial;
-}
 .autocomplete {
     /*the container must be positioned relative:*/
     margin-top: 3px;
     position: relative;
     display: inline-block;
-}
-input {
-    border: 1px solid transparent;
-    padding: 10px;
-    font-size: 16px;
-}
-input[type=text] {
-    width: 100%;
-}
-input[type=submit] {
-    background-color: DodgerBlue;
-    color: #fff;
-}
-
-input[type="checkbox"] {
-    padding: 0;
-    width: 1em;
-    height: 1em;
-    margin-right: 0.5em;
-    border: 1px solid #6c757d;
+    z-index: 1000;
 }
 
 .autocomplete-items {
     position: absolute;
-    border: 1px solid #d4d4d4;
-    border-bottom: none;
-    border-top: none;
+    border: 2px solid #d4d4d4;
     /*position the autocomplete items to be the same width as the container:*/
     left: 0;
     right: 0;
     top: 100%;
-    width: 280px;
 }
 .autocomplete-items div {
     padding: 10px;
     cursor: pointer;
     background-color: #fff;
-    border-bottom: 1px solid #d4d4d4;
 }
 .autocomplete-items div:hover {
     /*when hovering an item:*/
@@ -261,16 +104,10 @@ input[type="checkbox"] {
     left: 0;
     right: 0;
     top: 100%;
-    width: 280px;
 }
 
 .open {
     border-bottom: 1px solid #d4d4d4;
-}
-
-.emptySearchError .search-bar {
-    border: 1px solid #dc3545;
-    padding: calc(var(--padding) - 1px);
 }
 
 .errorMessage {

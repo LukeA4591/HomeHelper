@@ -116,7 +116,6 @@ public class Invitation {
         return user;
     }
 
-
     /**
      * Sets the user being invited
      *

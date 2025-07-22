@@ -191,6 +191,33 @@
                     </div>
                 </div>
             </div>
+            <div th:each="invitation : ${renovation.getInvitations()}"
+                 th:if="${!invitation.isResolved()}" class="col">
+                <div class="d-flex align-items-center p-3 renovation-card">
+                    <div class="d-flex align-items-center">
+                        <img th:if="${invitation.user != null and invitation.user.image != null}"
+                             th:src="@{${'/'} + ${invitation.user.image}}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <img th:if="${invitation.user != null and invitation.user.image == null}"
+                             th:src="@{/images/PlaceholderIcon.png}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <img th:if="${invitation.user == null}"
+                             th:src="@{/images/PlaceholderIcon.png}"
+                             class="rounded-circle me-3 border shadow-sm"
+                             height="50" width="50" alt="User Image">
+
+                        <div>
+                            <h6 class="mb-0" th:text="${invitation.user != null ?
+                        invitation.user.fname + ' ' + invitation.user.lname : invitation.email}"></h6>
+                            <small class="text-muted">Invitation Pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

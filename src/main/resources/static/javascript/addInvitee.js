@@ -93,7 +93,8 @@ async function fetchSuggestedInvitees() {
 function createAutocompleteOption(result) {
     const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
     templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
-    templateClone.querySelector(".user-badge-template-name").textContent = result.firstName + ' ' + result.lastName;
+    const displayName = (result.firstName && result.lastName) ? result.firstName + ' ' + result.lastName : result.email
+    templateClone.querySelector(".user-badge-template-name").textContent = displayName;
     const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
 
     autocompleteResultsDivs.push(userBadgeDiv);
@@ -107,7 +108,7 @@ function createAutocompleteOption(result) {
         disableAutocompleteOption(result, userBadgeDiv)
     } else {
         userBadgeDiv.onclick = () => {
-            addToInviteList(result.email, result.firstName + ' ' + result.lastName, result.image, true)
+            addToInviteList(result.email, displayName, result.image, true)
         }
     }
     autocompleteResultsContainer.appendChild(templateClone);
@@ -277,7 +278,6 @@ function isEmailInPendingInvitationList(email) {
             return true
         }
     }
-    //TODO This can only find pending invitations of recognised users currently
     return false;
 }
 

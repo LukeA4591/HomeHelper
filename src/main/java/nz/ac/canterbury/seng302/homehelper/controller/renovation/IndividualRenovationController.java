@@ -29,9 +29,8 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiFunction;
-import java.net.URI;
+
 
 
 /**
@@ -281,11 +280,13 @@ public class IndividualRenovationController {
             model.addAttribute("roomIds", roomIds);
             model.addAttribute("location", location);
             model.addAttribute("isNewRenovation", false);
+            model.addAttribute("redirectedUrl", redirectedUrl);
 
             // Add errors to model
             renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
         }
+
         return "redirect:" + (redirectedUrl != null ? redirectedUrl : "/myRenovations/" + id);
     }
 

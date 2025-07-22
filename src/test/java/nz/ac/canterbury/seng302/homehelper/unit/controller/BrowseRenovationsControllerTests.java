@@ -127,7 +127,7 @@ public class BrowseRenovationsControllerTests {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), any()))
                     .thenReturn(user);
 
-            assertEquals("redirect:/myRenovations/10", controller.getBrowseRenovation(10,
+            assertEquals("pages/renovation/individualPublicRenovationPage", controller.getBrowseRenovation(10,
                     "calendar",
                     1,
                     null,

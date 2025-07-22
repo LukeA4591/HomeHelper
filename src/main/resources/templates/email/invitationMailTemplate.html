@@ -78,8 +78,8 @@
         </tr>
         <tr>
           <td class="content">
-            <p class="title">You have been invited to<br><a th:text="@{${invitation.user.name}}">Username</a>'s renovation</p>
-            <p><a th:text="@{${invitation.user.name}}">Username</a> has invited you to
+            <p class="title">You have been invited to<br><a th:text="@{${invitation.renovation.owner.fname} + ' ' + ${invitation.renovation.owner.lname}}"}>Username</a>'s renovation</p>
+            <p><a th:text="@{${invitation.renovation.owner.fname} + ' ' + ${invitation.renovation.owner.lname}}">Username</a> has invited you to
               <a th:text="@{${invitation.renovation.name}}">Renovation Name</a>.<br>
               Click the button below to open the invitation:</p>
             <a class="button" th:href="@{${invitationLink}}">Open Invitation</a>

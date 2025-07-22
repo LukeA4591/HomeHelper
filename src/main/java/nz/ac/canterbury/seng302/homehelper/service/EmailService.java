@@ -111,8 +111,9 @@ public class EmailService {
      */
     @Async
     public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
-        String inviteResponseLink = appConfig.getFullBaseUrl(); //TODO: add invite response link once its made
-        Map<String, Object> model = Map.of();
+        String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        Map<String, Object> model = Map.of("invitationLink", invitationLink,
+                "invitation", invitation);
         if (invitation.getUser() != null) {
             // User is registered; send to user's stored email address
             sendHtmlTemplateEmail("email/invitationMailTemplate.html",

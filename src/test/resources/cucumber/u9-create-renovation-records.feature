@@ -48,7 +48,7 @@ Feature: U9 - As Kaia, I want to create a record of my renovation so that I can 
 
   Scenario: AC4 - Unique renovation names
     Given A user with the email 'user@test.com' is logged in
-    And There is a renovation record with name 'RenovationName' and description 'RenovationDescription'
+    And There exists a renovation with name 'RenovationName' and description 'RenovationDescription'
     And I input 'RenovationName' into the renovation record 'name' field
     And I input 'RenovationDescription' into the renovation record 'description' field
     When I click the Create button

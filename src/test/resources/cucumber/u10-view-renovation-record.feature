@@ -6,3 +6,15 @@ Feature: U10 - As Kaia, I want to see information about my renovation record so 
     When I click on the renovation
     Then I can see the renovation record information with name 'Renovation Name' and description 'Renovation Description'
 
+  Scenario: AC2: Opening "My renovations"
+    Given A user with the email 'user@test.com' is logged in
+    And There exists a renovation with name 'Renovation Name' and description 'Renovation Description'
+    When I click on "My Renovations"
+    Then I can see a list of all the renovation records I have created
+
+  Scenario: AC4: Cannot view other's renovation records
+    Given A user with the email 'user@test.com' is logged in
+    And a user exists with first name "Jerry", last name "John", email "jerry.john@gmail.com", password "Abc123!!", retype password "Abc123!!"
+    And user "jerry.john@gmail.com" has a renovation with name 'Renovation Name' and description 'Renovation Description'
+    When I try to access user "jerry.john@gmail.com" renovation
+    Then I am redirected to a "Not Found" page

@@ -1,19 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.ModelMap;
 
+import java.util.List;
+
 import static java.util.Objects.requireNonNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -32,7 +35,7 @@ public class ViewRenovationFeature {
     }
 
     @Given("There exists a renovation with name {string} and description {string}")
-    public void createExistingRenvoation(String name, String description){
+    public void createExistingRenovation(String name, String description){
         Renovation renovation = new Renovation(name, description);
         renovation.setOwner(testContext.getUser());
         testContext.renovationRepository.save(renovation);
@@ -56,5 +59,30 @@ public class ViewRenovationFeature {
         assertNotNull(renovation, "Expected 'renovation' attribute in model but it was null");
         assertEquals(name, renovation.getName());
         assertEquals(description, renovation.getDescription());
+    }
+    @When("I click on \"My Renovations\"")
+    public void clickOnMyRenovations() throws Exception {
+        User user = testContext.getUser();
+        testContext.setResult(mockMvc.perform(get("/myRenovations")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn());
+    }
+    @Then("I can see a list of all the renovation records I have created")
+    public void canSeeAListOfRenovationRecords() throws Exception {
+        ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
+        @SuppressWarnings("unchecked")
+        Pagination<Renovation> pagination = (Pagination<Renovation>) model.getAttribute("pagination");
+        assertNotNull(pagination, "Pagination should not be null");
+        List<Renovation> renovations = pagination.getItems();
+        assertFalse(renovations.isEmpty(), "Renovation list should not be empty");
+        assertEquals(renovations.getFirst(), testContext.getRenovation());
+    }
+
+    @And("user {string} has a renovation with name {string} and description {string}")
+    public void userHasARenovationWithNameRenovationNameAndDescriptionRenovationDescription(String userEmail, String renovationName, String renovationDescription) {
+        User user = testContext.userRepository.findByEmail(userEmail).getFirst();
+
     }
 }

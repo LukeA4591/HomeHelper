@@ -12,6 +12,7 @@ import java.util.Objects;
 public class PublicUserDetailsRenovation extends PublicUserDetails {
     private final boolean member;
     private boolean invited;
+    private final boolean known;
     private final long renovationId;
 
     /**
@@ -21,10 +22,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
      * @param member  true if the user is currently a member of the renovation
      * @param invited true if the user has been invited to the renovation
      */
-    public PublicUserDetailsRenovation(User user, boolean member, boolean invited, long renovationId) {
+    public PublicUserDetailsRenovation(User user, boolean member, boolean invited, boolean known, long renovationId) {
         super(user);
         this.member = member;
         this.invited = invited;
+        this.known = known;
         this.renovationId = renovationId;
     }
 
@@ -38,10 +40,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
      * @param member    true if the user is a renovation member
      * @param invited   true if the user has been invited
      */
-    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, String image, boolean member, boolean invited, long renovationId) {
+    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, String image, boolean member, boolean invited, boolean known, long renovationId) {
         super(id, firstName, lastName, email, image);
         this.member = member;
         this.invited = invited;
+        this.known = known;
         this.renovationId = renovationId;
     }
 
@@ -55,6 +58,10 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
 
     public void setInvited(boolean invited) {
         this.invited = invited;
+    }
+
+    public boolean isKnown() {
+        return known;
     }
 
     public long getRenovationId() {

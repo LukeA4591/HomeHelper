@@ -105,7 +105,6 @@ public class InvitationService {
             uniqueByEmail.put(details.getEmail(), details);
         });
 
-        invitationDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
         logger.info("Found {} users that user with ID {} has collaborated with", uniqueByEmail.size(), user.getId());
         return new ArrayList<>(uniqueByEmail.values());
     }

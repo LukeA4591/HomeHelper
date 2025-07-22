@@ -5,6 +5,7 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import org.slf4j.Logger;
@@ -102,19 +103,30 @@ public class EmailService {
     }
 
     /**
-     * Sends an invitation email to a user
+     * Sends an invitation email to its intended recipient.
+     * Recipient may be a registered user or have an unregistered email.
      *
-     * @param user the user to send the email to
+     * @param invitation    Invitation object
      * @return a {@link CompletableFuture} that completes when the email has been sent.
      */
     @Async
-    public CompletableFuture<Void> sendInvitationMail(User user) {
-        String inviteResponseLink = appConfig.getFullBaseUrl(); //TODO: add invite response link once its made
-        Map<String, Object> model = Map.of();
-        sendHtmlTemplateEmail("email/invitationMailTemplate.html",
-                user.getEmail(),
-                "HomeHelper Renovation Invitation",
-                model);
+    public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
+        String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        Map<String, Object> model = Map.of("invitationLink", invitationLink,
+                "invitation", invitation);
+        if (invitation.getUser() != null) {
+            // User is registered; send to user's stored email address
+            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                    invitation.getUser().getEmail(),
+                    "HomeHelper Renovation Invitation",
+                    model);
+        } else if (invitation.getEmail() != null) {
+            // User is not registered; send to provided email address
+            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                    invitation.getEmail(),
+                    "HomeHelper Renovation Invitation",
+                    model);
+        }
         return CompletableFuture.completedFuture(null);
     }
 

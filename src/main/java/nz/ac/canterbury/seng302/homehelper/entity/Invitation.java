@@ -61,10 +61,11 @@ public class Invitation {
 
 
     /**
-     * Constructs an Invitation with a specified user and renovation.
+     * Constructs an Invitation with a specified User and Renovation.
+     * Use if the invite recipient already has an account.
      *
-     * @param user the user being invited
-     * @param renovation the renovation the user is invited to
+     * @param user          User being invited
+     * @param renovation    Renovation the User is invited to
      */
     public Invitation(User user, Renovation renovation) {
         this.user = user;
@@ -73,16 +74,18 @@ public class Invitation {
     }
 
     /**
-     * Constructs an Invitation with a specified email and renovation
+     * Constructs an Invitation with a specified email and Renovation.
+     * Use if there is no User registered to the invitee's email address.
      *
-     * @param email the email being invited
-     * @param renovation the renovation the user is invited to
+     * @param email         Invitee's email
+     * @param renovation    Renovation the recipient is invited to
      */
     public Invitation(String email, Renovation renovation) {
         this.email = email;
         this.renovation = renovation;
         this.resolved = false;
     }
+
 
     /**
      * Gets the unique identifier of the token
@@ -122,9 +125,17 @@ public class Invitation {
         this.user = user;
     }
 
-    public String getEmail() {
-        return email;
-    }
+    /**
+     * Set email address if recipient does not have an account.
+     * @param email     Email address string
+     */
+    public void setEmail(String email) { this.email = email; }
+
+    /**
+     * Get email address if recipient does not have an account.
+     * @return          Email address string
+     */
+    public String getEmail() { return email; }
 
     /**
      * Gets the renovation the user is invited to

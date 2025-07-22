@@ -1,11 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,23 +43,14 @@ public class InvitationService {
         this.invitationRepository = invitationRepository;
     }
 
-
     /**
-     * Sends a password reset email to the specified email address.
+     * Send an email informing recipient about the provided Invitation.
+     * Probably redundant, consider removing.
      *
-     * @param email the email of the user requesting the password reset.
-     * @throws IllegalArgumentException If the email format is invalid.
+     * @param invitation Invitation object
      */
-    public void sendInvitationEmail(String email) {
-        String emailValidationError = UserValidation.validateEmailFormat(email);
-        if (!emailValidationError.isEmpty()) {
-            throw new IllegalArgumentException(emailValidationError);
-        }
-        User user = userService.findUserByEmail(email);
-        if (user == null) {
-            return;
-        }
-        emailService.sendInvitationMail(user);
+    public void sendInvitationEmail(Invitation invitation) {
+        emailService.sendInvitationMail(invitation);
     }
 
     /**
@@ -156,7 +153,24 @@ public class InvitationService {
     }
 
     /**
-     * Finds a list of Invites for the specified Renovation.
+     * Finds an Invitation for the given User and Renovation if it exists.
+     *
+     * @param user User
+     * @param reno Renovation
+     * @return Invite
+     */
+    public Optional<Invitation> findByRenovationAndUser(User user, Renovation reno) {
+        Optional<Invitation> invite = invitationRepository.findByRenovationAndUser(reno, user);
+        if (invite.isEmpty()) {
+            logger.info("Invite for user {} {} and renovation {} not found", user.getFname(), user.getLname(), reno.getId());
+        } else {
+            logger.info("Found invite for user {} {} for renovation {}", user.getFname(), user.getLname(), reno.getId());
+        }
+        return invite;
+    }
+
+    /**
+     * Finds a list of Invitations for the specified Renovation.
      *
      * @param reno Renovation
      * @return Invitation list
@@ -168,14 +182,131 @@ public class InvitationService {
     }
 
     /**
-     * Create a new Invitation between the specified User and Renovation.
+     * Finds a list of Invitations for the specified User.
      *
      * @param user User
-     * @param reno Renovation
-     * @return New Invitation
+     * @return Invitation list
      */
-    public Invitation createInvite(User user, Renovation reno) {
-        return new Invitation(user, reno);
+    public List<Invitation> findInvitesByUser(User user) {
+        List<Invitation> invites = invitationRepository.findByUser(user);
+        logger.info("Found {} invites for user {} {}", invites.size(), user.getFname(), user.getLname());
+        return invites;
+    }
+
+    /**
+     * Finds a list of Invitations for the specified email address.
+     *
+     * @param email Email address
+     * @return Invitation list
+     */
+    public List<Invitation> findInvitesByEmail(String email) {
+        List<Invitation> invites = invitationRepository.findByEmail(email);
+        logger.info("Found {} invites for email {}", invites.size(), email);
+        return invites;
+    }
+
+    /**
+     * Create a new Invitation for the specified Renovation.
+     * The User with the given email will be invited if they exist, otherwise an invitation is sent to the unregistered email.
+     *
+     * @param email Email to send invite to; user with this email may or may not exist
+     * @param reno  Renovation to invite the recipient to
+     * @return New Invitation object
+     */
+    public Invitation createInvite(String email, Renovation reno) throws IllegalArgumentException {
+        String emailValidationError = UserValidation.validateEmailFormat(email);
+        if (!emailValidationError.isEmpty()) {
+            throw new IllegalArgumentException(emailValidationError);
+        }
+        User user = userService.findUserByEmail(email);
+        Invitation invite;
+        if (user == null) {
+            // User does not exist; create an Invitation that stores the invitee's email instead
+            logger.info("Creating invite for unregistered email {} and renovation {}", email, reno.getId());
+            invite = new Invitation(email, reno);
+            invitationRepository.save(invite);
+        } else {
+            // User exists; create an Invitation that stores their User object
+            logger.info("Creating invite for user {} {} and renovation {}", user.getFname(), user.getLname(), reno.getId());
+            invite = new Invitation(user, reno);
+            invitationRepository.save(invite);
+        }
+        return invite;
+    }
+
+    /**
+     * Perform all Invitation validation steps on supplied information.
+     * @param emails        List of emails to invite
+     * @param renovation    Renovation to invite to
+     */
+    public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
+        // For later refactoring: make this less wildly inefficient
+        InvitationException exception = new InvitationException();
+        boolean valid = true;
+
+        // Check list is nonempty
+        String listEmptyError = InvitationValidation.checkUsers(emails);
+        if (!listEmptyError.isEmpty()) {
+            valid = false;
+            exception.addEmail("");
+            exception.addMessage(listEmptyError);
+            throw exception;
+        }
+
+        // Check all emails are in a valid format
+        for (String email : emails) {
+            String emailValidationError = UserValidation.validateEmailFormat(email);
+            if (!emailValidationError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(emailValidationError);
+            }
+        }
+
+        // Check Renovation owner's email is not in list
+        User owner = renovation.getOwner();
+        String ownerEmailError = InvitationValidation.checkSelf(emails, owner);
+        if (!ownerEmailError.isEmpty()) {
+            valid = false;
+            exception.addEmail(owner.getEmail());
+            exception.addMessage(ownerEmailError);
+        }
+
+        // Check there are no duplicates in list
+        for (String email : emails) {
+            String duplicateUserError = InvitationValidation.checkDuplicates(emails, email);
+            if (!duplicateUserError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(duplicateUserError);
+            }
+        }
+
+        // Check no one in the list has been invited to this Reno already
+        for (String email : emails) {
+            String userAlreadyInvitedError = InvitationValidation.checkEmail(invitationRepository.findByRenovation(renovation), email);
+            if (!userAlreadyInvitedError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(userAlreadyInvitedError);
+            }
+        }
+
+        // Check emails are not already members of this Reno
+        for (String email : emails) {
+            String emailAlreadyAMemberError = InvitationValidation.checkEmailMembership(renovation.getMembers(), email);
+            if (!emailAlreadyAMemberError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(emailAlreadyAMemberError);
+            }
+        }
+
+        // If errors occurred:
+        if (!valid) {
+            throw exception;
+        }
+        //Otherwise everything is valid
     }
 
 }

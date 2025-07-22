@@ -5,7 +5,8 @@ let autocompleteResultsContainer,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal, autocompleteResultsDivs, autocompleteResults
+    invitationModal, autocompleteResultsDivs, autocompleteResults,
+    invitationForm, submitInviteButton
 
 
 
@@ -43,6 +44,19 @@ document.addEventListener("DOMContentLoaded", () => {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     })
 
+    invitationForm = document.getElementById("invitation-form")
+    submitInviteButton = document.getElementById("submit-invite")
+    submitInviteButton.onclick =() => {
+        const alreadyInvitedEmails = new Set(
+            Array.from(addedInviteesDiv.querySelectorAll(".invitation-input"))
+                .map(input => input.value.trim().toLowerCase())
+        );
+        if (alreadyInvitedEmails.size !== 0) {
+            invitationForm.submit()
+        } else {
+            addError("You must add at least one member before sending invitations")
+        }
+    }
 })
 
 

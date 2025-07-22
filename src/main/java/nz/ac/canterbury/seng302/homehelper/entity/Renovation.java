@@ -39,6 +39,9 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<RenovationMember> members = new HashSet<>();
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Invitation> invitations = new ArrayList<>();
+
     @Embedded
     private Location location = new Location();
 
@@ -266,6 +269,10 @@ public class Renovation {
         return members.stream()
                 .sorted(Comparator.comparing(member -> member.getRole().ordinal()))
                 .collect(Collectors.toList());
+    }
+
+    public List<Invitation> getInvitations() {
+        return invitations;
     }
 
     /**

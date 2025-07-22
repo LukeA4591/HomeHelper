@@ -44,29 +44,25 @@ public class InvitationController {
             return "pages/notFoundPage";
         }
         Renovation renovation = renoOptional.get();
-
         logger.info("Invitees {}", invitees);
 
         try {
-            // Perform validation
-            invitationService.validateInvitationData(invitees, renovation);
-
             // Send invites
+            invitationService.validateInvitationData(invitees, renovation);
             for (String email : invitees) {
-                // Create invite:
                 Invitation invitation = invitationService.createInvite(email, renovation);
-                // Send email:
                 invitationService.sendInvitationEmail(invitation);
             }
             model.addAttribute("renovation", renovation);
             return "redirect:/myRenovations/" + id;
         } catch (InvitationException e) {
             // One or more validation errors occurred
-            // TODO: populate error messages on page if necessary?
             model.addAttribute("renovation", renovation);
             if (e.getMessages().contains(InvitationValidation.USER_LIST_EMPTY_ERROR)) {
                 model.addAttribute("invitationErrorMessage", InvitationValidation.USER_LIST_EMPTY_ERROR);
             }
+            // Frontend already handles input errors so these are just for safety on backend
+            // Don't need to display to the user at this point
             return "pages/renovation/individualRenovationPage";
         }
     }

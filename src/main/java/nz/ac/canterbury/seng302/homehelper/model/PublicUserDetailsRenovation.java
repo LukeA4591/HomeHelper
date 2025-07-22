@@ -12,6 +12,7 @@ import java.util.Objects;
 public class PublicUserDetailsRenovation extends PublicUserDetails {
     private final boolean member;
     private final boolean invited;
+    private final long renovationId;
 
     /**
      * Constructs a new PublicUserDetailsRenovation from a User entity.
@@ -20,10 +21,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
      * @param member  true if the user is currently a member of the renovation
      * @param invited true if the user has been invited to the renovation
      */
-    public PublicUserDetailsRenovation(User user, boolean member, boolean invited) {
+    public PublicUserDetailsRenovation(User user, boolean member, boolean invited, long renovationId) {
         super(user);
         this.member = member;
         this.invited = invited;
+        this.renovationId = renovationId;
     }
 
     /**
@@ -36,10 +38,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
      * @param member    true if the user is a renovation member
      * @param invited   true if the user has been invited
      */
-    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, boolean member, boolean invited) {
+    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, boolean member, boolean invited, long renovationId) {
         super(id, firstName, lastName, email);
         this.member = member;
         this.invited = invited;
+        this.renovationId = renovationId;
     }
 
     public boolean isMember() {
@@ -48,6 +51,10 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
 
     public boolean isInvited() {
         return invited;
+    }
+
+    public long getRenovationId() {
+        return renovationId;
     }
 
     @Override

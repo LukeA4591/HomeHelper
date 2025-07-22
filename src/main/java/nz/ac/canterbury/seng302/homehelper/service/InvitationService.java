@@ -80,6 +80,10 @@ public class InvitationService {
         memberDetails.forEach(details -> uniqueByEmail.put(details.getEmail(), details));
 
         invitationDetails.forEach(details -> {
+            if (details.isInvited() && details.getRenovationId() != renovation.getId()) {
+                details.setInvited(false);
+            }
+
             PublicUserDetailsRenovation existing = uniqueByEmail.get(details.getEmail());
             if (existing == null) {
                 // if the email is not in uniqueByEmail yet add them
@@ -99,9 +103,6 @@ public class InvitationService {
                 return;
             }
 
-            if (details.isInvited() && details.getRenovationId() != renovation.getId()) {
-                details.setInvited(false);
-            }
             uniqueByEmail.put(details.getEmail(), details);
         });
 

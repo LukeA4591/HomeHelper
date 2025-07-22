@@ -271,6 +271,11 @@ public class Renovation {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Gets all emails and users who have been invited to the renovation
+     *
+     * @return invitations
+     */
     public List<Invitation> getInvitations() {
         return invitations;
     }

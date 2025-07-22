@@ -99,6 +99,9 @@ public class InvitationService {
                 return;
             }
 
+            if (details.isInvited() && details.getRenovationId() != renovation.getId()) {
+                details.setInvited(false);
+            }
             uniqueByEmail.put(details.getEmail(), details);
         });
 

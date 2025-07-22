@@ -11,7 +11,7 @@ import java.util.Objects;
  */
 public class PublicUserDetailsRenovation extends PublicUserDetails {
     private final boolean member;
-    private final boolean invited;
+    private boolean invited;
     private final long renovationId;
 
     /**
@@ -51,6 +51,10 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
 
     public boolean isInvited() {
         return invited;
+    }
+
+    public void setInvited(boolean invited) {
+        this.invited = invited;
     }
 
     public long getRenovationId() {

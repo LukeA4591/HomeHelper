@@ -58,6 +58,7 @@ public class InvitationValidationTests {
 
     @Test
     public void checkDuplicate_userInUserList_returnErrorString() {
+        userEmails.add(testUserOne.getEmail());
         String result = InvitationValidation.checkDuplicates(userEmails, testUserOne.getEmail());
         assertEquals(testUserOne.getEmail() + InvitationValidation.DUPLICATE_INVITE_ERROR, result);
     }

@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /**
  * Represents the public details of a user that can be shared or displayed without revealing
- * sensitive information. Also contains the users relationship to a specific renovation including if they are a member
+ * sensitive information. Also contains the users relationship to a specific renovation, including if they are a member
  * of a given renovation or if they have a pending invitation.
  */
 public class PublicUserDetailsRenovation extends PublicUserDetails {
@@ -38,8 +38,8 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
      * @param member    true if the user is a renovation member
      * @param invited   true if the user has been invited
      */
-    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, boolean member, boolean invited, long renovationId) {
-        super(id, firstName, lastName, email);
+    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, String image, boolean member, boolean invited, long renovationId) {
+        super(id, firstName, lastName, email, image);
         this.member = member;
         this.invited = invited;
         this.renovationId = renovationId;

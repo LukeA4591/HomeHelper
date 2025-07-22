@@ -255,10 +255,11 @@ public class InvitationAutoCompleteIntegrationTests {
             String firstName = node.get("firstName").asText();
             String lastName = node.get("lastName").asText();
             String email = node.get("email").asText();
+            String image = node.get("image").asText();
             boolean isMember = node.get("member").asBoolean();     // or "isMember" depending on JSON
             boolean isInvited = node.get("invited").asBoolean();   // or "isInvited"
             long renovationId = node.get("renovationId").asLong();
-            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, isMember, isInvited, renovationId));
+            list.add(new PublicUserDetailsRenovation(id, firstName, lastName, email, image, isMember, isInvited, renovationId));
         }
         return list;
     }

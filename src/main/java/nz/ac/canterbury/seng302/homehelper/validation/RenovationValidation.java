@@ -147,7 +147,6 @@ public class RenovationValidation {
         if (taskLocalDate.isBefore(LocalDate.now())) {
             return TASK_DUE_DATE_IN_PAST_MESSAGE;
         }
-
         return "";
     }
 

@@ -10,6 +10,8 @@ let autocompleteResultsContainer,
 
 
 let currentFocusIndex = -1;
+const baseUrl = document.getElementById('app-data').dataset.baseUrl;
+
 
 /**
  * Get all html elements and templates for adding invitees
@@ -92,7 +94,7 @@ async function fetchSuggestedInvitees() {
  */
 function createAutocompleteOption(result) {
     const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
-    templateClone.querySelector(".user-badge-template-image").src = result.image || '/test/images/PlaceholderIcon.png';
+    templateClone.querySelector(".user-badge-template-image").src = baseUrl + (result.image || 'images/PlaceholderIcon.png');
     const displayName = (result.firstName && result.lastName) ? result.firstName + ' ' + result.lastName : result.email
     templateClone.querySelector(".user-badge-template-name").textContent = displayName;
     const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
@@ -103,7 +105,6 @@ function createAutocompleteOption(result) {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
 
-    //TODO: invited members are not detected to be disabled
     if (result.member || result.invited) {
         disableAutocompleteOption(result, userBadgeDiv)
     } else {
@@ -163,9 +164,8 @@ function addButtonClicked() {
         // Allows recognised users to be shown without warning even when manually entered their email
         for (const result of autocompleteResults) {
             if (result.email.trim().toLowerCase() === invitationInput.value.trim().toLowerCase()) {
-                //TODO use the profile picture of the recognised user here
                 addToInviteList(invitationInput.value, result.firstName + ' ' + result.lastName,
-                    null, true)
+                    result.image, true)
                 return;
 
             }
@@ -217,7 +217,7 @@ function clearInput() {
  */
 function addToInviteList(email, displayName, image, recognised) {
     const addedInviteeTemplateClone = addedInviteeTemplate.content.cloneNode(true)
-    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = image || '/test/images/PlaceholderIcon.png';
+    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = baseUrl + (image || 'images/PlaceholderIcon.png');
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 

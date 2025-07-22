@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -30,7 +32,7 @@ public class ExpenseSumValidationTests {
 
     @Test
     public void expenseSum_OnePositiveInteger() {
-        Expense expenseA = new Expense(task, "Test Expense A", new BigDecimal("10"));
+        Expense expenseA = new Expense(task, "Test Expense A", ExpenseCategory.EQUIPMENT, new BigDecimal("10"), LocalDate.now());
         task.addExpense(expenseA);
 
         assertEquals(new BigDecimal("10"), task.getTotalCost());
@@ -38,8 +40,8 @@ public class ExpenseSumValidationTests {
 
     @Test
     public void expenseSum_TwoPositiveIntegers() {
-        Expense expenseA = new Expense(task, "Test Expense A", new BigDecimal("10"));
-        Expense expenseB = new Expense(task, "Test Expense B", new BigDecimal("20"));
+        Expense expenseA = new Expense(task, "Test Expense A", ExpenseCategory.EQUIPMENT, new BigDecimal("10"), LocalDate.now());
+        Expense expenseB = new Expense(task, "Test Expense B", ExpenseCategory.EQUIPMENT, new BigDecimal("20"), LocalDate.now());
         task.addExpense(expenseA);
         task.addExpense(expenseB);
 
@@ -48,9 +50,9 @@ public class ExpenseSumValidationTests {
 
     @Test
     public void expenseSum_ThreePositiveIntegers() {
-        Expense expenseA = new Expense(task, "Test Expense A", new BigDecimal("10"));
-        Expense expenseB = new Expense(task, "Test Expense B", new BigDecimal("20"));
-        Expense expenseC = new Expense(task, "Test Expense C", new BigDecimal("30"));
+        Expense expenseA = new Expense(task, "Test Expense A", ExpenseCategory.EQUIPMENT, new BigDecimal("10"), LocalDate.now());
+        Expense expenseB = new Expense(task, "Test Expense B", ExpenseCategory.EQUIPMENT, new BigDecimal("20"), LocalDate.now());
+        Expense expenseC = new Expense(task, "Test Expense C", ExpenseCategory.EQUIPMENT, new BigDecimal("30"), LocalDate.now());
         task.addExpense(expenseA);
         task.addExpense(expenseB);
         task.addExpense(expenseC);
@@ -89,7 +91,7 @@ public class ExpenseSumValidationTests {
     @MethodSource("validExpenses")
     public void expenseSum_ValidExpenses(ArrayList<BigDecimal> expenses) {
         for (BigDecimal cost : expenses) {
-            task.addExpense(new Expense(task, "Test Expense", cost));
+            task.addExpense(new Expense(task, "Test Expense", ExpenseCategory.EQUIPMENT, cost, LocalDate.now()));
         }
 
         BigDecimal expectedResult = expenses.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -103,7 +105,7 @@ public class ExpenseSumValidationTests {
     @MethodSource("validExpenses")
     public void expenseCount_ValidExpenses(ArrayList<BigDecimal> expenses) {
         for (BigDecimal cost : expenses) {
-            task.addExpense(new Expense(task, "Test Expense", cost));
+            task.addExpense(new Expense(task, "Test Expense", ExpenseCategory.EQUIPMENT, cost, LocalDate.now()));
         }
         assertEquals(expenses.size(), task.getExpenseCount());
     }

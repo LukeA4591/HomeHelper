@@ -19,11 +19,12 @@
                 <div class="dropdown flex-grow-1">
                     <input name="search"
                            id="searchInput"
-                           type="search"
+                           type="text"
                            class="form-control"
                            style="padding-right: 2.5em"
                            placeholder="Search Renovations... "
-                           th:value="${search}"/>
+                           th:value="${search}"
+                    autocomplete="off"/>
                     <ul class="dropdown-menu" aria-labelledby="searchInput">
                         <!-- suggestions will be inserted here -->
                     </ul>

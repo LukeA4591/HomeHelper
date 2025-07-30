@@ -53,8 +53,8 @@
                     <label class="form-label text-decoration-none" for="dateInput">Select Date</label>
                     <input class="form-control" id="dateInput" name="taskDueDate" oninvalid=""
                            th:classappend="${taskDueDateError} != null ? ' error' : ''"
-                           th:value="${taskDueDate}" type="date">
-                    <input id="dateInvalid" name="dateInvalid" type="hidden">
+                           th:value="${taskDueDate}" type="date" required min="0001-01-01">
+                    <input id="dateInvalid" name="dateInvalid" type="hidden" >
                     <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${taskDueDateError})}"/>
                 </div>
                 <div class="d-flex gap-4 mb-3">

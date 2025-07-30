@@ -8,7 +8,9 @@ let barColors = [
     "#1e7145"
 ];
 
-new Chart("testPieChart", {
+const testPieChart = document.getElementById("testPieChart")
+
+new Chart(testPieChart, {
     type: "pie",
     data: {
         labels: xValues,
@@ -18,6 +20,11 @@ new Chart("testPieChart", {
         }]
     },
     options: {
+        plugins: {
+            legend: {
+                position: 'right'
+            }
+        },
         title: {
             display: true,
             text: "Test pie chart"

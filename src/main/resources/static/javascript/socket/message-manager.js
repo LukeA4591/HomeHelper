@@ -6,6 +6,7 @@ export class MessageManager {
 
     setup() {
         this.ui.initMessagesUI(this.#handleOutgoingMessage.bind(this));
+        this.socketManager.addMessageHandler(this.#handleIncomingMessage.bind(this))
     }
 
     async #handleOutgoingMessage(message) {
@@ -14,5 +15,9 @@ export class MessageManager {
         } catch (error) {
             console.error("Failed to send message", error);
         }
+    }
+
+    #handleIncomingMessage(message) {
+        this.ui.addMessage(message);
     }
 }

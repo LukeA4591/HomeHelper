@@ -1,6 +1,7 @@
 export class UI {
     initMessagesUI(onSendCallback) {
         this.messageForm = this.#getElement('chat-form');
+        this.messageContainer = this.#getElement('message-container');
 
         if (this.messageForm) {
             this.messageForm.addEventListener("submit", (event) => {
@@ -16,6 +17,16 @@ export class UI {
                 event.target.reset();
             })
         }
+    }
+
+    addMessage(message) {
+        if (!this.messageContainer) {
+            return;
+        }
+
+        const element = document.createElement("div");
+        element.innerText = message;
+        this.messageContainer.appendChild(element);
     }
 
     #getElement(id) {

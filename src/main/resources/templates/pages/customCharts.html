@@ -1,0 +1,20 @@
+<!--https://www.youtube.com/watch?v=jqjzM85pcYM-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Custom Pie Chart</title>
+    <link rel="stylesheet" th:href="@{/css/customPieChart.css}"/>
+</head>
+<body>
+    <h1>Custom Pie Chart</h1>
+    <div class="result">
+        <div class="pie-chart-container">
+
+            <canvas id="pie-chart" class="animate-pie-chart" width="600" height="600"></canvas>
+            <ul id="pie-chart-legend"></ul>
+        </div>
+    </div>
+    <script lang="javascript" th:src="@{/javascript/customPieChart.js}"></script>
+</body>
+</html>

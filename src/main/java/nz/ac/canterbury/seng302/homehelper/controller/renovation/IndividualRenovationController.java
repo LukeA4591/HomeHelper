@@ -340,4 +340,12 @@ public class IndividualRenovationController {
         }
         return "redirect:" + request.getHeader("Referer");
     }
+
+    /**
+     * DELETE THIS IT IS JUST A GETTER FOR A PAGE SO I CAN MESS AROUND WITH CHARTS
+     */
+    @GetMapping("charts")
+    public String getChartPage(Model model) {
+        return "pages/customCharts";
+    }
 }

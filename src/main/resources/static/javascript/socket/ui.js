@@ -3,6 +3,8 @@ export class UI {
         this.messageForm = this.#getElement('chat-form');
         this.messageContainer = this.#getElement('message-container');
 
+        console.log("running")
+
         if (this.messageForm) {
             this.messageForm.addEventListener("submit", (event) => {
                 event.preventDefault(); // prevent submission

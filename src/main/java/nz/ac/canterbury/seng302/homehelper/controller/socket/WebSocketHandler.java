@@ -41,7 +41,13 @@ public class WebSocketHandler extends TextWebSocketHandler {
             @NotNull WebSocketSession session,
             @NotNull TextMessage message
     ) {
-        logger.info("Received text message {}", message.getPayload());
+        Long userId = (Long) session.getAttributes().get("userId");
+        if (userId == null) {
+            logger.warn("Received text message without userId");
+            return;
+        }
+
+        logger.info("Received text message from user with id {}: {}", userId, message.getPayload());
         // just send the message to all web socket sessions
         sessions.values().forEach(s -> {
             try {

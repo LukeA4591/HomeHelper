@@ -626,11 +626,11 @@ textarea.error:focus {
 
 
 
-
-form input:placeholder-shown+button {
-    opacity: 0;
-    pointer-events: none;
-}
+/* causing issues with other forms - needs to use a class name instead of applying on every form, input, button tag
+/*form input:placeholder-shown+button {*/
+/*    opacity: 0;*/
+/*    pointer-events: none;*/
+/*}*/
 
 #clearButton {
     position: absolute;

@@ -224,5 +224,8 @@ dependencies {
 
     // E2E tests
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
+
+    // Chart.js Spike
+    implementation 'org.webjars.npm:chart.js:4.5.0'
 }
 

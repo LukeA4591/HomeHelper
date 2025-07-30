@@ -9,6 +9,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,5 +42,13 @@ public class WebSocketHandler extends TextWebSocketHandler {
             @NotNull TextMessage message
     ) {
         logger.info("Received text message {}", message.getPayload());
+        // just send the message to all web socket sessions
+        sessions.values().forEach(s -> {
+            try {
+                s.sendMessage(message);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 }

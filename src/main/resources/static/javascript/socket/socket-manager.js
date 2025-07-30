@@ -17,4 +17,9 @@ export class SocketManager {
     #onSocketDisconnect() {
         console.log("Socket disconnected");
     }
+
+    async sendMessage(content) {
+        const message = JSON.stringify({content});
+        this.socket.send(content);
+    }
 }

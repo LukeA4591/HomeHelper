@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Chat</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top:70px">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+
+<div class="container-md">
+    <form id="chat-form" autocomplete="off" class="d-flex gap-2">
+        <input id="message" name="message" type="text"
+               placeholder="Type a message…" required class="form-control" />
+        <a class="button button-primary">Send</a>
+    </form>
+</div>
+
+
+
+<script type="module" th:src="@{/javascript/socket/chat.js}"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 <div class="tasks-container" th:fragment="taskExpenses(canEdit)">
   <link rel="stylesheet" href="../../static/css/styles.css">
+  <link rel="stylesheet" th:href="@{/css/collapsible.css}">
 
   <div class="d-flex flex-column gap-2">
 
@@ -22,7 +23,10 @@
     </p>
 
     <!-- Expense List -->
-    <p th:text="'Expense list goes here.'"></p>
+    <a class="button button-primary mt-1 collapsible">View All Expenditures</a>
+    <div class="content">
+      <p>Expense list goes here.</p>
+    </div>
 
   </div>
 

@@ -341,6 +341,11 @@ public class IndividualRenovationController {
         return "redirect:" + request.getHeader("Referer");
     }
 
+    /**
+     * Get the edit budget form
+     * @param id the ID of the renovation
+     * @return the edit budget page
+     */
     @GetMapping("myRenovations/{id}/editBudget")
     public String editBudget(
             @PathVariable(name = "id") long id) {

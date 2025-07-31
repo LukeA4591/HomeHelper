@@ -98,8 +98,13 @@ public class UserService {
             valid = false;
         }
 
-        locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
-                exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        try {
+            locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
+                    exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        } catch (UserDetailsInvalidException e) {
+            exception = e;
+            valid = false;
+        }
 
         if (!valid) {
             throw exception;

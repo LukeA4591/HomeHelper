@@ -624,11 +624,13 @@ textarea.error:focus {
     display: inline-block;
 }
 
-form input:placeholder-shown ~ #clearButton {
-    opacity: 0;
-    pointer-events: none;
-}
 
+
+/* causing issues with other forms - needs to use a class name instead of applying on every form, input, button tag
+/*form input:placeholder-shown+button {*/
+/*    opacity: 0;*/
+/*    pointer-events: none;*/
+/*}*/
 
 #clearButton {
     position: absolute;
@@ -646,8 +648,8 @@ form input:placeholder-shown ~ #clearButton {
     padding: 0;
     outline: none;
     cursor: pointer;
+    transition: .1s;
     color: #888888;
-    transition: opacity 0.2s ease;
 }
 
 #clearButton:hover {

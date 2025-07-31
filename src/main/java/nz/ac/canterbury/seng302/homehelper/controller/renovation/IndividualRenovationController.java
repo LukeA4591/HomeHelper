@@ -340,4 +340,10 @@ public class IndividualRenovationController {
         }
         return "redirect:" + request.getHeader("Referer");
     }
+
+    @GetMapping("myRenovations/{id}/editBudget")
+    public String editBudget(
+            @PathVariable(name = "id") long id) {
+        return "pages/renovation/editBudgetPage";
+    }
 }

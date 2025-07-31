@@ -375,4 +375,11 @@ public class RenovationValidationTests {
         String error = RenovationValidation.validateTaskDueDate(date);
         assertEquals(RenovationValidation.TASK_DUE_DATE_WRONG_FORM, error);
     }
+
+    @Test
+    void testValid_taskDueDate_yearIsABunchOfZeros() {
+        String date = "0000-00-00";
+        String error = RenovationValidation.validateTaskDueDate(date);
+        assertEquals(RenovationValidation.TASK_DUE_DATE_WRONG_FORM, error);
+    }
 }

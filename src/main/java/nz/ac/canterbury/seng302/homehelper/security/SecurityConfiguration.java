@@ -25,7 +25,7 @@ public class SecurityConfiguration {
      * URLs that should bypass security.
      */
     public static final String[] PASSTHROUGH_URLS = {
-            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**",
+            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**", "/ws/**", "/ws"
     };
 
     /**

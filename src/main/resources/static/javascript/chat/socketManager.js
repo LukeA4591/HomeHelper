@@ -1,3 +1,4 @@
+
 export class SocketManager {
     constructor() {
         this.stompClient = null;
@@ -8,7 +9,7 @@ export class SocketManager {
         this.presenceHandlers = [];
     }
 
-    async connect() {
+    connect() {
         this.stompClient = new StompJs.Client({
             // TODO make it work on staging/prod
             brokerURL: 'ws://localhost:8080/test/ws',
@@ -22,7 +23,6 @@ export class SocketManager {
     #onSocketConnect = (frame) => {
         console.log("Socket connected");
         this.isConnected = true;
-        this.#setupSystemSubscriptions();
         this.connectionHandlers.forEach((handler) => handler());
     };
 
@@ -41,7 +41,7 @@ export class SocketManager {
             throw new Error("Cannot subscribe: STOMP client not connected");
         }
 
-        const destination = `/topic/channel/${channelId}`;
+        const destination = `/topic/${channelId}/chat`;
         try {
             this.subscriptions[destination] = this.stompClient.subscribe(destination, (message) => {
                 try {
@@ -57,44 +57,27 @@ export class SocketManager {
         }
     }
 
-    async unsubscribeFromChannel(channelId) {
-        if (!this.isConnected) {
-            console.warn("Cannot unsubscribe: STOMP client not connected");
-            return;
-        }
 
-        const destination = `/topic/channel/${channelId}`;
-        try {
-            if (this.subscriptions[destination]) {
-                this.subscriptions[destination].unsubscribe();
-                delete this.subscriptions[destination];
-                console.log(`Unsubscribed from ${destination}`);
-            }
-        } catch (error) {
-            console.error(`Error unsubscribing from channel ${channelId}:`, error);
-        }
-    }
 
     // Message Sending
-    async sendMessage(channelId, content) {
+    async sendMessage(content) {
         if (!this.isConnected) {
             throw new Error("Cannot send message: STOMP client not connected");
         }
 
         const message = JSON.stringify({
-            channelId,
             content,
         });
 
         try {
-            console.log(`Sending message to channel ${channelId}`);
+            console.log(`Sending message to channel`);
             this.stompClient.publish({
                 destination: "/app/chat",
                 body: message,
             });
-            console.log(`Message sent to channel ${channelId}`);
+            console.log(`Message sent to channel`);
         } catch (error) {
-            console.error(`Failed to send message to channel ${channelId}:`, error);
+            console.error(`Failed to send message to channel :`, error);
         }
     }
 

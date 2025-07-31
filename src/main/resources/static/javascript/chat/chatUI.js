@@ -25,7 +25,7 @@ export class UI {
          return;
      }
      const element = document.createElement('div');
-     element.innerText = message;
+     element.innerText = message.content;
      this.messagesContainer.appendChild(element);
     }
 

@@ -7,4 +7,8 @@ public class OutgoingMessage {
     public OutgoingMessage(String content) {
         this.content = content;
     }
+
+    public String getContent() {
+        return content;
+    }
 }

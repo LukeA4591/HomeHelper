@@ -59,7 +59,7 @@ public class ResetPasswordController {
             model.addAttribute("token", forgottenPasswordToken.getId().toString());
             return "pages/auth/resetPasswordPage";
         } catch (TokenInvalidException | TokenExpiredException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("tokenErrorMessage", e.getMessage());
             return "redirect:/login";
         }
     }

@@ -1,4 +1,15 @@
 const baseUrl = document.getElementById('app-data').dataset.baseUrl;
+//
+// addEventListener("DOMContentLoaded", () => {
+//     const element = document.getElementById("content")
+//     const button = document.getElementById("expensesButton")
+//     if (element.children.length === 0) {
+//         button.classList.add("disabled-button")
+//     } else {
+//         button.classList.add("button-primary")
+//     }
+// })
+
 function deleteExpense(taskId, expenseId, expenseCost) {
     const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
@@ -18,11 +29,14 @@ function deleteExpense(taskId, expenseId, expenseCost) {
             const expenseItems = expenseItemsSpan.innerText
             expenseTotalSpan.innerText = "$" + ((expenseTotal - expenseCost).toFixed(2))
             expenseItemsSpan.innerText = (expenseItems - 1).toString()
+            if (expenseItems - 1 === 0) {
+                const expensesButton = document.getElementById("expensesButton")
+                expensesButton.classList.remove("collapsible")
+                expensesButton.classList.add("disabled-button")
+                expensesButton.removeEventListener("click", collapsible)
+            }
         } else {
             alert("Could not delete expense.")
         }
     })
 }
-
-//.innerText = "$" + ((expenseTotal - expenseCost).toFixed(2))
-    //.innerText = (expenseItems - 1).toString()

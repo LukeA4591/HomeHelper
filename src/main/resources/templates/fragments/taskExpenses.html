@@ -1,5 +1,5 @@
 <div class="tasks-container" th:fragment="taskExpenses(canEdit)">
-  <link rel="stylesheet" href="../../static/css/styles.css">
+  <link th:href="@{/css/collapsible.css}" rel="stylesheet" />
 
   <div class="d-flex flex-column gap-2">
 
@@ -15,15 +15,16 @@
     <!-- Expense Sum -->
     <p class="renovation-description">
       <b>Current total expenditure:</b>
-      <span class="expense-highlight" id="expenseTotal" th:text="'$' + ${expenseTotal}"></span>
+      <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
       NZD across
       <span class="expense-highlight" id="expenseItems" th:text="${expenseItems}"></span>
       expense items.
     </p>
 
     <!-- Expense List -->
-    <a class="button button-primary mt-1 collapsible">View All Expenditures</a>
-    <div class="content">
+    <a class="button button-primary mt-1" id="expensesButton"
+      th:classappend="${#lists.isEmpty(task.expenses)} ? 'disabled-button' : 'collapsible'">View All Expenditures</a>
+    <div class="content" id="content">
 
 
       <div th:each="expense : ${task.expenses}" class="card shadow-sm renovation-card" th:id="'expense-' + ${expense.id}">

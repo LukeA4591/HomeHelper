@@ -15,9 +15,9 @@
     <!-- Expense Sum -->
     <p class="renovation-description">
       <b>Current total expenditure:</b>
-      <span class="expense-highlight" th:text="'$' + ${expenseTotal}"></span>
+      <span class="expense-highlight" id="expenseTotal" th:text="'$' + ${expenseTotal}"></span>
       NZD across
-      <span class="expense-highlight" th:text="${expenseItems}"></span>
+      <span class="expense-highlight" id="expenseItems" th:text="${expenseItems}"></span>
       expense items.
     </p>
 
@@ -56,7 +56,7 @@
 
               <button class="button button-outline-danger mt-1"
                       style="font-size: 0.9rem;"
-                      th:onclick="'deleteExpense(' + ${task.id} + ', ' + ${expense.id} + ')'">
+                      th:onclick="'deleteExpense(' + ${task.id} + ', ' + ${expense.id} + ', ' + ${expense.expenseCost} + ')'">
                 Delete
               </button>
 

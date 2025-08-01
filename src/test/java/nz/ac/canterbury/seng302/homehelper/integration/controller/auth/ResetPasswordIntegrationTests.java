@@ -103,7 +103,7 @@ public class ResetPasswordIntegrationTests {
         mockMvc.perform(get("/reset-password"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
-                .andExpect(flash().attribute("errorMessage", "Reset password link is invalid"));
+                .andExpect(flash().attribute("tokenErrorMessage", "Reset password link is invalid"));
     }
 
     @ParameterizedTest
@@ -119,7 +119,7 @@ public class ResetPasswordIntegrationTests {
                         .param("token", input))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
-                .andExpect(flash().attribute("errorMessage", "Reset password link is invalid"));
+                .andExpect(flash().attribute("tokenErrorMessage", "Reset password link is invalid"));
     }
 
     @Test
@@ -133,7 +133,7 @@ public class ResetPasswordIntegrationTests {
                         .param("token", forgottenPasswordToken.getId().toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
-                .andExpect(flash().attribute("errorMessage", "Reset password link has expired"));
+                .andExpect(flash().attribute("tokenErrorMessage", "Reset password link has expired"));
     }
 
     @Test

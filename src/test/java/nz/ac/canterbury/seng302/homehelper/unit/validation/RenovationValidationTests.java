@@ -373,7 +373,7 @@ public class RenovationValidationTests {
     void testValid_taskDueDate_yearHasFiveDigits() {
         String date = "10000-01-01";
         String error = RenovationValidation.validateTaskDueDate(date);
-        assertEquals(RenovationValidation.TASK_DUE_DATE_WRONG_FORM, error);
+        assertEquals(RenovationValidation.TASK_DUE_DATE_INVALID, error);
     }
 
     @Test

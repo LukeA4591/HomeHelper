@@ -624,13 +624,11 @@ textarea.error:focus {
     display: inline-block;
 }
 
-
-
-
-form input:placeholder-shown+button {
+form input:placeholder-shown ~ #clearButton {
     opacity: 0;
     pointer-events: none;
 }
+
 
 #clearButton {
     position: absolute;
@@ -648,8 +646,8 @@ form input:placeholder-shown+button {
     padding: 0;
     outline: none;
     cursor: pointer;
-    transition: .1s;
     color: #888888;
+    transition: opacity 0.2s ease;
 }
 
 #clearButton:hover {

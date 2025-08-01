@@ -28,8 +28,7 @@ public class RenovationValidation {
     public static final String TASK_DESCRIPTION_EMPTY_MESSAGE = "Task description cannot be empty";
     public static final String TASK_DESCRIPTION_TOO_LONG_MESSAGE = "Task description must be 512 characters or less";
     public static final String TASK_DUE_DATE_IN_PAST_MESSAGE = "Due date must be in the future";
-    public static final String TASK_DUE_DATE_WRONG_FORM = "Date is not in valid format, DD/MM/YYYY";
-    public static final String TASK_DUE_DATE_INVALID = "Date Invalid";
+    public static final String TASK_DUE_DATE_INVALID = "Date is not in valid format, DD/MM/YYYY";
     /* Expense validation messages as per acceptance criteria */
     public static final String EXPENSE_NAME_EMPTY_MESSAGE = "Expense name cannot be empty";
     public static final String EXPENSE_NAME_INVALID_MESSAGE = "Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
@@ -141,7 +140,7 @@ public class RenovationValidation {
             return TASK_DUE_DATE_INVALID;
         }
         if (!isDateValid(taskDueDate)) {
-            return TASK_DUE_DATE_WRONG_FORM;
+            return TASK_DUE_DATE_INVALID;
         }
         LocalDate taskLocalDate = LocalDate.parse(taskDueDate);
         if (taskLocalDate.isBefore(LocalDate.now())) {

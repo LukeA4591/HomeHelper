@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @RestController
-@RequestMapping("/liveChat")
+@RequestMapping("/chat")
 public class ChatController {
 
     private final List<String> messages = new CopyOnWriteArrayList<>();

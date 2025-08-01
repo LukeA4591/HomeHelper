@@ -5,7 +5,7 @@ const csrfToken = document.querySelector('meta[name="_csrf"]').content;
 const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
 async function sendMessage(message) {
-    await fetch('test/liveChat/send', {
+    await fetch('/test/chat/send', {
         method: 'POST',
         headers: {
             'Content-Type': 'text/plain',
@@ -16,10 +16,9 @@ async function sendMessage(message) {
 }
 
 async function fetchMessages() {
-    const response = await fetch('test/liveChat/messages');
+    const response = await fetch('/test/chat/messages');
     const messages = await response.json();
     if (response.ok) {
-        console.log(messages)
         container.innerHTML = '';
         messages.forEach(msg => {
             const div = document.createElement('div');
@@ -39,6 +38,5 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
-// Poll every 2 seconds
-setInterval(fetchMessages, 10000);
+setInterval(fetchMessages, 5000);
 fetchMessages();

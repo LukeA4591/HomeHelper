@@ -71,7 +71,7 @@
             background-color: #193CB8;
         }
 
-        #rejectButton {
+        #declineButton {
             background-color: #c10007;
         }
 
@@ -109,7 +109,7 @@
                             has invited you to
                             <a th:text="@{${invitation.renovation.name}}">Renovation Name</a>.<br></p>
                         <a class="button" id='acceptButton' th:href="@{${acceptanceLink}}">Accept</a>
-                        <a class="button" id='rejectButton' th:href="@{${rejectionLink}}">Reject</a>
+                        <a class="button" id='declineButton' th:href="@{${declineLink}}">Decline</a>
                     </td>
                 </tr>
                 <tr>

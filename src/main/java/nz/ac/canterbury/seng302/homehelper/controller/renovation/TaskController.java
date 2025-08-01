@@ -424,6 +424,7 @@ public class TaskController {
                                 @PathVariable(name = "taskId") long taskId,
                                 @PathVariable(name = "expenseId") long expenseId,
                                 HttpServletRequest request) throws NoResourceFoundException {
+        taskService.removeExpenseFromTask(expenseId, taskId);
         return "redirect:" + request.getHeader("Referer");
     }
 }

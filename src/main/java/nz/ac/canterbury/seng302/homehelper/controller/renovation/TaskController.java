@@ -418,4 +418,12 @@ public class TaskController {
 
         return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);
     }
+
+    @GetMapping("/myRenovations/{id}/task/{taskId}/expense/{expenseId}/delete")
+    public String deleteExpense(@PathVariable(name = "id") long renovationId,
+                                @PathVariable(name = "taskId") long taskId,
+                                @PathVariable(name = "expenseId") long expenseId,
+                                HttpServletRequest request) throws NoResourceFoundException {
+        return "redirect:" + request.getHeader("Referer");
+    }
 }

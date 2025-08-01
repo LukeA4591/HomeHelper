@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
@@ -16,6 +18,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class LoginController {
@@ -34,7 +37,7 @@ public class LoginController {
      * @return Login page
      */
     @GetMapping("/login")
-    public String loginPage(Model model) {
+    public String loginPage(Model model, @RequestParam(name = "token", required = false) String invitationToken) {
         logger.info("GET /login");
 
         // redirect the user to home if they are already logged in
@@ -43,6 +46,7 @@ public class LoginController {
             return "redirect:/";
         }
 
+        model.addAttribute("invitationToken", invitationToken);
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
         return "pages/auth/loginPage";
@@ -73,12 +77,18 @@ public class LoginController {
      * @return Either remain on login page or redirect to main page
      */
     @PostMapping("/do_login")
-    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
+    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request, HttpSession session) {
         logger.info("POST /do_login - Email: {}", user.getEmail());
 
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
+            //Checks for an invitation token
+            Invitation invitation = (Invitation) session.getAttribute("invitation");
+            if (invitation != null) {
+                System.out.println(invitation.getId());
+                return "redirect: pages/user/userPage";
+            }
         } catch (UserNotActivatedException e) {
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {

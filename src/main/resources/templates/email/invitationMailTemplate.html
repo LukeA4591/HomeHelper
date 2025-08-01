@@ -108,7 +108,7 @@
                             <a th:text="@{${invitation.renovation.owner.fname} + ' ' + ${invitation.renovation.owner.lname}}">Username</a>
                             has invited you to
                             <a th:text="@{${invitation.renovation.name}}">Renovation Name</a>.<br></p>
-                        <a class="button" id='acceptButton' th:href="@{${acceptanceLink}}">Accept</a>
+                        <a class="button" id='acceptButton' th:href="@{${invitationLink}}">Accept</a>
                         <a class="button" id='rejectButton' th:href="@{${rejectionLink}}">Reject</a>
                     </td>
                 </tr>

@@ -113,12 +113,10 @@ public class EmailService {
         String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
         Map<String, Object> model = Map.of("invitationLink", invitationLink,
                 "invitation", invitation);
-        if (invitation.getEmail() != null) {
-            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+        sendHtmlTemplateEmail("email/invitationMailTemplate.html",
                     invitation.getEmail(),
                     "HomeHelper Renovation Invitation",
                     model);
-        }
         return CompletableFuture.completedFuture(null);
     }
 

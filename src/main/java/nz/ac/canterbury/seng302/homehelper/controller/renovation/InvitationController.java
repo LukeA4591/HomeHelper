@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
@@ -12,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -75,4 +80,32 @@ public class InvitationController {
         }
     }
 
+    @GetMapping("/invitation")
+    public String openInvitation(Model model,
+                                 @RequestParam(name = "token") String invitationToken,
+                                 HttpSession session) {
+        try {
+            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+            //Checks if token exists
+            if (invitationOpt.isEmpty()) {
+                throw new TokenInvalidException("Token invalid");
+            }
+            Invitation invitation = invitationOpt.get();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            System.out.println(auth);
+            //Case: User is not logged in
+            if(auth.getPrincipal().equals("anonymousUser")){
+                session.setAttribute("invitation", invitation);
+                return "redirect:/login";
+            }
+            String id = SecurityContextHolder.getContext().getAuthentication().getName();
+
+            //Case: User is logged in
+
+        } catch (Exception e){
+            return "pages/notFoundPage";
+        }
+
+        return "pages/homePage";
+    }
 }

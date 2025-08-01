@@ -1,11 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
-import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
@@ -51,6 +48,10 @@ public class InvitationService {
      */
     public void sendInvitationEmail(Invitation invitation) {
         emailService.sendInvitationMail(invitation);
+    }
+
+    public Optional<Invitation> getInvitation(String invitationId) {
+        return invitationRepository.findByInvitationId(UUID.fromString(invitationId));
     }
 
     /**
@@ -218,19 +219,10 @@ public class InvitationService {
         if (!emailValidationError.isEmpty()) {
             throw new IllegalArgumentException(emailValidationError);
         }
-        User user = userService.findUserByEmail(email);
         Invitation invite;
-        if (user == null) {
-            // User does not exist; create an Invitation that stores the invitee's email instead
-            logger.info("Creating invite for unregistered email {} and renovation {}", email, reno.getId());
-            invite = new Invitation(email, reno);
-            invitationRepository.save(invite);
-        } else {
-            // User exists; create an Invitation that stores their User object
-            logger.info("Creating invite for user {} {} and renovation {}", user.getFname(), user.getLname(), reno.getId());
-            invite = new Invitation(user, reno);
-            invitationRepository.save(invite);
-        }
+        logger.info("Creating invite for unregistered email {} and renovation {}", email, reno.getId());
+        invite = new Invitation(email, reno);
+        invitationRepository.save(invite);
         return invite;
     }
 

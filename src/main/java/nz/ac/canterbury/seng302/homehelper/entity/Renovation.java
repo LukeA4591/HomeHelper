@@ -42,6 +42,9 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Invitation> invitations = new ArrayList<>();
 
+    @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Budget budget;
+
     @Embedded
     private Location location = new Location();
 

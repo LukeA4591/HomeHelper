@@ -1,6 +1,5 @@
 <div class="tasks-container" th:fragment="taskExpenses(canEdit)">
   <link rel="stylesheet" href="../../static/css/styles.css">
-  <link rel="stylesheet" th:href="@{/css/collapsible.css}">
 
   <div class="d-flex flex-column gap-2">
 
@@ -27,7 +26,7 @@
     <div class="content">
 
 
-      <div th:each="expense : ${task.expenses}" class="card shadow-sm renovation-card">
+      <div th:each="expense : ${task.expenses}" class="card shadow-sm renovation-card" th:id="'expense-' + ${expense.id}">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-start flex-wrap">
 
@@ -55,8 +54,11 @@
                 <span class="badge bg-danger" th:text="'$' + ${expense.expenseCost}"></span>
               </div>
 
-              <a class="button button-outline-danger mt-1"  style="font-size: 0.9rem;"
-                 th:href="@{/myRenovations/{id}/task/{taskId}/expense/{expenseId}/delete(id=${renovation.id}, taskId=${task.id}, expenseId=${expense.id})}">Delete</a>
+              <button class="button button-outline-danger mt-1"
+                      style="font-size: 0.9rem;"
+                      th:onclick="'deleteExpense(' + ${task.id} + ', ' + ${expense.id} + ')'">
+                Delete
+              </button>
 
             </div>
 

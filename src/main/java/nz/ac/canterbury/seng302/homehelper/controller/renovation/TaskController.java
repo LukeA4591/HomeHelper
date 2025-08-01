@@ -404,7 +404,7 @@ public class TaskController {
         for (ExpenseDto expense : expenses) {
 
             try {
-                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
+                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category.trim());
                 BigDecimal cost = new BigDecimal(String.format("%s", expense.price));
                 LocalDate date = LocalDate.parse(expense.date);
 
@@ -419,6 +419,15 @@ public class TaskController {
         return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);
     }
 
+    /**
+     * Delete expense from a task.
+     * @param renovationId      Renovation ID
+     * @param taskId            Task ID
+     * @param expenseId         Expense ID
+     * @param request           HttpServletRequest
+     * @return                  Individual task page
+     * @throws NoResourceFoundException Exception
+     */
     @GetMapping("/myRenovations/{id}/task/{taskId}/expense/{expenseId}/delete")
     public String deleteExpense(@PathVariable(name = "id") long renovationId,
                                 @PathVariable(name = "taskId") long taskId,

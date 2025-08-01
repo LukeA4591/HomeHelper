@@ -59,6 +59,7 @@ public enum ExpenseCategory {
      * @return the matching ExpenseCategory, or MISCELLANEOUS if none matches
      */
     public static ExpenseCategory fromDisplayName(String displayName) {
+        System.out.println(displayName);
         for (ExpenseCategory category : ExpenseCategory.values()) {
             if (category.getDisplayName().equals(displayName)) {
                 return category;

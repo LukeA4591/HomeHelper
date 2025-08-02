@@ -101,7 +101,7 @@ public class LoginController {
             if (invitation != null && Objects.equals(invitation.getEmail(), user.getEmail())) {
                 invitationService.acceptInvitation(invitation);
                 session.removeAttribute("invitation");
-                return "redirect:/browse";
+                return "redirect:/browse"; //Replace destination with actual renovation
             }
         } catch (UserNotActivatedException e) {
             return "redirect:/verification";

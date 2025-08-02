@@ -29,6 +29,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
+
 @Controller
 public class TaskController {
 
@@ -75,7 +77,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation with the provided ID was not found"));
 
-        if (dueDate != null) {
+        if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
         }
         if(pageReferer != null && pageReferer.contains("tab=calendar")) {

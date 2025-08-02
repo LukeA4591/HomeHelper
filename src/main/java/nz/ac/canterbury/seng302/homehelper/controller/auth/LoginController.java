@@ -51,7 +51,7 @@ public class LoginController {
      * @return Login page
      */
     @GetMapping("/login")
-    public String loginPage(Model model, @RequestParam(name = "token", required = false) String invitationToken) {
+    public String loginPage(Model model) {
         logger.info("GET /login");
 
         // redirect the user to home if they are already logged in
@@ -60,7 +60,6 @@ public class LoginController {
             return "redirect:/";
         }
 
-        model.addAttribute("invitationToken", invitationToken);
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
         return "pages/auth/loginPage";

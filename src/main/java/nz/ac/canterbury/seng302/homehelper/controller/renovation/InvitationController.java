@@ -98,17 +98,18 @@ public class InvitationController {
             }
             Invitation invitation = invitationOpt.get();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            System.out.println(auth);
             //Case: User is not logged in
             if(auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
                 return "redirect:/login";
             }
             //Case: User is logged in
-            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (Objects.equals(user.getEmail(), invitation.getEmail())){
+            if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+                User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+                if (Objects.equals(user.getEmail(), invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
-                    return "redirect:/userPage";
+                    return "redirect:/userPage"; // NEED TO REDIRECT THEM TO RENOVATION ONCE PERMISSIONS ARE IMPLEMENTED
+                }
             }
 
 

@@ -51,7 +51,7 @@ public class LoginController {
      * @return Login page
      */
     @GetMapping("/login")
-    public String loginPage(Model model, String from, HttpSession session) {
+    public String loginPage(Model model, String from, HttpServletRequest request) {
         logger.info("GET /login");
 
         // redirect the user to home if they are already logged in
@@ -60,8 +60,9 @@ public class LoginController {
             return "redirect:/";
         }
 
+        HttpSession session = request.getSession(false);
         // If the login did NOT come from an invitation, clear the invitation session attribute
-        if (from == null || !from.equals("invitation")) {
+        if (session != null && (from == null || !from.equals("invitation"))) {
             session.removeAttribute("invitation");
             logger.info("Cleared 'invitation' session attribute (not from invitation)");
         }
@@ -97,17 +98,20 @@ public class LoginController {
      * @return Either remain on login page or redirect to main page
      */
     @PostMapping("/do_login")
-    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request, HttpSession session) {
+    public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request) {
         logger.info("POST /do_login - Email: {}", user.getEmail());
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
             //Checks for an invitation token
-            Invitation invitation = (Invitation) session.getAttribute("invitation");
-            if (invitation != null && Objects.equals(invitation.getEmail(), user.getEmail())) {
-                invitationService.acceptInvitation(invitation);
-                session.removeAttribute("invitation");
-                return "redirect:/browse"; //Replace destination with actual renovation
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                Invitation invitation = (Invitation) session.getAttribute("invitation");
+                if (invitation != null && Objects.equals(invitation.getEmail(), user.getEmail())) {
+                    invitationService.acceptInvitation(invitation);
+                    session.removeAttribute("invitation");
+                    return "redirect:/browse"; //Replace destination with actual renovation
+                }
             }
         } catch (UserNotActivatedException e) {
             return "redirect:/verification";

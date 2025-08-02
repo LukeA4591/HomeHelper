@@ -107,6 +107,7 @@ public class LoginFeature {
     @Then("I am not logged in")
     public void i_am_not_logged_in() {
         MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        System.out.println(session);
         assertNull(session, "User should not have a session");
     }
 

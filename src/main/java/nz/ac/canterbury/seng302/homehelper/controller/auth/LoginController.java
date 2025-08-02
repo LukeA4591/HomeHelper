@@ -51,13 +51,19 @@ public class LoginController {
      * @return Login page
      */
     @GetMapping("/login")
-    public String loginPage(Model model) {
+    public String loginPage(Model model, String from, HttpSession session) {
         logger.info("GET /login");
 
         // redirect the user to home if they are already logged in
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
             return "redirect:/";
+        }
+
+        // If the login did NOT come from an invitation, clear the invitation session attribute
+        if (from == null || !from.equals("invitation")) {
+            session.removeAttribute("invitation");
+            logger.info("Cleared 'invitation' session attribute (not from invitation)");
         }
 
         model.addAttribute("user", new User());
@@ -75,7 +81,7 @@ public class LoginController {
     public String logoutPage(HttpServletRequest request) {
         try {
             request.logout();
-            request.getSession().invalidate(); // explicitly invalidate session
+            request.getSession().invalidate();
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }

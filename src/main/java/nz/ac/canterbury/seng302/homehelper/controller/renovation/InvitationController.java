@@ -92,8 +92,8 @@ public class InvitationController {
                                  HttpSession session, HttpServletRequest request) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
-            //Checks if token exists
-            if (invitationOpt.isEmpty()) {
+            //Checks if token exists or has already been used
+            if (invitationOpt.isEmpty() || invitationOpt.get().isResolved()) {
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();
@@ -101,14 +101,14 @@ public class InvitationController {
             //Case: User is not logged in
             if(auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
-                return "redirect:/login";
+                return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
             }
             //Case: User is logged in
             if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (Objects.equals(user.getEmail(), invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
-                    return "redirect:/userPage"; // NEED TO REDIRECT THEM TO RENOVATION ONCE PERMISSIONS ARE IMPLEMENTED
+                    return "redirect:/browse"; // NEED TO REDIRECT THEM TO RENOVATION ONCE PERMISSIONS ARE IMPLEMENTED
                 }
             }
 

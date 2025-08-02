@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Controller
@@ -31,11 +35,13 @@ public class InvitationController {
     private final Logger logger = LoggerFactory.getLogger(InvitationController.class);
     private final InvitationService invitationService;
     private final RenovationService renovationService;
+    private final UserService userService;
 
     @Autowired
-    public InvitationController(InvitationService invitationService, RenovationService renovationService) {
+    public InvitationController(InvitationService invitationService, RenovationService renovationService,  UserService userService) {
         this.invitationService = invitationService;
         this.renovationService = renovationService;
+        this.userService = userService;
     }
 
     /**
@@ -83,7 +89,7 @@ public class InvitationController {
     @GetMapping("/invitation")
     public String openInvitation(Model model,
                                  @RequestParam(name = "token") String invitationToken,
-                                 HttpSession session) {
+                                 HttpSession session, HttpServletRequest request) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists
@@ -92,19 +98,24 @@ public class InvitationController {
             }
             Invitation invitation = invitationOpt.get();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            System.out.println(auth);
             //Case: User is not logged in
-            if(auth.getPrincipal().equals("anonymousUser")){
+            if(auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
                 return "redirect:/login";
             }
-            String id = SecurityContextHolder.getContext().getAuthentication().getName();
-
             //Case: User is logged in
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            if (Objects.equals(user.getEmail(), invitation.getEmail())){
+                    invitationService.acceptInvitation(invitation);
+                    return "redirect:/userPage";
+            }
+
 
         } catch (Exception e){
+            logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
-
         return "pages/homePage";
     }
 }

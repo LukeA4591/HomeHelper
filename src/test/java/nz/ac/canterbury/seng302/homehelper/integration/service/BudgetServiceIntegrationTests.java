@@ -3,17 +3,23 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.BudgetRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Transactional
+@ExtendWith(MockitoExtension.class)
 @SpringBootTest
 public class BudgetServiceIntegrationTests {
 
@@ -24,14 +30,21 @@ public class BudgetServiceIntegrationTests {
     private RenovationRepository renovationRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private BudgetService budgetService;
 
     private Renovation renovation;
     private Budget budget;
+    private User testUser;
 
     @BeforeEach
     void setUp() {
         renovation = new Renovation("Bathroom Remodel", "Remodeling bathroom");
+        testUser = new User("John", "Smith", "john.smith@gmail.com", "password", "password");
+        userRepository.save(testUser);
+        renovation.setOwner(testUser);
         renovation = renovationRepository.save(renovation);
 
         budget = new Budget(
@@ -96,6 +109,7 @@ public class BudgetServiceIntegrationTests {
     @Test
     void givenValidBudget_whenBudgetSaved_thenBudgetIsPersisted() {
         Renovation renovation2 = new Renovation("Kitchen", "Upgrade kitchen");
+        renovation2.setOwner(testUser);
         renovation2 = renovationRepository.save(renovation2);
 
         Budget newBudget = new Budget(
@@ -148,14 +162,14 @@ public class BudgetServiceIntegrationTests {
         Optional<Budget> updated = budgetService.updateBudget(budget.getId(), updatedBudget);
 
         assertTrue(updated.isPresent());
-        assertEquals(new BigDecimal("1"), updated.get().getMiscellaneousBudget());
-        assertEquals(new BigDecimal("2"), updated.get().getMaterialBudget());
-        assertEquals(new BigDecimal("3"), updated.get().getLabourBudget());
-        assertEquals(new BigDecimal("4"), updated.get().getEquipmentBudget());
-        assertEquals(new BigDecimal("5"), updated.get().getProfessionalServiceBudget());
-        assertEquals(new BigDecimal("6"), updated.get().getPermitBudget());
-        assertEquals(new BigDecimal("7"), updated.get().getCleanupBudget());
-        assertEquals(new BigDecimal("8"), updated.get().getDeliveryBudget());
+        assertEquals(new BigDecimal("100.00"), updated.get().getMiscellaneousBudget());
+        assertEquals(new BigDecimal("200.00"), updated.get().getMaterialBudget());
+        assertEquals(new BigDecimal("300.00"), updated.get().getLabourBudget());
+        assertEquals(new BigDecimal("400.00"), updated.get().getEquipmentBudget());
+        assertEquals(new BigDecimal("500.00"), updated.get().getProfessionalServiceBudget());
+        assertEquals(new BigDecimal("600.00"), updated.get().getPermitBudget());
+        assertEquals(new BigDecimal("700.00"), updated.get().getCleanupBudget());
+        assertEquals(new BigDecimal("800.00"), updated.get().getDeliveryBudget());
     }
 
     @Test

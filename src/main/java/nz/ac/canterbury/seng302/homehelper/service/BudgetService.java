@@ -1,11 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.repository.BudgetRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 /**
@@ -48,12 +49,58 @@ public class BudgetService {
     }
 
     /**
-     * Creates and saves a new budget.
+     * Saves a new budget.
      */
-    public Budget createBudget(Budget budget) {
+    public Budget saveBudget(Budget budget) {
         return budgetRepository.save(budget);
     }
 
-    //TODO: make method/s for updating budget
+    /**
+     * Updates a specific budget category for a given budget.
+     *
+     * @param budgetId        The ID of the budget to update.
+     * @param category        The category to update (from ExpenseCategory).
+     * @param newAmount       The new amount to set.
+     * @return An optional containing the updated budget if found, otherwise empty.
+     */
+    public Optional<Budget> updateBudgetCategory(long budgetId, ExpenseCategory category, BigDecimal newAmount) {
+        Optional<Budget> budgetOptional = budgetRepository.findById(budgetId);
+
+        if (budgetOptional.isPresent()) {
+            Budget budget = budgetOptional.get();
+
+            switch (category) {
+                case MISCELLANEOUS:
+                    budget.setMiscellaneousBudget(newAmount);
+                    break;
+                case MATERIAL:
+                    budget.setMaterialBudget(newAmount);
+                    break;
+                case LABOUR:
+                    budget.setLabourBudget(newAmount);
+                    break;
+                case EQUIPMENT:
+                    budget.setEquipmentBudget(newAmount);
+                    break;
+                case PROFESSIONAL_SERVICES:
+                    budget.setProfessionalServiceBudget(newAmount);
+                    break;
+                case PERMIT:
+                    budget.setPermitBudget(newAmount);
+                    break;
+                case CLEANUP:
+                    budget.setCleanupBudget(newAmount);
+                    break;
+                case DELIVERY:
+                    budget.setDeliveryBudget(newAmount);
+                    break;
+            }
+
+            Budget updatedBudget = budgetRepository.save(budget);
+            return Optional.of(updatedBudget);
+        } else {
+            return Optional.empty();
+        }
+    }
 
 }

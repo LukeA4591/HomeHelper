@@ -4,9 +4,14 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationMemberService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,15 +25,24 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Objects;
+
+import static nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole.MEMBER;
+
 @Controller
 public class LoginController {
 
+    private  final RenovationService renovationService;
     private final UserService userService;
+    private final InvitationService invitationService;
     Logger logger = LoggerFactory.getLogger(LoginController.class);
 
+
     @Autowired
-    public LoginController(UserService userService) {
+    public LoginController(UserService userService, RenovationService renovationService, InvitationService invitationService) {
         this.userService = userService;
+        this.renovationService = renovationService;
+        this.invitationService = invitationService;
     }
 
     /**
@@ -62,6 +76,7 @@ public class LoginController {
     public String logoutPage(HttpServletRequest request) {
         try {
             request.logout();
+            request.getSession().invalidate(); // explicitly invalidate session
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }
@@ -79,15 +94,15 @@ public class LoginController {
     @PostMapping("/do_login")
     public String submitLogin(@ModelAttribute User user, Model model, HttpServletRequest request, HttpSession session) {
         logger.info("POST /do_login - Email: {}", user.getEmail());
-
         try {
             userService.validateUserForSignIn(user);
             request.login(user.getEmail(), user.getPassword());
             //Checks for an invitation token
             Invitation invitation = (Invitation) session.getAttribute("invitation");
-            if (invitation != null) {
-                System.out.println(invitation.getId());
-                return "redirect: pages/user/userPage";
+            if (invitation != null && Objects.equals(invitation.getEmail(), user.getEmail())) {
+                invitationService.acceptInvitation(invitation);
+                session.removeAttribute("invitation");
+                return "redirect:/browse";
             }
         } catch (UserNotActivatedException e) {
             return "redirect:/verification";

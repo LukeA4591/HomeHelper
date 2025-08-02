@@ -2,10 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
@@ -17,6 +19,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole.MEMBER;
 
 /**
  * Service responsible for handling invitation related operations.
@@ -30,14 +34,16 @@ public class InvitationService {
     private final UserService userService;
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
+    private final RenovationService renovationService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -48,6 +54,10 @@ public class InvitationService {
      */
     public void sendInvitationEmail(Invitation invitation) {
         emailService.sendInvitationMail(invitation);
+    }
+
+    public void saveInvitation(Invitation invitation) {
+        invitationRepository.save(invitation);
     }
 
     public Optional<Invitation> getInvitation(String invitationId) {
@@ -224,6 +234,32 @@ public class InvitationService {
         invite = new Invitation(email, reno);
         invitationRepository.save(invite);
         return invite;
+    }
+
+    /**
+     * Accepts an invitation
+     * Updates the renovation with the new member and marks the invitation as resolved
+     *
+     * @param invitation invitation to accept and resolve
+     */
+    public void acceptInvitation(Invitation invitation) {
+        User realUser = userService.findUserByEmail(invitation.getEmail());
+        Renovation realRenovation = renovationService.findRenovation(invitation.getRenovation().getId())
+                .orElseThrow(() -> new RuntimeException("Renovation not found"));
+        realRenovation.addMember(realUser, MEMBER);
+        renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
+        resolveInvitation(invitation);
+    }
+
+
+    /**
+     * Marks an invitation as resolved and saves it
+     *
+     * @param invitation invitation to mark as resolved
+     */
+    public void resolveInvitation(Invitation invitation) {
+        invitation.setResolved(true);
+        saveInvitation(invitation);
     }
 
     /**

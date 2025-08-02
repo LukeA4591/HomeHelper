@@ -300,7 +300,6 @@ public class Renovation {
     public void addMember(User user, RenovationMemberRole role) {
         RenovationMember member = new RenovationMember(this, user, role);
         members.add(member);
-        user.getMemberships().add(member);
     }
 
     /**

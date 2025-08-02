@@ -92,7 +92,6 @@ public class InvitationController {
             }
             Invitation invitation = invitationOpt.get();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            System.out.println(auth);
             //Case: User is not logged in
             if(auth.getPrincipal().equals("anonymousUser")){
                 session.setAttribute("invitation", invitation);

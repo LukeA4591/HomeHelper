@@ -97,10 +97,42 @@ public class BudgetService {
             }
 
             Budget updatedBudget = budgetRepository.save(budget);
+            updatedBudget.setRenovation(budget.getRenovation());
             return Optional.of(updatedBudget);
         } else {
             return Optional.empty();
         }
     }
+
+    /**
+     * Updates the budget with the given ID using the fields from the provided updated budget.
+     *
+     * @param budgetId          The ID of the budget to update.
+     * @param updatedBudget     The budget object containing updated values.
+     * @return The updated budget, or Optional.empty() if not found.
+     */
+    public Optional<Budget> updateBudget(long budgetId, Budget updatedBudget) {
+        Optional<Budget> existingBudgetOptional = budgetRepository.findById(budgetId);
+
+        if (existingBudgetOptional.isPresent()) {
+            Budget existingBudget = existingBudgetOptional.get();
+
+            existingBudget.setMiscellaneousBudget(updatedBudget.getMiscellaneousBudget());
+            existingBudget.setMaterialBudget(updatedBudget.getMaterialBudget());
+            existingBudget.setLabourBudget(updatedBudget.getLabourBudget());
+            existingBudget.setEquipmentBudget(updatedBudget.getEquipmentBudget());
+            existingBudget.setProfessionalServiceBudget(updatedBudget.getProfessionalServiceBudget());
+            existingBudget.setPermitBudget(updatedBudget.getPermitBudget());
+            existingBudget.setCleanupBudget(updatedBudget.getCleanupBudget());
+            existingBudget.setDeliveryBudget(updatedBudget.getDeliveryBudget());
+            existingBudget.setRenovation(updatedBudget.getRenovation());
+
+            Budget savedBudget = budgetRepository.save(existingBudget);
+            return Optional.of(savedBudget);
+        } else {
+            return Optional.empty();
+        }
+    }
+}
 
 }

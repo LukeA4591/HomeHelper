@@ -71,6 +71,7 @@ public class Invitation {
         this.user = user;
         this.renovation = renovation;
         this.resolved = false;
+        this.email = user.getEmail();
     }
 
     /**

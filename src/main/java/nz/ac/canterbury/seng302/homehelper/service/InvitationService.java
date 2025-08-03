@@ -229,11 +229,20 @@ public class InvitationService {
         if (!emailValidationError.isEmpty()) {
             throw new IllegalArgumentException(emailValidationError);
         }
+        User user = userService.findUserByEmail(email);
         Invitation invite;
-        logger.info("Creating invite for unregistered email {} and renovation {}", email, reno.getId());
-        invite = new Invitation(email, reno);
+
+        if (user == null) {
+            logger.info("Creating invite for email {} and renovation {}", email, reno.getId());
+            invite = new Invitation(email, reno);
+        } else {
+            logger.info("Creating invite for user {} and renovation {}", email, reno.getId());
+            invite = new Invitation(user, reno);
+        }
         invitationRepository.save(invite);
         return invite;
+
+
     }
 
     /**

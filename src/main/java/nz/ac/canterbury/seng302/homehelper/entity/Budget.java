@@ -21,28 +21,28 @@ public class Budget {
     private Renovation renovation;
 
     @Column
-    private BigDecimal MiscellaneousBudget;
+    private BigDecimal miscellaneousBudget;
 
     @Column
-    private BigDecimal MaterialBudget;
+    private BigDecimal materialBudget;
 
     @Column
-    private BigDecimal LabourBudget;
+    private BigDecimal labourBudget;
 
     @Column
-    private BigDecimal EquipmentBudget;
+    private BigDecimal equipmentBudget;
 
     @Column
-    private BigDecimal ProfessionalServiceBudget;
+    private BigDecimal professionalServiceBudget;
 
     @Column
-    private BigDecimal PermitBudget;
+    private BigDecimal permitBudget;
 
     @Column
-    private BigDecimal CleanupBudget;
+    private BigDecimal cleanupBudget;
 
     @Column
-    private BigDecimal DeliveryBudget;
+    private BigDecimal deliveryBudget;
 
     /**
      * JPA constructor
@@ -66,14 +66,14 @@ public class Budget {
     public Budget(BigDecimal MiscellaneousBudget, BigDecimal MaterialBudget,
                   BigDecimal LabourBudget, BigDecimal EquipmentBudget, BigDecimal ProfessionalServiceBudget,
                   BigDecimal PermitBudget, BigDecimal CleanupBudget, BigDecimal DeliveryBudget) {
-        this.MiscellaneousBudget = MiscellaneousBudget;
-        this.MaterialBudget = MaterialBudget;
-        this.LabourBudget = LabourBudget;
-        this.EquipmentBudget = EquipmentBudget;
-        this.ProfessionalServiceBudget = ProfessionalServiceBudget;
-        this.PermitBudget = PermitBudget;
-        this.CleanupBudget = CleanupBudget;
-        this.DeliveryBudget = DeliveryBudget;
+        this.miscellaneousBudget = MiscellaneousBudget;
+        this.materialBudget = MaterialBudget;
+        this.labourBudget = LabourBudget;
+        this.equipmentBudget = EquipmentBudget;
+        this.professionalServiceBudget = ProfessionalServiceBudget;
+        this.permitBudget = PermitBudget;
+        this.cleanupBudget = CleanupBudget;
+        this.deliveryBudget = DeliveryBudget;
     }
 
     /**
@@ -109,7 +109,7 @@ public class Budget {
      * @return the miscellaneous budget
      */
     public BigDecimal getMiscellaneousBudget() {
-        return MiscellaneousBudget;
+        return miscellaneousBudget;
     }
 
     /**
@@ -118,7 +118,7 @@ public class Budget {
      * @param miscellaneousBudget the miscellaneous budget to set
      */
     public void setMiscellaneousBudget(BigDecimal miscellaneousBudget) {
-        this.MiscellaneousBudget = miscellaneousBudget;
+        this.miscellaneousBudget = miscellaneousBudget;
     }
 
     /**
@@ -127,7 +127,7 @@ public class Budget {
      * @return the material budget
      */
     public BigDecimal getMaterialBudget() {
-        return MaterialBudget;
+        return materialBudget;
     }
 
     /**
@@ -136,7 +136,7 @@ public class Budget {
      * @param materialBudget the material budget to set
      */
     public void setMaterialBudget(BigDecimal materialBudget) {
-        this.MaterialBudget = materialBudget;
+        this.materialBudget = materialBudget;
     }
 
     /**
@@ -145,7 +145,7 @@ public class Budget {
      * @return the labour budget
      */
     public BigDecimal getLabourBudget() {
-        return LabourBudget;
+        return labourBudget;
     }
 
     /**
@@ -154,7 +154,7 @@ public class Budget {
      * @param labourBudget the labour budget to set
      */
     public void setLabourBudget(BigDecimal labourBudget) {
-        this.LabourBudget = labourBudget;
+        this.labourBudget = labourBudget;
     }
 
     /**
@@ -163,7 +163,7 @@ public class Budget {
      * @return the equipment budget
      */
     public BigDecimal getEquipmentBudget() {
-        return EquipmentBudget;
+        return equipmentBudget;
     }
 
     /**
@@ -172,7 +172,7 @@ public class Budget {
      * @param equipmentBudget the equipment budget to set
      */
     public void setEquipmentBudget(BigDecimal equipmentBudget) {
-        this.EquipmentBudget = equipmentBudget;
+        this.equipmentBudget = equipmentBudget;
     }
 
     /**
@@ -181,7 +181,7 @@ public class Budget {
      * @return the professional service budget
      */
     public BigDecimal getProfessionalServiceBudget() {
-        return ProfessionalServiceBudget;
+        return professionalServiceBudget;
     }
 
     /**
@@ -190,7 +190,7 @@ public class Budget {
      * @param professionalServiceBudget the professional service budget to set
      */
     public void setProfessionalServiceBudget(BigDecimal professionalServiceBudget) {
-        this.ProfessionalServiceBudget = professionalServiceBudget;
+        this.professionalServiceBudget = professionalServiceBudget;
     }
 
     /**
@@ -199,7 +199,7 @@ public class Budget {
      * @return the permit budget
      */
     public BigDecimal getPermitBudget() {
-        return PermitBudget;
+        return permitBudget;
     }
 
     /**
@@ -208,7 +208,7 @@ public class Budget {
      * @param permitBudget the permit budget to set
      */
     public void setPermitBudget(BigDecimal permitBudget) {
-        this.PermitBudget = permitBudget;
+        this.permitBudget = permitBudget;
     }
 
     /**
@@ -217,7 +217,7 @@ public class Budget {
      * @return the cleanup budget
      */
     public BigDecimal getCleanupBudget() {
-        return CleanupBudget;
+        return cleanupBudget;
     }
 
     /**
@@ -226,7 +226,7 @@ public class Budget {
      * @param cleanupBudget the cleanup budget to set
      */
     public void setCleanupBudget(BigDecimal cleanupBudget) {
-        this.CleanupBudget = cleanupBudget;
+        this.cleanupBudget = cleanupBudget;
     }
 
     /**
@@ -235,7 +235,7 @@ public class Budget {
      * @return the delivery budget
      */
     public BigDecimal getDeliveryBudget() {
-        return DeliveryBudget;
+        return deliveryBudget;
     }
 
     /**
@@ -244,7 +244,7 @@ public class Budget {
      * @param deliveryBudget the delivery budget to set
      */
     public void setDeliveryBudget(BigDecimal deliveryBudget) {
-        this.DeliveryBudget = deliveryBudget;
+        this.deliveryBudget = deliveryBudget;
     }
 
     /**

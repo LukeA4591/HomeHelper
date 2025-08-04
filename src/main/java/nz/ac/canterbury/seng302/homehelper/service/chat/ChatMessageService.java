@@ -3,12 +3,14 @@ package nz.ac.canterbury.seng302.homehelper.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,21 +49,23 @@ public class ChatMessageService {
      * @param senderId  the ID of the user sending the message
      * @param content   the message content
      * @return the saved ChatMessage object
-     * @throws IllegalArgumentException if the user is not part of the channel, or channel/user not found
+     * @throws ChatChannelUnauthorisedException if the user is not part of the channel
+     * @throws ChatChannelNotFoundException     if the channel was not found.
+     * @throws UserNotFoundException            if the user was not found.
      */
     @Transactional
     public ChatMessage saveMessage(long channelId, long senderId, String content) {
         // todo validation
         // todo make chat exceptions rather than throwing generic illegal argument exceptions
-        if (channelRepository.isUserMemberOfChannel(channelId, senderId)) {
-            throw new IllegalArgumentException("User %d is not apart of channel %d".formatted(channelId, senderId));
+        if (!channelRepository.isUserMemberOfChannel(channelId, senderId)) {
+            throw new ChatChannelUnauthorisedException("User with ID " + senderId + " is not authorized to send messages in channel with ID channel " + channelId);
         }
 
         ChatChannel chatChannel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new IllegalArgumentException("Channel with ID " + channelId + " does not exist"));
+                .orElseThrow(() -> new ChatChannelNotFoundException("Channel with ID " + channelId + " not found"));
         User sender = userRepository.findUserById(senderId).stream()
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("User with ID " + senderId + " does not exist"));
+                .orElseThrow(UserNotFoundException::new);
         ChatMessage chatMessage = new ChatMessage(content, Instant.now(), chatChannel, sender);
         return messageRepository.save(chatMessage);
     }
@@ -109,6 +113,6 @@ public class ChatMessageService {
      * @return list of older ChatMessage objects
      */
     public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
-        return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, 50));
+        return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, limit));
     }
 }

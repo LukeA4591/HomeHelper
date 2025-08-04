@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -47,12 +47,12 @@ public class ChatChannelService {
      * @param channel the chat channel
      * @param user    the user to add
      * @return the updated ChatChannel instance
-     * @throws IllegalArgumentException if the channel or user does not exist, or user is already a member
+     * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     public ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
         // todo - validation to check if the given user is apart of the renovation
         if (channel.getMembers().contains(user)) {
-            throw new IllegalArgumentException("User with ID " + user.getId() + " is already a member of channel " + channel.getId());
+            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }
         channel.getMembers().add(user);
         return channelRepository.save(channel);

@@ -7,9 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * Service responsible for managing renovation chat channels.
@@ -18,18 +15,15 @@ import java.util.List;
 public class ChatChannelService {
 
     private final ChatChannelRepository channelRepository;
-    private final UserRepository userRepository;
 
     /**
      * Constructs the ChatChannelService with the required repositories for managing channels.
      *
      * @param channelRepository Repository for chat channels
-     * @param userRepository    Repository for users
      */
     @Autowired
-    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository) {
+    public ChatChannelService(ChatChannelRepository channelRepository) {
         this.channelRepository = channelRepository;
-        this.userRepository = userRepository;
     }
 
     /**
@@ -42,38 +36,9 @@ public class ChatChannelService {
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
         // todo validation for channel name
-        ChatChannel chatChannel = channelRepository.save(new ChatChannel(name, renovation));
+        // no need to call save as the chat channel is saved upon adding the owner as a member
+        ChatChannel chatChannel = new ChatChannel(name, renovation);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
-    }
-
-    /**
-     * Retrieves the list of members in a chat channel.
-     *
-     * @param channelId the ID of the chat channel
-     * @return a list of User objects who are members of the channel
-     * @throws IllegalArgumentException if the channel does not exist
-     */
-    public List<User> getChannelMembers(long channelId) {
-        ChatChannel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new IllegalArgumentException("Channel with ID " + channelId + " does not exist"));
-        return channel.getMembers();
-    }
-
-    /**
-     * Adds a user to a chat channel's member list.
-     *
-     * @param channelId the ID of the chat channel
-     * @param userId    the ID of the user to add
-     * @return the updated ChatChannel instance
-     * @throws IllegalArgumentException if the channel or user does not exist, or user is already a member
-     */
-    @Transactional
-    public ChatChannel addMemberToChatChannel(long channelId, long userId) {
-        ChatChannel channel = channelRepository.findById(channelId)
-                .orElseThrow(() -> new IllegalArgumentException("Channel with ID " + channelId + " does not exist"));
-        User user = userRepository.findById(String.valueOf(userId)) // todo - why is user id a string
-                .orElseThrow(() -> new IllegalArgumentException("User with ID " + userId + " does not exist"));
-        return addMemberToChatChannel(channel, user);
     }
 
     /**

@@ -41,8 +41,7 @@ public class ChatController {
     /**
      * Handles incoming chat messages sent over WebSocket.
      * Messages are expected to be sent to the /app/chat STOMP endpoint.
-     * They are then forwarded to the topic /topic/renovation/{renovationId}/channel/{channelId}, where clients can
-     * subscribe.
+     * They are then forwarded to the topic /topic/renovation/{renovationId}/channel/{channelId}, where clients can subscribe.
      *
      * @param message The incoming chat message sent by a client.
      */

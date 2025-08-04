@@ -6,9 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Represents a message that is received from a client in a chat channel.
  */
-public class IncomingMessage {
-
-    private final String content;
+public record IncomingMessage(String content) {
 
     /**
      * Constructs an IncomingMessage with the specified content.
@@ -25,7 +23,8 @@ public class IncomingMessage {
      *
      * @return The message content.
      */
-    public String getContent() {
+    @Override
+    public String content() {
         return content;
     }
 }

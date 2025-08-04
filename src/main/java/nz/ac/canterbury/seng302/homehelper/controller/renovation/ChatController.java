@@ -58,9 +58,9 @@ public class ChatController {
      */
     @MessageMapping("/chat")
     public void sendMessage(IncomingMessage message) {
-        logger.debug("Incoming message {}", message);
+        logger.debug("Incoming message: {}", message);
         // todo send the chat to the correct channel ID
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.getContent());
+        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }
 }

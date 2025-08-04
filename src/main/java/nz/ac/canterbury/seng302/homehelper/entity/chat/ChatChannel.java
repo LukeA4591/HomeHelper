@@ -7,6 +7,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a chat channel within a renovation.
+ */
 @Entity
 public class ChatChannel {
 

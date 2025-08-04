@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Repository interface for accessing and querying ChatMessage entities from the database.
+ */
 @Repository
 public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long> {
 

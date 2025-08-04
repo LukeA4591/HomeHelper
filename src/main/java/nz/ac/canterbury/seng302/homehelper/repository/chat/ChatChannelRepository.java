@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Repository interface for accessing and querying ChatChannel entities from the database.
+ */
 @Repository
 public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long> {
 

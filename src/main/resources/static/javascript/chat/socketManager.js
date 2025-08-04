@@ -19,6 +19,7 @@ export class SocketManager {
             onConnect: this.#onSocketConnect,
             onStompError: this.#onSocketError,
             onWebSocketClose: this.#onSocketDisconnect,
+            withCredentials: true,
         });
         this.stompClient.activate();
     }

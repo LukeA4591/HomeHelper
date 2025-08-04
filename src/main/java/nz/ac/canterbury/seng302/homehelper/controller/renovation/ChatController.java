@@ -24,7 +24,7 @@ public class ChatController {
     private final SimpMessagingTemplate messagingTemplate;
 
     /**
-     * Constructs a new ChatController with the specified messaging template.
+     * Constructs a new ChatController.
      *
      * @param appConfig         The application configuration for retrieving environment-specific settings.
      * @param messagingTemplate The messaging template used to broadcast messages to clients.

@@ -44,7 +44,7 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
 
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        if (authentication == null || authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             logger.debug("Handshake failed: No Authentication object found in SecurityContext.");
             return false;
         }

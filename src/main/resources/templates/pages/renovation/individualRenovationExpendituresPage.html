@@ -11,12 +11,42 @@
     <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
         <div class="renovation-card">
             <div class="renovation-content">
-                <h1 class="text-break" th:text="${renovation.name}"></h1>
+                <h1 class="text-break" th:text="${renovation.name} + ' Expenses'"></h1>
                 <div style="padding-top: 10px">
                     <p class="renovation-description" th:text="${renovation.description}"></p>
                 </div>
             </div>
         </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</td>
+                    <td><span class="badge bg-secondary">01/01/26</span></td>
+                    <td><span class="badge bg-secondary">$9999999.99</span></td>
+                    <td><span class="expense-category-badge" th:classappend="professional-services">Professional Services</span></td>
+                </tr>
+                <tr>
+                    <td>another expense</td>
+                    <td><span class="badge bg-secondary">07/01/26</span></td>
+                    <td><span class="badge bg-secondary">123.99</span></td>
+                    <td><span class="expense-category-badge" th:classappend="delivery">Delivery</span></td>
+                </tr>
+                <tr>
+                    <td>zebra</td>
+                    <td><span class="badge bg-secondary">01/12/25</span></td>
+                    <td><span class="badge bg-secondary">$1000.99</span></td>
+                    <td><span class="expense-category-badge" th:classappend="labour">Labour</span></td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </body>
 </html>

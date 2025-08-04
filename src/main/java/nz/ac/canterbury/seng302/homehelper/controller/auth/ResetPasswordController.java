@@ -59,7 +59,7 @@ public class ResetPasswordController {
             model.addAttribute("token", forgottenPasswordToken.getId().toString());
             return "pages/auth/resetPasswordPage";
         } catch (TokenInvalidException | TokenExpiredException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("tokenErrorMessage", e.getMessage());
             return "redirect:/login";
         }
     }
@@ -104,7 +104,7 @@ public class ResetPasswordController {
             redirectAttributes.addFlashAttribute("successMessage", "Your password has been reset.");
             return "redirect:/login";
         } catch (TokenInvalidException | TokenExpiredException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("tokenErrorMessage", e.getMessage());
             return "redirect:/login";
         } catch (UserUpdatePasswordException e) {
             model.addAttribute("token", token);

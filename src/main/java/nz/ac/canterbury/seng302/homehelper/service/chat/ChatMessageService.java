@@ -1,0 +1,112 @@
+package nz.ac.canterbury.seng302.homehelper.service.chat;
+
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Service responsible for managing renovation chat messages.
+ */
+@Service
+public class ChatMessageService {
+
+    private static final int CHAT_MESSAGE_BATCH_SIZE = 25;
+    private final ChatChannelRepository channelRepository;
+    private final ChatMessageRepository messageRepository;
+    private final UserRepository userRepository;
+
+    /**
+     * Constructs the ChatMessageService with the required repositories for managing messages.
+     *
+     * @param channelRepository Repository for chat channels
+     * @param messageRepository Repository for chat messages
+     * @param userRepository    Repository for users
+     */
+    @Autowired
+    public ChatMessageService(ChatChannelRepository channelRepository, ChatMessageRepository messageRepository, UserRepository userRepository) {
+        this.channelRepository = channelRepository;
+        this.messageRepository = messageRepository;
+        this.userRepository = userRepository;
+    }
+
+    /**
+     * Persists a chat message in a given channel from a specified sender, if sender is authorized.
+     *
+     * @param channelId the ID of the chat channel
+     * @param senderId  the ID of the user sending the message
+     * @param content   the message content
+     * @return the saved ChatMessage object
+     * @throws IllegalArgumentException if the user is not part of the channel, or channel/user not found
+     */
+    @Transactional
+    public ChatMessage saveMessage(long channelId, long senderId, String content) {
+        // todo validation
+        // todo make chat exceptions rather than throwing generic illegal argument exceptions
+        if (channelRepository.isUserMemberOfChannel(channelId, senderId)) {
+            throw new IllegalArgumentException("User %d is not apart of channel %d".formatted(channelId, senderId));
+        }
+
+        ChatChannel chatChannel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new IllegalArgumentException("Channel with ID " + channelId + " does not exist"));
+        User sender = userRepository.findUserById(senderId).stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User with ID " + senderId + " does not exist"));
+        ChatMessage chatMessage = new ChatMessage(content, Instant.now(), chatChannel, sender);
+        return messageRepository.save(chatMessage);
+    }
+
+    /**
+     * Retrieves the most recent messages for a given chat channel using the default batch size.
+     *
+     * @param channelId the ID of the chat channel
+     * @return list of recent ChatMessage objects
+     */
+    public List<ChatMessage> getLatestMessage(int channelId) {
+        return getLatestMessage(channelId, CHAT_MESSAGE_BATCH_SIZE);
+    }
+
+    /**
+     * Retrieves a limited number of recent messages for a given chat channel.
+     *
+     * @param channelId the ID of the chat channel
+     * @param limit     the number of messages to retrieve
+     * @return list of recent ChatMessage objects
+     */
+    public List<ChatMessage> getLatestMessage(int channelId, int limit) {
+        return messageRepository.findLatestMessages(channelId, limit);
+    }
+
+    /**
+     * Retrieves messages preceding a specified timestamp and ID using the default batch size.
+     *
+     * @param channelId            the ID of the chat channel
+     * @param lastMessageTimestamp the reference timestamp
+     * @param lastMessageId        the reference message ID
+     * @return list of older ChatMessage objects
+     */
+    public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId) {
+        return getPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, CHAT_MESSAGE_BATCH_SIZE);
+    }
+
+    /**
+     * Retrieves a batch of messages older than the specified timestamp and ID for pagination.
+     *
+     * @param channelId            the ID of the chat channel
+     * @param lastMessageTimestamp the reference timestamp
+     * @param lastMessageId        the reference message ID
+     * @param limit                the number of messages to retrieve
+     * @return list of older ChatMessage objects
+     */
+    public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
+        return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, limit);
+    }
+}

@@ -3,6 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -16,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
@@ -30,41 +34,94 @@ public class ChatChannelServiceTests {
 
     private @InjectMocks ChatChannelService channelService;
 
+    // createChannel
+
     @Test
     void testCreateChannel_GivenValidName_ShouldCreateAndSaveAndReturnNewChannel() {
+        String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
-        when(chatChannelRepository.save(any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ChatChannel channel = channelService.createChannel(renovation, "off-topic");
-        assertEquals("off-topic", channel.getName());
-        assertEquals(channel.getRenovation(), renovation);
+        ChatChannel channel = channelService.createChannel(renovation, channelName);
+        assertEquals(channelName, channel.getName());
+        assertEquals(renovation, channel.getRenovation());
         verify(chatChannelRepository).save(same(channel));
     }
 
     @Test
     void testCreateChannel_GivenValidName_ShouldAddRenovationOwnerAsMemberOfCreatedChannel() {
+        String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
-        when(chatChannelRepository.save(any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ChatChannel channel = channelService.createChannel(renovation, "off-topic");
+        ChatChannel channel = channelService.createChannel(renovation, channelName);
+        assertEquals(channelName, channel.getName());
+        assertEquals(renovation, channel.getRenovation());
+        verify(chatChannelRepository).save(same(channel));
+
         List<User> members = channel.getMembers();
         assertEquals(1, members.size());
         assertEquals(user, members.getFirst());
+    }
+
+    // addMemberToChatChannel
+    @Test
+    void testAddMemberToChatChannel_GivenInvalidUserId_ShouldThrowUserNotFoundException() {
+        long channelId = 42L;
+        long userId = 999L;
+        when(userRepository.findUserById(userId)).thenReturn(List.of());
+
+        assertThrows(UserNotFoundException.class, () -> {
+            channelService.addMemberToChatChannel(channelId, userId);
+        });
+        verify(chatChannelRepository, never()).findById(anyLong());
+        verify(chatChannelRepository, never()).save(any());
+    }
+
+    @Test
+    void testAddMemberToChatChannel_GivenInvalidChannelId_ShouldThrowChatChannelNotFoundException() {
+        long channelId = 123L;
+        long userId = 456L;
+        when(userRepository.findUserById(userId)).thenReturn(List.of(user));
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.empty());
+
+        assertThrows(ChatChannelNotFoundException.class, () -> channelService.addMemberToChatChannel(channelId, userId));
+        verify(chatChannelRepository, never()).save(any());
+    }
+
+    @Test
+    void testAddMemberToChatChannel_GivenUserNotInChannel_ShouldAddUserAndSave() {
+        long channelId = 1L;
+        long userId = 2L;
+        User user2 = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+        when(userRepository.findUserById(userId)).thenReturn(List.of(user2));
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(channel.getMembers()).thenReturn(mock(List.class));
+        when(chatChannelRepository.save(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        channel = channelService.addMemberToChatChannel(channelId, userId);
+        verify(channel.getMembers()).add(user2);
         verify(chatChannelRepository).save(same(channel));
     }
 
     @Test
-    void testAddMemberToChatChannel_GivenValidChannelAndUser_ShouldAddAndSaveUserAndReturnNewChannel() {
+    void testAddMemberToChatChannel_GivenUserAlreadyInChannel_ShouldThrowException() {
+        long channelId = 1L;
+        long userId = 2L;
         User user2 = mock(User.class);
         ChatChannel channel = mock(ChatChannel.class);
-        when(userRepository.findById("20")).thenReturn(Optional.of(user2));
-        when(chatChannelRepository.findById(10L)).thenReturn(Optional.of(channel));
-        when(chatChannelRepository.save(any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        List<User> members = mock(List.class);
+        when(user2.getId()).thenReturn(userId);
+        when(userRepository.findUserById(userId)).thenReturn(List.of(user2));
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(channel.getMembers()).thenReturn(members);
+        when(members.contains(user2)).thenReturn(true);
 
-//        channel = channelService.addMemberToChatChannel(10L, 20L);
-        verify(chatChannelRepository).save(same(channel));
+        assertThrows(ChatUserAlreadyMemberException.class,
+                () -> channelService.addMemberToChatChannel(channelId, userId));
+        verify(channel.getMembers(), never()).add(any());
+        verify(chatChannelRepository, never()).save(any());
     }
 }

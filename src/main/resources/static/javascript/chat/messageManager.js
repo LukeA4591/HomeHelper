@@ -1,7 +1,7 @@
 /**
  * Handles the coordination between the chat UI and the WebSocket socket manager.
  */
-class MessageManager {
+export class MessageManager {
     /**
      * @param {UI} ui - The UI instance used to display messages and register events.
      * @param {SocketManager} socketManager - The WebSocket manager used to send and receive messages.

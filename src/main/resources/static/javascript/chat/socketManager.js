@@ -15,8 +15,7 @@ export class SocketManager {
      */
     connect() {
         this.stompClient = new StompJs.Client({
-            // TODO make it work on staging/prod
-            brokerURL: 'ws://localhost:8080/test/ws',
+            brokerURL: webSocketUrl, // variable passed via thymeleaf
             onConnect: this.#onSocketConnect,
             onStompError: this.#onSocketError,
             onWebSocketClose: this.#onSocketDisconnect,
@@ -68,7 +67,7 @@ export class SocketManager {
             throw new Error("Cannot subscribe: STOMP client not connected");
         }
 
-        const destination = `/topic/renovation/${renovationId}/${channelId}/chat`;
+        const destination = `/topic/renovation/${renovationId}/channel/${channelId}`;
         try {
             this.subscriptions[destination] = this.stompClient.subscribe(destination, (message) => {
                 try {

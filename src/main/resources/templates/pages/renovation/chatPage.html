@@ -24,5 +24,8 @@
 
 <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>
 <script type="module" th:src="@{/javascript/chat/chat.js}"></script>
+<script th:inline="javascript">
+    const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
+</script>
 </body>
 </html>

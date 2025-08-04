@@ -73,8 +73,11 @@ public class Renovation {
         this.name = name;
         this.description = description;
         location = new Location();
-        budget = new Budget(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+        this.budget = new Budget(
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
+        );
+        this.budget.setRenovation(this);
     }
 
     /**
@@ -325,7 +328,13 @@ public class Renovation {
      * @param budget the budget being applied to the renovation
      */
     public void setBudget(Budget budget) {
+        if (this.budget != null && this.budget != budget) {
+            throw new IllegalStateException("Renovation already has a budget");
+        }
         this.budget = budget;
+        if (budget != null && budget.getRenovation() != this) {
+            budget.setRenovation(this);
+        }
     }
 
     /**

@@ -97,7 +97,6 @@ public class BudgetService {
             }
 
             Budget updatedBudget = budgetRepository.save(budget);
-            updatedBudget.setRenovation(budget.getRenovation());
             return Optional.of(updatedBudget);
         } else {
             return Optional.empty();

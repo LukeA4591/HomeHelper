@@ -46,19 +46,9 @@ public class BudgetServiceIntegrationTests {
         userRepository.save(testUser);
         renovation.setOwner(testUser);
         renovation = renovationRepository.save(renovation);
+        renovationRepository.save(renovation);
+        budget = renovation.getBudget();
 
-        budget = new Budget(
-                renovation,
-                new BigDecimal("100.00"),
-                new BigDecimal("200.00"),
-                new BigDecimal("300.00"),
-                new BigDecimal("400.00"),
-                new BigDecimal("500.00"),
-                new BigDecimal("600.00"),
-                new BigDecimal("700.00"),
-                new BigDecimal("800.00")
-        );
-        budget = budgetRepository.save(budget);
     }
 
     @Test
@@ -107,27 +97,6 @@ public class BudgetServiceIntegrationTests {
     }
 
     @Test
-    void givenValidBudget_whenBudgetSaved_thenBudgetIsPersisted() {
-        Renovation renovation2 = new Renovation("Kitchen", "Upgrade kitchen");
-        renovation2.setOwner(testUser);
-        renovation2 = renovationRepository.save(renovation2);
-
-        Budget newBudget = new Budget(
-                renovation2,
-                new BigDecimal("100.00"),
-                new BigDecimal("200.00"),
-                new BigDecimal("300.00"),
-                new BigDecimal("400.00"),
-                new BigDecimal("500.00"),
-                new BigDecimal("600.00"),
-                new BigDecimal("700.00"),
-                new BigDecimal("800.00")
-        );
-        Budget savedBudget = budgetService.saveBudget(newBudget);
-        assertEquals(renovation2.getId(), savedBudget.getRenovation().getId());
-    }
-
-    @Test
     void givenExistingBudget_whenUpdateBudgetLabourCategory_thenLabourCategoryAmountIsUpdated() {
         BigDecimal newAmount = new BigDecimal("999.99");
         Optional<Budget> updated = budgetService.updateBudgetCategory(budget.getId(), ExpenseCategory.LABOUR, newAmount);
@@ -144,12 +113,25 @@ public class BudgetServiceIntegrationTests {
         assertEquals(budget.getCleanupBudget(), updated.get().getCleanupBudget());
         assertEquals(budget.getDeliveryBudget(), updated.get().getDeliveryBudget());
         assertEquals(budget.getRenovation(), updated.get().getRenovation());
+
+        // Checks if the renovation has the new budget
+        Renovation refreshedRenovation = renovationRepository.findById(renovation.getId()).orElseThrow();
+        Budget refreshedBudget = refreshedRenovation.getBudget();
+
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getMiscellaneousBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getMaterialBudget());
+        assertEquals(newAmount, refreshedBudget.getLabourBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getEquipmentBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getProfessionalServiceBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getPermitBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getCleanupBudget());
+        assertEquals(BigDecimal.ZERO, refreshedBudget.getDeliveryBudget());
+        assertEquals(renovation.getId(), refreshedBudget.getRenovation().getId());
     }
 
     @Test
     void givenExistingBudget_whenUpdateBudget_thenAllFieldsAreUpdated() {
         Budget updatedBudget = new Budget(
-                renovation,
                 new BigDecimal("100.00"),
                 new BigDecimal("200.00"),
                 new BigDecimal("300.00"),
@@ -159,6 +141,8 @@ public class BudgetServiceIntegrationTests {
                 new BigDecimal("700.00"),
                 new BigDecimal("800.00")
         );
+
+        updatedBudget.setRenovation(renovation);
         Optional<Budget> updated = budgetService.updateBudget(budget.getId(), updatedBudget);
 
         assertTrue(updated.isPresent());
@@ -170,6 +154,20 @@ public class BudgetServiceIntegrationTests {
         assertEquals(new BigDecimal("600.00"), updated.get().getPermitBudget());
         assertEquals(new BigDecimal("700.00"), updated.get().getCleanupBudget());
         assertEquals(new BigDecimal("800.00"), updated.get().getDeliveryBudget());
+
+        // Checks if the renovation has the new budget
+        Renovation refreshedRenovation = renovationRepository.findById(renovation.getId()).orElseThrow();
+        Budget refreshedBudget = refreshedRenovation.getBudget();
+
+        assertEquals(new BigDecimal("100.00"), refreshedBudget.getMiscellaneousBudget());
+        assertEquals(new BigDecimal("200.00"), refreshedBudget.getMaterialBudget());
+        assertEquals(new BigDecimal("300.00"), refreshedBudget.getLabourBudget());
+        assertEquals(new BigDecimal("400.00"), refreshedBudget.getEquipmentBudget());
+        assertEquals(new BigDecimal("500.00"), refreshedBudget.getProfessionalServiceBudget());
+        assertEquals(new BigDecimal("600.00"), refreshedBudget.getPermitBudget());
+        assertEquals(new BigDecimal("700.00"), refreshedBudget.getCleanupBudget());
+        assertEquals(new BigDecimal("800.00"), refreshedBudget.getDeliveryBudget());
+        assertEquals(renovation.getId(), refreshedBudget.getRenovation().getId());
     }
 
     @Test
@@ -180,9 +178,9 @@ public class BudgetServiceIntegrationTests {
 
     @Test
     void givenNonExistentBudgetId_whenUpdateBudget_thenEmptyOptionalIsReturned() {
-        Budget dummy = new Budget(renovation, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+        Budget zeroBudget = new Budget(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
                 BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
-        Optional<Budget> updated = budgetService.updateBudget(100L, dummy);
+        Optional<Budget> updated = budgetService.updateBudget(100L, zeroBudget);
         assertFalse(updated.isPresent());
     }
 }

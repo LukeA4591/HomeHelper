@@ -9,7 +9,10 @@
 <body style="padding-top:70px">
     <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
     <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-        <div class="renovation-card">
+        <a class="breadcrumbs mb-3" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
+            &larr; Back to Renovation
+        </a>
+        <div class="renovation-card mt-4">
             <div class="renovation-content">
                 <h1 class="text-break" th:text="${renovation.name} + ' Expenses'"></h1>
                 <div style="padding-top: 10px">
@@ -17,13 +20,13 @@
                 </div>
             </div>
         </div>
-        <table class="table">
+        <table class="table mt-4">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Date</th>
-                    <th>Price</th>
-                    <th>Category</th>
+                    <th style="cursor: pointer;">Name</th>
+                    <th style="cursor: pointer;">Date</th>
+                    <th style="cursor: pointer;">Price</th>
+                    <th style="cursor: pointer;">Category</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,7 +39,7 @@
                 <tr>
                     <td>another expense</td>
                     <td><span class="badge bg-secondary">07/01/26</span></td>
-                    <td><span class="badge bg-secondary">123.99</span></td>
+                    <td><span class="badge bg-secondary">$123.99</span></td>
                     <td><span class="expense-category-badge" th:classappend="delivery">Delivery</span></td>
                 </tr>
                 <tr>
@@ -49,4 +52,5 @@
         </table>
     </div>
 </body>
+<script th:src="@{/javascript/renovationExpenditures.js}"></script>
 </html>

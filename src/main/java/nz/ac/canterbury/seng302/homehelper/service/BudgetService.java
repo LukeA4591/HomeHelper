@@ -124,7 +124,6 @@ public class BudgetService {
             existingBudget.setPermitBudget(updatedBudget.getPermitBudget());
             existingBudget.setCleanupBudget(updatedBudget.getCleanupBudget());
             existingBudget.setDeliveryBudget(updatedBudget.getDeliveryBudget());
-            existingBudget.setRenovation(updatedBudget.getRenovation());
 
             Budget savedBudget = budgetRepository.save(existingBudget);
             return Optional.of(savedBudget);

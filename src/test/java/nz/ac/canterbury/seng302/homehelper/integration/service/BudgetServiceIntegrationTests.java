@@ -36,7 +36,9 @@ public class BudgetServiceIntegrationTests {
     private BudgetService budgetService;
 
     private Renovation renovation;
+    private Renovation renovation2;
     private Budget budget;
+    private Budget budget2;
     private User testUser;
 
     @BeforeEach
@@ -48,6 +50,20 @@ public class BudgetServiceIntegrationTests {
         renovation = renovationRepository.save(renovation);
         renovationRepository.save(renovation);
         budget = renovation.getBudget();
+
+        renovation2 = new Renovation("Kitchen Remodel", "Remodeling kitchen");
+        renovation2.setOwner(testUser);
+        renovation2 = renovationRepository.save(renovation2);
+        budgetService.updateBudget(renovation2.getBudget().getId(), new Budget(
+                new BigDecimal("200.00"),
+                new BigDecimal("300.00"),
+                new BigDecimal("400.00"),
+                new BigDecimal("500.00"),
+                new BigDecimal("600.00"),
+                new BigDecimal("700.00"),
+                new BigDecimal("800.00"),
+                new BigDecimal("900.00")
+        ));
 
     }
 
@@ -182,5 +198,22 @@ public class BudgetServiceIntegrationTests {
                 BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         Optional<Budget> updated = budgetService.updateBudget(100L, zeroBudget);
         assertFalse(updated.isPresent());
+    }
+
+    @Test
+    void givenRenovation_whenGetBudget_thenBudgetIsReturnedAndLinkedCorrectly() {
+        Budget renovation2Budget = renovation2.getBudget();
+
+        assertNotNull(renovation2Budget);
+        assertEquals(renovation2.getId(), renovation2Budget.getRenovation().getId());
+
+        assertEquals(new BigDecimal("200.00"), renovation2Budget.getMiscellaneousBudget());
+        assertEquals(new BigDecimal("300.00"), renovation2Budget.getMaterialBudget());
+        assertEquals(new BigDecimal("400.00"), renovation2Budget.getLabourBudget());
+        assertEquals(new BigDecimal("500.00"), renovation2Budget.getEquipmentBudget());
+        assertEquals(new BigDecimal("600.00"), renovation2Budget.getProfessionalServiceBudget());
+        assertEquals(new BigDecimal("700.00"), renovation2Budget.getPermitBudget());
+        assertEquals(new BigDecimal("800.00"), renovation2Budget.getCleanupBudget());
+        assertEquals(new BigDecimal("900.00"), renovation2Budget.getDeliveryBudget());
     }
 }

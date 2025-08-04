@@ -323,21 +323,6 @@ public class Renovation {
     }
 
     /**
-     * Sets this renovation's budget to another
-     *
-     * @param budget the budget being applied to the renovation
-     */
-    public void setBudget(Budget budget) {
-        if (this.budget != null && this.budget != budget) {
-            throw new IllegalStateException("Renovation already has a budget");
-        }
-        this.budget = budget;
-        if (budget != null && budget.getRenovation() != this) {
-            budget.setRenovation(this);
-        }
-    }
-
-    /**
      * Gets this renovation's budget
      *
      * @return the budget of this renovation

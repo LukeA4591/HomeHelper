@@ -6,16 +6,31 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+/**
+ * Configuration for enabling and setting up WebSocket message handling using STOMP.
+ */
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
+    /**
+     * Configures the message broker that will be used to route messages.
+     * Enables a simple in-memory broker with the destination prefix /topic and sets the application destination prefix
+     * to /app.
+     *
+     * @param config The message broker registry to configure.
+     */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
         config.enableSimpleBroker("/topic");
         config.setApplicationDestinationPrefixes("/app");
     }
 
+    /**
+     * Registers a STOMP endpoint at /ws for WebSocket communication. The connection is established from this endpoint.
+     *
+     * @param registry The registry to add endpoints to.
+     */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")

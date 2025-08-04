@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Browse Renovations</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top:70px">
+<div>
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<div>
+    <div th:replace="~{fragments/sideBarFragment :: sideBar}"></div>
+
+    <!-- Page content -->
+   <div class="main container-fluid py-4" style="max-width: 75rem;">
+       <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Hello World')}"></div>
+       <div class="renovation-card">
+           <div class="col-md-6">
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Miscellaneous', currentValue=70, max=100, colour='miscellaneous')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Labour', currentValue=25, max=100, colour='labour')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Professional Services', currentValue=60, max=100, colour='professional-services')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Cleanup', currentValue=5, max=100, colour='cleanup')}"></div>
+           </div>
+
+           <!-- Column 2 -->
+           <div class="col-md-6">
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=50, max=100, colour='material')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Equipment', currentValue=90, max=100, colour='equipment')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Permit', currentValue=35, max=100, colour='permit')}"></div>
+               <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Delivery', currentValue=60, max=100, colour= 'delivery')}"></div>
+           </div>
+   </div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

@@ -122,7 +122,6 @@ public class ChatMessageRepositoryTests {
                 i -> "Message " + i,
                 i -> now.plus(i, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS)
         ).getFirst();
-        System.out.println(topMessage);
 
 
         List<ChatMessage> latestMessages = messageRepository.findPreviousMessages(
@@ -130,10 +129,6 @@ public class ChatMessageRepositoryTests {
                 topMessage.getTimestamp(),
                 topMessage.getId(),
                 PageRequest.of(0, 50));
-        System.out.println(latestMessages.size());
-        System.out.println("Latest message timestamp: " + topMessage.getTimestamp());
-        Instant paramTimestamp = topMessage.getTimestamp();
-        System.out.println("Query param timestamp:    " + paramTimestamp);
 
         latestMessages.forEach(chatMessage -> System.out.println(chatMessage.toString()));
         assertTrue(latestMessages.isEmpty());

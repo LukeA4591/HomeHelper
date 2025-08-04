@@ -86,4 +86,15 @@ public class ChatMessage {
     public User getSender() {
         return sender;
     }
+
+    @Override
+    public String toString() {
+        return "ChatMessage{" +
+                "id=" + id +
+                ", content='" + content + '\'' +
+                ", timestamp=" + timestamp +
+                ", channel=" + channel.getName() +
+                ", sender=" + sender.getEmail() +
+                '}';
+    }
 }

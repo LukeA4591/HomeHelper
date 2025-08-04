@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,6 +109,6 @@ public class ChatMessageService {
      * @return list of older ChatMessage objects
      */
     public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
-        return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, limit);
+        return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, 50));
     }
 }

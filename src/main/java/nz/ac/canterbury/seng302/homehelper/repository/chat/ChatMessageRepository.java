@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -48,12 +49,11 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             WHERE m.channel.id = :channelId
             AND (m.timestamp < :timestamp OR (m.timestamp = :timestamp AND m.id < :messageId))
             ORDER BY m.timestamp DESC, m.id DESC
-            LIMIT :limit
             """)
     List<ChatMessage> findPreviousMessages(
             @Param("channelId") long channelId,
             @Param("timestamp") Instant timestamp,
             @Param("messageId") long messageId,
-            @Param("limit") int limit
+            Pageable pageable
     );
 }

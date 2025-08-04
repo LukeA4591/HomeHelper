@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -339,5 +340,19 @@ public class IndividualRenovationController {
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:" + request.getHeader("Referer");
+    }
+
+    @GetMapping("myRenovations/{id}/expenditures")
+    public String renovationExpenditures(
+            @PathVariable(name = "id") long id,
+            Model model,
+            HttpServletRequest request) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{}/expenditures", id);
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("renovation", renovation);
+
+        return "pages/renovation/individualRenovationExpendituresPage";
     }
 }

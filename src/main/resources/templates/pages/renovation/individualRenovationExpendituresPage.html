@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title th:text="${renovation.name}"></title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top:70px">
+    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+
+</body>
+</html>

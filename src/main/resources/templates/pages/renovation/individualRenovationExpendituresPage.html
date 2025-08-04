@@ -8,6 +8,15 @@
 </head>
 <body style="padding-top:70px">
     <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
-
+    <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
+        <div class="renovation-card">
+            <div class="renovation-content">
+                <h1 class="text-break" th:text="${renovation.name}"></h1>
+                <div style="padding-top: 10px">
+                    <p class="renovation-description" th:text="${renovation.description}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

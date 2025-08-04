@@ -40,19 +40,24 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
             @NotNull WebSocketHandler wsHandler,
             @NotNull Map<String, Object> attributes
     ) {
-        // get the SecurityContext
+        logger.debug("Attempting WebSocket handshake");
+
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-
-        if (authentication != null && authentication.isAuthenticated()) {
-            Object principal = authentication.getPrincipal();
-            if (principal instanceof Long userId) {
-                // add the user ID to the WebSocket session attributes
-                attributes.put("userId", userId);
-                return true; // allow the handshake to continue
-            }
+        if (authentication == null || authentication.isAuthenticated()) {
+            logger.debug("Handshake failed: No Authentication object found in SecurityContext.");
+            return false;
         }
-        return false; // reject the handshake
+
+        Object principal = authentication.getPrincipal();
+        if (!(principal instanceof Long userId)) {
+            logger.debug("Handshake failed: Principal is not of expected type (Long). Actual: {}", principal.getClass().getName());
+            return false;
+        }
+
+        logger.debug("Handshake successful: User ID {} added to WebSocket session attributes.", userId);
+        attributes.put("userId", userId);
+        return true;
     }
 
     /**
@@ -70,6 +75,10 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
             @NotNull WebSocketHandler wsHandler,
             Exception exception
     ) {
-        // no action required after handshake
+        if (exception != null) {
+            logger.warn("WebSocket handshake completed with exception: {}", exception.getMessage(), exception);
+        } else {
+            logger.debug("WebSocket handshake completed successfully.");
+        }
     }
 }

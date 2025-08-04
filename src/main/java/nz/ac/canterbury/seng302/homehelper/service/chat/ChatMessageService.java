@@ -76,7 +76,7 @@ public class ChatMessageService {
      * @param channelId the ID of the chat channel
      * @return list of recent ChatMessage objects
      */
-    public List<ChatMessage> getLatestMessage(int channelId) {
+    public List<ChatMessage> getLatestMessage(long channelId) {
         return getLatestMessage(channelId, CHAT_MESSAGE_BATCH_SIZE);
     }
 
@@ -87,7 +87,7 @@ public class ChatMessageService {
      * @param limit     the number of messages to retrieve
      * @return list of recent ChatMessage objects
      */
-    public List<ChatMessage> getLatestMessage(int channelId, int limit) {
+    public List<ChatMessage> getLatestMessage(long channelId, int limit) {
         return messageRepository.findLatestMessages(channelId, limit);
     }
 
@@ -99,7 +99,7 @@ public class ChatMessageService {
      * @param lastMessageId        the reference message ID
      * @return list of older ChatMessage objects
      */
-    public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId) {
+    public List<ChatMessage> getPreviousMessages(long channelId, Instant lastMessageTimestamp, long lastMessageId) {
         return getPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, CHAT_MESSAGE_BATCH_SIZE);
     }
 
@@ -112,7 +112,7 @@ public class ChatMessageService {
      * @param limit                the number of messages to retrieve
      * @return list of older ChatMessage objects
      */
-    public List<ChatMessage> getPreviousMessages(int channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
+    public List<ChatMessage> getPreviousMessages(long channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
         return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, limit));
     }
 }

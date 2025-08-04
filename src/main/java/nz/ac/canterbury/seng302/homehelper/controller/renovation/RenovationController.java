@@ -64,17 +64,13 @@ public class RenovationController {
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
             @RequestParam(name = "search", required = false, defaultValue = "") String search,
             @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
+            @RequestParam(name = "createdByMe", required = false, defaultValue = "True") Boolean createdByMe,
+            @RequestParam(name = "createdByOthers", required = false, defaultValue = "True") Boolean createdByOthers,
             Model model,
             HttpServletRequest request
     ) {
         logger.info("GET /myRenovations");
         model.addAttribute("activeLink", "My Renovations");
-
-        String normalizedSearch = search.trim();
-        if (!normalizedSearch.isEmpty()) {
-            model.addAttribute("searchUrl", "&search=" + normalizedSearch);
-            model.addAttribute("search", normalizedSearch);
-        }
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
@@ -82,7 +78,7 @@ public class RenovationController {
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         if (pagination.getItems().isEmpty()) {
-            model.addAttribute("searchError", "No renovations match your search");
+            model.addAttribute("searchError", "You currently do not have any Renovations");
         }
         return "pages/renovation/myRenovationsPage";
     }

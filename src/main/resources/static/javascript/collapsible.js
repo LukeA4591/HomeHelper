@@ -1,5 +1,5 @@
 // From: https://www.w3schools.com/howto/howto_js_collapsible.asp
-
+// Open and close collapsible element on the page
 function collapsible() {
 
     this.classList.toggle("active");

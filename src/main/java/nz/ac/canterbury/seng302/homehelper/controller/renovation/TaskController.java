@@ -424,15 +424,12 @@ public class TaskController {
      * Delete expense from a task.
      * @param taskId            Task ID
      * @param expenseId         Expense ID
-     * @param request           HttpServletRequest
      * @return                  Individual task page
-     * @throws NoResourceFoundException Exception
      */
     @PostMapping("task/{taskId}/expense/{expenseId}/delete")
     @ResponseBody
     public ResponseEntity<?> deleteExpense( @PathVariable(name = "taskId") long taskId,
-                                @PathVariable(name = "expenseId") long expenseId,
-                                HttpServletRequest request) throws NoResourceFoundException {
+                                @PathVariable(name = "expenseId") long expenseId) {
         try {
             taskService.removeExpenseFromTask(expenseId, taskId);
             return ResponseEntity.ok().body("Deleted");

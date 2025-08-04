@@ -1,15 +1,6 @@
 const baseUrl = document.getElementById('app-data').dataset.baseUrl;
-//
-// addEventListener("DOMContentLoaded", () => {
-//     const element = document.getElementById("content")
-//     const button = document.getElementById("expensesButton")
-//     if (element.children.length === 0) {
-//         button.classList.add("disabled-button")
-//     } else {
-//         button.classList.add("button-primary")
-//     }
-// })
 
+// Delete an expense from a task without reloading the page
 function deleteExpense(taskId, expenseId, expenseCost) {
     const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');

@@ -54,7 +54,6 @@ public class Budget {
     /**
      * Creates a new Budget instance.
      *
-     * @param renovation                 the renovation associated with this budget
      * @param MiscellaneousBudget        the budget for miscellaneous costs
      * @param MaterialBudget             the budget for materials
      * @param LabourBudget               the budget for labour
@@ -64,10 +63,9 @@ public class Budget {
      * @param CleanupBudget              the budget for cleanup
      * @param DeliveryBudget             the budget for delivery
      */
-    public Budget(Renovation renovation, BigDecimal MiscellaneousBudget, BigDecimal MaterialBudget,
-                  BigDecimal LabourBudget, BigDecimal EquipmentBudget,BigDecimal ProfessionalServiceBudget,
+    public Budget(BigDecimal MiscellaneousBudget, BigDecimal MaterialBudget,
+                  BigDecimal LabourBudget, BigDecimal EquipmentBudget, BigDecimal ProfessionalServiceBudget,
                   BigDecimal PermitBudget, BigDecimal CleanupBudget, BigDecimal DeliveryBudget) {
-        this.renovation = renovation;
         this.MiscellaneousBudget = MiscellaneousBudget;
         this.MaterialBudget = MaterialBudget;
         this.LabourBudget = LabourBudget;
@@ -247,5 +245,17 @@ public class Budget {
      */
     public void setDeliveryBudget(BigDecimal deliveryBudget) {
         this.DeliveryBudget = deliveryBudget;
+    }
+
+    /**
+     * Gets the combined sum of all the budget categories of this budget
+     *
+     * @return the sum of the budget categories in BigDecimal
+     */
+    public BigDecimal getBudgetSum() {
+        BigDecimal sum = BigDecimal.ZERO;
+        return sum.add(getMiscellaneousBudget()).add(getMaterialBudget()).add(getLabourBudget())
+                .add(getEquipmentBudget()).add(getProfessionalServiceBudget()).add(getPermitBudget())
+                .add(getCleanupBudget()).add(getDeliveryBudget());
     }
 }

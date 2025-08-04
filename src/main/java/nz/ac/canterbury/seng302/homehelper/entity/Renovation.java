@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -72,6 +73,8 @@ public class Renovation {
         this.name = name;
         this.description = description;
         location = new Location();
+        budget = new Budget(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
     }
 
     /**
@@ -314,6 +317,24 @@ public class Renovation {
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
         user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
+    }
+
+    /**
+     * Sets this renovation's budget to another
+     *
+     * @param budget the budget being applied to the renovation
+     */
+    public void setBudget(Budget budget) {
+        this.budget = budget;
+    }
+
+    /**
+     * Gets this renovation's budget
+     *
+     * @return the budget of this renovation
+     */
+    public Budget getBudget() {
+        return budget;
     }
 
     /**

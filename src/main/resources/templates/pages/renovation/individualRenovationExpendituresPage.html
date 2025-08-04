@@ -16,7 +16,13 @@
             <div class="renovation-content">
                 <h1 class="text-break" th:text="${renovation.name} + ' Expenses'"></h1>
                 <div style="padding-top: 10px">
-                    <p class="renovation-description" th:text="${renovation.description}"></p>
+                    <p class="renovation-description">
+                        <b>Current total expenditure:</b>
+                        <span class="expense-highlight" th:text="'$' + 'placeholder'"></span>
+                        NZD across
+                        <span class="expense-highlight" th:text="placeholder"></span>
+                        expense items.
+                    </p>
                 </div>
             </div>
         </div>

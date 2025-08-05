@@ -38,10 +38,11 @@
 }
 
 .divider {
-    width: 100px; /* Adjust the width as needed */
-    height: 5px; /* Height of the line */
-    background-color: var(--color-primary); /* Line color */
-    border: none; /* Remove default border */
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+    margin-bottom: 1.5rem;
 }
 
 .progress-container {
@@ -51,35 +52,79 @@
 
 .progress-title {
     margin-bottom: 0.25rem;
-    font-weight: 500;
 }
 
 .progress {
-    height: 25px;
+    height: 30px !important;
     position: relative;
 }
 
-.max-label {
+.progress-bar {
+    height: 30px !important;
+}
+.progress-label {
+    color: #FFFFFF;
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+
+.progress-cursors {
+    position: relative;
+    height: 20px;
+    margin-top: 5px;
+}
+
+.cursor {
     position: absolute;
-    bottom: -1.2rem;
     transform: translateX(-50%);
-    background: #000;
-    color: #fff;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 0.75rem;
+    padding: 2px 4px;
     white-space: nowrap;
 }
 
-.max-label::after {
-    content: "";
-    position: absolute;
-    top: -5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-bottom: 5px solid #000;
+.cursor.current {
+    color: #4caf50;
 }
+
+.cursor.max {
+    color: #333;
+}
+
+.cursor.max:first-of-type {
+    transform: translateX(0%); /* No shift for left end */
+}
+.cursor.max:last-of-type {
+    transform: translateX(-100%); /* Align right edge */
+}
+
+.budget-box {
+    background-color: #e0e0e080;
+    font-weight: bold;
+    align-content: center;
+}
+
+.budget-box h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.budget-box p {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+.budget-box.total {
+    color: #5F9DE1;
+    /*background-color: #3f8efc60;*/
+}
+
+.budget-box.spent {
+    color: #BF4353 ;
+    /*background-color: #ef535060*/
+}
+
+.budget-box.still {
+    color: #4A9B58;
+    /*background-color: #66bb6a60*/
+}
+

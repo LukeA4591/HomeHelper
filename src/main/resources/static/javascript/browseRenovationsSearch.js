@@ -56,7 +56,6 @@ const fetchSearchSuggestions = async (query) => {
         const response = await fetch(`${baseUrl}tagAutoComplete?tag=${encodedQuery}`);
         if (response.ok) {
             const items = await (response.json());
-            console.log(items);
             return items;
         }
         console.error("Failed to fetch search suggestions")

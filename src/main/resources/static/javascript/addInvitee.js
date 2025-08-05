@@ -20,7 +20,6 @@ const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 document.addEventListener("DOMContentLoaded", () => {
     // Load HTML elements
     autocompleteResultsContainer = document.getElementById('autocomplete-results-container')
-    console.log(autocompleteResultsContainer)
     invitationInput = document.getElementById('invitation-input')
     invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')

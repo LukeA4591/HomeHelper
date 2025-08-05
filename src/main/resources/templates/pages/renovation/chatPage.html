@@ -24,7 +24,8 @@
         </div>
 
         <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
-            <div id="message-container" class="d-flex flex-column gap-2 mt-2 flex-grow-1 overflow-y-auto"></div>
+            <div class="flex-grow-1"></div>
+            <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto"></div>
             <form id="message-form" autocomplete="off" class="d-flex gap-2">
                 <input id="message" name="message-input" type="text"
                        placeholder="Type a message…" required class="form-control"/>
@@ -33,6 +34,30 @@
         </div>
     </div>
 </div>
+
+<template id="message-template">
+    <div class="d-flex justify-content-start">
+        <div class="d-flex align-items-start gap-3" style="max-width: 100%; width: auto;">
+            <div class="flex-shrink-0">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white">
+                    <span class="user-name"></span>
+                </div>
+            </div>
+
+            <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center mb-1 from-container">
+                    <span class="user-name"></span>
+                </div>
+            </div>
+
+            <div class="d-flex">
+                <div class="message" style="max-width: 100%">
+                    <p class="mb-0 message-content text-break"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
 
 
 <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>

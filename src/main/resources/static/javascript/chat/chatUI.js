@@ -38,9 +38,21 @@ export class UI {
             return;
         }
 
-        const element = document.createElement('div');
-        element.innerText = message.content;
-        this.messagesContainer.appendChild(element);
+        const template = document.getElementById("message-template")
+        if(!template) {
+            console.error('Message Template not found')
+            return null
+        }
+
+        const clone = template.content.cloneNode(true)
+        const contentElement = clone.querySelector(".message-content")
+
+        if (contentElement) contentElement.textContent = message.content
+
+        this.messagesContainer.appendChild(clone)
+        //const element = document.createElement('div');
+        //element.innerText = message.content;
+        //this.messagesContainer.appendChild(element);
     }
 
     /**

@@ -12,9 +12,17 @@
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="d-flex align-content-center justify-content-between">
         <h3 class="m-0">My Renovations</h3>
+
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation</a>
     </div>
-    <div class="d-flex flex-column gap-2 mt-3">
+    <form class="mt-1" method="get" th:action='@{/myRenovations}' id="filterForm">
+        <select class="ownershipDropdown" name="ownershipFilter" onchange="document.getElementById('filterForm').submit()">
+            <option  value="CREATED_BY_ANYONE" th:selected="${ownershipFilter.name() == 'CREATED_BY_ANYONE'}">Created by anyone</option>
+            <option  value="CREATED_BY_ME" th:selected="${ownershipFilter.name() == 'CREATED_BY_ME'}">Created by me</option>
+            <option  value="CREATED_BY_OTHERS" th:selected="${ownershipFilter.name() == 'CREATED_BY_OTHERS'}">Created by others</option>
+        </select>
+    </form>
+    <div class="d-flex flex-column gap-2 ">
         <div th:if="${pagination.getItems().isEmpty()} and ${searchError == null}">
             <p style="font-size: 20px;">No renovations have been made yet</p>
         </div>
@@ -34,8 +42,8 @@
     </div>
 </div>
 <script>
-    document.getElementById('searchForm').classList.add('expanded');
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 </body>
 </html>
+

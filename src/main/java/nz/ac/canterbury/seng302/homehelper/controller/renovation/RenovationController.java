@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.OwnershipFilter;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
@@ -64,8 +65,7 @@ public class RenovationController {
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
             @RequestParam(name = "search", required = false, defaultValue = "") String search,
             @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
-            @RequestParam(name = "createdByMe", required = false, defaultValue = "True") Boolean createdByMe,
-            @RequestParam(name = "createdByOthers", required = false, defaultValue = "True") Boolean createdByOthers,
+            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "CREATED_BY_ANYONE") OwnershipFilter ownershipFilter,
             Model model,
             HttpServletRequest request
     ) {
@@ -77,6 +77,7 @@ public class RenovationController {
                 renovationService.findUsersRenovations(user, search, selectedTagList, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
+        model.addAttribute("ownershipFilter", ownershipFilter);
         if (pagination.getItems().isEmpty()) {
             model.addAttribute("searchError", "You currently do not have any Renovations");
         }

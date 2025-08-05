@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -287,6 +288,27 @@ public class RenovationService {
         logger.info("Found {} matching public renovations for specific user:", renovations.getNumberOfElements());
         return renovations;
     }
+
+    /**
+     * Retrieves a paginated list of Renovation entities that a user has access to
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param user      the User who owns the renovations.
+     * @param ownershipFilter  the filter of who owns the renovations
+     * @param pageable  pagination and sorting information.
+     * @return a Page of Renovation entities owned by the user and matching the criteria.
+     */
+    public Page<Renovation> findUsersAccessibleRenovations(User user, OwnershipFilter ownershipFilter, Pageable pageable) {
+        Page<Renovation> renovations = null;
+        switch (ownershipFilter){
+            case CREATED_BY_ANYONE -> renovations = renovationRepository.findByUserOrMembership(user, pageable);
+            case CREATED_BY_ME -> renovations = renovationRepository.findUserRenovations(user,  pageable);
+            case CREATED_BY_OTHERS -> renovations = renovationRepository.findByUserWhereUserIsMember(user, pageable);
+        }
+        return renovations;
+    }
+
+
 
     /**
      * Normalizes a search query string by trimming whitespace and converting it to lowercase.

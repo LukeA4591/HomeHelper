@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -63,18 +64,15 @@ public class RenovationController {
     public String getTemplate(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
-            @RequestParam(name = "search", required = false, defaultValue = "") String search,
-            @RequestParam(name = "selectedTagList", required = false) List<String> selectedTagList,
             @RequestParam(name = "ownershipFilter", required = false, defaultValue = "CREATED_BY_ANYONE") OwnershipFilter ownershipFilter,
             Model model,
             HttpServletRequest request
     ) {
         logger.info("GET /myRenovations");
         model.addAttribute("activeLink", "My Renovations");
-
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findUsersRenovations(user, search, selectedTagList, pageable);
+                renovationService.findUsersAccessibleRenovations(user, ownershipFilter, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         model.addAttribute("ownershipFilter", ownershipFilter);

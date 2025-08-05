@@ -6,12 +6,15 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -84,6 +87,29 @@ public class ChatMessageServiceTests {
 
         assertThrows(UserNotFoundException.class,
                 () -> chatMessageService.saveMessage(1L, 2L, "test"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "   ",
+            "\t",
+            "\n",
+    })
+    void testSaveMessage_GivenBlankMessage_ShouldThrowChatMessageException(String content) {
+        long channelId = 1L;
+        long senderId = 2L;
+        assertThrows(ChatMessageException.class,
+                () -> chatMessageService.saveMessage(channelId, senderId, content));
+    }
+
+    @Test
+    void testSaveMessage_GivenTooLongMessage_ShouldThrowChatMessageException() {
+        long channelId = 1L;
+        long senderId = 2L;
+        String content = "a".repeat(2049);
+        assertThrows(ChatMessageException.class,
+                () -> chatMessageService.saveMessage(channelId, senderId, content));
     }
 
     // getPreviousMessages

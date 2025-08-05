@@ -30,7 +30,7 @@
         </div>
 
         <!-- Table -->
-        <table class="table mt-4" style="table-layout: fixed; width: 100%;">
+        <table class="table mt-4" style="table-layout: fixed; width: 100%;" th:if="${expenses.size()} > 0">
             <thead>
                 <tr>
                     <th style="cursor: pointer; width: 55%;">Name</th>
@@ -64,6 +64,12 @@
                 </tr>
             </tbody>
         </table>
+
+        <div class="renovation-card mt-4" th:if="${expenses.size()} == 0">
+            <div class="renovation-content">
+                There is no recorded expenditure for this renovation. Add expenses to your renovation's tasks to have them show up here.
+            </div>
+        </div>
 
     </div>
 </body>

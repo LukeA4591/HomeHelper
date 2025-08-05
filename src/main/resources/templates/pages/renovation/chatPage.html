@@ -7,17 +7,30 @@
     </th:block>
 </head>
 <body style="padding-top:70px">
+
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<div class="d-flex" style="height: calc(100vh - 70px)">
+    <div class="d-flex flex-column flex-grow-1 main container-fluid py-4" style="max-width: 75rem">
+        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Renovation')}"></div>
+        <div class="d-flex justify-content-start align-items-center gap-4 mt-2 renovation-card py-2 px-3">
+            <div>
+                <h5>#general</h5>
+            </div>
+            <div>
+                <img alt="Member Icon" height="18" style="margin-bottom: 5px"
+                     th:src="@{/images/memberIcon.svg}" width="auto">
+                <span class="fs-6">10</span>
+            </div>
+        </div>
 
-<div class="container-md">
-    <form id="message-form" autocomplete="off" class="d-flex gap-2">
-        <input id="message" name="message-input" type="text"
-               placeholder="Type a message…" required class="form-control" />
-        <button class="button button-primary">Send</button>
-    </form>
-
-    <div id="message-container" class="d-flex flex-column gap-2 mt-2">
-
+        <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
+            <div id="message-container" class="d-flex flex-column gap-2 mt-2 flex-grow-1 overflow-y-auto"></div>
+            <form id="message-form" autocomplete="off" class="d-flex gap-2">
+                <input id="message" name="message-input" type="text"
+                       placeholder="Type a message…" required class="form-control"/>
+                <button class="button button-primary">Send</button>
+            </form>
+        </div>
     </div>
 </div>
 

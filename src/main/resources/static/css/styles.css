@@ -653,3 +653,10 @@ form input:placeholder-shown ~ #clearButton {
 #clearButton:hover {
     color: #444444;
 }
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+}

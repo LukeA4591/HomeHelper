@@ -168,7 +168,7 @@ function validateExpense(expenseName, expensePrice, expenseDateStr) {
         errors.price = "Price must be a positive number in the form '5.99'";
     } else if (parseFloat(expensePrice) < 0) {
         errors.price = "Price must be a positive number in the form '5.99'";
-    } else if (parseFloat(expensePrice) > 10000000) {
+    } else if (parseFloat(expensePrice) >= 10000000) {
         errors.price = "Price must be less than $10,000,000.00";
     }
 

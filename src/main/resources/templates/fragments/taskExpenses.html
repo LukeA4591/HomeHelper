@@ -1,6 +1,5 @@
 <div class="tasks-container" th:fragment="taskExpenses(canEdit)">
-  <link rel="stylesheet" href="../../static/css/styles.css">
-  <link rel="stylesheet" th:href="@{/css/collapsible.css}">
+  <link th:href="@{/css/collapsible.css}" rel="stylesheet" />
 
   <div class="d-flex flex-column gap-2">
 
@@ -16,26 +15,33 @@
     <!-- Expense Sum -->
     <p class="renovation-description">
       <b>Current total expenditure:</b>
-      <span class="expense-highlight" th:text="'$' + ${expenseTotal}"></span>
+      <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
       NZD across
-      <span class="expense-highlight" th:text="${expenseItems}"></span>
+      <span class="expense-highlight" id="expenseItems" th:text="${expenseItems}"></span>
       expense items.
     </p>
 
     <!-- Expense List -->
-    <a class="button button-primary mt-1 collapsible">View All Expenditures</a>
-    <div class="content">
+    <a class="button button-primary mt-1" id="expensesButton"
+      th:classappend="${#lists.isEmpty(task.expenses)} ? 'disabled-button' : 'collapsible'">View All Expenditures</a>
+    <div class="content" id="content">
 
 
-      <div th:each="expense : ${task.expenses}" class="card shadow-sm renovation-card">
+      <div th:each="expense : ${task.expenses}" class="card shadow-sm renovation-card" th:id="'expense-' + ${expense.id}">
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start flex-wrap">
 
             <!-- Left side: Name, Date, Category -->
-            <div class="d-flex flex-column gap-1 align-self-center">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="text-break">
+                <span class="mb-1 task-title" th:text="${expense.expenseName}">Task Name</span>
+              </div>
+              <div class="d-flex align-items-center gap-1 flex-wrap ms-3" style="font-size: 1.8rem;">
+                <span class="badge bg-danger" th:text="'$' + ${expense.expenseCost}"></span>
+              </div>
 
-              <h5 class="mb-1 task-title" th:text="${expense.expenseName}">Task Name</h5>
+            </div>
 
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
               <div class="d-flex gap-2 flex-wrap">
                 <span class="badge bg-secondary"
                       th:if="${expense.getExpenseDate() != null}"
@@ -43,24 +49,14 @@
                 <span class="badge"
                       th:classappend="${expense.expenseCategory.replaceAll(' ', '-').toLowerCase()}"
                       th:text="${expense.expenseCategory}"></span>
-
               </div>
-
+              <button class="button button-outline-danger"
+                      style="font-size: 0.9rem;"
+                      th:onclick="'deleteExpense(' + ${task.id} + ', ' + ${expense.id} + ', ' + ${expense.expenseCost} + ')'">
+                Delete
+              </button>
             </div>
 
-            <!-- Right side: Price, Delete button -->
-            <div class="d-flex flex-column align-items-end gap-1 mt-2 mt-sm-0">
-
-              <div class="d-flex align-items-center gap-1 flex-wrap" style="font-size: 1.8rem;">
-                <span class="badge bg-danger" th:text="'$' + ${expense.expenseCost}"></span>
-              </div>
-
-              <a class="button button-outline-danger mt-1"  style="font-size: 0.9rem;"
-                 th:href="@{/myRenovations/{id}/task/{taskId}/expense/{expenseId}/delete(id=${renovation.id}, taskId=${task.id}, expenseId=${expense.id})}">Delete</a>
-
-            </div>
-
-          </div>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -421,23 +422,19 @@ public class TaskController {
 
     /**
      * Delete expense from a task.
-     * @param renovationId      Renovation ID
      * @param taskId            Task ID
      * @param expenseId         Expense ID
-     * @param request           HttpServletRequest
      * @return                  Individual task page
-     * @throws NoResourceFoundException Exception
      */
-    @GetMapping("/myRenovations/{id}/task/{taskId}/expense/{expenseId}/delete")
-    public String deleteExpense(@PathVariable(name = "id") long renovationId,
-                                @PathVariable(name = "taskId") long taskId,
-                                @PathVariable(name = "expenseId") long expenseId,
-                                HttpServletRequest request) throws NoResourceFoundException {
+    @PostMapping("task/{taskId}/expense/{expenseId}/delete")
+    @ResponseBody
+    public ResponseEntity<?> deleteExpense( @PathVariable(name = "taskId") long taskId,
+                                @PathVariable(name = "expenseId") long expenseId) {
         try {
             taskService.removeExpenseFromTask(expenseId, taskId);
+            return ResponseEntity.ok().body("Deleted");
         } catch (Exception e) {
-            return "pages/notFoundPage";
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Expense not found");
         }
-        return "redirect:" + request.getHeader("Referer");
     }
 }

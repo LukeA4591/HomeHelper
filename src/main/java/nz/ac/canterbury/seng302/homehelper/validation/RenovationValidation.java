@@ -34,6 +34,7 @@ public class RenovationValidation {
     public static final String EXPENSE_NAME_INVALID_MESSAGE = "Expense name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number";
     public static final String EXPENSE_PRICE_INVALID_MESSAGE = "Price must be a positive number in the form '5.99'";
     public static final String EXPENSE_PRICE_EMPTY_MESSAGE = "Price cannot be empty";
+    public static final String EXPENSE_PRICE_TOO_LARGE_MESSAGE = "Price must be less than $10,000,000.00";
     public static final String EXPENSE_DATE_FUTURE_MESSAGE = "Expense date must be in the past";
     public static final String EXPENSE_DATE_INVALID_MESSAGE = "Date is not in valid format, DD/MM/YYYY";
     /* Maximum allowed length for a renovation description. */
@@ -181,6 +182,9 @@ public class RenovationValidation {
         }
         if (Double.parseDouble(expensePrice) < 0) {
             return EXPENSE_PRICE_INVALID_MESSAGE;
+        }
+        if (Double.parseDouble(expensePrice) >= 10000000) {
+            return EXPENSE_PRICE_TOO_LARGE_MESSAGE;
         }
         return "";
     }

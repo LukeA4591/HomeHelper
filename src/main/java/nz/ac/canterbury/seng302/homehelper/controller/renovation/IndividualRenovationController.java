@@ -134,6 +134,10 @@ public class IndividualRenovationController {
                 request);
         model.addAttribute("pagination", pagination);
 
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
+
         String referer = request.getHeader("referer");
         if (referer != null && referer.contains("calendar")) {
             tab = "calendar";

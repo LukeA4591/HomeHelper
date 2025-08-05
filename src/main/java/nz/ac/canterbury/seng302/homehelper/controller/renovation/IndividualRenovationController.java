@@ -351,7 +351,10 @@ public class IndividualRenovationController {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        List<Expense> expenses = renovationService.getExpenses(renovation);
         model.addAttribute("renovation", renovation);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
 
         return "pages/renovation/individualRenovationExpendituresPage";
     }

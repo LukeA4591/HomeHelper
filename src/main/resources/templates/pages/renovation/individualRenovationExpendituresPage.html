@@ -12,50 +12,59 @@
         <a class="breadcrumbs mb-3" th:href="@{/myRenovations/{id}(id=${renovation.id})}">
             &larr; Back to Renovation
         </a>
+
+        <!-- Header -->
         <div class="renovation-card mt-4">
             <div class="renovation-content">
                 <h1 class="text-break" th:text="${renovation.name} + ' Expenses'"></h1>
                 <div style="padding-top: 10px">
                     <p class="renovation-description">
                         <b>Current total expenditure:</b>
-                        <span class="expense-highlight" th:text="'$' + 'placeholder'"></span>
+                        <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
                         NZD across
-                        <span class="expense-highlight" th:text="placeholder"></span>
+                        <span class="expense-highlight" id="expenseItems" th:text="${expenses.size()}"></span>
                         expense items.
                     </p>
                 </div>
             </div>
         </div>
-        <table class="table mt-4">
+
+        <!-- Table -->
+        <table class="table mt-4" style="table-layout: fixed; width: 100%;">
             <thead>
                 <tr>
-                    <th style="cursor: pointer;">Name</th>
-                    <th style="cursor: pointer;">Date</th>
-                    <th style="cursor: pointer;">Price</th>
-                    <th style="cursor: pointer;">Category</th>
+                    <th style="cursor: pointer; width: 55%;">Name</th>
+                    <th style="cursor: pointer; width: 14%;">Date</th>
+                    <th style="cursor: pointer; width: 11%;">Price</th>
+                    <th style="cursor: pointer; width: 20%;">Category</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td class="py-3">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</td>
-                    <td class="py-3"><span class="badge bg-secondary">01/01/26</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$9999999.99</span></td>
-                    <td class="py-3"><span class="expense-category-badge" th:classappend="professional-services">Professional Services</span></td>
-                </tr>
-                <tr>
-                    <td class="py-3">another expense</td>
-                    <td class="py-3"><span class="badge bg-secondary">07/01/26</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$123.99</span></td>
-                    <td class="py-3"><span class="expense-category-badge" th:classappend="delivery">Delivery</span></td>
-                </tr>
-                <tr>
-                    <td class="py-3">zebra</td>
-                    <td class="py-3"><span class="badge bg-secondary">01/12/25</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$1000.99</span></td>
-                    <td class="py-3"><span class="expense-category-badge" th:classappend="labour">Labour</span></td>
+                <tr th:each="expense : ${expenses}" th:id="'expense-' + ${expense.id}">
+                    <td class="py-3" style="word-wrap: break-word;">
+                        <span th:text="${expense.expenseName}">
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        <span class="badge bg-secondary"
+                              th:if="${expense.getExpenseDate() != null}"
+                              th:text="${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(expense.getExpenseDate())}">
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        <span class="badge bg-secondary"  th:text="'$' + ${expense.expenseCost}">
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        <span class="expense-category-badge" style="white-space: nowrap;"
+                              th:classappend="${expense.expenseCategory.replaceAll(' ', '-').toLowerCase()}"
+                              th:text="${expense.expenseCategory}">
+                        </span>
+                    </td>
                 </tr>
             </tbody>
         </table>
+
     </div>
 </body>
 <script th:src="@{/javascript/renovationExpenditures.js}"></script>

@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthoris
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.ChatValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -55,8 +56,7 @@ public class ChatMessageService {
      */
     @Transactional
     public ChatMessage saveMessage(long channelId, long senderId, String content) {
-        // todo validation
-        // todo make chat exceptions rather than throwing generic illegal argument exceptions
+        ChatValidation.validateChatMessage(content);
         if (!channelRepository.isUserMemberOfChannel(channelId, senderId)) {
             throw new ChatChannelUnauthorisedException("User with ID " + senderId + " is not authorized to send messages in channel with ID channel " + channelId);
         }

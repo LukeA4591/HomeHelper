@@ -76,7 +76,6 @@ public class ChatChannelService {
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     private ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
-        // todo - validation to check if the given user is apart of the renovation
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }

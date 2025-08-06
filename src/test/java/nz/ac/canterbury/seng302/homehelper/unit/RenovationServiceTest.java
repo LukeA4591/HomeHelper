@@ -1,13 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,11 +15,15 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static nz.ac.canterbury.seng302.homehelper.entity.OwnershipFilter.CREATED_BY_ANYONE;
 import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -37,12 +39,19 @@ class RenovationServiceTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private RenovationService renovationService;
+
+
 
     private Renovation renovation;
 
     private Room room;
+
+    private User user;
 
     @BeforeEach
     void setUp() {
@@ -52,6 +61,11 @@ class RenovationServiceTest {
         renovation.setId(1L);
         room = new Room(renovation, "Renovation Room");
         renovation.addRoom(room);
+
+        user = new User("fname","lname","email@email.com","password", "password");
+        user.setActivated(true);
+        user.addRenovation(renovation);
+        userRepository.save(user);
 
         // Set up mock behavior for renovationRepository
         when(renovationRepository.findById(1L)).thenReturn(java.util.Optional.of(renovation));

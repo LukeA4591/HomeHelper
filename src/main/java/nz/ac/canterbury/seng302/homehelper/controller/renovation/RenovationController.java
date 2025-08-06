@@ -54,8 +54,6 @@ public class RenovationController {
      *
      * @param page the current page number to display, defaults to the first page
      * @param gotoPage an optional specific page to navigate to
-     * @param search an optional search query string used to filter renovations by keyword
-     * @param selectedTagList an optional list of tags used to filter renovations
      * @param model the Model object used to pass attributes to the view
      * @param request the HttpServletRequest object containing request data and parameters
      * @return the name of the view template to render

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -323,4 +324,29 @@ public class RenovationService {
     public List<Expense> getExpensesByCategory(Renovation renovation, ExpenseCategory category) {
         return expenseRepository.findByRenovationAndCategory(renovation, category);
     }
+
+    /**
+     * Get sum of Expenses for the given Renovation and ExpenseCategory.
+     * @param renovation        Renovation
+     * @param category          ExpenseCategory
+     * @return                  List of Expenses
+     */
+    public BigDecimal getExpenseTotalByCategory(Renovation renovation, ExpenseCategory category) {
+        BigDecimal sum = expenseRepository.sumByRenovationAndCategory(renovation, category);
+        return (sum != null) ? sum : BigDecimal.ZERO;
+    }
+
+    /**
+     * Sum all provided Expenses.
+     * @param expenses          List of Expenses
+     * @return                  BigDecimal sum of Expenses
+     */
+    public BigDecimal getExpenseTotal(List<Expense> expenses) {
+        BigDecimal total = new BigDecimal(("0"));
+        for (Expense expense : expenses) {
+            total = total.add(expense.getExpenseCost());
+        }
+        return total;
+    }
+
 }

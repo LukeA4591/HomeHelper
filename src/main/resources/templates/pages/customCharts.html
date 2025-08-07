@@ -11,7 +11,16 @@
   <div>
     <canvas id="testPieChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
   </div>
+  <script th:inline="javascript">
+    let miscExpenses = /*[[${miscExpenses}]]*/ 0;
+    let materialExpenses = /*[[${materialExpenses}]]*/ 0;
+    let labourExpenses = /*[[${labourExpenses}]]*/ 0;
+    let equipmentExpenses = /*[[${equipmentExpenses}]]*/ 0;
+    let serviceExpenses = /*[[${serviceExpenses}]]*/ 0;
+    let permitExpenses = /*[[${permitExpenses}]]*/ 0;
+    let cleanupExpenses = /*[[${cleanupExpenses}]]*/ 0;
+    let deliveryExpenses = /*[[${deliveryExpenses}]]*/ 0;
+  </script>
   <script lang="javascript" th:src="@{/javascript/customPieChart.js}"></script>
-
 </body>
 </html>

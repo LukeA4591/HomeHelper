@@ -1,11 +1,34 @@
-let xValues = ["Obj1", "Obj2", "Obj3", "Obj4", "Obj5"];
-let yValues = [55, 49, 44, 24, 15]
+let xValues = [
+    "Miscellaneous",
+    "Material",
+    "Labour",
+    "Equipment",
+    "Professional Services",
+    "Permit",
+    "Cleanup",
+    "Delivery"
+];
+
+let yValues = [
+    miscExpenses,
+    materialExpenses,
+    labourExpenses,
+    equipmentExpenses,
+    serviceExpenses,
+    permitExpenses,
+    cleanupExpenses,
+    deliveryExpenses
+];
+
 let barColors = [
-    "#b91d47",
-    "#00aba9",
-    "#2b5797",
-    "#e8c3b9",
-    "#1e7145"
+    "#7F7F7F",  // Miscellaneous
+    "#E06B29",  // Material
+    "#BF4353",  // Labour
+    "#B28C7F",  // Equipment
+    "#7857E6",  // Professional Services
+    "#D4B400",  // Permit
+    "#4A9B58",  // Cleanup
+    "#5F9DE1"   // Delivery
 ];
 
 const testPieChart = document.getElementById("testPieChart")

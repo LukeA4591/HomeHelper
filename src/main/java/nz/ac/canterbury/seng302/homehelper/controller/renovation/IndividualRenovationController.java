@@ -344,8 +344,29 @@ public class IndividualRenovationController {
     /**
      * DELETE THIS IT IS JUST A GETTER FOR A PAGE SO I CAN MESS AROUND WITH CHARTS
      */
-    @GetMapping("charts")
-    public String getChartPage(Model model) {
+    @GetMapping("charts/{id}")
+    public String getChartPage(@PathVariable(name = "id") long id, Model model) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found"));
+
+        model.addAttribute("miscExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
+        model.addAttribute("materialExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MATERIAL));
+        model.addAttribute("labourExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR));
+        model.addAttribute("equipmentExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.EQUIPMENT));
+        model.addAttribute("serviceExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PROFESSIONAL_SERVICES));
+        model.addAttribute("permitExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PERMIT));
+        model.addAttribute("cleanupExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.CLEANUP));
+        model.addAttribute("deliveryExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.DELIVERY));
+
         return "pages/customCharts";
     }
 

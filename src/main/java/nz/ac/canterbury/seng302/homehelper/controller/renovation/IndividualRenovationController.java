@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.BudgetDto;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -356,7 +357,12 @@ public class IndividualRenovationController {
 
     @PostMapping("/myRenovations/{id}/editBudget")
     public String postEditBudget(@PathVariable(name = "id") long id,
+                                 @ModelAttribute BudgetDto budgetDto,
                                  Model model){
+        logger.info("POST /myRenovations/{id}/editBudget/");
+        logger.info("budgetDto: {}", budgetDto.cleanupBudget());
+        logger.info("budgetDto: {}", budgetDto.deliveryBudget());
+
         return "redirect:/myRenovations/" + id;
     }
 }

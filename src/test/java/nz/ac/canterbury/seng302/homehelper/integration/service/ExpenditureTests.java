@@ -182,4 +182,154 @@ public class ExpenditureTests {
         assertTrue(result.contains(expense1) && result.contains(expense3));
     }
 
+    @Test
+    void sumExpensesByCategory_NoExpensesForCategory_ReturnZero() {
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void sumExpensesByCategory_ExpensesExistForOtherRenovations_ReturnZero() {
+        Renovation newRenovation = new Renovation("TestRenovationName2", "TestRenovationDescription2");
+        Task newTask = new Task(newRenovation, "Task Name", "Task Description", "/test/filename");
+        newRenovation.addTask(newTask);
+        newRenovation.setOwner(user);
+        renovationRepository.save(newRenovation);
+        Expense newExpense1 = new Expense(newTask, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense newExpense2 = new Expense(newTask, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        expenseRepository.save(newExpense1);
+        expenseRepository.save(newExpense2);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void sumExpensesByCategory_OnlyOneExpense_ReturnValue() {
+        Expense expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        expenseRepository.save(expense);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("100.00"), result);
+    }
+
+    @Test
+    void sumExpensesByCategory_TwoExpensesSameCategory_ReturnTotal() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("200.00"), result);
+    }
+
+    @Test
+    void sumExpensesByCategory_TwoExpensesDifferentCategories_ReturnCorrectValue() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("100.00"), result);
+    }
+
+
+    @Test
+    void sumExpensesByCategory_ManyExpensesDifferentCategories_ReturnCorrectSingleValue() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        Expense expense3 = new Expense(task, "Test Expense 3", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        Expense expense4 = new Expense(task, "Test Expense 4", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+        expenseRepository.save(expense3);
+        expenseRepository.save(expense4);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("100.00"), result);
+    }
+
+    @Test
+    void sumExpensesByCategory_ManyExpensesDifferentCategories_ReturnCorrectTotal() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        Expense expense3 = new Expense(task, "Test Expense 3", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense4 = new Expense(task, "Test Expense 4", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+        expenseRepository.save(expense3);
+        expenseRepository.save(expense4);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("200.00"), result);
+    }
+
+    @Test
+    void sumExpensesByCategory_ManyExpensesDifferentCategories_ReturnZero() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        Expense expense3 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense4 = new Expense(task, "Test Expense 2", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+        expenseRepository.save(expense3);
+        expenseRepository.save(expense4);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR);
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void sumExpensesByCategory_ExpensesExistForOtherRenovations_ReturnOnlyThisRenovation() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        Expense expense3 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense expense4 = new Expense(task, "Test Expense 2", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+        expenseRepository.save(expense3);
+        expenseRepository.save(expense4);
+
+        Renovation newRenovation = new Renovation("TestRenovationName2", "TestRenovationDescription2");
+        Task newTask = new Task(newRenovation, "Task Name", "Task Description", "/test/filename");
+        newRenovation.addTask(newTask);
+        newRenovation.setOwner(user);
+        renovationRepository.save(newRenovation);
+        Expense newExpense1 = new Expense(newTask, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense newExpense2 = new Expense(newTask, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        expenseRepository.save(newExpense1);
+        expenseRepository.save(newExpense2);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("200.00"), result);
+    }
+
+    @Test
+    void sumExpensesByCategory_DecimalExpenses_ReturnCorrectSum() {
+        Expense expense1 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100.69"), now);
+        Expense expense2 = new Expense(task, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        Expense expense3 = new Expense(task, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100.42"), now);
+        Expense expense4 = new Expense(task, "Test Expense 2", ExpenseCategory.DELIVERY, new BigDecimal("100"), now);
+        expenseRepository.save(expense1);
+        expenseRepository.save(expense2);
+        expenseRepository.save(expense3);
+        expenseRepository.save(expense4);
+
+        Renovation newRenovation = new Renovation("TestRenovationName2", "TestRenovationDescription2");
+        Task newTask = new Task(newRenovation, "Task Name", "Task Description", "/test/filename");
+        newRenovation.addTask(newTask);
+        newRenovation.setOwner(user);
+        renovationRepository.save(newRenovation);
+        Expense newExpense1 = new Expense(newTask, "Test Expense 1", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
+        Expense newExpense2 = new Expense(newTask, "Test Expense 2", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("100"), now);
+        expenseRepository.save(newExpense1);
+        expenseRepository.save(newExpense2);
+
+        BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
+        assertEquals(new BigDecimal("201.11"), result);
+    }
+
+
 }

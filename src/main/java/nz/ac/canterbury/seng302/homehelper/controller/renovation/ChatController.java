@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -53,6 +54,7 @@ public class ChatController {
     public String getChat(@PathVariable long renovationId, Model model) {
         logger.info("GET /renovation/{}/chat", renovationId);
         model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
+        model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
         return "pages/renovation/chatPage";
     }
 
@@ -76,7 +78,8 @@ public class ChatController {
             return;
         }
         User user = userService.findUserById((long) userId);
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
+        ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage());
+        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }
 }

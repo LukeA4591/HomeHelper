@@ -41,7 +41,7 @@
             <div class="flex-shrink-0">
 
                 <img th:src="@{/images/PlaceholderIcon.png}" alt="Profile Picture"
-                     class="rounded-circle mt-1" style="width: 36px; height: 36px; object-fit: cover;">
+                     class="rounded-circle mt-1 user-img" style="width: 36px; height: 36px; object-fit: cover;">
             </div>
             <div class="flex-grow-1 min-w-0 d-flex flex-column">
                 <span class="user-name mb-1" style="font-weight: 500;">Username</span>
@@ -58,6 +58,7 @@
 <script type="module" th:src="@{/javascript/chat/chat.js}"></script>
 <script th:inline="javascript">
     const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
+    const baseUrl = /*[[${baseUrl}]]*/ "";
 </script>
 </body>
 </html>

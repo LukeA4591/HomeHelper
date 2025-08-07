@@ -586,35 +586,35 @@ textarea.error:focus {
 }
 
 .miscellaneous {
-    background-color: #7F7F7F;
+    background-color: #7F7F7F !important;
 }
 
 .material {
-    background-color: #E06B29;
+    background-color: #E06B29 !important;
 }
 
 .labour {
-    background-color: #BF4353;
+    background-color: #BF4353 !important;
 }
 
 .equipment {
-    background-color: #B28C7F;
+    background-color: #B28C7F !important;
 }
 
 .professional-services {
-    background-color: #7857E6;
+    background-color: #7857E6 !important;
 }
 
 .permit {
-    background-color: #D4B400;
+    background-color: #D4B400 !important;
 }
 
 .cleanup {
-    background-color: #4A9B58;
+    background-color: #4A9B58 !important;
 }
 
 .delivery {
-    background-color: #5F9DE1;
+    background-color: #5F9DE1 !important;
 }
 
 .invitee-badge-container {

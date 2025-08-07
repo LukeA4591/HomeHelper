@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=50, max=100, colour='material')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=150, max=100, colour='material')}"></div>
                     <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Equipment', currentValue=90, max=10000, colour='equipment')}"></div>
                     <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Permit', currentValue=35, max=100, colour='permit')}"></div>
                     <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Delivery', currentValue=60, max=100, colour= 'delivery')}"></div>
@@ -53,9 +53,11 @@
                         </div>
                 </div>
                 <div class="col-md-4 mt-2">
+<!--                    TODO if underbudget overall make append the class 'spent' if overbudget, append class 'spent-over'-->
                         <div class="budget-box spent">
                             <p>$800</p>
-                            <h4>Spent</h4>
+<!--                            TODO maybe add text here that says how over budget your are-->
+                            <h4>Total Expenses</h4>
                         </div>
                 </div>
                 <div class="col-md-4 mt-2">

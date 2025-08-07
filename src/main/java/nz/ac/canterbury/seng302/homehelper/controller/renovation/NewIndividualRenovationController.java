@@ -40,79 +40,6 @@ public class NewIndividualRenovationController {
     }
 
     /**
-     * Loads the renovation and authenticated user into the model for all handler methods in this controller. Throws
-     * a 404 error if the renovation does not exist or the user does not have access.
-     *
-     * @param id the ID of the renovation.
-     * @param model    The model object.
-     */
-    @ModelAttribute
-    public void getRenovationAndUser(@PathVariable String id, Model model) {
-        Renovation renovation = null;
-        User user = null;
-        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (userId != null) {
-            logger.debug("Fetching user with ID: {}", userId);
-            user = userService.findUserById(userId);
-            if (user == null) {
-                logger.debug("User not found for ID: {}", userId);
-            } else {
-                logger.debug("User found: {}", user.getEmail());
-            }
-        } else {
-            logger.debug("User not authenticated");
-        }
-
-        logger.debug("Fetching renovation with ID: {}", id);
-        try {
-            renovation = renovationService.findRenovation(Long.parseLong(id)).orElse(null);
-            if (renovation == null) {
-                logger.debug("Renovation not found for ID: {}", id);
-            } else if (renovation.getIsPublic() || (user != null && renovation.isMember(user))) {
-                boolean isPublic = renovation.getIsPublic();
-                boolean isMember = user != null && renovation.isMember(user);
-                boolean isOwner = renovation.getOwner().equals(user);
-                model.addAttribute("isPublic", renovation.getIsPublic());
-                model.addAttribute("isMember", user != null && renovation.isMember(user));
-                model.addAttribute("isOwner", renovation.getOwner().equals(user));
-                logger.debug("Renovation found and accessible: {} - isPublic={}, isMember={}, isOwner={}",
-                        renovation.getName(), isPublic, isMember, isOwner);
-            } else {
-                logger.debug("Renovation is private and user is not a member");
-
-            }
-        } catch (NumberFormatException e) {
-            logger.debug("Invalid renovation ID format: {}", id);
-        }
-
-        if (renovation == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation not found");
-        }
-
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("user", user);
-    }
-
-
-    /**
-     * Handles GET requests for the renovation overview page.
-     *
-     * @param model      The model object.
-     * @param user       The authenticated user.
-     * @param renovation The renovation being accessed.
-     * @return The overview page template.
-     */
-    @GetMapping("")
-    public String getRenovationOverview(
-            Model model,
-            @ModelAttribute("user") User user,
-            @ModelAttribute("renovation") Renovation renovation
-    ) {
-        return getRenovationPageContent(model, "overview");
-    }
-
-
-    /**
      * Handles GET requests for the renovation tasks page.
      *
      * @param model      The model object.
@@ -188,6 +115,78 @@ public class NewIndividualRenovationController {
             return "redirect:/renovation/" + renovation.getId();
         }
         return getRenovationPageContent(model, "expenses");
+    }
+
+    /**
+     * Loads the renovation and authenticated user into the model for all handler methods in this controller. Throws
+     * a 404 error if the renovation does not exist or the user does not have access.
+     *
+     * @param id the ID of the renovation.
+     * @param model    The model object.
+     */
+    @ModelAttribute
+    public void getRenovationAndUser(@PathVariable String id, Model model) {
+        Renovation renovation = null;
+        User user = null;
+        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (userId != null) {
+            logger.debug("Fetching user with ID: {}", userId);
+            user = userService.findUserById(userId);
+            if (user == null) {
+                logger.debug("User not found for ID: {}", userId);
+            } else {
+                logger.debug("User found: {}", user.getEmail());
+            }
+        } else {
+            logger.debug("User not authenticated");
+        }
+
+        logger.debug("Fetching renovation with ID: {}", id);
+        try {
+            renovation = renovationService.findRenovation(Long.parseLong(id)).orElse(null);
+            if (renovation == null) {
+                logger.debug("Renovation not found for ID: {}", id);
+            } else if (renovation.getIsPublic() || (user != null && renovation.isMember(user))) {
+                boolean isPublic = renovation.getIsPublic();
+                boolean isMember = user != null && renovation.isMember(user);
+                boolean isOwner = renovation.getOwner().equals(user);
+                model.addAttribute("isPublic", renovation.getIsPublic());
+                model.addAttribute("isMember", user != null && renovation.isMember(user));
+                model.addAttribute("isOwner", renovation.getOwner().equals(user));
+                logger.debug("Renovation found and accessible: {} - isPublic={}, isMember={}, isOwner={}",
+                        renovation.getName(), isPublic, isMember, isOwner);
+            } else {
+                logger.debug("Renovation is private and user is not a member");
+
+            }
+        } catch (NumberFormatException e) {
+            logger.debug("Invalid renovation ID format: {}", id);
+        }
+
+        if (renovation == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation not found");
+        }
+
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("user", user);
+    }
+
+
+    /**
+     * Handles GET requests for the renovation overview page.
+     *
+     * @param model      The model object.
+     * @param user       The authenticated user.
+     * @param renovation The renovation being accessed.
+     * @return The overview page template.
+     */
+    @GetMapping("")
+    public String getRenovationOverview(
+            Model model,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation
+    ) {
+        return getRenovationPageContent(model, "overview");
     }
 
     /**

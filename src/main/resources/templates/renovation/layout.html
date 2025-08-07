@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${pageTitle} ?: 'Default Title'"></title>
+    <title th:text="${renovation.getName()}"></title>
     <th:block th:insert="~{fragments/generalHeadersFragment :: headers}"></th:block>
 </head>
 <body style="padding-top: 70px;">
@@ -82,8 +82,6 @@
 
         <!-- Main Content -->
         <main class="main-content py-2 px-4">
-            <h1 th:text="${pageTitle}"></h1>
-
             <div th:switch="${contentType}">
                 <th:block th:case="'overview'" th:insert="~{renovation/content/overview :: content}"></th:block>
                 <th:block th:case="'tasks'" th:insert="~{renovation/content/tasks :: content}"></th:block>

@@ -1,15 +1,15 @@
 <div class="progress-container" th:fragment="progressBar(title, currentValue, max, colour)">
     <div class="progress-title">
-        <span th:text="${title}"></span>
+        <h5 th:text="${title}"></h5>
     </div>
     <div class="progress">
         <div class="progress-bar" th:classappend="${colour}" role="progressbar"  th:style="'width: ' + (${currentValue} * 100 / ${max}) + '%'"
              aria-valuenow="${currentValue}"
              aria-valuemin="0"
              aria-valuemax="${max}">
-            <span th:text="'$' + ${currentValue}" class="progress-label"></span>
+            <span th:if="${currentValue} * 100 / ${max} >= 15" th:text="'$' + ${currentValue}" class="progress-label"></span>
         </div>
-
+        <span th:if="${currentValue} * 100 / ${max} < 15" th:text="'$' + ${currentValue}" class="progress-label-small"></span>
     </div>
     <div class="progress-cursors">
         <span class="cursor max" th:text="'$' + (${0})"></span>

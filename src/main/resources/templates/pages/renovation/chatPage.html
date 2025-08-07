@@ -5,21 +5,59 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="padding-top:70px">
+
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<div class="d-flex" style="height: calc(100vh - 70px)">
+    <div class="d-flex flex-column flex-grow-1 main container-fluid py-4" style="max-width: 75rem">
+        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Renovation')}"></div>
+        <div class="d-flex justify-content-start align-items-center gap-4 mt-2 renovation-card py-2 px-3">
+            <div>
+                <h5>#general</h5>
+            </div>
+            <div>
+                <img alt="Member Icon" height="18" style="margin-bottom: 5px"
+                     th:src="@{/images/memberIcon.svg}" width="auto">
+                <span class="fs-6">10</span>
+            </div>
+        </div>
 
-<div class="container-md">
-    <form id="message-form" autocomplete="off" class="d-flex gap-2">
-        <input id="message" name="message-input" type="text"
-               placeholder="Type a message…" required class="form-control" />
-        <button class="button button-primary">Send</button>
-    </form>
-
-    <div id="message-container" class="d-flex flex-column gap-2 mt-2">
-
+        <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
+            <div class="flex-grow-1"></div>
+            <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto">
+                <div class="d-flex flex-column justify-content-center align-items-center flex-grow-1" style="min-height: 32rem;">
+                    <img class="mb-2" th:src="@{/images/favicon.png}" alt="Logo" style="width: 100px; height: 100px">
+                    <h4>Welcome to #general</h4>
+                </div>
+            </div>
+            <form id="message-form" autocomplete="off" class="d-flex gap-2 mt-3">
+                <input id="message" name="message-input" type="text"
+                       placeholder="Type a message…" required class="form-control"/>
+                <button class="button button-primary">Send</button>
+            </form>
+        </div>
     </div>
 </div>
+
+<template id="message-template">
+    <div class="d-flex justify-content-start">
+        <div class="d-flex align-items-start gap-3" style="max-width: 100%; width: auto;">
+            <div class="flex-shrink-0">
+
+                <img th:src="@{/images/PlaceholderIcon.png}" alt="Profile Picture"
+                     class="rounded-circle mt-1" style="width: 36px; height: 36px; object-fit: cover;">
+            </div>
+            <div class="flex-grow-1 min-w-0 d-flex flex-column">
+                <span class="user-name mb-1" style="font-weight: 500;">Username</span>
+                <div class="message" style="max-width: 100%">
+                    <p class="mb-0 message-content text-break"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
 
 
 <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>

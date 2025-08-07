@@ -5,6 +5,7 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="padding-top:70px">
     <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
@@ -26,36 +27,38 @@
                 </div>
             </div>
         </div>
-        <table class="table mt-4" style="table-layout: fixed; width: 100%;">
-            <thead>
+        <div class="table-responsive mt-4 mx-auto container-fluid px-3 px-md-6 py-4">
+            <table class="table" style="table-layout: fixed; width: 100%;">
+                <thead>
                 <tr>
                     <th style="cursor: pointer; width: 34%;">Name</th>
                     <th style="cursor: pointer; width: 15%;">Date</th>
                     <th style="cursor: pointer; width: 19%;">Price</th>
                     <th style="cursor: pointer; width: 32%;">Category</th>
                 </tr>
-            </thead>
-            <tbody>
+                </thead>
+                <tbody>
                 <tr>
-                    <td class="py-3" style="word-wrap: break-word;"><span>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">01/01/26</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$9999999.99</span></td>
+                    <td class="py-3 text-break"><span>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">01/01/26</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">$9999999.99</span></td>
                     <td class="py-3"><span class="expense-category-badge" style="white-space: nowrap;" th:classappend="professional-services">Professional Services</span></td>
                 </tr>
                 <tr>
-                    <td class="py-3" style="word-wrap: break-word;"><span>Another expense</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">07/01/26</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$123.99</span></td>
-                    <td class="py-3"><span class="expense-category-badge" style="white-space: nowrap;" th:classappend="delivery">Delivery</span></td>
+                    <td class="py-3 text-break"><span>Another expense</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">07/01/26</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">$123.99</span></td>
+                    <td class="py-3 "><span class="expense-category-badge" style="white-space: nowrap;" th:classappend="delivery">Delivery</span></td>
                 </tr>
                 <tr>
-                    <td class="py-3" style="word-wrap: break-word;"><span>zebra</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">01/12/25</span></td>
-                    <td class="py-3"><span class="badge bg-secondary">$1000.99</span></td>
+                    <td class="py-3 text-break"><span>zebra</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">01/12/25</span></td>
+                    <td class="py-3 text-break"><span class="badge bg-secondary">$1000.99</span></td>
                     <td class="py-3"><span class="expense-category-badge" style="white-space: nowrap;" th:classappend="labour">Labour</span></td>
                 </tr>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
 </body>
 <script th:src="@{/javascript/renovationExpenditures.js}"></script>

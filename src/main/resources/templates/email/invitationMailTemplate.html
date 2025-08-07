@@ -49,16 +49,6 @@
             margin-bottom: 20px;
         }
 
-        .button {
-            display: inline-block;
-            color: white;
-            font-weight: bold;
-            border-radius: 5px;
-            text-decoration: none;
-            margin: 20px;
-            padding: 10px 20px;
-            font-size: 19px;
-        }
 
         .footer {
             font-size: 14px;
@@ -67,13 +57,6 @@
             text-align: center;
         }
 
-        #acceptButton {
-            background-color: #193CB8;
-        }
-
-        #rejectButton {
-            background-color: #c10007;
-        }
 
         #introHeader {
             text-align: center;
@@ -108,8 +91,14 @@
                             <a th:text="@{${invitation.renovation.owner.fname} + ' ' + ${invitation.renovation.owner.lname}}">Username</a>
                             has invited you to
                             <a th:text="@{${invitation.renovation.name}}">Renovation Name</a>.<br></p>
-                        <a class="button" id='acceptButton' th:href="@{${invitationLink}}">Accept</a>
-                        <a class="button" id='rejectButton' th:href="@{${rejectionLink}}">Reject</a>
+                        <a href="#" th:href="@{${invitationLink}}"
+                           style="display:inline-block; color:white; font-weight:bold; border-radius:5px; text-decoration:none; margin:20px; padding:10px 20px; font-size:19px; background-color:#193CB8;">
+                            Accept
+                        </a>
+                        <a href="#" th:href="@{${rejectionLink}}"
+                           style="display:inline-block; color:white; font-weight:bold; border-radius:5px; text-decoration:none; margin:20px; padding:10px 20px; font-size:19px; background-color:#c10007;">
+                            Reject
+                        </a>
                     </td>
                 </tr>
                 <tr>

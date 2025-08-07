@@ -29,6 +29,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
 
@@ -121,9 +122,28 @@ public class IndividualRenovationController {
                                 Model model, HttpServletRequest request
     ) throws NoResourceFoundException {
         logger.info("GET /myRenovations/{} - page {}", id, page);
+
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+
+        Optional<Renovation> optRenovation = renovationService.getRenovation(id);
+
+        if  (optRenovation.isEmpty()) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+        }
+
+        Renovation renovation = optRenovation.get();
+        List<RenovationMember> members = renovationService.getRenovationMembers(renovation);
+
+        for (RenovationMember member : members) {
+            if (member.getUser().equals(user)) {
+
+            }
+        }
+
+        System.out.println(members);
+//                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"))
+
         model.addAttribute("states", states);
 
         Pagination<Task> pagination = paginationService.paginate(

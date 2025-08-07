@@ -13,7 +13,10 @@
         <!-- Page content -->
         <div class="main container-fluid py-4" style="max-width: 80rem;">
             <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Hello World')}"></div>
-            <h3 class="m-0">Budget</h3>
+            <div class="d-flex justify-content-between">
+                <h3 class="m-0">Budget</h3>
+                <a class="button button-outline-primary">Edit Budget</a>
+            </div>
             <div class="row w-100  gx-0">
                 <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
                     <div class="renovation-card">

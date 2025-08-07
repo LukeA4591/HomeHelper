@@ -5,6 +5,7 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="padding-top:70px">
 
@@ -25,7 +26,12 @@
 
         <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
             <div class="flex-grow-1"></div>
-            <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto"></div>
+            <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto">
+                <div class="d-flex flex-column justify-content-center align-items-center flex-grow-1" style="min-height: 32rem;">
+                    <img class="mb-2" th:src="@{/images/favicon.png}" alt="Logo" style="width: 100px; height: 100px">
+                    <h4>Welcome to #general</h4>
+                </div>
+            </div>
             <form id="message-form" autocomplete="off" class="d-flex gap-2 mt-3">
                 <input id="message" name="message-input" type="text"
                        placeholder="Type a message…" required class="form-control"/>

@@ -347,10 +347,16 @@ public class IndividualRenovationController {
      * @param model the model to pass information to the html page
      * @return the edit budget page
      */
-    @GetMapping("myRenovations/{id}/editBudget")
-    public String editBudget(
+    @GetMapping("/myRenovations/{id}/editBudget")
+    public String getEditBudgetForm(
             @PathVariable(name = "id") long id, Model model) {
         model.addAttribute("id", id);
         return "pages/renovation/editBudgetPage";
+    }
+
+    @PostMapping("/myRenovations/{id}/editBudget")
+    public String postEditBudget(@PathVariable(name = "id") long id,
+                                 Model model){
+        return "redirect:/myRenovations/" + id;
     }
 }

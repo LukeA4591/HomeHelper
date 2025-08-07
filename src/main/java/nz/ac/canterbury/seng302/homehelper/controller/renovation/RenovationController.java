@@ -155,17 +155,6 @@ public class RenovationController {
     }
 
     /**
-     * When a renovation is not found a user is redirected to this page
-     *
-     * @return the not found page
-     */
-    @GetMapping("/notFound")
-    public String notFound() {
-        logger.info("GET /notFound");
-        return "pages/notFoundPage";
-    }
-
-    /**
      * Gets a new renovation form
      *
      * @param model   the model of if this is a new renovation to adjust elements in the html

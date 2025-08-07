@@ -8,7 +8,10 @@
 <body style="padding-top: 70px;">
 
 <!-- Navbar -->
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment :: navBar(
+    activeLink=${activeLink},
+    extraOffCanvasContent=~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent}
+)}"></nav>
 
 <!-- Main Layout -->
 <div class="container-fluid">
@@ -22,67 +25,8 @@
             </div>
 
             <div class="sidebar-content">
-                <div class="sidebar-group">
-                    <div class="sidebar-group-label">
-                        Renovation
-                    </div>
-
-                    <div class="sidebar-group-content">
-                        <ul class="sidebar-menu">
-                            <li class="sidebar-menu-item">
-                                <a class="sidebar-menu-button"
-                                   th:classappend="${contentType == 'overview' ? 'active' : ''}"
-                                   th:href="@{/renovation/{id}(id=${renovation.id})}">
-                                    Overview
-                                </a>
-                            </li>
-                            <li class="sidebar-menu-item">
-                                <a class="sidebar-menu-button"
-                                   th:classappend="${contentType == 'tasks' ? 'active' : ''}"
-                                   th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
-                                    Tasks
-                                </a>
-                            </li>
-                            <li class="sidebar-menu-item">
-                                <a class="sidebar-menu-button"
-                                   th:classappend="${contentType == 'calendar' ? 'active' : ''}"
-                                   th:href="@{/renovation/{id}/calendar(id=${renovation.id})}">
-                                    Calendar
-                                </a>
-                            </li>
-                            <li th:if="${isMember}" class="sidebar-menu-item">
-                                <a class="sidebar-menu-button"
-                                   th:classappend="${contentType == 'budget' ? 'active' : ''}"
-                                   th:href="@{/renovation/{id}/budget(id=${renovation.id})}">
-                                    Budget
-                                </a>
-                            </li>
-                            <li th:if="${isMember}" class="sidebar-menu-item">
-                                <a class="sidebar-menu-button"
-                                   th:classappend="${contentType == 'expenses' ? 'active' : ''}"
-                                   th:href="@{/renovation/{id}/expenses(id=${renovation.id})}">
-                                    Expenses
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="sidebar-separator"></div>
-
-                <div class="sidebar-group">
-                    <div class="sidebar-group-label">
-                        Team Members
-                    </div>
-                </div>
-
-                <div class="sidebar-separator"></div>
-
-                <div class="sidebar-group">
-                    <div class="sidebar-group-label">
-                        Chat Channels
-                    </div>
-                </div>
+                <th:block
+                        th:replace="~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent}"></th:block>
             </div>
         </nav>
 

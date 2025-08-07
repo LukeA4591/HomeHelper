@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -47,23 +46,22 @@ public class GlobalExceptionHandler {
         model.addAttribute("user", user);
         model.addAttribute("uploadError", "Image must be less than 10MB.");
         model.addAttribute("isAuthenticated", true);
-        return "editUserPage";
+        return "pages/user/editUserPage";
     }
 
     /**
      * Handles any instance of a 404 error
      *
-     * @param ex       the 404 exception
-     * @param response the response to send back to the site
-     * @param model    the model to add to the return with the exception message
-     * @throws IOException if an IO error occurs
+     * @param ex    the 404 exception
+     * @param model the model to add to the return with the exception message
+     *              returns the not found thymeleaf template path
      */
     @ExceptionHandler(NoResourceFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public void handleNotFound(NoResourceFoundException ex, HttpServletRequest request, HttpServletResponse response, Model model) throws IOException {
+//    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNotFound(NoResourceFoundException ex, Model model) {
+        System.out.println("called");
         model.addAttribute("error", ex.getMessage());
-        String contextPath = request.getContextPath();
-        response.sendRedirect(contextPath + "/notFound");
+        return "pages/notFoundPage";
     }
 
     /**

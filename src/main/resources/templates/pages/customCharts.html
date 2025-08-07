@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Chart JS Pie Chart</title>
+  <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+  </th:block>
+  <script lang="javascript" th:src="@{/webjars/chart.js/4.5.0/dist/chart.umd.js}"></script>
+</head>
+<body>
+  <div>
+    <canvas id="testPieChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
+  </div>
+  <script lang="javascript" th:src="@{/javascript/customPieChart.js}"></script>
+
+</body>
+</html>

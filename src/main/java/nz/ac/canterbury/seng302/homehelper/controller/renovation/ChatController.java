@@ -1,17 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.Map;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -22,6 +27,7 @@ public class ChatController {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final AppConfig appConfig;
     private final SimpMessagingTemplate messagingTemplate;
+    private final UserService userService;
 
     /**
      * Constructs a new ChatController.
@@ -30,9 +36,10 @@ public class ChatController {
      * @param messagingTemplate The messaging template used to broadcast messages to clients.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
+        this.userService = userService;
     }
 
     /**
@@ -57,9 +64,18 @@ public class ChatController {
      * @param message The incoming chat message sent by a client.
      */
     @MessageMapping("/chat")
-    public void sendMessage(IncomingMessage message) {
+    public void sendMessage(IncomingMessage message, SimpMessageHeaderAccessor headerAccessor) {
         logger.debug("Incoming message: {}", message);
         // todo send the chat to the correct channel ID
+        Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
+        if (sessionAttributes == null) {
+            return;
+        }
+        Object userId = headerAccessor.getSessionAttributes().get("userId");
+        if (userId == null) {
+            return;
+        }
+        User user = userService.findUserById((long) userId);
         OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }

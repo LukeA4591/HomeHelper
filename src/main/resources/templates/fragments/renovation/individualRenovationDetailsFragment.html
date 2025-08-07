@@ -6,11 +6,11 @@
                 <div class="d-flex justify-content-between">
                     <div class="d-flex flex-column">
                         <h1 class="text-break" th:text="${renovation.name}"></h1>
-                        <p>
+                        <p th:if="${canEdit}">
                             <b>Current total expenditure:</b>
                             <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
                             NZD across
-                            <span class="expense-highlight" id="expenseItems" th:text="${expenses.size()}"></span>
+                            <span class="expense-highlight" id="expenseItems" th:text="${expenseNumber}"></span>
                             expense items.
                         </p>
                     </div>
@@ -29,7 +29,7 @@
                                 Make my renovation public
                             </label>
                         </div>
-                        <a class="button button-primary"
+                        <a class="button button-primary" th:if="${canEdit}"
                            th:href="@{/myRenovations/{id}/expenditures(id=${renovation.id})}">
                             Expenditures
                         </a>

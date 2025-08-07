@@ -541,7 +541,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     @WithMockUser(username = "1")
     void getMyRenovations_filterAnyone_seeNoRenovations() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("ownershipFilter", "CREATED_BY_ANYONE"))
+        mockMvc.perform(get("/myRenovations").param("ownershipFilter", "ALL"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
@@ -552,7 +552,7 @@ public class RenovationControllerIntegrationTests {
         renovation.addMember(user, RenovationMemberRole.MEMBER);
         renovationRepository.save(renovation);
         mockMvc.perform(get("/myRenovations")
-                        .param("ownershipFilter", "CREATED_BY_ANYONE")
+                        .param("ownershipFilter", "ALL")
                          .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))));
@@ -564,7 +564,7 @@ public class RenovationControllerIntegrationTests {
         renovation.addMember(user, RenovationMemberRole.MEMBER);
         renovationRepository.save(renovation);
         mockMvc.perform(get("/myRenovations")
-                        .param("ownershipFilter", "CREATED_BY_OTHERS")
+                        .param("ownershipFilter", "SHARED_WITH_ME")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))));
@@ -576,7 +576,7 @@ public class RenovationControllerIntegrationTests {
         renovation.addMember(user, RenovationMemberRole.MEMBER);
         renovationRepository.save(renovation);
         mockMvc.perform(get("/myRenovations")
-                        .param("ownershipFilter", "CREATED_BY_ME")
+                        .param("ownershipFilter", "OWNED_BY_ME")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
@@ -594,7 +594,7 @@ public class RenovationControllerIntegrationTests {
 
 
         mockMvc.perform(get("/myRenovations")
-                        .param("ownershipFilter", "CREATED_BY_ANYONE")
+                        .param("ownershipFilter", "ALL")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(2))));
@@ -605,7 +605,7 @@ public class RenovationControllerIntegrationTests {
         User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
 
         mockMvc.perform(get("/myRenovations")
-                        .param("ownershipFilter", "CREATED_BY_OTHERS")
+                        .param("ownershipFilter", "SHARED_WITH_ME")
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));

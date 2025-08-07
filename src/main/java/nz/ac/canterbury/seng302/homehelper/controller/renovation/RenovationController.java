@@ -56,13 +56,14 @@ public class RenovationController {
      * @param gotoPage an optional specific page to navigate to
      * @param model the Model object used to pass attributes to the view
      * @param request the HttpServletRequest object containing request data and parameters
+     * @param ownershipFilter the filter of which renovations is wanted
      * @return the name of the view template to render
      */
     @GetMapping("/myRenovations")
     public String getTemplate(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
-            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "CREATED_BY_ANYONE") OwnershipFilter ownershipFilter,
+            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "ALL") OwnershipFilter ownershipFilter,
             Model model,
             HttpServletRequest request
     ) {

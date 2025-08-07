@@ -17,7 +17,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -301,9 +300,9 @@ public class RenovationService {
     public Page<Renovation> findUsersAccessibleRenovations(User user, OwnershipFilter ownershipFilter, Pageable pageable) {
         Page<Renovation> renovations = null;
         switch (ownershipFilter){
-            case CREATED_BY_ANYONE -> renovations = renovationRepository.findByUserOrMembership(user, pageable);
-            case CREATED_BY_ME -> renovations = renovationRepository.findUserRenovations(user,  pageable);
-            case CREATED_BY_OTHERS -> renovations = renovationRepository.findByUserWhereUserIsMember(user, pageable);
+            case ALL -> renovations = renovationRepository.findByUserOrMembership(user, pageable);
+            case OWNED_BY_ME -> renovations = renovationRepository.findUserRenovations(user,  pageable);
+            case SHARED_WITH_ME -> renovations = renovationRepository.findByUserWhereUserIsMember(user, pageable);
         }
         return renovations;
     }

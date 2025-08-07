@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 public enum OwnershipFilter {
-    CREATED_BY_ANYONE(0),
-    CREATED_BY_ME(1),
-    CREATED_BY_OTHERS(2);
+    ALL(0),
+    OWNED_BY_ME(1),
+    SHARED_WITH_ME(2);
 
     private final int code;
 

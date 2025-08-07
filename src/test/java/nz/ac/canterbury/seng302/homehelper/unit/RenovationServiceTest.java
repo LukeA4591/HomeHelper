@@ -15,15 +15,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.entity.OwnershipFilter.CREATED_BY_ANYONE;
 import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

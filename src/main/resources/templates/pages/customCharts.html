@@ -8,10 +8,16 @@
   <script lang="javascript" th:src="@{/webjars/chart.js/4.5.0/dist/chart.umd.js}"></script>
 </head>
 <body>
-  <div>
-    <canvas id="testPieChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
+  <div style="display: flex;">
+    <div>
+      <canvas id="budgetChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
+    </div>
+    <div>
+      <canvas id="expenseChart" style="width: 80vw; max-width: 520px; height:80vw; max-height: 500px"></canvas>
+    </div>
   </div>
   <script th:inline="javascript">
+    // Expense values
     let miscExpenses = /*[[${miscExpenses}]]*/ 0;
     let materialExpenses = /*[[${materialExpenses}]]*/ 0;
     let labourExpenses = /*[[${labourExpenses}]]*/ 0;
@@ -20,6 +26,16 @@
     let permitExpenses = /*[[${permitExpenses}]]*/ 0;
     let cleanupExpenses = /*[[${cleanupExpenses}]]*/ 0;
     let deliveryExpenses = /*[[${deliveryExpenses}]]*/ 0;
+
+    // Budget values
+    let miscBudget = /*[[${miscBudget}]]*/ 0;
+    let materialBudget = /*[[${materialBudget}]]*/ 0;
+    let labourBudget = /*[[${labourBudget}]]*/ 0;
+    let equipmentBudget = /*[[${equipmentBudget}]]*/ 0;
+    let serviceBudget = /*[[${serviceBudget}]]*/ 0;
+    let permitBudget = /*[[${permitBudget}]]*/ 0;
+    let cleanupBudget = /*[[${cleanupBudget}]]*/ 0;
+    let deliveryBudget = /*[[${deliveryBudget}]]*/ 0;
   </script>
   <script lang="javascript" th:src="@{/javascript/customPieChart.js}"></script>
 </body>

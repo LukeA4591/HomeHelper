@@ -1,4 +1,4 @@
-let xValues = [
+let legendValues = [
     "Miscellaneous",
     "Material",
     "Labour",
@@ -9,7 +9,7 @@ let xValues = [
     "Delivery"
 ];
 
-let yValues = [
+let expenseValues = [
     miscExpenses,
     materialExpenses,
     labourExpenses,
@@ -18,6 +18,17 @@ let yValues = [
     permitExpenses,
     cleanupExpenses,
     deliveryExpenses
+];
+
+let budgetValues = [
+    miscBudget,
+    materialBudget,
+    labourBudget,
+    equipmentBudget,
+    serviceBudget,
+    permitBudget,
+    cleanupBudget,
+    deliveryBudget
 ];
 
 let barColors = [
@@ -31,26 +42,115 @@ let barColors = [
     "#5F9DE1"   // Delivery
 ];
 
-const testPieChart = document.getElementById("testPieChart")
+let expenseColors = expenseValues.map((value, index) => {
+    return value > budgetValues[index] ? "red" : barColors[index];
+});
 
-new Chart(testPieChart, {
+const expenseChart = document.getElementById("expenseChart");
+const budgetChart = document.getElementById("budgetChart");
+
+// Budget Chart
+new Chart(budgetChart, {
     type: "pie",
     data: {
-        labels: xValues,
+        labels: legendValues,
         datasets: [{
             backgroundColor: barColors,
-            data: yValues
+            data: budgetValues
         }]
     },
     options: {
         plugins: {
             legend: {
-                position: 'right'
+                position: 'right',
+                labels: {
+                    generateLabels(chart) {
+                        return chart.data.labels.map((label, i) => {
+                            return {
+                                text: label,
+                                fillStyle: barColors[i],
+                                strokeStyle: '#FFFFFF',
+                                fontColor: '#666',
+                                index: i
+                            }
+                        })
+                    }
+                }
+            },
+            title: {
+                display: true,
+                text: "Budget",
+                font: {
+                    size: 20
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.parsed || 0;
+                        return ' $' + value;
+                    }
+                }
             }
-        },
-        title: {
-            display: true,
-            text: "Test pie chart"
         }
     }
 });
+
+// Expense Chart
+const expenseChartInstance = new Chart(expenseChart, {
+    type: "pie",
+    data: {
+        labels: legendValues,
+        datasets: [{
+            backgroundColor: expenseColors,
+            data: expenseValues,
+            offset: expenseValues.map((value, index) => {
+                return value > budgetValues[index] ? 20 : 0;
+            })
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: {
+                    generateLabels(chart) {
+                        return chart.data.labels.map((label, i) => {
+                            const expense = chart.data.datasets[0].data[i];
+                            const budget = budgetValues[i];
+                            const color = expense > budget ? 'red' : barColors[i];
+                            const textColor = expense > budget ? 'red' : '#666';
+                            return {
+                                text: expense > budget ? label + " ⚠️" : label,
+                                fillStyle: color,
+                                strokeStyle: '#FFFFFF',
+                                fontColor: textColor,
+                                index: i
+                            }
+                        })
+                    }
+                }
+            },
+            title: {
+                display: true,
+                text: "Expenditure",
+                font: {
+                    size: 20
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.parsed || 0;
+                        const budget = budgetValues[context.dataIndex];
+                        return value > budget ? ' $' + value + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
+                                              : ' $' + value + ' (of $' + budget + ')';
+                    }
+                }
+            }
+        }
+    }
+});
+
+expenseChartInstance.$budgetValues = budgetValues;
+expenseChartInstance.$barColors = barColors;

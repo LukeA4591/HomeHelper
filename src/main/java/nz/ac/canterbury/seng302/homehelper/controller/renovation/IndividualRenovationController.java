@@ -342,7 +342,8 @@ public class IndividualRenovationController {
     }
 
     /**
-     * DELETE THIS IT IS JUST A GETTER FOR A PAGE SO I CAN MESS AROUND WITH CHARTS
+     * Temporary endpoint for working on charts.
+     * TODO: Delete later
      */
     @GetMapping("charts/{id}")
     public String getChartPage(@PathVariable(name = "id") long id, Model model) {
@@ -352,20 +353,35 @@ public class IndividualRenovationController {
 
         model.addAttribute("miscExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
+        model.addAttribute("miscBudget", "100");
+
         model.addAttribute("materialExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MATERIAL));
+        model.addAttribute("materialBudget", "1000");
+
         model.addAttribute("labourExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR));
+        model.addAttribute("labourBudget", "1000");
+
         model.addAttribute("equipmentExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.EQUIPMENT));
+        model.addAttribute("equipmentBudget", "1000");
+
         model.addAttribute("serviceExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PROFESSIONAL_SERVICES));
+        model.addAttribute("serviceBudget", "100");
+
         model.addAttribute("permitExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PERMIT));
+        model.addAttribute("permitBudget", "1000");
+
         model.addAttribute("cleanupExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.CLEANUP));
+        model.addAttribute("cleanupBudget", "1000");
+
         model.addAttribute("deliveryExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.DELIVERY));
+        model.addAttribute("deliveryBudget", "1000");
 
         return "pages/customCharts";
     }

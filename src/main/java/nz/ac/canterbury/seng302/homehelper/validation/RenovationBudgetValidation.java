@@ -67,7 +67,10 @@ public class RenovationBudgetValidation {
         // Extract field values from the DTO
         Map<String, String> budgetFields = budgetValueSuppliers.entrySet()
                 .stream()
-                .map(entry -> Map.entry(entry.getKey(), entry.getValue().apply(budgetDto)))
+                .map(entry -> {
+                    String value = entry.getValue().apply(budgetDto);
+                    return Map.entry(entry.getKey(), (value == null || value.trim().isEmpty()) ? "0" : value.trim());
+                })
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         // Validate each field and collect errors
@@ -80,16 +83,15 @@ public class RenovationBudgetValidation {
         if (!budgetFieldErrors.isEmpty()) {
             throw new BudgetException(budgetFieldErrors);
         }
-
         return new Budget(
-                new BigDecimal(budgetDto.miscellaneousBudget()),
-                new BigDecimal(budgetDto.materialBudget()),
-                new BigDecimal(budgetDto.labourBudget()),
-                new BigDecimal(budgetDto.equipmentBudget()),
-                new BigDecimal(budgetDto.professionalServiceBudget()),
-                new BigDecimal(budgetDto.permitBudget()),
-                new BigDecimal(budgetDto.cleanupBudget()),
-                new BigDecimal(budgetDto.deliveryBudget())
+                new BigDecimal(budgetFields.get("Miscellaneous")),
+                new BigDecimal(budgetFields.get("Material")),
+                new BigDecimal(budgetFields.get("Labour")),
+                new BigDecimal(budgetFields.get("Equipment")),
+                new BigDecimal(budgetFields.get("Professional Service")),
+                new BigDecimal(budgetFields.get("Permit")),
+                new BigDecimal(budgetFields.get("Cleanup")),
+                new BigDecimal(budgetFields.get("Delivery"))
         );
     }
 }

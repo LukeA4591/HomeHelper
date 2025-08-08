@@ -378,7 +378,16 @@ public class IndividualRenovationController {
             } catch (BudgetException e) {
                 logger.info(String.valueOf(e.getFieldErrors()));
                 model.addAttribute("budgetError", e.getFieldErrors());
+                model.addAttribute("miscellaneousError", e.getFieldErrors().get("Miscellaneous"));
+                model.addAttribute("materialError", e.getFieldErrors().get("Material"));
+                model.addAttribute("labourError", e.getFieldErrors().get("Labour"));
+                model.addAttribute("equipmentError", e.getFieldErrors().get("Equipment"));
+                model.addAttribute("professionalServiceError", e.getFieldErrors().get("Professional Service"));
+                model.addAttribute("permitError", e.getFieldErrors().get("Permit"));
+                model.addAttribute("cleanupError", e.getFieldErrors().get("Cleanup"));
+                model.addAttribute("deliveryError", e.getFieldErrors().get("Delivery"));
                 model.addAttribute("budgetDto", budgetDto);
+                model.addAttribute("id", id);
                 return "pages/renovation/editBudgetPage";
         }
 

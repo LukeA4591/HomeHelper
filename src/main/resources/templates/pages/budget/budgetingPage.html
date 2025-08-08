@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Browse Renovations</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="padding-top:70px">
+<div>
+    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+    <div>
+        <!-- Page content -->
+        <div class="main container-fluid py-4" style="max-width: 80rem;">
+            <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Hello World')}"></div>
+            <div class="d-flex justify-content-between">
+                <h3 class="m-0">Budget</h3>
+                <a class="button button-outline-primary">Edit Budget</a>
+            </div>
+            <div class="row w-100  gx-0">
+                <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
+                    <div class="renovation-card">
+                        <span>Pie chart goes here</span>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
+                    <div class="renovation-card">
+                        <span>Pie chart goes here</span>
+                    </div>
+                </div>
+            </div>
+            <div class="renovation-card">
+                <div class="row w-100  gx-0">
+                <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Miscellaneous', currentValue=70, max=100, colour='miscellaneous')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Labour', currentValue=1000000, max=9999999, colour='labour')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Professional Services', currentValue=60, max=100, colour='professional-services')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Cleanup', currentValue=5, max=100, colour='cleanup')}"></div>
+                </div>
+
+                <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=150, max=100, colour='material')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Equipment', currentValue=90, max=10000, colour='equipment')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Permit', currentValue=35, max=100, colour='permit')}"></div>
+                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Delivery', currentValue=60, max=100, colour= 'delivery')}"></div>
+                </div>
+            </div>
+            </div>
+            <div class="renovation-card flex-column pb-3">
+                <h5>Budget Summary</h5>
+            <div class="row ">
+                <div class="col-md-4 mt-2">
+                        <div class="budget-box total">
+                        <p>$900</p>
+                        <h4>Total Budget</h4>
+                        </div>
+                </div>
+                <div class="col-md-4 mt-2">
+<!--                    TODO if underbudget overall make append the class 'spent' if overbudget, append class 'spent-over'-->
+                        <div class="budget-box spent">
+                            <p>$800</p>
+<!--                            TODO maybe add text here that says how over budget your are-->
+                            <h4>Total Expenses</h4>
+                        </div>
+                </div>
+                <div class="col-md-4 mt-2">
+                        <div class="budget-box still">
+                        <p>$800</p>
+                        <h4>Still to Spend</h4>
+                        </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

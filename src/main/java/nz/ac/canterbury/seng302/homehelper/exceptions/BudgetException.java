@@ -8,4 +8,8 @@ public class BudgetException extends RuntimeException {
     public BudgetException(Map<String, String> fieldErrors) {
         this.fieldErrors = fieldErrors;
     }
+
+    public Map<String, String> getFieldErrors() {
+        return fieldErrors;
+    }
 }

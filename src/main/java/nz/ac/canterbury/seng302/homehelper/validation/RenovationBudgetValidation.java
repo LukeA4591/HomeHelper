@@ -31,7 +31,7 @@ public class RenovationBudgetValidation {
         }
 
         BigDecimal value = new BigDecimal(budget);
-        if (BigDecimal.ZERO.compareTo(value) >= 0) {
+        if (BigDecimal.ZERO.compareTo(value) > 0) {
             return String.format(BUDGET_INVALID_PRICE_MESSAGE, label);
         }
         if (value.compareTo(MAX_VALUE) >= 0) {
@@ -40,7 +40,7 @@ public class RenovationBudgetValidation {
         return "";
     }
 
-    private static Budget validateBudgetField(BudgetDto budgetDto) {
+    public static Budget validateBudgetField(BudgetDto budgetDto) {
         // get a mapping of all the budget fields to value using the BudgetDto to String function
         Map<String, String> budgetFields = budgetValueSuppliers.entrySet()
                 .stream()

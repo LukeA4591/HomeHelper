@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
@@ -30,8 +31,10 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.RenovationBudgetValidation.validateBudgetField;
 
 
 /**
@@ -46,15 +49,17 @@ public class IndividualRenovationController {
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
     private final PaginationService paginationService;
+    private final BudgetService budgetService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService, BudgetService budgetService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
         this.paginationService = paginationService;
+        this.budgetService = budgetService;
     }
 
     /**
@@ -362,6 +367,20 @@ public class IndividualRenovationController {
         logger.info("POST /myRenovations/{id}/editBudget/");
         logger.info("budgetDto: {}", budgetDto.cleanupBudget());
         logger.info("budgetDto: {}", budgetDto.deliveryBudget());
+
+        try {
+            Renovation renovation = renovationService.getRenovation(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                            "Renovation with the provided ID was not found"));
+            Budget budget = validateBudgetField(budgetDto);
+            long budgetId = renovation.getBudget().getId();
+            budgetService.updateBudget(budgetId, budget);
+            } catch (BudgetException e) {
+                logger.info(String.valueOf(e.getFieldErrors()));
+                model.addAttribute("budgetError", e.getFieldErrors());
+                model.addAttribute("budgetDto", budgetDto);
+                return "pages/renovation/editBudgetPage";
+        }
 
         return "redirect:/myRenovations/" + id;
     }

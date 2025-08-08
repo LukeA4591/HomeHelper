@@ -22,16 +22,19 @@
             <option  value="SHARED_WITH_ME" th:selected="${ownershipFilter.name() == 'SHARED_WITH_ME'}">Shared with me</option>
         </select>
     </form>
-    <div class="d-flex flex-column gap-2 mt-3 ">
-        <div th:if="${pagination.getItems().isEmpty()}">
-            <p style="font-size: 20px; text-align: center">No renovations found matching your filters</p>
+    <div class="d-flex flex-column gap-2 mt-3 " >
+        <div th:if="${pagination.getItems().isEmpty()}" style="display: flex; justify-content: center; align-items: center; height: 200px;">
+            <p th:if="${ownershipFilter.name() == 'OWNED_BY_ME'}" style="font-size: 20px; text-align: center">You haven’t created any renovation projects yet</p>
+            <p th:if="${ownershipFilter.name() == 'SHARED_WITH_ME'}" style="font-size: 20px; text-align: center">No renovations have been shared with you yet</p>
+            <p th:if="${ownershipFilter.name() == 'All'}" style="font-size: 20px; text-align: center">You don’t own or have access to any renovation projects yet</p>
+
         </div>
         <div class="d-flex flex-column gap-2 mt-3">
             <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         myRenovationsPage = ${true})}"/>
         </div>
 
-        <div class="mt-4" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
+        <div class="mt-4" th:if="${!pagination.getItems().isEmpty()}" th:insert="~{fragments/paginationFragment :: paginationbar(pagination=${pagination})}"></div>
 
     </div>
 </div>

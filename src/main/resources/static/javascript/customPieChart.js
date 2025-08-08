@@ -121,7 +121,7 @@ const expenseChartInstance = new Chart(expenseChart, {
                             const color = expense > budget ? 'red' : barColors[i];
                             const textColor = expense > budget ? 'red' : '#666';
                             return {
-                                text: expense > budget ? label + " ⚠️" : label,
+                                text: label,
                                 fillStyle: color,
                                 strokeStyle: '#FFFFFF',
                                 fontColor: textColor,
@@ -143,8 +143,8 @@ const expenseChartInstance = new Chart(expenseChart, {
                     label: function(context) {
                         const expense = (context.parsed ?? 0).toFixed(2);
                         const budget = Number(budgetValues[context.dataIndex]).toFixed(2);
-                        return expense > budget ? ' $' + expense + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
-                                              : ' $' + expense + ' (of $' + budget + ')';
+                        return Number(expense) > Number(budget) ? ' $' + expense + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
+                                                : ' $' + expense + ' (of $' + budget + ')';
                     }
                 }
             }

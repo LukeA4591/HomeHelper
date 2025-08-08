@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import org.slf4j.Logger;
@@ -58,9 +59,14 @@ public class ChatController {
      */
     @MessageMapping("/chat")
     public void sendMessage(IncomingMessage message) {
-        logger.debug("Incoming message: {}", message);
-        // todo send the chat to the correct channel ID
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
-        messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
+        try {
+            logger.debug("Incoming message: {}", message);
+            // todo send the chat to the correct channel ID
+            OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
+            messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
+        } catch (ChatMessageException e) {
+            logger.error(e.getMessage());
+        }
+
     }
 }

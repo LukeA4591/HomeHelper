@@ -37,8 +37,14 @@
                     <div class="d-flex flex-column flex-grow-1 char-counter-wrapper">
                         <input id="message" name="message-input" type="text"
                                placeholder="Type a message…" required
-                               class="form-control char-counter" data-char-max="2048"/>
-                        <p class="char-counter-label mb-0"></p>
+                               class="form-control char-counter"
+                               th:classappend="${renovationDescriptionError} != null ? ' error' : ''"
+                               data-char-max="2048"/>
+                        <div class="d-flex">
+                            <th:block
+                                    th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${chatMessageError})}"/>
+                            <p class="char-counter-label ms-auto"></p>
+                        </div>
                     </div>
                     <button class="button button-primary">Send</button>
                 </div>

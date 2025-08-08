@@ -87,7 +87,7 @@ new Chart(budgetChart, {
             tooltip: {
                 callbacks: {
                     label: function(context) {
-                        const value = context.parsed || 0;
+                        const value = (context.parsed ?? 0).toFixed(2);
                         return ' $' + value;
                     }
                 }
@@ -104,8 +104,8 @@ const expenseChartInstance = new Chart(expenseChart, {
         datasets: [{
             backgroundColor: expenseColors,
             data: expenseValues,
-            offset: expenseValues.map((value, index) => {
-                return value > budgetValues[index] ? 20 : 0;
+            offset: expenseValues.map((expense, index) => {
+                return expense > budgetValues[index] ? 20 : 0;
             })
         }]
     },
@@ -141,10 +141,10 @@ const expenseChartInstance = new Chart(expenseChart, {
             tooltip: {
                 callbacks: {
                     label: function(context) {
-                        const value = context.parsed || 0;
-                        const budget = budgetValues[context.dataIndex];
-                        return value > budget ? ' $' + value + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
-                                              : ' $' + value + ' (of $' + budget + ')';
+                        const expense = (context.parsed ?? 0).toFixed(2);
+                        const budget = Number(budgetValues[context.dataIndex]).toFixed(2);
+                        return expense > budget ? ' $' + expense + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
+                                              : ' $' + expense + ' (of $' + budget + ')';
                     }
                 }
             }

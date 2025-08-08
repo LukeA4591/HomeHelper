@@ -13,6 +13,19 @@ export class UI {
         this.messagesContainer = this.#getElement("message-container");
 
         if (this.messageForm) {
+            const inputField = this.messageForm.querySelector('input[name="message-input"]');
+            const charCounterLabel = this.messageForm.querySelector(".char-counter-label");
+            const errorMessage = this.messageForm.querySelector("#message-error");
+            const sendButton = this.messageForm.querySelector("button[type='submit'], .button-primary");
+            const maxLength = 2048;
+            const overMaxLengthErrorMessage = "Message must be 2048 characters or less"
+
+            // Disables the send button on page load (input length is zero on load)
+            if (sendButton) {
+                sendButton.disabled = true;
+                sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+            }
+
             this.messageForm.addEventListener("submit", (event) => {
                 event.preventDefault();
 
@@ -25,9 +38,39 @@ export class UI {
                 onSendMessageCallback(message);
                 event.target.reset();
 
-                const charCounterLabel = this.messageForm.querySelector(".char-counter-label");
                 setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
+
+            inputField.addEventListener("input", (event) => {
+                const currentLength = inputField.value.length;
+
+                if (currentLength > maxLength) {
+                    if (errorMessage) {
+                        errorMessage.textContent = overMaxLengthErrorMessage;
+                        errorMessage.style.display = "block";
+                    }
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                        sendButton.disabled = true;
+                    }
+
+                } else if (currentLength <= 0) {
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                        sendButton.disabled = true;
+                    }
+                } else {
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
+                    }
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-primary)";
+                        sendButton.disabled = false;
+                    }
+
+                }
+
+            })
         }
     }
 
@@ -72,4 +115,6 @@ export class UI {
         }
         return element;
     }
+
+
 }

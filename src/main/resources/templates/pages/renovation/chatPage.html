@@ -38,11 +38,9 @@
                         <input id="message" name="message-input" type="text"
                                placeholder="Type a message…" required
                                class="form-control char-counter"
-                               th:classappend="${renovationDescriptionError} != null ? ' error' : ''"
                                data-char-max="2048"/>
                         <div class="d-flex">
-                            <th:block
-                                    th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${chatMessageError})}"/>
+                            <div id="message-error" class="text-danger small mt-1" style="display: none;"></div>
                             <p class="char-counter-label ms-auto"></p>
                         </div>
                     </div>

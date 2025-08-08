@@ -346,6 +346,13 @@ public class IndividualRenovationController {
         return "redirect:" + request.getHeader("Referer");
     }
 
+    /**
+     * Retrieve Renovation Expenditures page.
+     * @param id            Renovation ID
+     * @param model         Model
+     * @param request       HttpServletRequest
+     * @return              Renovation Expenditures page
+     */
     @GetMapping("myRenovations/{id}/expenditures")
     public String renovationExpenditures(
             @PathVariable(name = "id") long id,

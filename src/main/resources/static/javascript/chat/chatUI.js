@@ -24,6 +24,9 @@ export class UI {
 
                 onSendMessageCallback(message);
                 event.target.reset();
+
+                const charCounterLabel = this.messageForm.querySelector(".char-counter-label");
+                setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
         }
     }

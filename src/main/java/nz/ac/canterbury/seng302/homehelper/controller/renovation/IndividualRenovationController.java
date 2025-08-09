@@ -29,9 +29,11 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 
 /**
@@ -125,24 +127,18 @@ public class IndividualRenovationController {
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-
         Optional<Renovation> optRenovation = renovationService.getRenovation(id);
 
-        if  (optRenovation.isEmpty()) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
+        if  (optRenovation.isEmpty()) { throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found"); }
 
         Renovation renovation = optRenovation.get();
         List<RenovationMember> members = renovationService.getRenovationMembers(renovation);
 
-        for (RenovationMember member : members) {
-            if (member.getUser().equals(user)) {
+        boolean member = isMember(members, user);
 
-            }
+        if (!member) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
-
-        System.out.println(members);
-//                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"))
 
         model.addAttribute("states", states);
 

@@ -63,21 +63,25 @@ public class RenovationController {
     public String getTemplate(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
-            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "ALL") OwnershipFilter ownershipFilter,
+            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "ALL") String ownershipFilterStr,
             Model model,
             HttpServletRequest request
     ) {
         logger.info("GET /myRenovations");
-        model.addAttribute("activeLink", "My Renovations");
+        OwnershipFilter ownershipFilter;
+        try {
+            ownershipFilter = OwnershipFilter.valueOf(ownershipFilterStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            ownershipFilter = OwnershipFilter.ALL;
+        }
+        OwnershipFilter finalOwnershipFilter = ownershipFilter;
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findUsersAccessibleRenovations(user, ownershipFilter, pageable);
+                renovationService.findUsersAccessibleRenovations(user, finalOwnershipFilter, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         model.addAttribute("ownershipFilter", ownershipFilter);
-        if (pagination.getItems().isEmpty()) {
-            model.addAttribute("searchError", "You currently do not have any Renovations");
-        }
+        model.addAttribute("activeLink", "My Renovations");
         return "pages/renovation/myRenovationsPage";
     }
 

@@ -26,7 +26,7 @@
         <div th:if="${pagination.getItems().isEmpty()}" style="display: flex; justify-content: center; align-items: center; height: 200px;">
             <p th:if="${ownershipFilter.name() == 'OWNED_BY_ME'}" style="font-size: 20px; text-align: center">You haven’t created any renovation projects yet</p>
             <p th:if="${ownershipFilter.name() == 'SHARED_WITH_ME'}" style="font-size: 20px; text-align: center">No renovations have been shared with you yet</p>
-            <p th:if="${ownershipFilter.name() == 'All'}" style="font-size: 20px; text-align: center">You don’t own or have access to any renovation projects yet</p>
+            <p th:if="${ownershipFilter.name() == 'ALL'}" style="font-size: 20px; text-align: center">You don’t own or have access to any renovation projects yet</p>
 
         </div>
         <div class="d-flex flex-column gap-2 mt-3">

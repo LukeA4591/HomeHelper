@@ -56,7 +56,7 @@ public class RenovationController {
      * @param gotoPage an optional specific page to navigate to
      * @param model the Model object used to pass attributes to the view
      * @param request the HttpServletRequest object containing request data and parameters
-     * @param ownershipFilter the filter of which renovations is wanted
+     * @param ownershipFilterStr the filter of which renovations is wanted
      * @return the name of the view template to render
      */
     @GetMapping("/myRenovations")

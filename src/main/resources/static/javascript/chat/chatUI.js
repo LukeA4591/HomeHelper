@@ -4,7 +4,8 @@
 export class UI {
 
     /**
-     * Initializes the message form UI and sets up the submit event listener.
+     * Initializes the message form UI and sets up the submit event listener. Also sets up an input listener for
+     * character counting
      *
      * @param {function(string): void} onSendMessageCallback - A callback to invoke when a message is submitted.
      */

@@ -57,9 +57,8 @@ public class GlobalExceptionHandler {
      *              returns the not found thymeleaf template path
      */
     @ExceptionHandler(NoResourceFoundException.class)
-//    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(NoResourceFoundException ex, Model model) {
-        System.out.println("called");
         model.addAttribute("error", ex.getMessage());
         return "pages/notFoundPage";
     }

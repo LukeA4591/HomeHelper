@@ -150,6 +150,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0.5rem 0;
+    margin-bottom: 66px; /* due to sticky top nav having height of 66px */
 }
 
 .sidebar-group {

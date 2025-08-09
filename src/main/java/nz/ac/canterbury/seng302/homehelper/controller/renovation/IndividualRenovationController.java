@@ -360,13 +360,18 @@ public class IndividualRenovationController {
         return "pages/renovation/editBudgetPage";
     }
 
+    /**
+     * Post for a budget, checks a budgetDTO is valid then updates a renovations budget
+     * @param id renovations id
+     * @param budgetDto data transfer object of budget information
+     * @param model the model to pass information to the html page
+     * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
+     */
     @PostMapping("/myRenovations/{id}/editBudget")
     public String postEditBudget(@PathVariable(name = "id") long id,
                                  @ModelAttribute BudgetDto budgetDto,
                                  Model model){
         logger.info("POST /myRenovations/{id}/editBudget/");
-        logger.info("budgetDto: {}", budgetDto.cleanupBudget());
-        logger.info("budgetDto: {}", budgetDto.deliveryBudget());
 
         try {
             Renovation renovation = renovationService.getRenovation(id)
@@ -376,8 +381,6 @@ public class IndividualRenovationController {
             long budgetId = renovation.getBudget().getId();
             budgetService.updateBudget(budgetId, budget);
             } catch (BudgetException e) {
-                logger.info(String.valueOf(e.getFieldErrors()));
-                model.addAttribute("budgetError", e.getFieldErrors());
                 model.addAttribute("miscellaneousError", e.getFieldErrors().get("Miscellaneous"));
                 model.addAttribute("materialError", e.getFieldErrors().get("Material"));
                 model.addAttribute("labourError", e.getFieldErrors().get("Labour"));

@@ -96,9 +96,6 @@ export class UI {
         if (contentElement) contentElement.textContent = message.content
 
         this.messagesContainer.appendChild(clone)
-        //const element = document.createElement('div');
-        //element.innerText = message.content;
-        //this.messagesContainer.appendChild(element);
     }
 
     /**

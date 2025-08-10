@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
@@ -93,7 +94,7 @@ public class InvitationController {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
-            if (invitationOpt.isEmpty() || invitationOpt.get().isResolved()) {
+            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();

@@ -2,12 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
-import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
@@ -257,19 +255,20 @@ public class InvitationService {
                 .orElseThrow(() -> new RuntimeException("Renovation not found"));
         realRenovation.addMember(realUser, MEMBER);
         renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
-        resolveInvitation(invitation);
-    }
-
-
-    /**
-     * Marks an invitation as resolved and saves it
-     *
-     * @param invitation invitation to mark as resolved
-     */
-    public void resolveInvitation(Invitation invitation) {
-        invitation.setResolved(true);
+        invitation.acceptInvitation();
         saveInvitation(invitation);
     }
+
+
+//    /**
+//     * Marks an invitation as resolved and saves it
+//     *
+//     * @param invitation invitation to mark as resolved
+//     */
+//    public void resolveInvitation(Invitation invitation) {
+//        invitation.setResolved(true);
+//        saveInvitation(invitation);
+//    }
 
     /**
      * Perform all Invitation validation steps on supplied information.

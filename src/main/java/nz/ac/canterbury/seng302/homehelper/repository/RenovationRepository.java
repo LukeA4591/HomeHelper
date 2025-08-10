@@ -4,9 +4,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -130,4 +132,22 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
             ORDER BY r.createdTimestamp DESC
             """)
     Page<Renovation> findByUser(User owner, String query, List<String> tags, Pageable pageable);
+
+    @Query("select r from Renovation r where r.owner = :user  ORDER BY r.createdTimestamp DESC ")
+    Page<Renovation> findUserRenovations(@Param("user") User user, Pageable pageable);
+
+    @Query("SELECT r FROM Renovation r WHERE r.owner != :user and EXISTS (SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user) ORDER BY r.createdTimestamp DESC")
+    Page<Renovation> findByUserWhereUserIsMember(@Param("user") User user, Pageable pageable);
+
+    @Query("""
+                SELECT r
+                FROM Renovation r
+                WHERE (r.owner = :user OR EXISTS (
+                SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user ))
+                ORDER BY r.createdTimestamp DESC
+            """)
+    Page<Renovation> findByUserOrMembership(
+            @Param("user") User user,
+            Pageable pageable);
+
 }

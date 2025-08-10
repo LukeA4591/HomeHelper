@@ -653,3 +653,30 @@ form input:placeholder-shown ~ #clearButton {
 #clearButton:hover {
     color: #444444;
 }
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}

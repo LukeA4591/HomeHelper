@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Not Found :(</title>
+    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
+    </th:block>
+</head>
+<body style="padding-top: 70px">
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<div style="display:flex; align-items:center; justify-content:center; height:75vh">
+    <div class="renovation-card" style="width:50%; height:45%;">
+        <div class="w-100" style="display:flex; flex-direction:column; align-items:center; justify-content:center">
+            <h1 class="not-found-text">Declined!</h1>
+            <h3 class="not-found-text">You have successfully declined the request to join 'The Best Renovation'</h3>
+            <a class="button button-primary" th:href="@{/home}">Go Back Home</a>
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

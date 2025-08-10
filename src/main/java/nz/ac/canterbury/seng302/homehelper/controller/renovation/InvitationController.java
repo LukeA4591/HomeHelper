@@ -120,4 +120,12 @@ public class InvitationController {
         }
         return "pages/homePage";
     }
+
+    @GetMapping("/reject-invitation")
+    public String rejectInvitation(Model model,
+                                 @RequestParam(name = "token") String invitationToken,
+                                 HttpSession session, HttpServletRequest request) {
+        return "pages/rejectedInvitationPage";
+    }
+
 }

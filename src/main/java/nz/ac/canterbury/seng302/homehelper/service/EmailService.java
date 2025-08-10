@@ -111,8 +111,10 @@ public class EmailService {
     @Async
     public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
         String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        String rejectionLink = appConfig.getFullBaseUrl() + "/reject-invitation?token=" + invitation.getId();
         Map<String, Object> model = Map.of("invitationLink", invitationLink,
-                "invitation", invitation);
+                "invitation", invitation,
+                "rejectionLink", rejectionLink);
         sendHtmlTemplateEmail("email/invitationMailTemplate.html",
                     invitation.getEmail(),
                     "HomeHelper Renovation Invitation",

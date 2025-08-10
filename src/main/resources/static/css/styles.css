@@ -653,3 +653,35 @@ form input:placeholder-shown ~ #clearButton {
 #clearButton:hover {
     color: #444444;
 }
+
+.invite-details {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.invite-details h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    align-self: center;
+}
+
+.invite-details p {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+}
+
+.invite-details strong {
+    display: inline-block;
+    margin-right: 0.5rem;
+    width: 60px;
+    font-weight: 600;
+}
+
+.invite-declined-title {
+    margin-top: 2rem;
+    color: var(--color-red);
+    font-weight: 700;
+}
+

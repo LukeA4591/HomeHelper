@@ -45,7 +45,7 @@ public class Invitation {
 
 
     /**
-     * The status of the invitation, either pending, accepted, rejected or expired
+     * The status of the invitation, either pending, accepted, declined or expired
      */
     @Column
     private InvitationStatus invitationStatus;
@@ -165,10 +165,10 @@ public class Invitation {
     }
 
     /**
-     * Changes the invitation state to rejected
+     * Changes the invitation state to declined
      */
-    public void rejectInvitation() {
-        this.invitationStatus = InvitationStatus.REJECTED;
+    public void declineInvitation() {
+        this.invitationStatus = InvitationStatus.DECLINED;
     }
 
     /**

@@ -8,7 +8,7 @@ public enum InvitationStatus {
 
     ACCEPTED("Accepted"),
 
-    REJECTED("Rejected"),
+    DECLINED("Declined"),
 
     EXPIRED("Expired");
 

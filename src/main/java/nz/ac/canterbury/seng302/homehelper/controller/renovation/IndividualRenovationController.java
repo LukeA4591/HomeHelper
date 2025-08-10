@@ -48,15 +48,19 @@ public class IndividualRenovationController {
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
     private final PaginationService paginationService;
+    private final MemberService memberService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService,
+                                          CalendarService calendarService, RenovationRepository renovationRepository,
+                                          TagService tagService, PaginationService paginationService, MemberService memberService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
         this.paginationService = paginationService;
+        this.memberService = memberService;
     }
 
     /**
@@ -85,13 +89,12 @@ public class IndividualRenovationController {
         Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        boolean isMember = memberService.checkMembership(user, renovation);
+
         // prevent users access to a private renovations task calendar if they have not created it
-        try {
-            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
-                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-            }
-        } catch (UnauthenticatedException ignored) {
+        if (!renovation.getIsPublic() && !isMember) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
@@ -127,18 +130,11 @@ public class IndividualRenovationController {
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        Optional<Renovation> optRenovation = renovationService.getRenovation(id);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
 
-        if  (optRenovation.isEmpty()) { throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found"); }
-
-        Renovation renovation = optRenovation.get();
-        List<RenovationMember> members = renovationService.getRenovationMembers(renovation);
-
-        boolean member = isMember(members, user);
-
-        if (!member) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
+        memberService.checkMembership(user, renovation);
 
         model.addAttribute("states", states);
 

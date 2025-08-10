@@ -369,14 +369,18 @@ public class IndividualRenovationController {
      */
     @PostMapping("/myRenovations/{id}/editBudget")
     public String postEditBudget(@PathVariable(name = "id") long id,
-                                 @ModelAttribute BudgetDto budgetDto,
+                                 @ModelAttribute BudgetDto budgetDto,  HttpServletRequest request,
                                  Model model){
         logger.info("POST /myRenovations/{id}/editBudget/");
 
         try {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
             Renovation renovation = renovationService.getRenovation(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                             "Renovation with the provided ID was not found"));
+            if(user != renovation.getOwner()){
+                throw new UnauthenticatedException();
+            }
             Budget budget = validateBudgetField(budgetDto);
             long budgetId = renovation.getBudget().getId();
             budgetService.updateBudget(budgetId, budget);

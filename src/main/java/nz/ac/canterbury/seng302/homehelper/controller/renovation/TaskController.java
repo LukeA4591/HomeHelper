@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -441,7 +442,7 @@ public class TaskController {
         for (ExpenseDto expense : expenses) {
 
             try {
-                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
+                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category.trim());
                 BigDecimal cost = new BigDecimal(String.format("%s", expense.price));
                 LocalDate date = LocalDate.parse(expense.date);
 
@@ -454,5 +455,23 @@ public class TaskController {
         }
 
         return ResponseEntity.ok("myRenovations/" + id + "/task/" + taskId);
+    }
+
+    /**
+     * Delete expense from a task.
+     * @param taskId            Task ID
+     * @param expenseId         Expense ID
+     * @return                  Individual task page
+     */
+    @PostMapping("task/{taskId}/expense/{expenseId}/delete")
+    @ResponseBody
+    public ResponseEntity<?> deleteExpense( @PathVariable(name = "taskId") long taskId,
+                                @PathVariable(name = "expenseId") long expenseId) {
+        try {
+            taskService.removeExpenseFromTask(expenseId, taskId);
+            return ResponseEntity.ok().body("Deleted");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Expense not found");
+        }
     }
 }

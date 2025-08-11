@@ -22,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -88,7 +89,22 @@ public class NewIndividualRenovationController {
             @RequestParam(name = "states", required = false) List<TaskState> states,
             HttpServletRequest request
     ) {
-        logger.info("GET /renovation/calender- month={}, year={}", monthStr, yearStr);
+
+        logger.info("GET task calender- month={}, year={}", monthStr, yearStr);
+        String referer = request.getHeader("referer");
+        if (referer != null && referer.contains("month")) {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(referer);
+
+            String month = builder.build().getQueryParams().getFirst("month");
+            if (month != null && !month.trim().isEmpty()) {
+                model.addAttribute("month", month);
+            }
+            String year = builder.build().getQueryParams().getFirst("year");
+            if (year != null && !year.trim().isEmpty()) {
+                model.addAttribute("year", year);
+            }
+        }
+
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             if(renovation.isMember(user)) {
@@ -101,14 +117,6 @@ public class NewIndividualRenovationController {
         } catch (NoResourceFoundException e) {
             throw new RuntimeException(e);
         }
-        BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
-                renovationService.getTasksByDateRangeAndStates(start, end, renovation.getId(), states).stream()
-                        .map(task -> (CalendarItem) task)
-                        .toList();
-        Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
-        model.addAttribute("calendar", calendar);
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("highlightedDate", dateStr);
         return getRenovationPageContent(model, "calendar");
     }
 

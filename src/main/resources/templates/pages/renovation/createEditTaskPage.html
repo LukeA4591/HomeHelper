@@ -125,41 +125,41 @@
                 </div>
                 <!-- Carries over information we need to determine where to send user after editing a task -->
                 <input name="pageNumber" th:value="${pageNumber}" type="hidden">
-                <input name="tab" th:value="${tab}" type="hidden">
+                <input name="referer" th:value="${referer}" type="hidden">
                 <input name="dateStr" th:value="${isNewTask ? '' : taskDueDate}" type="hidden">
 
                 <!-- These cancel buttons only appear in certain circumstances so that only one appears at any given time -->
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <!-- If tab is 'calendar', include both tab and dateStr -->
                     <a class="button button-secondary"
-                       th:if="${tab == 'calendar' && taskDueDate != null && !isNewTask}"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber}, tab=${tab}, dateStr=${taskDueDate})}">
+                       th:if="${referer == 'calendar' && taskDueDate != null && !isNewTask}"
+                       th:href="@{/renovation/{id}/calendar(id=${renovation.id}, page=${pageNumber}, dateStr=${taskDueDate})}">
                         Cancel
                     </a>
 
                     <!-- Otherwise, only include page -->
                     <a class="button button-secondary"
-                       th:if="${tab == 'tasks'}"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, page=${pageNumber})}">
+                       th:if="${referer == 'tasks'}"
+                       th:href="@{/renovation/{id}/{tasks}(id=${renovation.id}, page=${pageNumber})}">
                         Cancel
                     </a>
 
                     <!-- If adding a new task from the calendar, don't return a date to highlight -->
                     <a class="button button-secondary"
-                       th:if="${tab == 'calendar' && isNewTask}"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, tab=${tab})}">
+                       th:if="${referer == 'calendar' && isNewTask}"
+                       th:href="@{/renovation/{id}/{referer}(id=${renovation.id}, referer=${referer})}">
                         Cancel
                     </a>
 
                     <a class="button button-secondary"
-                       th:if="${tab != 'calendar' && tab != 'tasks' && !isNewTask}"
-                       th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                       th:if="${referer != 'calendar' && referer != 'tasks' && !isNewTask}"
+                       th:href="@{/renovation/{id}/tasks/{taskId}(id=${renovation.id}, taskId=${task.id})}">
                         Cancel
                     </a>
 
                     <a class="button button-secondary"
-                       th:if="${tab != 'calendar' && tab != 'tasks' && isNewTask}"
-                       th:href="@{/myRenovations/{id}(id=${renovation.id}, tab=${tab})}">
+                       th:if="${referer != 'calendar' && referer != 'tasks' && isNewTask}"
+                       th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
                         Cancel
                     </a>
 

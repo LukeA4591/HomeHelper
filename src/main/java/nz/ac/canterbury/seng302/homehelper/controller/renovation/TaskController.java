@@ -81,10 +81,10 @@ public class TaskController {
         if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if(pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if(pageReferer != null && pageReferer.contains("tasks")) {
+            model.addAttribute("referer", "tasks");
         }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
@@ -115,7 +115,8 @@ public class TaskController {
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
-                                 @RequestParam(name = "tab", required = false) String tab,
+                                 @RequestParam(name = "referer") String referer,
+                                 HttpServletRequest request,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -136,13 +137,12 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "?page=1";
+                redirectUrl += "/tasks";
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -159,7 +159,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -193,10 +193,10 @@ public class TaskController {
                 // Leave page as 1
             }
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if(pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if(pageReferer != null && pageReferer.contains("task")) {
+            model.addAttribute("referer", "tasks");
         }
 
         if(task.getDueDate() != null) {
@@ -225,7 +225,7 @@ public class TaskController {
      * @param pageNumber  the page number the task the user edited was on
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model       the model of the task information to display if there is an error in the form
-     * @param tab         the tab that the user was on before going to the edit task page (tasks or calendar)
+     * @param referer      the page that the user was on before going to the edit task page (tasks or calendar)
      * @param stateName   the name of the state/status the task is in
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
@@ -238,7 +238,7 @@ public class TaskController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
-                                     @RequestParam(name = "tab", required = false) String tab,
+                                     @RequestParam(name = "referer", required = false) String referer,
                                      @RequestParam(name = "state") String stateName,
                                      Model model) {
 
@@ -268,13 +268,13 @@ public class TaskController {
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
-            } else if ("tasks".equals(tab)) {
-                redirectUrl += "?page=" + pageNumber;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
+            } else if (referer.contains("tasks")) {
+                redirectUrl += "/tasks/?page=" + pageNumber;
             } else {
-                redirectUrl += "/task/" + task.getId();
+                redirectUrl += "/tasks/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -293,7 +293,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }

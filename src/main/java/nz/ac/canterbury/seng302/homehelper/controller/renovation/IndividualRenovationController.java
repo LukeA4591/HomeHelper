@@ -131,13 +131,12 @@ public class IndividualRenovationController {
         logger.info("GET /myRenovations/{} - page {}", id, page);
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        boolean isMember = false;
 
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        isMember = memberService.checkMembership(user, renovation);
+        boolean isMember = memberService.checkMembership(user, renovation);
 
         if (renovation.getOwner().equals(user)) {
             isMember = false;

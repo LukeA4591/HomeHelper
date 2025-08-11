@@ -61,6 +61,13 @@ public class Validation {
      */
     public static boolean isPriceValid(String price) {return PRICE_VALIDATION_PATTERN.matcher(price).matches(); }
 
+    /**
+     * Check if a user is a member of a renovation member list
+     *
+     * @param members members of a renovation
+     * @param user user to see if they're a member
+     * @return true if member otherwise false
+     */
     public static boolean isMember(List<RenovationMember> members, User user) {
         return members.stream()
                 .map(RenovationMember::getUser)

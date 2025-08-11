@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -92,12 +93,8 @@ public class InvitationController {
                                  @RequestParam(name = "token") String invitationToken,
                                  HttpSession session, HttpServletRequest request) {
         try {
-            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
-            //Checks if token exists or has already been used
-            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
-                throw new TokenInvalidException("Token invalid");
-            }
-            Invitation invitation = invitationOpt.get();
+            Invitation invitation = validateInvitationToken(invitationToken);
+
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             //Case: User is not logged in
             if (auth.getPrincipal().equals("anonymousUser")) {
@@ -114,6 +111,9 @@ public class InvitationController {
             }
 
 
+        } catch (TokenExpiredException e) {
+            logger.error(e.getMessage());
+            return "redirect:/invitation/expired-invitation";
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
@@ -126,24 +126,54 @@ public class InvitationController {
                                    @RequestParam(name = "token") String invitationToken,
                                    HttpSession session, HttpServletRequest request) {
         try {
-            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
-            //Checks if token exists or has already been used
-            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
-                throw new TokenInvalidException("Token invalid");
-            }
+            Invitation invitation = validateInvitationToken(invitationToken);
 
-            Invitation invitation = invitationOpt.get();
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
             model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
 
             invitationService.declineInvitation(invitation);
 
+        } catch (TokenExpiredException e) {
+            logger.error(e.getMessage());
+            return "redirect:/invitation/expired-invitation";
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
        return "pages/declinedInvitationPage";
+    }
+
+    @GetMapping("/invitation/expired-invitation")
+    public String invitationExpired() {
+        return "pages/invitation/expiredInvitationPage";
+    }
+
+    /**
+     * Helper method to validate and return an invitation for accept/decline flow.
+     * @param token the invitation token from request
+     * @return the Invitation object if valid, or throws TokenInvalidException / RedirectException
+     */
+    private Invitation validateInvitationToken(String token) {
+        Optional<Invitation> invitationOpt = invitationService.getInvitation(token);
+
+        // Check if token exists
+        if (invitationOpt.isEmpty()) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        Invitation invitation = invitationOpt.get();
+        // Check for expired
+        if (invitation.getInvitationStatus() == InvitationStatus.EXPIRED) {
+            throw new TokenExpiredException("Token expired");
+        }
+
+        // Check for non-pending
+        if (invitation.getInvitationStatus() != InvitationStatus.PENDING) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        return invitation;
     }
 
 }

@@ -1,21 +1,31 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -27,6 +37,8 @@ public class NewIndividualRenovationController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final RenovationService renovationService;
     private final UserService userService;
+    private final CalendarService calendarService;
+
 
     /**
      * Constructs a new NewIndividualRenovationController
@@ -34,9 +46,10 @@ public class NewIndividualRenovationController {
      * @param userService - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(RenovationService renovationService, UserService userService, CalendarService calendarService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.calendarService = calendarService;
     }
 
     /**
@@ -68,8 +81,32 @@ public class NewIndividualRenovationController {
     public String getRenovationCalendar(
             Model model,
             @ModelAttribute("user") User user,
-            @ModelAttribute("renovation") Renovation renovation
+            @ModelAttribute("renovation") Renovation renovation,
+            @RequestParam(name = "month", required = false) String monthStr,
+            @RequestParam(name = "year", required = false) String yearStr,
+            @RequestParam(required = false) String dateStr,
+            @RequestParam(name = "states", required = false) List<TaskState> states,
+            HttpServletRequest request
     ) {
+        logger.info("GET /renovation/calender- month={}, year={}", monthStr, yearStr);
+
+        // prevent users access to a private renovations task calendar if they have not created it
+        try {
+            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            }
+        } catch (NoResourceFoundException e) {
+            throw new RuntimeException(e);
+        }
+
+        BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
+                renovationService.getTasksByDateRangeAndStates(start, end, renovation.getId(), states).stream()
+                        .map(task -> (CalendarItem) task)
+                        .toList();
+        Calendar calendar = calendarService.parseAndGenerateCalendar(yearStr, monthStr, dateStr, itemsSupplier);
+        model.addAttribute("calendar", calendar);
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("highlightedDate", dateStr);
         return getRenovationPageContent(model, "calendar");
     }
 

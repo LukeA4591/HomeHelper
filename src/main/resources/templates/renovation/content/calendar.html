@@ -1,3 +1,10 @@
-<div th:fragment="content">
-    <h2>Calendar</h2>
+<div id="calendar" th:fragment="content">
+
 </div>
+<script th:inline="javascript">
+    let month = /*[[${month}]]*/ "";
+    let year = /*[[${year}]]*/ "";
+
+</script>
+<script th:src="@{/javascript/ajaxHelper.js}"></script>
+<script th:src="@{/javascript/tasksCalendarAjax.js}"></script>

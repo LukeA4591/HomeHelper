@@ -16,7 +16,6 @@ const getCurrentUrl = () => {
 
 const getBackButtonInfo = () => {
     const prevUrl = getPreviousUrl();
-    console.log({public: window.isPublic, member: window.isMember, prevUrl})
 
     if (prevUrl !== null) {
         if (prevUrl.includes("/myRenovations")) {
@@ -41,7 +40,6 @@ const getBackButtonInfo = () => {
 
 const goBack = () => {
     const { url } = getBackButtonInfo();
-    console.log(url)
 
     window.location.href = url;
 };

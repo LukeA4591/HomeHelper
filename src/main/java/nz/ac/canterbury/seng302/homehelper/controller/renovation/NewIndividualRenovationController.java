@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -27,16 +28,19 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class NewIndividualRenovationController {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final AppConfig appConfig;
     private final RenovationService renovationService;
     private final UserService userService;
 
     /**
      * Constructs a new NewIndividualRenovationController
+     * @param appConfig - the application config
      * @param renovationService - the renovation service
      * @param userService - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(AppConfig appConfig, RenovationService renovationService, UserService userService) {
+        this.appConfig = appConfig;
         this.renovationService = renovationService;
         this.userService = userService;
     }
@@ -171,6 +175,9 @@ public class NewIndividualRenovationController {
 
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
+        model.addAttribute("baseUrl", appConfig.getBaseUrl());
+        model.addAttribute("fullBaseUrl", appConfig.getFullBaseUrl());
+
     }
 
 

@@ -89,16 +89,18 @@ public class NewIndividualRenovationController {
             HttpServletRequest request
     ) {
         logger.info("GET /renovation/calender- month={}, year={}", monthStr, yearStr);
-
         // prevent users access to a private renovations task calendar if they have not created it
         try {
-            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
-                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            if(renovation.isMember(user)) {
+                model.addAttribute("canEdit", true);
+            } else {
+                if (!renovation.getIsPublic()) {
+                    throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+                }
             }
         } catch (NoResourceFoundException e) {
             throw new RuntimeException(e);
         }
-
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
                 renovationService.getTasksByDateRangeAndStates(start, end, renovation.getId(), states).stream()
                         .map(task -> (CalendarItem) task)

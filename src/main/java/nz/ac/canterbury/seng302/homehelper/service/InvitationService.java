@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -13,8 +14,11 @@ import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -269,6 +273,31 @@ public class InvitationService {
         saveInvitation(invitation);
     }
 
+    /**
+     * Expires an invitation
+     *
+     * @param invitation invitation to be expried
+     */
+    public void expireInvitation(Invitation invitation) {
+        invitation.expireInvitation();
+        saveInvitation(invitation);
+    }
+
+
+    /**
+     * Every 10 seconds, set the status of any expired invitation to expired
+     */
+    @Scheduled(fixedRate = 10000)
+    public void expireInvitations() {
+        /* Note: The LocalDateTime is gathered from the server that is running the application, not the user
+        This means that if implemented on a separate server, a user cannot break this by changing their system's time */
+        List<Invitation> expiredInvitation = invitationRepository.findByExpiryDateBefore(LocalDateTime.now());
+
+        for (Invitation invitation : expiredInvitation) {
+            expireInvitation(invitation);
+        }
+
+    }
 
 
     /**
@@ -345,5 +374,6 @@ public class InvitationService {
         }
         //Otherwise everything is valid
     }
+
 
 }

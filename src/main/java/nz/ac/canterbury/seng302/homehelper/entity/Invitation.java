@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 
@@ -50,6 +51,12 @@ public class Invitation {
     @Column
     private InvitationStatus invitationStatus;
 
+    /**
+     * The datetime that this invitation will become expired
+     */
+    @Column(nullable = false)
+    private LocalDateTime expiryDate;
+
 
     /**
      * JPA Constructor
@@ -72,6 +79,7 @@ public class Invitation {
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
         this.email = user.getEmail();
+        this.expiryDate = LocalDateTime.now().plusDays(1);
     }
 
     /**
@@ -187,4 +195,21 @@ public class Invitation {
         return invitationStatus;
     }
 
+    /**
+     * Sets the expiry datetime of an invitation
+     *
+     * @param expiryDate the wanted expiry datetime for the invitation
+     */
+    public void setExpiryDate(LocalDateTime expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
+    /**
+     * Gets the expiry datetime of an invitation
+     *
+     * @return the expiry datetime for the invitation
+     */
+    public LocalDateTime getExpiryDate() {
+        return expiryDate;
+    }
 }

@@ -78,7 +78,7 @@ public class InvitationIntegrationTests {
         unexpiredPendingInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
 
         expiredInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
-        expiredInvitation.setInviteExpiryDate(LocalDateTime.now().minusMinutes(10));
+        expiredInvitation.setExpiryDate(LocalDateTime.now().minusMinutes(10));
     }
 
     @Test
@@ -234,7 +234,7 @@ public class InvitationIntegrationTests {
                 .getRequest()
                 .getSession();
 
-        MvcResult mvcResult = mockMvc.perform(post("/invitation/decline")
+        MvcResult mvcResult = mockMvc.perform(post("/invitation/decline-invitation")
                         .param("token", String.valueOf(unexpiredPendingInvitation.getId()))
                         .with(csrf())
                         .session(session))
@@ -259,7 +259,7 @@ public class InvitationIntegrationTests {
                 .getRequest()
                 .getSession();
 
-        mockMvc.perform(post("/invitation/decline")
+        mockMvc.perform(post("/invitation/decline-invitation")
                         .param("token", String.valueOf(expiredInvitation.getId()))
                         .with(csrf())
                         .session(session))

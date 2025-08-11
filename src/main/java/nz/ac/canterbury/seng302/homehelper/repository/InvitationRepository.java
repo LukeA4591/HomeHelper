@@ -3,10 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -78,5 +80,16 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
                   AND LOWER(COALESCE(u.email, i.email)) LIKE LOWER(CONCAT('%', :query, '%'))
             """)
     List<Invitation> findByRenovationOwner(User owner, String query);
+
+
+    /**
+     * Gets all expired invitations
+     *
+     * @param time the current time
+     * @return a list of expired invitations
+     */
+    @Query("SELECT i FROM Invitation i WHERE i.expiryDate < :time ")
+    List<Invitation> findByExpiryDateBefore(LocalDateTime time);
+
 }
 

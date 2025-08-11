@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.TaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class TaskControllerTests {
@@ -32,6 +34,9 @@ class TaskControllerTests {
     @Mock
     private Model model;
 
+    @Mock
+    private HttpServletRequest request;
+
     @InjectMocks
     private TaskController taskController;
 
@@ -42,18 +47,18 @@ class TaskControllerTests {
     }
 
     @Test
-    void userCameFromTaskTab_userClicksSubmitOnEditTaskPage_returnsToTaskTab() {
+    void userCameFromTaskTab_userClicksSubmitOnEditTaskPage_returnsToTaskTab() throws NoResourceFoundException {
         String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
-                null, null, 1, "", "tasks", "NOT_STARTED", model);
+                null, null, 1, "", "tasks", "NOT_STARTED", model, request);
         assertEquals("redirect:/myRenovations/1?page=1", redirectUrl
         );
 
     }
 
     @Test
-    void userCameFromCalendarTab_userClicksSubmitOnEditTaskPage_returnsToCalendarTab() {
+    void userCameFromCalendarTab_userClicksSubmitOnEditTaskPage_returnsToCalendarTab() throws NoResourceFoundException {
         String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
-                "2025-06-27", null, 1, "", "calendar", "NOT_STARTED", model);
+                "2025-06-27", null, 1, "", "calendar", "NOT_STARTED", model, request);
         assertEquals("redirect:/myRenovations/1?tab=calendar&dateStr=2025-06-27", redirectUrl
         );
     }

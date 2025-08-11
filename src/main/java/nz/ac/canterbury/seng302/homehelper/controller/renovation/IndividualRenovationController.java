@@ -89,13 +89,15 @@ public class IndividualRenovationController {
         Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        boolean isMember = memberService.checkMembership(user, renovation);
-
         // prevent users access to a private renovations task calendar if they have not created it
-        if (!renovation.getIsPublic() && !isMember) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
+        try {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            boolean isMember = memberService.checkMembership(user, renovation);
+            if (!renovation.getIsPublic() && !isMember) {
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            }
+        } catch (UnauthenticatedException ignored) {}
+
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
                 renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()

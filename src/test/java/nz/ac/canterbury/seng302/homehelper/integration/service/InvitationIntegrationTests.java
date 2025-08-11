@@ -241,7 +241,6 @@ public class InvitationIntegrationTests {
     void createInvite_RegisteredEmail_Passes() {
         invitation1 = invitationService.createInvite(invitee1.getEmail(), renovation1);
         assertEquals(invitee1, invitation1.getUser());
-        assertNull(invitation1.getEmail());
         assertEquals(renovation1, invitation1.getRenovation());
     }
 

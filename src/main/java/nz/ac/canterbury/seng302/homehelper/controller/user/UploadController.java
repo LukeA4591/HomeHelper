@@ -65,7 +65,6 @@ public class UploadController {
         }
 
         // Get the user's id from the security context
-        // Doing this from the model was giving me issues for some reason
         String id = SecurityContextHolder.getContext().getAuthentication().getName();
 
         // Create unique file name for image

@@ -17,12 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.security.Principal;
 import java.util.Collections;
@@ -131,14 +133,18 @@ public class RenovationController {
     @PostMapping("/delete")
     public String deleteRenovation(@RequestParam(name = "renovationInstance") String id,
                                    @RequestParam(name = "previousUrl") String previousUrl,
-                                   Model model, HttpServletRequest request) {
-        Optional<Renovation> renovation = renovationService.findRenovation(Long.parseLong(id));
-        if (renovation.isPresent()) {
-            Renovation r = renovation.get();
-            renovationService.removeRenovation(r);
+                                   Model model, HttpServletRequest request) throws NoResourceFoundException {
+        // just a small vulnerability fix where any user could delete any renovation
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(Long.parseLong(id))
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        if (renovation.getOwner().equals(user)) {
+            renovationService.removeRenovation(renovation);
             logger.info("POST /delete");
         } else {
             logger.info("Renovation not found");
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
         model.addAttribute("activeLink", "My Renovations");
         String referer = request.getHeader("referer");

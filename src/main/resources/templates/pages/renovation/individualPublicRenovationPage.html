@@ -31,10 +31,10 @@
     </div>
 
     <div th:if="${user == renovation.owner}">
-        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
+        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true}, isMember=${isMember})}"></div>
     </div>
-    <div th:if="${user != renovation.owner}">
-        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${false})}"></div>
+    <div th:if="${user != renovation.owner} ">
+        <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${false}, isMember=${isMember})}"></div>
     </div>
 </div>
 

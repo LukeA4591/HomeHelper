@@ -1,4 +1,4 @@
-<th:block th:fragment="individualRenovationDetailsFragment(canEdit)">
+<th:block th:fragment="individualRenovationDetailsFragment(canEdit, isMember)">
     <div class="d-flex flex-column gap-5 mt-3">
         <!-- title card -->
         <div class="renovation-card">
@@ -6,7 +6,7 @@
                 <div class="d-flex justify-content-between">
                     <h1 class="text-break" th:text="${renovation.name}"></h1>
                     <!-- if can edit is true, show the make public option -->
-                    <div th:if="${canEdit}"
+                    <div th:if="${canEdit and !isMember}"
                          class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
                         <form id="visibilityForm" method="POST"
                               th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
@@ -52,7 +52,7 @@
                     <span class="tag-badge" th:each="tag : ${renovation.tags}">
                         <span style="display: inline-flex">
                             <span th:text="'#' + ${tag.tag}">Tag</span>
-                            <form th:if="${canEdit}" class="tag-display"
+                            <form th:if="${canEdit and !isMember}" class="tag-display"
                                   th:action="@{/myRenovations/{id}/deleteTag/(id=${renovation.id})}"
                                   method="post">
                                 <input type="hidden" th:value="${tag.tag}" name="tag">
@@ -65,7 +65,7 @@
                 </div>
                 <!-- End tag display -->
                 <!-- Tag input -->
-                <form th:if="${canEdit && renovation.tags.size() < 5}" class="tag-form"
+                <form th:if="${canEdit && renovation.tags.size() < 5 and !isMember}" class="tag-form"
                       th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                       method="post">
                     <div class="row input-row align-items-start">
@@ -87,7 +87,7 @@
                 </form>
                 <!-- End tag input -->
 
-                <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${!canEdit}">
+                <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${!canEdit or isMember}">
                     <i class="my-auto renovation-date"
                        th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)} + ' by '"></i>
                     <div class="d-flex justify-content-start align-items-center gap-2">
@@ -97,7 +97,7 @@
                     </div>
                 </div>
                 <!-- Div for date for my own renovations-->
-                <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${canEdit}">
+                <div class="d-flex flex-column justify-content-start align-items-start gap-2" th:if="${canEdit and !isMember}">
                     <i class="my-auto renovation-date"
                        th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></i>
                 </div>

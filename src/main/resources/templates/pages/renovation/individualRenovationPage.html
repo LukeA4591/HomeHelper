@@ -20,8 +20,8 @@
         </div>
     </div>
     <!-- Main Content -->
-    <div class="individual-renovation-content-container">
-        <div class="d-flex gap-3 justify-content-end">
+    <div class="individual-renovation-content-container" th:if="${!isMember}">
+        <div class="d-flex gap-3 justify-content-end" >
             <a class="button button-outline-primary"
                th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
                 Edit
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
+    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true}, isMember=${isMember})}"></div>
 </div>
 
 <div id="app-data" th:data-base-url="@{/}" style="display: none"></div>

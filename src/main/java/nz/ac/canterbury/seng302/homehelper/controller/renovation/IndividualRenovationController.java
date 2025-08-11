@@ -131,12 +131,17 @@ public class IndividualRenovationController {
         logger.info("GET /myRenovations/{} - page {}", id, page);
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        boolean isMember = false;
 
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        isMember = memberService.checkMembership(user, renovation);
+
+        if (renovation.getOwner().equals(user)) {
+            isMember = false;
+        }
 
         model.addAttribute("states", states);
 
@@ -165,6 +170,7 @@ public class IndividualRenovationController {
             }
         }
 
+        model.addAttribute("isMember", isMember);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
         return "pages/renovation/individualRenovationPage";
@@ -221,7 +227,7 @@ public class IndividualRenovationController {
             if (renovations.isEmpty()) {
                 return "redirect:/notFound";
             }
-            Renovation renovation = renovations.get(0);
+            Renovation renovation = renovations.getFirst();
             model.addAttribute("renovation", renovation);
             model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();

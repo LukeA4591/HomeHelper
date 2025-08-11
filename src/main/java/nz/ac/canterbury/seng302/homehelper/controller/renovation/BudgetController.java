@@ -1,12 +1,28 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
-import ch.qos.logback.core.model.Model;
+import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static java.util.Arrays.stream;
 
 @Controller
 public class BudgetController {
+    private final BudgetService budgetService;
+
+    public BudgetController(BudgetService budgetService, RenovationService renovationService) {
+        this.budgetService = budgetService;
+    }
+
     /**
      * Gets the budgeting page for a specific renovation
      *
@@ -15,7 +31,26 @@ public class BudgetController {
      * @return thymeleaf template for the budgeting page
      */
     @GetMapping("/myRenovations/{id}/budget")
-    public String budgetPage(@PathVariable String id, Model model) {
+    public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
+        Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("budget", budget);
         return "pages/budget/budgetingPage";
     }
+
+    /**
+     * Get the edit budget form
+     * @param id the ID of the renovation
+     * @param model the model to pass information to the html page
+     * @return the edit budget page
+     */
+    @GetMapping("myRenovations/{id}/editBudget")
+    public String editBudget(@PathVariable(name = "id") long id, Model model) throws NoResourceFoundException {
+        model.addAttribute("id", id);
+        Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("budget", budget);
+        return "pages/renovation/editBudgetPage";
+    }
+
 }

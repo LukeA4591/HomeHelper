@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -125,7 +127,7 @@ public class NewIndividualRenovationController {
      * @param model    The model object.
      */
     @ModelAttribute
-    public void getRenovationAndUser(@PathVariable String id, Model model) {
+    public void getRenovationAndUser(@PathVariable String id, Model model) throws NoResourceFoundException {
         Renovation renovation = null;
         User user = null;
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -164,7 +166,7 @@ public class NewIndividualRenovationController {
         }
 
         if (renovation == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation not found");
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
         model.addAttribute("renovation", renovation);

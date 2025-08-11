@@ -128,6 +128,7 @@ public class InvitationController {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
+            //TODO probably need to handle the reuse of a token better with an invalid message <3
             if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
                 throw new TokenInvalidException("Token invalid");
             }

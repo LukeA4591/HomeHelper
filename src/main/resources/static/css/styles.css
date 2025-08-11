@@ -685,3 +685,12 @@ form input:placeholder-shown ~ #clearButton {
     font-weight: 700;
 }
 
+
+.disabled-button {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.disabled-button:hover {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}

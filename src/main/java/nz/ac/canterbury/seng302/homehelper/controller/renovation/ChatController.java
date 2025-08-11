@@ -80,6 +80,9 @@ public class ChatController {
             return;
         }
         User user = userService.findUserById((long) userId);
+        if (user == null) {
+            return;
+        }
         ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage());
         OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);

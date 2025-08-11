@@ -65,7 +65,57 @@ public class ChatControllerTests {
         assertEquals("Caleb", outgoingMessage.user().getFirstName());
         assertEquals("Bradshaw", outgoingMessage.user().getLastName());
         assertEquals("little-caleb-cooper.png", outgoingMessage.user().getImage());
-
-
     }
+
+    @Test
+    void sendMessage_withUser_sessionAttributesNull() {
+
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World");
+        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
+
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        Mockito.verifyNoInteractions(simpMessagingTemplate);
+    }
+
+    @Test
+    void sendMessage_withUser_userNull() {
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World");
+        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
+        Map<String, Object> sessionAttributes = new HashMap<>();
+        headerAccessor.setSessionAttributes(sessionAttributes);
+
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        Mockito.verifyNoInteractions(simpMessagingTemplate);
+    }
+
+    @Test
+    void sendMessage_withUser_userIdIsNull() {
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World");
+        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
+        Map<String, Object> sessionAttributes = new HashMap<>();
+        sessionAttributes.put("userId", null);
+        headerAccessor.setSessionAttributes(sessionAttributes);
+
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        Mockito.verifyNoInteractions(simpMessagingTemplate);
+    }
+
+    @Test
+    void sendMessage_withUser_serviceReturnsNull() {
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World");
+        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
+        Map<String, Object> sessionAttributes = new HashMap<>();
+        sessionAttributes.put("userId", 1L);
+        headerAccessor.setSessionAttributes(sessionAttributes);
+
+        Mockito.when(userService.findUserById(1L)).thenReturn(null);
+
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        Mockito.verifyNoInteractions(simpMessagingTemplate);
+    }
+
 }

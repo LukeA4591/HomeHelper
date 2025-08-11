@@ -107,7 +107,11 @@ export class UI {
         if (nameElement) nameElement.textContent = message.user.firstName + " " + message.user.lastName
         if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
 
+        let atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
         this.messagesContainer.appendChild(clone)
+        if (atBottom || message.user.id === userId) {
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
+        }
     }
 
     /**

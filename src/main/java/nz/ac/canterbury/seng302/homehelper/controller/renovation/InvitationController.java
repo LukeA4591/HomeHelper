@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
@@ -38,7 +39,7 @@ public class InvitationController {
     private final UserService userService;
 
     @Autowired
-    public InvitationController(InvitationService invitationService, RenovationService renovationService,  UserService userService) {
+    public InvitationController(InvitationService invitationService, RenovationService renovationService, UserService userService) {
         this.invitationService = invitationService;
         this.renovationService = renovationService;
         this.userService = userService;
@@ -47,9 +48,9 @@ public class InvitationController {
     /**
      * Post mapping request for inviting users to a renovation
      *
-     * @param id renovation id
+     * @param id       renovation id
      * @param invitees list of emails from invitees
-     * @param model the model
+     * @param model    the model
      * @return returns the individual renovation page
      */
     @PostMapping("/myRenovations/{id}/invite")
@@ -93,13 +94,13 @@ public class InvitationController {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
-            if (invitationOpt.isEmpty() || invitationOpt.get().isResolved()) {
+            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             //Case: User is not logged in
-            if(auth.getPrincipal().equals("anonymousUser")) {
+            if (auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
                 return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
             }
@@ -113,10 +114,36 @@ public class InvitationController {
             }
 
 
-        } catch (Exception e){
+        } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
         return "pages/homePage";
     }
+
+    @GetMapping("/decline-invitation")
+    public String declineInvitation(Model model,
+                                   @RequestParam(name = "token") String invitationToken,
+                                   HttpSession session, HttpServletRequest request) {
+        try {
+            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+            //Checks if token exists or has already been used
+            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                throw new TokenInvalidException("Token invalid");
+            }
+
+            Invitation invitation = invitationOpt.get();
+            model.addAttribute("invitee", invitation.getEmail());
+            model.addAttribute("renovationName", invitation.getRenovation().getName());
+            model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+
+            invitationService.declineInvitation(invitation);
+
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            return "pages/notFoundPage";
+        }
+       return "pages/declinedInvitationPage";
+    }
+
 }

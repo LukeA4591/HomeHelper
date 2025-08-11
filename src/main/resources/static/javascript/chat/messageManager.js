@@ -38,10 +38,6 @@ export class MessageManager {
      * @private
      */
     #handleIncomingMessage(message) {
-        const msg = {
-            content: message.content,
-        };
-
-        this.ui.addMessage(msg);
+        this.ui.addMessage(message);
     }
 }

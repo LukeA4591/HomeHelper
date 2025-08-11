@@ -100,8 +100,12 @@ export class UI {
 
         const clone = template.content.cloneNode(true)
         const contentElement = clone.querySelector(".message-content")
+        const nameElement = clone.querySelector(".user-name")
+        const imageElement = clone.querySelector(".user-img")
 
         if (contentElement) contentElement.textContent = message.content
+        if (nameElement) nameElement.textContent = message.user.firstName + " " + message.user.lastName
+        if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
 
         this.messagesContainer.appendChild(clone)
     }

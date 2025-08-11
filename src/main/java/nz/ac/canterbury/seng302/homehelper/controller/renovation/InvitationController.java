@@ -94,7 +94,9 @@ public class InvitationController {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
+            //TODO test if the token is expired??
             if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                //TODO redirect to the invalid invitation page
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();
@@ -127,9 +129,11 @@ public class InvitationController {
                                    HttpSession session, HttpServletRequest request) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+
             //Checks if token exists or has already been used
-            //TODO probably need to handle the reuse of a token better with an invalid message <3
+            //TODO test if the token is expired??
             if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                //TODO redirect to the invalid invitation page
                 throw new TokenInvalidException("Token invalid");
             }
 

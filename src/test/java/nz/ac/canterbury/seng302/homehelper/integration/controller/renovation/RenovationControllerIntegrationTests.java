@@ -116,8 +116,8 @@ public class RenovationControllerIntegrationTests {
     @Test
     void getRenovation_UserAccessUnownedRenovation_RedirectsToNotFoundPage() throws Exception {
         mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
+                .andExpect(status().is4xxClientError())
+                .andExpect(view().name("pages/notFoundPage"));
     }
 
     @WithMockUser(username = "1")

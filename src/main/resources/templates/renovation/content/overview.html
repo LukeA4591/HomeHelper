@@ -1,3 +1,28 @@
 <div th:fragment="content">
-    <h2>Overview</h2>
+    <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name})}"></div>
+    <div th:if="${renovation.location}" class="d-flex justify-content-start align-items-center mb-2">
+        <img alt="Location Icon"
+             height="30"
+             width="30"
+             th:src="@{'/images/locationPin.svg'}" style="margin-right: 5px">
+        <span class="text-break" th:if="${renovation.location.streetAddress != ''}"
+              th:text="${renovation.location.streetAddress}">Not Found</span>
+        <span th:if="${renovation.location.streetAddress != ''}">, &nbsp</span>
+        <span class="text-break" th:if="${renovation.location.suburb != ''}"
+              th:text="${renovation.location.suburb}">Not Found</span>
+        <span th:if="${renovation.location.suburb != ''}">, &nbsp</span>
+        <span class="text-break" th:if="${renovation.location.postcode != ''}"
+              th:text="${ renovation.location.city + ' ' + renovation.location.postcode}">Not Found</span>
+        <span th:if="${renovation.location.postcode != ''}">, &nbsp</span>
+        <span class="text-break" th:if="${renovation.location.country != ''}"
+              th:text="${renovation.location.country}">Not Found</span>
+    </div>
+    <div class="d-flex justify-content-start align-items-center">
+        <img alt="Location Icon"
+             height="30"
+             width="30"
+             th:src="@{'/images/calendarIcon.svg'}" style="margin-right: 5px">
+        <span class="my-auto text-break"
+           th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></span>
+    </div>
 </div>

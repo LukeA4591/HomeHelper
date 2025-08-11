@@ -662,3 +662,11 @@ form input:placeholder-shown ~ #clearButton {
     background-color: var(--color-gray-light);
     cursor: not-allowed;
 }
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+    margin-bottom: 1.5rem;
+}

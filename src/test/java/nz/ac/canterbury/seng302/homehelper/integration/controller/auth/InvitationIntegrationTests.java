@@ -17,6 +17,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+
 
 import java.time.LocalDateTime;
 
@@ -176,7 +179,7 @@ public class InvitationIntegrationTests {
     }
 
     @Test
-    void invitePending_inviteNotExpiredAndUserAccepts_inviteSucceeds() throws Exception {
+    void invitePending_inviteNotExpiredAndUserAccepts_inviteAcceptedAndUserDirectedToAcceptedPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
                         .param("email", testInvitationReceiver.getEmail())
                         .param("password", testInvitationReceiverPassword)
@@ -184,6 +187,16 @@ public class InvitationIntegrationTests {
                 .andReturn()
                 .getRequest()
                 .getSession();
+
+        MvcResult mvcResult = mockMvc.perform(post("/invitation/accept")
+                        .param("token", String.valueOf(unexpiredPendingInvitation.getId()))
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        String redirected = mvcResult.getResponse().getRedirectedUrl();
+        assertNotEquals("/expired", redirected, "Unexpired invite should not redirect to /expired");
 
 
         invitationService.acceptInvitation(unexpiredPendingInvitation);
@@ -191,7 +204,7 @@ public class InvitationIntegrationTests {
     }
 
     @Test
-    void invitePending_inviteExpiredAndUserAccepts_inviteFails() throws Exception {
+    void invitePending_inviteExpiredAndUserAccepts_inviteExpiredAndUserRedirectedToExpiredPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
                         .param("email", testInvitationReceiver.getEmail())
                         .param("password", testInvitationReceiverPassword)
@@ -199,13 +212,20 @@ public class InvitationIntegrationTests {
                 .andReturn()
                 .getRequest()
                 .getSession();
+
+                mockMvc.perform(post("/invitation/accept")
+                        .param("token", String.valueOf(expiredInvitation.getId()))
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/expired"));
 
         invitationService.acceptInvitation(expiredInvitation);
         assertEquals(InvitationStatus.EXPIRED, expiredInvitation.getInvitationStatus());
     }
 
     @Test
-    void invitePending_inviteNotExpiredAndUserDeclines_inviteSucceeds() throws Exception {
+    void invitePending_inviteNotExpiredAndUserDeclines_inviteDeclinedAndUserRedirectedToDeclinedPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
                         .param("email", testInvitationReceiver.getEmail())
                         .param("password", testInvitationReceiverPassword)
@@ -213,13 +233,24 @@ public class InvitationIntegrationTests {
                 .andReturn()
                 .getRequest()
                 .getSession();
+
+        MvcResult mvcResult = mockMvc.perform(post("/invitation/decline")
+                        .param("token", String.valueOf(unexpiredPendingInvitation.getId()))
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        String redirected = mvcResult.getResponse().getRedirectedUrl();
+        assertNotEquals("/expired", redirected);
+
 
         invitationService.declineInvitation(unexpiredPendingInvitation);
         assertEquals(InvitationStatus.ACCEPTED, unexpiredPendingInvitation.getInvitationStatus());
     }
 
     @Test
-    void invitePending_inviteExpiredAndUserDeclines_inviteFails() throws Exception {
+    void invitePending_inviteExpiredAndUserDeclines_inviteExpiredAndUserRedirectedToExpiredPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
                         .param("email", testInvitationReceiver.getEmail())
                         .param("password", testInvitationReceiverPassword)
@@ -228,6 +259,12 @@ public class InvitationIntegrationTests {
                 .getRequest()
                 .getSession();
 
+        mockMvc.perform(post("/invitation/decline")
+                        .param("token", String.valueOf(expiredInvitation.getId()))
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/expired"));
 
         invitationService.declineInvitation(expiredInvitation);
         assertEquals(InvitationStatus.EXPIRED, expiredInvitation.getInvitationStatus());

@@ -323,4 +323,49 @@ public class InvitationIntegrationTests {
         invitationService.createInvite("blah@email.com", renovation1);
         assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
     }
+
+    @Test
+    void invitePending_inviteNotExpiredAndUserAccepts_inviteSucceeds() {
+        unexpiredInvite = invitationService.createInvite(invitee1.getEmail(), renovation1);
+        unexpiredInvite.
+    }
+
+    @Test
+    void invitePending_inviteExpiredAndUserAccepts_inviteFails() {
+
+    }
+
+    @Test
+    void invitePending_inviteNotExpiredAndUserDeclines_inviteSucceeds() {
+
+    }
+
+    @Test
+    void invitePending_inviteExpiredAndUserDeclines_inviteFails() {
+
+    }
+
+    @Test
+    void invitePending_inviteAlreadyAcceptedAndUserAccepts_inviteFails() {
+
+    }
+
+    @Test
+    void invitePending_inviteAlreadyDeclinedAndUserAccepts_inviteFails() {
+
+    }
+
+    @Test
+    void invitePending_inviteAlreadyAcceptedAndUserDeclines_inviteFails() {
+
+    }
+
+    @Test
+    void invitePending_inviteAlreadyDeclinedAndUserDeclines_inviteFails() {
+
+    }
+
+
+
+
 }

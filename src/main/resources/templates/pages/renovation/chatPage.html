@@ -35,7 +35,7 @@
             <form id="message-form" autocomplete="off" class="d-flex gap-2 mt-3">
                 <input id="message" name="message-input" type="text"
                        placeholder="Type a message…" required class="form-control"/>
-                <button class="button button-primary">Send</button>
+                <button class="button button-primary"><img th:src="@{/images/arrow.png}" alt="Send" style="width: 1.5rem; height: 1.5rem"></button>
             </form>
         </div>
     </div>
@@ -47,7 +47,7 @@
             <div class="flex-shrink-0">
 
                 <img th:src="@{/images/PlaceholderIcon.png}" alt="Profile Picture"
-                     class="rounded-circle mt-1" style="width: 36px; height: 36px; object-fit: cover;">
+                     class="rounded-circle mt-1 user-img" style="width: 36px; height: 36px; object-fit: cover;">
             </div>
             <div class="flex-grow-1 min-w-0 d-flex flex-column">
                 <span class="user-name mb-1" style="font-weight: 500;">Username</span>
@@ -64,6 +64,7 @@
 <script type="module" th:src="@{/javascript/chat/chat.js}"></script>
 <script th:inline="javascript">
     const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
+    const baseUrl = /*[[${baseUrl}]]*/ "";
 </script>
 </body>
 </html>

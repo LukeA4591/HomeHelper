@@ -31,18 +31,19 @@ const getBackButtonInfo = () => {
     // no previous URL - decide based on server attributes
 
     if (window.isPublic && !window.isMember) {
-        return { url: "/browse", label: "Browse Renovations" };
+        return { url: `${window.fullBaseUrl}/browse`, label: "Browse Renovations" };
     }
     if (window.isMember) {
-        return { url: "/myRenovations", label: "My Renovations" };
+        return { url: `${window.fullBaseUrl}/myRenovations`, label: "My Renovations" };
     }
-    return { url: "/", label: "Back" }; // safety fallback
+    return { url: baseUrl, label: "Back" }; // safety fallback
 };
 
 const goBack = () => {
     const { url } = getBackButtonInfo();
+    console.log(url)
 
-    window.location.replace(url);
+    window.location.href = url;
 };
 
 document.addEventListener("DOMContentLoaded", () => {

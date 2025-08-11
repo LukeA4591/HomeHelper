@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
@@ -14,9 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +28,9 @@ import java.util.Optional;
 @Transactional
 @AutoConfigureMockMvc
 public class InvitationIntegrationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
     private InvitationRepository invitationRepository;
@@ -322,49 +328,4 @@ public class InvitationIntegrationTests {
         invitationService.createInvite("blah@email.com", renovation1);
         assertThrows(InvitationException.class, () -> invitationService.validateInvitationData(invitees, renovation1));
     }
-
-    @Test
-    void invitePending_inviteNotExpiredAndUserAccepts_inviteSucceeds() {
-        unexpiredInvite = invitationService.createInvite(invitee1.getEmail(), renovation1);
-        unexpiredInvite.
-    }
-
-    @Test
-    void invitePending_inviteExpiredAndUserAccepts_inviteFails() {
-
-    }
-
-    @Test
-    void invitePending_inviteNotExpiredAndUserDeclines_inviteSucceeds() {
-
-    }
-
-    @Test
-    void invitePending_inviteExpiredAndUserDeclines_inviteFails() {
-
-    }
-
-    @Test
-    void invitePending_inviteAlreadyAcceptedAndUserAccepts_inviteFails() {
-
-    }
-
-    @Test
-    void invitePending_inviteAlreadyDeclinedAndUserAccepts_inviteFails() {
-
-    }
-
-    @Test
-    void invitePending_inviteAlreadyAcceptedAndUserDeclines_inviteFails() {
-
-    }
-
-    @Test
-    void invitePending_inviteAlreadyDeclinedAndUserDeclines_inviteFails() {
-
-    }
-
-
-
-
 }

@@ -18,6 +18,8 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -46,6 +48,8 @@ public class InvitationIntegrationTests {
     private String testInvitationReceiverPassword;
     private Renovation renovation;
     private Invitation invitation;
+    private Invitation unexpiredPendingInvitation;
+    private Invitation expiredInvitation;
 
     @BeforeEach
     public void setup() {
@@ -67,6 +71,11 @@ public class InvitationIntegrationTests {
 
         invitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
         invitationService.sendInvitationEmail(invitation);
+
+        unexpiredPendingInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
+
+        expiredInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
+        expiredInvitation.setInviteExpiryDate(LocalDateTime.now().minusMinutes(10));
     }
 
     @Test
@@ -165,4 +174,63 @@ public class InvitationIntegrationTests {
         assertSame(InvitationStatus.PENDING, invitation.getInvitationStatus());
         assertFalse(renovation.isMember(testInvitationReceiver));
     }
+
+    @Test
+    void invitePending_inviteNotExpiredAndUserAccepts_inviteSucceeds() throws Exception {
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
+                        .param("email", testInvitationReceiver.getEmail())
+                        .param("password", testInvitationReceiverPassword)
+                        .with(csrf()))
+                .andReturn()
+                .getRequest()
+                .getSession();
+
+
+        invitationService.acceptInvitation(unexpiredPendingInvitation);
+        assertEquals(InvitationStatus.ACCEPTED, unexpiredPendingInvitation.getInvitationStatus());
+    }
+
+    @Test
+    void invitePending_inviteExpiredAndUserAccepts_inviteFails() throws Exception {
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
+                        .param("email", testInvitationReceiver.getEmail())
+                        .param("password", testInvitationReceiverPassword)
+                        .with(csrf()))
+                .andReturn()
+                .getRequest()
+                .getSession();
+
+        invitationService.acceptInvitation(expiredInvitation);
+        assertEquals(InvitationStatus.EXPIRED, expiredInvitation.getInvitationStatus());
+    }
+
+    @Test
+    void invitePending_inviteNotExpiredAndUserDeclines_inviteSucceeds() throws Exception {
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
+                        .param("email", testInvitationReceiver.getEmail())
+                        .param("password", testInvitationReceiverPassword)
+                        .with(csrf()))
+                .andReturn()
+                .getRequest()
+                .getSession();
+
+        invitationService.declineInvitation(unexpiredPendingInvitation);
+        assertEquals(InvitationStatus.ACCEPTED, unexpiredPendingInvitation.getInvitationStatus());
+    }
+
+    @Test
+    void invitePending_inviteExpiredAndUserDeclines_inviteFails() throws Exception {
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
+                        .param("email", testInvitationReceiver.getEmail())
+                        .param("password", testInvitationReceiverPassword)
+                        .with(csrf()))
+                .andReturn()
+                .getRequest()
+                .getSession();
+
+
+        invitationService.declineInvitation(expiredInvitation);
+        assertEquals(InvitationStatus.EXPIRED, expiredInvitation.getInvitationStatus());
+    }
+
 }

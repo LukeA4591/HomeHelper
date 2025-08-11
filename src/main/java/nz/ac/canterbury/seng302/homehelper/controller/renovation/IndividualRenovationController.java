@@ -4,11 +4,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
 import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
-import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.model.BudgetDto;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -31,10 +29,8 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiFunction;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.RenovationBudgetValidation.validateBudgetField;
 
 
 /**
@@ -49,17 +45,15 @@ public class IndividualRenovationController {
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
     private final PaginationService paginationService;
-    private final BudgetService budgetService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService, BudgetService budgetService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
         this.paginationService = paginationService;
-        this.budgetService = budgetService;
     }
 
     /**
@@ -345,59 +339,5 @@ public class IndividualRenovationController {
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:" + request.getHeader("Referer");
-    }
-
-    /**
-     * Get the edit budget form
-     * @param id the ID of the renovation
-     * @param model the model to pass information to the html page
-     * @return the edit budget page
-     */
-    @GetMapping("/myRenovations/{id}/editBudget")
-    public String getEditBudgetForm(
-            @PathVariable(name = "id") long id, Model model) {
-        model.addAttribute("id", id);
-        return "pages/renovation/editBudgetPage";
-    }
-
-    /**
-     * Post for a budget, checks a budgetDTO is valid then updates a renovations budget
-     * @param id renovations id
-     * @param budgetDto data transfer object of budget information
-     * @param model the model to pass information to the html page
-     * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
-     */
-    @PostMapping("/myRenovations/{id}/editBudget")
-    public String postEditBudget(@PathVariable(name = "id") long id,
-                                 @ModelAttribute BudgetDto budgetDto,  HttpServletRequest request,
-                                 Model model){
-        logger.info("POST /myRenovations/{id}/editBudget/");
-
-        try {
-            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            Renovation renovation = renovationService.getRenovation(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                            "Renovation with the provided ID was not found"));
-            if(user != renovation.getOwner()){
-                throw new UnauthenticatedException();
-            }
-            Budget budget = validateBudgetField(budgetDto);
-            long budgetId = renovation.getBudget().getId();
-            budgetService.updateBudget(budgetId, budget);
-            } catch (BudgetException e) {
-                model.addAttribute("miscellaneousError", e.getFieldErrors().get("Miscellaneous"));
-                model.addAttribute("materialError", e.getFieldErrors().get("Material"));
-                model.addAttribute("labourError", e.getFieldErrors().get("Labour"));
-                model.addAttribute("equipmentError", e.getFieldErrors().get("Equipment"));
-                model.addAttribute("professionalServiceError", e.getFieldErrors().get("Professional Service"));
-                model.addAttribute("permitError", e.getFieldErrors().get("Permit"));
-                model.addAttribute("cleanupError", e.getFieldErrors().get("Cleanup"));
-                model.addAttribute("deliveryError", e.getFieldErrors().get("Delivery"));
-                model.addAttribute("budgetDto", budgetDto);
-                model.addAttribute("id", id);
-                return "pages/renovation/editBudgetPage";
-        }
-
-        return "redirect:/myRenovations/" + id;
     }
 }

@@ -1,5 +1,3 @@
-let previousUrl, currentUrl;
-
 const setPreviousUrl = (url) => {
     sessionStorage.setItem("previous_url", url);
 }
@@ -16,33 +14,54 @@ const getCurrentUrl = () => {
     return sessionStorage.getItem("current_url");
 }
 
-const goBack = () => {
-    window.location.replace(getPreviousUrl());
-}
+const getBackButtonInfo = () => {
+    const prevUrl = getPreviousUrl();
+    console.log({public: window.isPublic, member: window.isMember, prevUrl})
 
-document.addEventListener("DOMContentLoaded", (event) => {
+    if (prevUrl !== null) {
+        if (prevUrl.includes("/myRenovations")) {
+            return { url: prevUrl, label: "My Renovations" };
+        }
+        if (prevUrl.includes("/browse")) {
+            return { url: prevUrl, label: "Browse Renovations" };
+        }
+        return { url: prevUrl, label: "Back" };
+    }
+
+    // no previous URL - decide based on server attributes
+
+    if (window.isPublic && !window.isMember) {
+        return { url: "/browse", label: "Browse Renovations" };
+    }
+    if (window.isMember) {
+        return { url: "/myRenovations", label: "My Renovations" };
+    }
+    return { url: "/", label: "Back" }; // safety fallback
+};
+
+const goBack = () => {
+    const { url } = getBackButtonInfo();
+
+    window.location.replace(url);
+};
+
+document.addEventListener("DOMContentLoaded", () => {
     const currentUrl = getCurrentUrl();
     const newUrl = window.location.href;
 
     // don't update the previous url if we are on an individual renovation
-    // to ensure we can still get back to the search page
-    const regex = /^.*\/((myRenovations|renovation)\/\d+.*|browse\/\d+.*|newRenovation)$/; //ChatGPT helped to fix this regex from what it was previously
+    const regex = /^.*\/((myRenovations|renovation)\/\d+.*|browse\/\d+.*|newRenovation)$/;
     if (!(currentUrl && currentUrl.match(regex) && newUrl.match(regex))) {
-        setPreviousUrl(getCurrentUrl());
+        // only set previous_url if currentUrl exists
+        if (currentUrl) {
+            setPreviousUrl(currentUrl);
+        }
         setCurrentUrl(newUrl);
     }
 
-    // if there is a back button on the page, update the label of it depending on
-    // if the previous url was my renovations or the browse renovations page.
-    const prevUrl = getPreviousUrl()
+    // update back button label if present
     const backButtonLabel = document.getElementById("back-button-label");
     if (backButtonLabel) {
-        if (prevUrl.includes("/myRenovations")) {
-            backButtonLabel.textContent = "My Renovations";
-        } else if (prevUrl.includes("/browse")) {
-            backButtonLabel.textContent = "Browse Renovations";
-        } else {
-            backButtonLabel.textContent = "Back";
-        }
+        backButtonLabel.textContent = getBackButtonInfo().label;
     }
-})
+});

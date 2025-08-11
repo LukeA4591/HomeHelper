@@ -45,5 +45,10 @@
         </main>
     </div>
 </div>
+
+<script th:inline="javascript">
+    window.isPublic = /*[[${isPublic}]]*/ false;
+    window.isMember = /*[[${isMember}]]*/ false;
+</script>
 </body>
 </html>

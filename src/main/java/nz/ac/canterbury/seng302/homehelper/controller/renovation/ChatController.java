@@ -35,6 +35,7 @@ public class ChatController {
      *
      * @param appConfig         The application configuration for retrieving environment-specific settings.
      * @param messagingTemplate The messaging template used to broadcast messages to clients.
+     * @param userService       The user service to be able to access the user repo
      */
     @Autowired
     public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService) {
@@ -64,16 +65,17 @@ public class ChatController {
      * They are then forwarded to the topic /topic/renovation/{renovationId}/channel/{channelId}, where clients can subscribe.
      *
      * @param message The incoming chat message sent by a client.
+     * @param headerAccessor the accessor to get the headers sent with a message
      */
     @MessageMapping("/chat")
     public void sendMessage(IncomingMessage message, SimpMessageHeaderAccessor headerAccessor) {
-        logger.debug("Incoming message: {}", message);
+        logger.debug("Incoming message");
         // todo send the chat to the correct channel ID
         Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
         if (sessionAttributes == null) {
             return;
         }
-        Object userId = headerAccessor.getSessionAttributes().get("userId");
+        Object userId = sessionAttributes.get("userId");
         if (userId == null) {
             return;
         }

@@ -1,10 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
-import jakarta.persistence.EntityManager;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.*;
 import org.springframework.transaction.annotation.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Budget;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.BudgetRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -19,6 +35,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -45,6 +62,9 @@ public class BudgetFormTests {
     private BudgetService budgetService;
 
     private Renovation renovation;
+    private User user;
+    @Autowired
+    private ExpenseRepository expenseRepository;
 
     @BeforeEach
     void setUp() {
@@ -52,10 +72,10 @@ public class BudgetFormTests {
         renovationRepository.deleteAll();
         userRepository.deleteAll();
 
-        renovation = new Renovation("Bathroom Remodel", "Remodeling bathroom");
-        User testUser = new User("John", "Smith", "john.smith@gmail.com", "password", "password");
-        userRepository.save(testUser);
-        renovation.setOwner(testUser);
+        renovation = new Renovation("Test Name", "Test Description");
+        user = new User("Test", "User", "test@email.com", "password", "password");
+        userRepository.save(user);
+        renovation.setOwner(user);
         renovation = renovationRepository.save(renovation);
         renovationRepository.save(renovation);
     }
@@ -74,6 +94,88 @@ public class BudgetFormTests {
         ));
         assertEquals(new BigDecimal("4400.00"), renovation.getBudget().getBudgetSum());
     }
+
+    @Test
+    void viewBudgetForm_NoExpensesExist_AutofilledWithZeroes() throws Exception {
+        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String content = result.getResponse().getContentAsString();
+
+        // Regex by ChatGPT
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+    }
+
+    @Test
+    void viewBudgetForm_SomeExpensesExist_AutofilledWithCorrectValues() throws Exception {
+        budgetService.updateBudget(renovation.getBudget().getId(), new Budget(
+                new BigDecimal("200.00"),
+                BigDecimal.ZERO,
+                new BigDecimal("400.00"),
+                new BigDecimal("500.00"),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                new BigDecimal("900.00")
+        ));
+
+        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String content = result.getResponse().getContentAsString();
+
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
+    }
+
+    @Test
+    void viewBudgetForm_AllExpensesExist_AutofilledWithCorrectValues() throws Exception {
+        budgetService.updateBudget(renovation.getBudget().getId(), new Budget(
+                new BigDecimal("200.00"),
+                new BigDecimal("300.00"),
+                new BigDecimal("400.00"),
+                new BigDecimal("500.00"),
+                new BigDecimal("600.00"),
+                new BigDecimal("700.00"),
+                new BigDecimal("800.00"),
+                new BigDecimal("900.00")
+        ));
+
+        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String content = result.getResponse().getContentAsString();
+
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"300.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"600.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"700.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"800.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
+    }
+
+
 
 
 }

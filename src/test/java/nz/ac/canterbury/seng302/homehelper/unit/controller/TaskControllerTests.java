@@ -4,12 +4,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.TaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.MemberService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.ui.Model;
 
 import java.util.Optional;
@@ -24,6 +29,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 class TaskControllerTests {
     @Mock
     private RenovationService renovationService;
+
+    @Mock
+    private MemberService memberService;
 
     @Mock
     private Renovation renovation;
@@ -48,19 +56,36 @@ class TaskControllerTests {
 
     @Test
     void userCameFromTaskTab_userClicksSubmitOnEditTaskPage_returnsToTaskTab() throws NoResourceFoundException {
-        String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
-                null, null, 1, "", "tasks", "NOT_STARTED", model, request);
-        assertEquals("redirect:/myRenovations/1?page=1", redirectUrl
-        );
+        User user = mock(User.class);
+        when(memberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
+
+        try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), any()))
+                    .thenReturn(user);
+
+            String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
+                    null, null, 1, "", "tasks", "NOT_STARTED", model, request);
+
+
+            assertEquals("redirect:/myRenovations/1?page=1", redirectUrl
+            );
+        }
 
     }
 
     @Test
     void userCameFromCalendarTab_userClicksSubmitOnEditTaskPage_returnsToCalendarTab() throws NoResourceFoundException {
-        String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
-                "2025-06-27", null, 1, "", "calendar", "NOT_STARTED", model, request);
-        assertEquals("redirect:/myRenovations/1?tab=calendar&dateStr=2025-06-27", redirectUrl
-        );
-    }
+        User user = mock(User.class);
+        when(memberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
 
+        try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), any()))
+                    .thenReturn(user);
+
+            String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
+                    "2025-06-27", null, 1, "", "calendar", "NOT_STARTED", model, request);
+            assertEquals("redirect:/myRenovations/1?tab=calendar&dateStr=2025-06-27", redirectUrl
+            );
+        }
+    }
 }

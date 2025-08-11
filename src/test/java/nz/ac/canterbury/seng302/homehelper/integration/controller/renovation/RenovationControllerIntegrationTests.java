@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,9 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +68,12 @@ public class RenovationControllerIntegrationTests {
                 "Main_Bedroom",
                 "Win%Dow",
                 "Fix it ASAP (urgent)"};
+    @Autowired
+    private TaskRepository taskRepository;
+    @Autowired
+    private TaskService taskService;
+    @Autowired
+    private ExpenseRepository expenseRepository;
 
     // Method provided by ChatGPT
     static Stream<String> provideInvalidRenovationNames() {
@@ -535,5 +546,42 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("taskDueDate", "2025-05-06"))
                 .andExpect(model().attribute("renovation", renovation));
+    }
+
+    @Test
+    void viewRenovation_NoExpensesExist_CorrectExpenditureDisplayed() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("expenseTotal", BigDecimal.ZERO))
+                .andExpect(model().attribute("expenseNumber", 0));
+    }
+
+    @Test
+    void viewRenovation_ExpensesExist_CorrectExpenditureDisplayed() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Task task = new Task(renovation, "Task Name", "Task Description", "icon.png");
+        renovation.addTask(task);
+        renovationRepository.save(renovation);
+
+        Expense expense1 = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), LocalDate.now());
+        expenseRepository.save(expense1);
+        Expense expense2 = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("200"), LocalDate.now());
+        expenseRepository.save(expense2);
+        Expense expense3 = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("300"), LocalDate.now());
+        expenseRepository.save(expense3);
+
+        mockMvc.perform(get("/myRenovations/{id}", renovation.getId())
+                .with(csrf())
+                .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("600")))
+                .andExpect(model().attribute("expenseNumber", 3));
     }
 }

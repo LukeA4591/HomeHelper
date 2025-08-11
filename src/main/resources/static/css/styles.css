@@ -427,8 +427,12 @@ h1, h2, h3, h4, h5 {
 }
 
 .expense-highlight {
-    color: #ff0012;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .info-message {
@@ -662,3 +666,4 @@ form input:placeholder-shown ~ #clearButton {
     background-color: var(--color-gray-light);
     cursor: not-allowed;
 }
+

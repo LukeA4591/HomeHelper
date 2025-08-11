@@ -25,6 +25,7 @@ export class UI {
             if (sendButton) {
                 sendButton.disabled = true;
                 sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                sendButton.style.cursor = "default";
             }
 
             this.messageForm.addEventListener("submit", (event) => {
@@ -53,12 +54,17 @@ export class UI {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-gray-disabled)";
                         sendButton.disabled = true;
+                        sendButton.style.cursor = "default";
                     }
 
                 } else if (currentLength <= 0) {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-gray-disabled)";
                         sendButton.disabled = true;
+                        sendButton.style.cursor = "default";
+                    }
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
                     }
                 } else {
                     if (errorMessage) {
@@ -67,6 +73,7 @@ export class UI {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-primary)";
                         sendButton.disabled = false;
+                        sendButton.style.cursor = "pointer";
                     }
 
                 }

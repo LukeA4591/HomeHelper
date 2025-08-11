@@ -106,7 +106,7 @@ public class BudgetController {
             model.addAttribute("permitError", e.getFieldErrors().get("Permit"));
             model.addAttribute("cleanupError", e.getFieldErrors().get("Cleanup"));
             model.addAttribute("deliveryError", e.getFieldErrors().get("Delivery"));
-            model.addAttribute("budgetDto", budgetDto);
+            model.addAttribute("budget", budgetDto);
             model.addAttribute("id", id);
             return "pages/renovation/editBudgetPage";
         }

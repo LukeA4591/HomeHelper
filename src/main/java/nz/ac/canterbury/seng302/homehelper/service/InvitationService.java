@@ -259,16 +259,17 @@ public class InvitationService {
         saveInvitation(invitation);
     }
 
+    /**
+     * Declines an invitation
+     *
+     * @param invitation invitation to be declined
+     */
+    public void declineInvitation(Invitation invitation) {
+        invitation.declineInvitation();
+        saveInvitation(invitation);
+    }
 
-//    /**
-//     * Marks an invitation as resolved and saves it
-//     *
-//     * @param invitation invitation to mark as resolved
-//     */
-//    public void resolveInvitation(Invitation invitation) {
-//        invitation.setResolved(true);
-//        saveInvitation(invitation);
-//    }
+
 
     /**
      * Perform all Invitation validation steps on supplied information.

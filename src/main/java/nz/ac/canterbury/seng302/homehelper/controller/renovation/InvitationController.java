@@ -137,7 +137,7 @@ public class InvitationController {
             model.addAttribute("renovationName", invitation.getRenovation().getName());
             model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
 
-            //TODO Decline invitation
+            invitationService.declineInvitation(invitation);
 
         } catch (Exception e) {
             logger.error(e.getMessage());

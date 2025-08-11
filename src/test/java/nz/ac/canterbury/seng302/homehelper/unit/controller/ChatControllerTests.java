@@ -1,12 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 
-import io.cucumber.java.be.I;
+
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +35,7 @@ public class ChatControllerTests {
     @Mock
     private UserService userService;
 
+    //ChatGPT helped write this test
     @Test
     void sendMessage_withUser() {
 

@@ -32,10 +32,20 @@
                     <h4>Welcome to #general</h4>
                 </div>
             </div>
-            <form id="message-form" autocomplete="off" class="d-flex gap-2 mt-3">
-                <input id="message" name="message-input" type="text"
-                       placeholder="Type a message…" required class="form-control"/>
-                <button class="button button-primary"><img th:src="@{/images/arrow.png}" alt="Send" style="width: 1.5rem; height: 1.5rem"></button>
+            <form id="message-form" autocomplete="off" class="mt-3">
+                <div class="d-flex gap-2 align-items-start">
+                    <div class="d-flex flex-column flex-grow-1 char-counter-wrapper">
+                        <input id="message" name="message-input" type="text"
+                               placeholder="Type a message…" required
+                               class="form-control char-counter"
+                               data-char-max="2048"/>
+                        <div class="d-flex">
+                            <div id="message-error" class="text-danger small mt-1" style="display: none;"></div>
+                            <p class="char-counter-label ms-auto"></p>
+                        </div>
+                    </div>
+                    <button class="button button-primary"><img th:src="@{/images/arrow.png}" alt="Send" style="width: 1.5rem; height: 1.5rem"></button>
+                </div>
             </form>
         </div>
     </div>
@@ -61,6 +71,7 @@
 
 
 <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>
+<script th:src="@{/javascript/charCounter.js}"></script>
 <script type="module" th:src="@{/javascript/chat/chat.js}"></script>
 <script th:inline="javascript">
     const webSocketUrl = /*[[${webSocketUrl}]]*/ "";

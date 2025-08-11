@@ -58,28 +58,32 @@ public class RenovationController {
      * @param gotoPage an optional specific page to navigate to
      * @param model the Model object used to pass attributes to the view
      * @param request the HttpServletRequest object containing request data and parameters
-     * @param ownershipFilter the filter of which renovations is wanted
+     * @param ownershipFilterStr the filter of which renovations is wanted
      * @return the name of the view template to render
      */
     @GetMapping("/myRenovations")
     public String getTemplate(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "gotoPage", required = false) String gotoPage,
-            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "ALL") OwnershipFilter ownershipFilter,
+            @RequestParam(name = "ownershipFilter", required = false, defaultValue = "ALL") String ownershipFilterStr,
             Model model,
             HttpServletRequest request
     ) {
         logger.info("GET /myRenovations");
-        model.addAttribute("activeLink", "My Renovations");
+        OwnershipFilter ownershipFilter;
+        try {
+            ownershipFilter = OwnershipFilter.valueOf(ownershipFilterStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            ownershipFilter = OwnershipFilter.ALL;
+        }
+        OwnershipFilter finalOwnershipFilter = ownershipFilter;
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
-                renovationService.findUsersAccessibleRenovations(user, ownershipFilter, pageable);
+                renovationService.findUsersAccessibleRenovations(user, finalOwnershipFilter, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
         model.addAttribute("pagination", pagination);
         model.addAttribute("ownershipFilter", ownershipFilter);
-        if (pagination.getItems().isEmpty()) {
-            model.addAttribute("searchError", "You currently do not have any Renovations");
-        }
+        model.addAttribute("activeLink", "My Renovations");
         return "pages/renovation/myRenovationsPage";
     }
 

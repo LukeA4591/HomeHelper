@@ -1,8 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -13,8 +12,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +88,7 @@ public class InvitationController {
     @GetMapping("/invitation")
     public String openInvitation(Model model,
                                  @RequestParam(name = "token") String invitationToken,
-                                 HttpSession session, HttpServletRequest request) {
+                                 HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
@@ -102,7 +100,17 @@ public class InvitationController {
             //Case: User is not logged in
             if (auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
-                return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                User user = userService.findUserByEmail(invitation.getEmail());
+                if (user != null) {
+                    return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                } else {
+                    // Page loads with email already entered
+                    User newUser = new User();
+                    newUser.setEmail(invitation.getEmail());
+                    redirectAttributes.addFlashAttribute("user", newUser);
+                    redirectAttributes.addFlashAttribute("location", new Location());
+                    return "redirect:/register?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                }
             }
             //Case: User is logged in
             if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {

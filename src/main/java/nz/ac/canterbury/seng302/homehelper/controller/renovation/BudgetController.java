@@ -3,13 +3,17 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
 import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+
+import static java.util.Arrays.stream;
 
 @Controller
 public class BudgetController {
@@ -27,14 +31,10 @@ public class BudgetController {
      * @return thymeleaf template for the budgeting page
      */
     @GetMapping("/myRenovations/{id}/budget")
-    public String budgetPage(@PathVariable long id, Model model) {
-        Optional<Budget> budget = budgetService.findByRenovationId(id);
-        budget.ifPresent(value -> model.addAttribute("budget", value));
-        if (budget.isEmpty()) {
-            model.addAttribute("budget", new Budget(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
-            // Probably unnecessary; all Renovations should have a budget on creation
-        }
+    public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
+        Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("budget", budget);
         return "pages/budget/budgetingPage";
     }
 
@@ -45,16 +45,11 @@ public class BudgetController {
      * @return the edit budget page
      */
     @GetMapping("myRenovations/{id}/editBudget")
-    public String editBudget(
-            @PathVariable(name = "id") long id, Model model) {
+    public String editBudget(@PathVariable(name = "id") long id, Model model) throws NoResourceFoundException {
         model.addAttribute("id", id);
-        Optional<Budget> budget = budgetService.findByRenovationId(id);
-        budget.ifPresent(value -> model.addAttribute("budget", value));
-        if (budget.isEmpty()) {
-            model.addAttribute("budget", new Budget(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
-            // Probably unnecessary; as above
-        }
+        Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("budget", budget);
         return "pages/renovation/editBudgetPage";
     }
 

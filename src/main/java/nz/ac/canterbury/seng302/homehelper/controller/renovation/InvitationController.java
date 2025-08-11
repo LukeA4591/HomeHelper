@@ -110,10 +110,16 @@ public class InvitationController {
                 }
             }
 
-
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
-            return "redirect:/invitation/expired-invitation";
+            Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
+            if (invitation != null) {
+                model.addAttribute("invitee", invitation.getEmail());
+                model.addAttribute("renovationName", invitation.getRenovation().getName());
+                model.addAttribute("renovationOwner",
+                        invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+            }
+            return "pages/expiredInvitationPage";
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
@@ -124,7 +130,8 @@ public class InvitationController {
     @GetMapping("/decline-invitation")
     public String declineInvitation(Model model,
                                    @RequestParam(name = "token") String invitationToken,
-                                   HttpSession session, HttpServletRequest request) {
+                                   HttpSession session, HttpServletRequest request
+                                    ) {
         try {
             Invitation invitation = validateInvitationToken(invitationToken);
 
@@ -136,7 +143,14 @@ public class InvitationController {
 
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
-            return "redirect:/invitation/expired-invitation";
+            Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
+            if (invitation != null) {
+                model.addAttribute("invitee", invitation.getEmail());
+                model.addAttribute("renovationName", invitation.getRenovation().getName());
+                model.addAttribute("renovationOwner",
+                        invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+            }
+            return "pages/expiredInvitationPage";
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
@@ -145,8 +159,8 @@ public class InvitationController {
     }
 
     @GetMapping("/invitation/expired-invitation")
-    public String invitationExpired() {
-        return "pages/invitation/expiredInvitationPage";
+    public String invitationExpired(Model model) {
+        return "pages/expiredInvitationPage";
     }
 
     /**

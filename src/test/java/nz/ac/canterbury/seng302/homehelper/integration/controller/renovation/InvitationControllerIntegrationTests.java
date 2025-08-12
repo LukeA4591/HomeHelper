@@ -124,10 +124,4 @@ public class InvitationControllerIntegrationTests {
         assertSame(InvitationStatus.DECLINED, invitationRepository.findById(invitation.getId()).get().getInvitationStatus());
     }
 
-
-    /*
-    Test cases identified and not yet implemented :
-    - invitation already resolved (i.e. already accepted, already declined, expired)
-     */
-
 }

@@ -91,5 +91,14 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("SELECT i FROM Invitation i WHERE i.expiryDate < :time ")
     List<Invitation> findByExpiryDateBefore(LocalDateTime time);
 
+
+    /**
+     * Retrieves a list of invitations belonging to a user where they have been marked as accepted pending
+     * registration.
+     *
+     * @param email the email to find accepted pending registration invitations
+     * @return A list of invitations
+     */
+    List<Invitation> findByEmailAndAcceptedPendingRegistrationIsTrue(String email);
 }
 

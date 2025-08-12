@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
@@ -251,17 +253,12 @@ public class InvitationService {
      * @param invitation invitation to accept and resolve
      */
     public void acceptInvitation(Invitation invitation) {
-        try {
-            User realUser = userService.findUserByEmail(invitation.getEmail());
-            Renovation realRenovation = renovationService.findRenovation(invitation.getRenovation().getId())
-                    .orElseThrow(() -> new RuntimeException("Renovation not found"));
-            realRenovation.addMember(realUser, MEMBER);
-            renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
-            invitation.acceptInvitation();
-            saveInvitation(invitation);
-        } catch (Exception e) {
-            logger.error("Error accepting invitation that has already been resolved", e);
-        }
+        User realUser = userService.findUserByEmail(invitation.getEmail());
+        Renovation renovation = invitation.getRenovation();
+        renovation.addMember(realUser, MEMBER);
+        renovationService.saveRenovation(renovation, renovation.getOwner());
+        invitation.acceptInvitation();
+        saveInvitation(invitation);
     }
 
     /**
@@ -278,6 +275,15 @@ public class InvitationService {
         }
     }
 
+    /**
+     * Marks an invitation as accepted pending registration.
+     *
+     * @param invitation the invitation to mark as registration
+     */
+    public void markAsAcceptedPendingRegistration(Invitation invitation) {
+        invitation.setAcceptedPendingRegistration(true);
+        saveInvitation(invitation);
+    }
     /**
      * Expires an invitation
      *
@@ -383,5 +389,26 @@ public class InvitationService {
         //Otherwise everything is valid
     }
 
+    /**
+     * Accepts all invitations for the given email that are marked as accepted
+     * but pending user registration.
+     *
+     * @param email the email address associated with the pending invitations
+     */
+    public void acceptInvitationsPendingRegistration(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(this::acceptInvitation);
+    }
 
+    /**
+     * Updates all invitations for the given email that are marked as accepted but pending registration by setting
+     * their acceptedPendingRegistration flag to false.
+     *
+     * @param email the email address associated with the pending invitations
+     */
+    public void setInvitationsPendingRegistrationToFalse(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));
+        invitationRepository.saveAll(invitations);
+    }
 }

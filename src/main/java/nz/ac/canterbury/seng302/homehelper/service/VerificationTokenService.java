@@ -24,6 +24,7 @@ public class VerificationTokenService {
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserService userService;
     private final EmailService emailService;
+    private final InvitationService invitationService;
 
     /**
      * Constructs a @code{VerificationTokenService} using verificationTokenRepository
@@ -31,12 +32,14 @@ public class VerificationTokenService {
      * @param verificationTokenRepository the repository for handling verification tokens
      * @param userService                 the service for handling users
      * @param emailService                the service handling email related operations
+     * @param invitationService           the invitation service for handling invitations
      */
     @Autowired
-    public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService, EmailService emailService) {
+    public VerificationTokenService(VerificationTokenRepository verificationTokenRepository, UserService userService, EmailService emailService, InvitationService invitationService) {
         this.verificationTokenRepository = verificationTokenRepository;
         this.userService = userService;
         this.emailService = emailService;
+        this.invitationService = invitationService;
     }
 
     /**
@@ -81,6 +84,7 @@ public class VerificationTokenService {
         userService.saveUser(user);
         verificationToken.setUser(user);
         verificationTokenRepository.delete(verificationToken);
+        invitationService.acceptInvitationsPendingRegistration(user.getEmail());
         return true;
     }
 
@@ -97,6 +101,7 @@ public class VerificationTokenService {
         for (VerificationToken verificationToken : expiredVerificationTokens) {
             User user = verificationToken.getUser();
             verificationTokenRepository.delete(verificationToken);
+            invitationService.setInvitationsPendingRegistrationToFalse(user.getEmail());
 
             if (!user.isActivated()) {
                 userService.deleteUser(user);

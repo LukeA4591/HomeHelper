@@ -61,12 +61,10 @@ public class RegisterController {
             return "redirect:/";
         }
 
-        if ("invitation".equals(from)) {
-            model.addAttribute("activeLink", "register");
-            return "pages/auth/registerPage";
+        // user will be provided when redirecting to the register page from accepting an invitation
+        if (user == null) {
+            model.addAttribute("user", new User());
         }
-
-        model.addAttribute("user", new User());
         model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";

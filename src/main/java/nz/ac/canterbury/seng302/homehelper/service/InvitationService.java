@@ -354,4 +354,14 @@ public class InvitationService {
         //Otherwise everything is valid
     }
 
+    public void acceptInvitationsPendingRegistration(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(this::acceptInvitation);
+    }
+
+    public void setInvitationsPendingRegistrationToFalse(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));
+        invitationRepository.saveAll(invitations);
+    }
 }

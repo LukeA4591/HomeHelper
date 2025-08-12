@@ -1,0 +1,36 @@
+<div th:fragment="renovationTitle(title, showEditDelete)">
+    <div class="d-flex justify-content-between">
+        <div class="vstack gap-1">
+            <h1 class="text-break" th:text="${title}"></h1>
+            <div class="divider"></div>
+        </div>
+        <div th:if="${showEditDelete}" class="individual-renovation-content-container">
+            <div class="vstack gap-2">
+                <div class="d-flex gap-3 justify-content-end">
+                    <a class="button button-outline-primary"
+                       th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                        Edit
+                    </a>
+                    <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                            th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
+                        Delete
+                    </button>
+                </div>
+                <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
+                    <form id="visibilityForm" method="POST"
+                          th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
+                        <input type="hidden" name="isPublic" value="false">
+                    </form>
+                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                           th:checked="${renovation.isPublic}">
+                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                        Make my renovation public
+                    </label>
+                </div>
+            </div>
+            <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+            <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+            <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
+        </div>
+    </div>
+</div>

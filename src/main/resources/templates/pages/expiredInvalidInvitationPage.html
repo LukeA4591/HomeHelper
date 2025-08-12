@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Invitation Expired</title>
+    <title th:text="${isInviteExpired ? 'Invitation Expired' : 'Invalid Invitation'}"></title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon" />
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"/>
 </head>
@@ -10,9 +10,8 @@
 <div style="display:flex; align-items:center; justify-content:center; height:75vh" >
     <div class="renovation-card flex-column w-50">
         <section class="d-flex flex-column justify-content-center">
-            <h1 class="invite-declined-title text-center">Invitation Expired</h1>
-            <p class="fs-4 text-center">
-                This invitation has expired
+            <h1 class="invite-declined-title text-center" th:text="${isInviteExpired ? 'Invitation Expired' : 'Invalid Invitation'}"></h1>
+            <p class="fs-4 text-center" th:text="${isInviteExpired ? 'This invitation has expired' : 'This invitation is invalid'}">
                 "<strong th:text="${renovationName}">Renovation Project</strong>".
             </p>
         </section>

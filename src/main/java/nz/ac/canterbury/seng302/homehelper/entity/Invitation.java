@@ -79,7 +79,8 @@ public class Invitation {
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
         this.email = user.getEmail();
-        this.expiryDate = LocalDateTime.now().plusDays(1);
+        // TODO: DO NOT LET THIS BE MERGED INTO STORY OR DEV UNLESS THIS SAYS plusWeeks(1) !!!!
+        this.expiryDate = LocalDateTime.now().plusMinutes(1);
     }
 
     /**
@@ -93,6 +94,8 @@ public class Invitation {
         this.email = email;
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
+        // TODO: DO NOT LET THIS BE MERGED INTO STORY OR DEV UNLESS THIS SAYS plusWeeks(1) !!!!
+        this.expiryDate = LocalDateTime.now().plusMinutes(1);
     }
 
 

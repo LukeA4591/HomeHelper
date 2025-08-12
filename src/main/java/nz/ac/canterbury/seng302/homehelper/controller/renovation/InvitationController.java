@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -112,14 +111,12 @@ public class InvitationController {
 
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
-            Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
-            if (invitation != null) {
-                model.addAttribute("invitee", invitation.getEmail());
-                model.addAttribute("renovationName", invitation.getRenovation().getName());
-                model.addAttribute("renovationOwner",
-                        invitation.getUser().getFname() + " " + invitation.getUser().getLname());
-            }
-            return "pages/expiredInvitationPage";
+            return renderExpiredOrInvalidPage(model, invitationToken, true);
+
+        } catch (TokenInvalidException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, false);
+
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
@@ -143,14 +140,12 @@ public class InvitationController {
 
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
-            Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
-            if (invitation != null) {
-                model.addAttribute("invitee", invitation.getEmail());
-                model.addAttribute("renovationName", invitation.getRenovation().getName());
-                model.addAttribute("renovationOwner",
-                        invitation.getUser().getFname() + " " + invitation.getUser().getLname());
-            }
-            return "pages/expiredInvitationPage";
+            return renderExpiredOrInvalidPage(model, invitationToken, true);
+
+        } catch (TokenInvalidException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, false);
+
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
@@ -160,13 +155,13 @@ public class InvitationController {
 
     @GetMapping("/invitation/expired-invitation")
     public String invitationExpired(Model model) {
-        return "pages/expiredInvitationPage";
+        return "pages/expiredInvalidInvitationPage";
     }
 
     /**
      * Helper method to validate and return an invitation for accept/decline flow.
-     * @param token the invitation token from request
-     * @return the Invitation object if valid, or throws TokenInvalidException / RedirectException
+     * @param token  the invitation token from request
+     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
      */
     private Invitation validateInvitationToken(String token) {
         Optional<Invitation> invitationOpt = invitationService.getInvitation(token);
@@ -189,5 +184,25 @@ public class InvitationController {
 
         return invitation;
     }
+
+    /**
+     * Helper method to populate the model for the expired/invalid invitation page and return the page.
+     * @param model             the model of the expired/invalid page
+     * @param invitationToken   the invitation token that was caught by the exception
+     * @param isExpired         boolean of if the exception was TokenExpiredException or TokenInvalidException
+     * @return                  the expired/invalid page to show
+     */
+    private String renderExpiredOrInvalidPage(Model model, String invitationToken, boolean isExpired) {
+        Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
+        if (invitation != null) {
+            model.addAttribute("isInviteExpired", isExpired);
+            model.addAttribute("invitee", invitation.getEmail());
+            model.addAttribute("renovationName", invitation.getRenovation().getName());
+            model.addAttribute("renovationOwner",
+                    invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+        }
+        return "pages/expiredInvalidInvitationPage";
+    }
+
 
 }

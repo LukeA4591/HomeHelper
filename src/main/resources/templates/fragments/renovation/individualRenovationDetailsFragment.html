@@ -208,7 +208,7 @@
                 </div>
             </div>
             <div th:each="invitation : ${renovation.getInvitations()}"
-                 th:if="${!invitation.isResolved()}" class="col">
+                class="col" th:if="${invitation.getInvitationStatus().getDisplayName() == 'Pending Invitation'}">
                 <div class="d-flex align-items-center p-3 renovation-card">
                     <div class="d-flex align-items-center">
                         <img th:if="${invitation.user != null and invitation.user.image != null}"

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -7,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -25,16 +28,19 @@ import org.springframework.web.server.ResponseStatusException;
 public class NewIndividualRenovationController {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final AppConfig appConfig;
     private final RenovationService renovationService;
     private final UserService userService;
 
     /**
      * Constructs a new NewIndividualRenovationController
+     * @param appConfig - the application config
      * @param renovationService - the renovation service
      * @param userService - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(AppConfig appConfig, RenovationService renovationService, UserService userService) {
+        this.appConfig = appConfig;
         this.renovationService = renovationService;
         this.userService = userService;
     }
@@ -125,7 +131,7 @@ public class NewIndividualRenovationController {
      * @param model    The model object.
      */
     @ModelAttribute
-    public void getRenovationAndUser(@PathVariable String id, Model model) {
+    public void getRenovationAndUser(@PathVariable String id, Model model) throws NoResourceFoundException {
         Renovation renovation = null;
         User user = null;
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -164,11 +170,14 @@ public class NewIndividualRenovationController {
         }
 
         if (renovation == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation not found");
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
+        model.addAttribute("baseUrl", appConfig.getBaseUrl());
+        model.addAttribute("fullBaseUrl", appConfig.getFullBaseUrl());
+
     }
 
 

@@ -269,9 +269,9 @@ public class TaskController {
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
             String redirectUrl = "redirect:/renovation/" + id;
-            if (referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
+            if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "/calendar?dateStr=" + dueDate;
-            } else if (referer.contains("tasks")) {
+            } else if (referer != null && referer.contains("tasks")) {
                 redirectUrl += "/tasks/?page=" + pageNumber;
             } else {
                 redirectUrl += "/tasks/" + task.getId();

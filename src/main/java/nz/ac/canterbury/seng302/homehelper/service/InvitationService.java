@@ -251,10 +251,9 @@ public class InvitationService {
      */
     public void acceptInvitation(Invitation invitation) {
         User realUser = userService.findUserByEmail(invitation.getEmail());
-        Renovation realRenovation = renovationService.findRenovation(invitation.getRenovation().getId())
-                .orElseThrow(() -> new RuntimeException("Renovation not found"));
-        realRenovation.addMember(realUser, MEMBER);
-        renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
+        Renovation renovation = invitation.getRenovation();
+        renovation.addMember(realUser, MEMBER);
+        renovationService.saveRenovation(renovation, renovation.getOwner());
         invitation.acceptInvitation();
         saveInvitation(invitation);
     }

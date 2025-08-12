@@ -251,13 +251,17 @@ public class InvitationService {
      * @param invitation invitation to accept and resolve
      */
     public void acceptInvitation(Invitation invitation) {
-        User realUser = userService.findUserByEmail(invitation.getEmail());
-        Renovation realRenovation = renovationService.findRenovation(invitation.getRenovation().getId())
-                .orElseThrow(() -> new RuntimeException("Renovation not found"));
-        realRenovation.addMember(realUser, MEMBER);
-        renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
-        invitation.acceptInvitation();
-        saveInvitation(invitation);
+        try {
+            User realUser = userService.findUserByEmail(invitation.getEmail());
+            Renovation realRenovation = renovationService.findRenovation(invitation.getRenovation().getId())
+                    .orElseThrow(() -> new RuntimeException("Renovation not found"));
+            realRenovation.addMember(realUser, MEMBER);
+            renovationService.saveRenovation(realRenovation, realRenovation.getOwner());
+            invitation.acceptInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error accepting invitation that has already been resolved", e);
+        }
     }
 
     /**
@@ -266,8 +270,12 @@ public class InvitationService {
      * @param invitation invitation to be declined
      */
     public void declineInvitation(Invitation invitation) {
-        invitation.declineInvitation();
-        saveInvitation(invitation);
+        try {
+            invitation.declineInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error declining invitation that has already been resolved", e);
+        }
     }
 
     /**

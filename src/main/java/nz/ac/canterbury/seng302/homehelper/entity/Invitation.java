@@ -171,15 +171,23 @@ public class Invitation {
     /**
      * Changes the invitation state to accepted
      */
-    public void acceptInvitation() {
-        this.invitationStatus = InvitationStatus.ACCEPTED;
+    public void acceptInvitation() throws Exception {
+        if (invitationStatus == InvitationStatus.PENDING) {
+            this.invitationStatus = InvitationStatus.ACCEPTED;
+        } else {
+            throw new Exception("You cannot accept an already resolved invitation");
+        }
     }
 
     /**
      * Changes the invitation state to declined
      */
-    public void declineInvitation() {
-        this.invitationStatus = InvitationStatus.DECLINED;
+    public void declineInvitation() throws Exception {
+        if (invitationStatus == InvitationStatus.PENDING) {
+            this.invitationStatus = InvitationStatus.DECLINED;
+        } else {
+            throw new Exception("You cannot decline an already resolved invitation");
+        }
     }
 
     /**
@@ -215,4 +223,13 @@ public class Invitation {
     public LocalDateTime getExpiryDate() {
         return expiryDate;
     }
+    /**
+     * Sets the invitation status
+     *
+     * @param invitationStatus status to set the invitation to
+     */
+    public void setInvitationStatus(InvitationStatus invitationStatus) {
+        this.invitationStatus = invitationStatus;
+    }
+
 }

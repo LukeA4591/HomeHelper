@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -134,8 +135,8 @@ public class InvitationController {
 
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
-            model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
-
+            model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
+                    + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
 
         } catch (TokenExpiredException e) {

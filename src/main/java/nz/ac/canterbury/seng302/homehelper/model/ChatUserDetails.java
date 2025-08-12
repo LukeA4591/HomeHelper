@@ -10,6 +10,7 @@ public class ChatUserDetails {
     private final String firstName;
     private final String lastName;
     private final String image;
+    private final Long id;
 
     /**
      * Constructs a new ChatUserDetails from a User entity.
@@ -17,7 +18,7 @@ public class ChatUserDetails {
      * @param user the user entity to extract the chat user details from
      */
     public ChatUserDetails(User user) {
-        this(user.getFname(), user.getLname(), user.getImage());
+        this(user.getFname(), user.getLname(), user.getImage(), user.getId());
     }
 
     /**
@@ -27,10 +28,11 @@ public class ChatUserDetails {
      * @param lastName the users last name
      * @param image the user profile image
      */
-    public ChatUserDetails(String firstName, String lastName, String image) {
+    public ChatUserDetails(String firstName, String lastName, String image, Long id) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.image = image;
+        this.id = id;
     }
 
     public String getFirstName() {return firstName;}
@@ -38,4 +40,6 @@ public class ChatUserDetails {
     public String getLastName() {return lastName;}
 
     public String getImage() {return image;}
+
+    public Long getId() {return id;}
 }

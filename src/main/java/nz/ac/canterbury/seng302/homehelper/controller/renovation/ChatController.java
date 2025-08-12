@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -7,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,10 +55,12 @@ public class ChatController {
      * @return The path to the Thymeleaf chat page template.
      */
     @GetMapping("/renovation/{renovationId}/chat")
-    public String getChat(@PathVariable long renovationId, Model model) {
+    public String getChat(@PathVariable long renovationId, Model model, HttpServletRequest request) {
         logger.info("GET /renovation/{}/chat", renovationId);
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
         model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
+        model.addAttribute("userId", user.getId());
         return "pages/renovation/chatPage";
     }
 
@@ -84,7 +88,7 @@ public class ChatController {
         if (user == null) {
             return;
         }
-        ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage());
+        ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
         OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }

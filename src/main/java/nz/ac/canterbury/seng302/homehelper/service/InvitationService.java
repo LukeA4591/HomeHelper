@@ -1,11 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
@@ -286,6 +283,7 @@ public class InvitationService {
 
     /**
      * Every 10 seconds, set the status of any expired invitation to expired
+     * For the invitation to be determined to be expired, it must be PENDING, not ACCEPTED/DECLINED
      */
     @Scheduled(fixedRate = 10000)
     public void expireInvitations() {
@@ -294,7 +292,9 @@ public class InvitationService {
         List<Invitation> expiredInvitation = invitationRepository.findByExpiryDateBefore(LocalDateTime.now());
 
         for (Invitation invitation : expiredInvitation) {
-            expireInvitation(invitation);
+            if (invitation.getInvitationStatus() == InvitationStatus.PENDING) {
+                expireInvitation(invitation);
+            }
         }
 
     }

@@ -116,7 +116,6 @@ public class TaskController {
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
                                  @RequestParam(name = "referer") String referer,
-                                 HttpServletRequest request,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -271,8 +270,6 @@ public class TaskController {
             String redirectUrl = "redirect:/renovation/" + id;
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "/calendar?dateStr=" + dueDate;
-            } else if (referer != null && referer.contains("tasks")) {
-                redirectUrl += "/tasks?page=" + pageNumber;
             } else {
                 redirectUrl += "/tasks/" + task.getId();
             }

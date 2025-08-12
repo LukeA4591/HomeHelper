@@ -95,7 +95,7 @@ class TaskIntegrationTests {
                         .param("dateInvalid", "")
                         .param("state", "In_Progress"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + renovationId + "?page=1"));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks"));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore + 1);
 
@@ -119,7 +119,7 @@ class TaskIntegrationTests {
                         .param("pageNumber", "2")
                         .param("tab", "tasks"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 

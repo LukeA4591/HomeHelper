@@ -86,16 +86,15 @@ public class TaskCalendarFeature {
 
     @Then("They are redirected to the renovation's calendar tab")
     public void they_are_directed_to_the_renovation_s_calendar_tab() {
-        String expectedUrl = "/myRenovations/" + testRenovation.getId() + "?tab=calendar&dateStr=" + testTask.getDueDate();
+        String expectedUrl = "/renovation/" + testRenovation.getId() + "/calendar?dateStr=" + testTask.getDueDate();
         assertEquals(expectedUrl, result.getResponse().getRedirectedUrl());
     }
 
     @Then("They land on the calendar tab")
     public void they_land_on_the_calendar_tab() {
         // Needed to GPT this step because the cancel button doesn't use mapping unlike the submit button
-        String expectedPath = "/myRenovations/" + testRenovation.getId();
+        String expectedPath = "/renovation/" + testRenovation.getId() + "/calendar";
         assertEquals(expectedPath, result.getRequest().getRequestURI());
-        assertEquals("calendar", result.getRequest().getParameter("tab"));
         assertEquals(testTask.getDueDate().toString(), result.getRequest().getParameter("dateStr"));
     }
 
@@ -142,18 +141,17 @@ public class TaskCalendarFeature {
 
     @Then("The calendar highlights the date {string}")
     public void the_calendar_highlights_the_date(String expectedDate) {
-        String expectedPath = "/myRenovations/" + testRenovation.getId();
+        String expectedPath = "/renovation/" + testRenovation.getId() + "/calendar";
         String redirectedPath = result.getResponse().getRedirectedUrl();
 
         // I split the functionality here into two paths: one for submit functionality, one for cancel
         if (redirectedPath != null) {
-            String expectedUrl = expectedPath + "?tab=calendar&dateStr=" + expectedDate;
+            String expectedUrl = expectedPath + "?dateStr=" + expectedDate;
             assertEquals(expectedUrl, redirectedPath);
             return;
         }
 
         assertEquals(expectedPath, result.getRequest().getRequestURI());
-        assertEquals("calendar", result.getRequest().getParameter("tab"));
         assertEquals(expectedDate, result.getRequest().getParameter("dateStr"));
     }
 

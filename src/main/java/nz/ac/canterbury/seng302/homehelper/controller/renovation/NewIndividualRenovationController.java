@@ -113,15 +113,17 @@ public class NewIndividualRenovationController {
     @PostMapping("setVisibility")
     public String setRenovationVisibility(@PathVariable(name = "id") long id,
                                           @RequestParam(name = "isPublic") Boolean isPublic,
-                                          HttpServletRequest request) {
+                                          HttpServletRequest request) throws NoResourceFoundException {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
-        if (renovations.isEmpty()) {
-            return "redirect:/notFound";
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        if (!renovation.getOwner().equals(user)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
+
         if (isPublic != null) {
-            Renovation renovation = renovations.getFirst();
             renovation.setPublic(isPublic);
             renovationService.saveRenovation(renovation, user);
         }

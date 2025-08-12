@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,12 +15,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -99,6 +100,32 @@ public class NewIndividualRenovationController {
             return "redirect:/renovation/" + renovation.getId();
         }
         return getRenovationPageContent(model, "budget");
+    }
+
+    /**
+     * PostMapping for setting a renovation to public or private
+     *
+     * @param id       the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
+     * @return redirect back to the renovation whose publicity was being changed
+     */
+    @PostMapping("setVisibility")
+    public String setRenovationVisibility(@PathVariable(name = "id") long id,
+                                          @RequestParam(name = "isPublic") Boolean isPublic,
+                                          HttpServletRequest request) {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
+        if (renovations.isEmpty()) {
+            return "redirect:/notFound";
+        }
+        if (isPublic != null) {
+            Renovation renovation = renovations.getFirst();
+            renovation.setPublic(isPublic);
+            renovationService.saveRenovation(renovation, user);
+        }
+        return "redirect:/renovation/" + id;
     }
 
     /**

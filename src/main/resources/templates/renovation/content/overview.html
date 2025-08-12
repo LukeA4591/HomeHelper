@@ -29,7 +29,7 @@
             </div>
         </div>
     </div>
-    <div class="mt-4 d-flex gap-4">
+    <div class="mt-4 d-flex gap-4 flex-column flex-md-row">
         <div class="renovation-card w-100">
             <div class="vstack gap-1">
                 <h6>Rooms:</h6>
@@ -67,25 +67,47 @@
                     <form th:if="${renovation.tags.size() < 5}" class="tag-form"
                           th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                           method="post">
-                        <div class="d-flex gap-2 justify-content-center">
-                            <div class="col-md-8">
-                                <div class="autocomplete" style="width: 100%">
-                                    <input id="tagAutocomplete" class="tag-input form-control" autocomplete="off"
-                                           placeholder="Enter New Tag"
-                                           th:value="${tagName}" name="tagName" type="text">
-                                    <th:block
-                                            th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <button class="button button-primary" type="submit">
+                        <div class="d-flex gap-2 flex-column">
+                            <div class="d-flex gap-2">
+                                <input id="tagAutocomplete" class="flex-grow-1 tag-input form-control" autocomplete="off"
+                                       placeholder="Enter New Tag"
+                                       th:value="${tagName}" name="tagName" type="text">
+                                <button class="button button-primary text-nowrap" type="submit">
                                     Add Tag
                                 </button>
                             </div>
+
+                            <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${tagError})}"/>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+    </div>
+    <div class="d-flex justify-content-between flex-column flex-md-row gap-4 mt-3">
+        <a class="w-100 text-decoration-none"
+           th:href="@{/renovation/{id}/budget(id=${renovation.id})}">
+            <div class="vstack gap-1 budget-box renovation-card">
+                <!-- //TODO Replace placeholder with actual budget functionality on branch 28A-->
+                <p class="fs">$99,992.99</p>
+                <h4 class="text-muted">Total Budget</h4>
+            </div>
+        </a>
+        <a class="w-100 text-decoration-none"
+           th:href="@{/renovation/{id}/expenses(id=${renovation.id})}">
+            <div class="vstack gap-1 budget-box renovation-card">
+                <!-- //TODO Replace placeholder with actual expenses functionality on branch 28A-->
+                <p>$9,999.00</p>
+                <h4 class="text-muted">Total Expenses</h4>
+            </div>
+        </a>
+        <a class="w-100 text-decoration-none"
+           th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
+            <div class="vstack gap-1 budget-box renovation-card">
+                <!-- //TODO Replace placeholder with actual tasks to complete functionality-->
+                <p>67 Tasks</p>
+                <h4 class="text-muted">To Complete</h4>
+            </div>
+        </a>
     </div>
 </div>

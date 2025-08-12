@@ -87,7 +87,7 @@
                             <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="${redirectedUrl}">Cancel</a>
                         </span>
                         <span th:if="${redirectedUrl == null}">
-                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="@{/myRenovations/{id}(id=${renovation.id})}">Cancel</a>
+                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="@{/renovation/{id}(id=${renovation.id})}">Cancel</a>
                         </span>
                     </span>
                     <input type="hidden" th:if="${!isNewRenovation}" name="redirectedUrl" th:value="${redirectedUrl}" />

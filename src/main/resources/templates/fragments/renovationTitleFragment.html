@@ -18,7 +18,7 @@
                 </div>
                 <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
                     <form id="visibilityForm" method="POST"
-                          th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                          th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
                         <input type="hidden" name="isPublic" value="false">
                     </form>
                     <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
@@ -28,6 +28,9 @@
                     </label>
                 </div>
             </div>
+            <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
+            <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+            <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
         </div>
     </div>
 </div>

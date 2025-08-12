@@ -4,23 +4,38 @@
         <div class="renovation-card">
             <div class="renovation-content">
                 <div class="d-flex justify-content-between">
-                    <h1 class="text-break" th:text="${renovation.name}"></h1>
-                    <!-- if can edit is true, show the make public option -->
-                    <div th:if="${canEdit}"
-                         class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
-                        <form id="visibilityForm" method="POST"
-                              th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
-                            <input type="hidden" name="isPublic" value="false">
-                        </form>
-                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                               th:checked="${renovation.isPublic}">
-                        <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                            Make my renovation public
-                        </label>
+                    <div class="d-flex flex-column">
+                        <h1 class="text-break" th:text="${renovation.name}"></h1>
+                        <p th:if="${canEdit}">
+                            <b>Current total expenditure:</b>
+                            <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
+                            NZD across
+                            <span class="expense-highlight" id="expenseItems" th:text="${expenseNumber}"></span>
+                            expense items.
+                        </p>
                     </div>
 
-
+                    <div class="d-flex flex-column gap-2">
+                        <!-- if can edit is true, show the make public option -->
+                        <div th:if="${canEdit}"
+                             class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
+                            <form id="visibilityForm" method="POST"
+                                  th:action="@{/myRenovations/{id}/setVisibility(id=${renovation.id})}">
+                                <input type="hidden" name="isPublic" value="false">
+                            </form>
+                            <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                                   th:checked="${renovation.isPublic}">
+                            <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                                Make my renovation public
+                            </label>
+                        </div>
+                        <a class="button button-primary" th:if="${canEdit}"
+                           th:href="@{/myRenovations/{id}/expenditures(id=${renovation.id})}">
+                            Expenditures
+                        </a>
+                    </div>
                 </div>
+
                 <span class="renovation-location" th:if="${renovation.location.streetAddress != ''}"
                       th:text="${renovation.location.streetAddress}">Not Found</span>
                 <br th:if="${renovation.location.streetAddress != ''}"/>
@@ -35,6 +50,7 @@
                 <div style="padding-top: 10px">
                     <p class="renovation-description" th:text="${renovation.description}"></p>
                 </div>
+
                 <!-- Room display-->
                 <div>
                     <h6 th:if="${renovation.rooms.size > 0}">Rooms:</h6>

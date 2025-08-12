@@ -37,4 +37,12 @@ public interface ExpenseRepository extends CrudRepository<Expense, Long> {
      */
     @Query("Select e FROM Expense e WHERE LOWER(e.expenseName) = Lower(:name) AND e.task.id = :taskId")
     List<Expense> findByNameAndTask(String name, long taskId);
+
+    /**
+     * Find all Expenses for the given Renovation.
+     * @param renovationId  Renovation ID
+     * @return              List of Expenses
+     */
+    @Query("SELECT e FROM Expense e WHERE e.task IN (SELECT t from Task t WHERE t.renovation.id = :renovationId)")
+    List<Expense> findByRenovationId(long renovationId);
 }

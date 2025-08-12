@@ -10,7 +10,6 @@
                 <span class="me-2">Filter States</span>
             </button>
             <form method="get"
-                  th:with="formAction=${canEdit} ? '/renovation/' + ${renovation.id} +'/calendar': '/browse/' + ${renovation.id}"
                   th:action="@{'/renovation/' + ${renovation.id} +'/calendar'}">
                 <ul class="dropdown-menu" aria-labelledby="filterStatesBtn">
                     <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.entity.TaskState).values()}"

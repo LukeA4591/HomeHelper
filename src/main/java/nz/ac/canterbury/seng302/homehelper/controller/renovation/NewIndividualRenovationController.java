@@ -89,7 +89,6 @@ public class NewIndividualRenovationController {
             @RequestParam(name = "states", required = false) List<TaskState> states,
             HttpServletRequest request
     ) {
-
         logger.info("GET task calender- month={}, year={}", monthStr, yearStr);
         String referer = request.getHeader("referer");
         if (referer != null && referer.contains("month")) {
@@ -104,19 +103,8 @@ public class NewIndividualRenovationController {
                 model.addAttribute("year", year);
             }
         }
-
-        // prevent users access to a private renovations task calendar if they have not created it
-        try {
-            if(renovation.isMember(user)) {
-                model.addAttribute("canEdit", true);
-            } else {
-                if (!renovation.getIsPublic()) {
-                    throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-                }
-            }
-        } catch (NoResourceFoundException e) {
-            throw new RuntimeException(e);
-        }
+        model.addAttribute("states", states);
+        model.addAttribute("dateStr", dateStr);
         return getRenovationPageContent(model, "calendar");
     }
 

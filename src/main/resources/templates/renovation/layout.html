@@ -110,8 +110,15 @@
     let month = /*[[${month}]]*/ "";
     let year = /*[[${year}]]*/ "";
     const id = /*[[${renovation.id}]]*/ 0;
-    const canEdit = /*[[${canEdit}]]*/ false;
+    const isMember = /*[[${isMember}]]*/ false;
+    const states = /*[[${states}]]*/ [];
+
 </script>
+<script th:src="@{/javascript/stateFilter.js}"></script>
+
 <script th:src="@{/javascript/ajaxHelper.js}"></script>
+
 <script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
+
+
 </html>

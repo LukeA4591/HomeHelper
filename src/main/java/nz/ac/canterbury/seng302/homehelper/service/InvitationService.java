@@ -354,11 +354,23 @@ public class InvitationService {
         //Otherwise everything is valid
     }
 
+    /**
+     * Accepts all invitations for the given email that are marked as accepted
+     * but pending user registration.
+     *
+     * @param email the email address associated with the pending invitations
+     */
     public void acceptInvitationsPendingRegistration(String email) {
         List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
         invitations.forEach(this::acceptInvitation);
     }
 
+    /**
+     * Updates all invitations for the given email that are marked as accepted but pending registration by setting
+     * their acceptedPendingRegistration flag to false.
+     *
+     * @param email the email address associated with the pending invitations
+     */
     public void setInvitationsPendingRegistrationToFalse(String email) {
         List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
         invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));

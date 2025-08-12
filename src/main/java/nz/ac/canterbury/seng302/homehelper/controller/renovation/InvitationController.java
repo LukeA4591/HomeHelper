@@ -199,8 +199,8 @@ public class InvitationController {
             model.addAttribute("isInviteExpired", isExpired);
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
-            model.addAttribute("renovationOwner",
-                    invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+            model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
+                    + invitation.getRenovation().getOwner().getLname());
         }
         return "pages/expiredInvalidInvitationPage";
     }

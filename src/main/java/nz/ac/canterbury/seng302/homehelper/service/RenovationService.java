@@ -316,6 +316,28 @@ public class RenovationService {
     }
 
     /**
+     * Get all Expenses for a Renovation.
+     * @param renovation        Renovation
+     * @return                  List of Expenses
+     */
+    public List<Expense> getExpenses(Renovation renovation) {
+        return expenseRepository.findByRenovationId(renovation.getId());
+    }
+
+    /**
+     * Sum all provided Expenses.
+     * @param expenses          List of Expenses
+     * @return                  BigDecimal sum of Expenses
+     */
+    public BigDecimal getExpenseTotal(List<Expense> expenses) {
+        BigDecimal total = new BigDecimal(("0"));
+        for (Expense expense : expenses) {
+            total = total.add(expense.getExpenseCost());
+        }
+        return total;
+    }
+
+    /**
      * Get list of Expenses for the given Renovation and ExpenseCategory.
      * @param renovation        Renovation
      * @param category          ExpenseCategory

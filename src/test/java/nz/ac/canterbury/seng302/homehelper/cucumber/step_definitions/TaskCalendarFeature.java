@@ -111,10 +111,9 @@ public class TaskCalendarFeature {
     @When("The user clicks the cancel button on the edit task form")
     public void the_user_clicks_the_cancel_button_on_the_edit_task_form() throws Exception {
         String date = "2026-01-01";
-        result = mockMvc.perform(get("/myRenovations/{id}", testRenovation.getId())
-                        .param("tab", "calendar")
+        result = mockMvc.perform(get("/renovation/{id}/calendar", testRenovation.getId())
                         .param("dateStr", date)
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(testUser.getEmail()).password(testUser.getPassword()).roles("USER")))
                 .andReturn();
     }
 
@@ -127,8 +126,8 @@ public class TaskCalendarFeature {
                     .param("taskDueDate", testTask.getDueDate().toString())
                     .param("pageNumber", "1")
                     .param("dateInvalid", "")
-                    .param("tab", "calendar")
                     .param("state", testTask.getState().name())
+                            .param("referer", "calendar")
                     .with(csrf())
                     .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER"))
         ).andReturn();

@@ -177,23 +177,15 @@ public class Invitation {
     /**
      * Changes the invitation state to accepted
      */
-    public void acceptInvitation() throws Exception {
-        if (invitationStatus == InvitationStatus.PENDING) {
-            this.invitationStatus = InvitationStatus.ACCEPTED;
-        } else {
-            throw new Exception("You cannot accept an already resolved invitation");
-        }
+    public void acceptInvitation() {
+        this.invitationStatus = InvitationStatus.ACCEPTED;
     }
 
     /**
      * Changes the invitation state to declined
      */
-    public void declineInvitation() throws Exception {
-        if (invitationStatus == InvitationStatus.PENDING) {
-            this.invitationStatus = InvitationStatus.DECLINED;
-        } else {
-            throw new Exception("You cannot decline an already resolved invitation");
-        }
+    public void declineInvitation() {
+        this.invitationStatus = InvitationStatus.DECLINED;
     }
 
     /**

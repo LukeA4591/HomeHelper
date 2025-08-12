@@ -87,7 +87,8 @@ public class InvitationController {
 
     @GetMapping("/invitation")
     public String openInvitation(@RequestParam(name = "token") String invitationToken,
-                                 HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+                                 HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes,
+                                 Model model) {
         try {
             Invitation invitation = validateInvitationToken(invitationToken);
 

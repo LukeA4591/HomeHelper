@@ -30,10 +30,6 @@ tasks.named('test') {
     finalizedBy jacocoTestReport
 }
 
-tasks.named("sonarqube") {
-    dependsOn "unitTestReport", "integrationTestReport", "cucumberTestReport", "end2endTestReport"
-}
-
 tasks.register("integration", Test) {
     group 'verification'
     useJUnitPlatform()
@@ -100,12 +96,6 @@ sonarqube {
         property "sonar.sourceEncoding", "UTF-8"
         property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
         property "sonar.login", System.env.SONARQUBE_TOKEN
-        property "sonar.coverage.jacoco.xmlReportPaths", [
-                "${buildDir}/reports/coverage/test.xml",
-                "${buildDir}/reports/coverage/integration.xml",
-                "${buildDir}/reports/coverage/cucumber.xml",
-                "${buildDir}/reports/coverage/end2end.xml"
-        ].join(",")
         if (System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
             property "sonar.branch.name", System.env.CI_COMMIT_REF_NAME
         } else {
@@ -213,7 +203,6 @@ dependencies {
     implementation 'org.springframework.security:spring-security-test'
     implementation 'com.h2database:h2'
     implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.3'
-
     implementation 'org.webjars:webjars-locator:0.52'
     implementation 'org.webjars:bootstrap:5.3.3'
 
@@ -235,4 +224,3 @@ dependencies {
     // E2E tests
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
 }
-

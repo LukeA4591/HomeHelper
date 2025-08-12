@@ -87,6 +87,16 @@ public class InvitationController {
         }
     }
 
+    /**
+     * Get mapping for accepting an invitation
+     *
+     *
+     * @param model the model
+     * @param invitationToken the unique token associated with an invitation
+     * @param session the http session
+     * @param request the http servlet request
+     * @return
+     */
     @GetMapping("/invitation")
     public String openInvitation(Model model,
                                  @RequestParam(name = "token") String invitationToken,
@@ -123,10 +133,16 @@ public class InvitationController {
         return "pages/homePage";
     }
 
+    /**
+     * Get mapping for declining an invitation
+     *
+     * @param model the model
+     * @param invitationToken the unique token associated with an invitation
+     * @return the declined renovation page
+     */
     @GetMapping("/decline-invitation")
     public String declineInvitation(Model model,
-                                   @RequestParam(name = "token") String invitationToken,
-                                   HttpSession session, HttpServletRequest request) {
+                                   @RequestParam(name = "token") String invitationToken) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
 

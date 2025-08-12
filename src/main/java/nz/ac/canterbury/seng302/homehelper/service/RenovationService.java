@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,7 @@ public class RenovationService {
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
     private final LocationService locationService;
+    private final ExpenseRepository expenseRepository;
 
     /**
      * Constructs a {@code RenovationService} with the given repositories.
@@ -42,11 +45,12 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
+        this.expenseRepository = expenseRepository;
     }
 
     /**
@@ -289,6 +293,27 @@ public class RenovationService {
     }
 
     /**
+     * Retrieves a paginated list of Renovation entities that a user has access to
+     * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
+     *
+     * @param user      the User who owns the renovations.
+     * @param ownershipFilter  the filter of who owns the renovations
+     * @param pageable  pagination and sorting information.
+     * @return a Page of Renovation entities owned by the user and matching the criteria.
+     */
+    public Page<Renovation> findUsersAccessibleRenovations(User user, OwnershipFilter ownershipFilter, Pageable pageable) {
+        Page<Renovation> renovations = null;
+        switch (ownershipFilter){
+            case ALL -> renovations = renovationRepository.findByUserOrMembership(user, pageable);
+            case OWNED_BY_ME -> renovations = renovationRepository.findUserRenovations(user,  pageable);
+            case SHARED_WITH_ME -> renovations = renovationRepository.findByUserWhereUserIsMember(user, pageable);
+        }
+        return renovations;
+    }
+
+
+
+    /**
      * Normalizes a search query string by trimming whitespace and converting it to lowercase.
      *
      * @param query the raw query string, may be null.
@@ -309,5 +334,27 @@ public class RenovationService {
                 .stream()
                 .map(tag -> tag.trim().toLowerCase())
                 .toList();
+    }
+
+    /**
+     * Get all Expenses for a Renovation.
+     * @param renovation        Renovation
+     * @return                  List of Expenses
+     */
+    public List<Expense> getExpenses(Renovation renovation) {
+        return expenseRepository.findByRenovationId(renovation.getId());
+    }
+
+    /**
+     * Sum all provided Expenses.
+     * @param expenses          List of Expenses
+     * @return                  BigDecimal sum of Expenses
+     */
+    public BigDecimal getExpenseTotal(List<Expense> expenses) {
+        BigDecimal total = new BigDecimal(("0"));
+        for (Expense expense : expenses) {
+            total = total.add(expense.getExpenseCost());
+        }
+        return total;
     }
 }

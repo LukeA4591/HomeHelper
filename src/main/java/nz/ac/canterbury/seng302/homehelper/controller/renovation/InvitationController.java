@@ -140,8 +140,8 @@ public class InvitationController {
             Invitation invitation = invitationOpt.get();
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
-            model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
-
+            model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
+                    + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
 
         } catch (Exception e) {

@@ -50,6 +50,12 @@ public class Invitation {
     @Column
     private InvitationStatus invitationStatus;
 
+    /**
+     * Flag indicating if the user has accepted the invite via email but needs to complete the registration process.
+     */
+    @Column
+    private boolean acceptedPendingRegistration;
+
 
     /**
      * JPA Constructor
@@ -176,6 +182,25 @@ public class Invitation {
      */
     public void expireInvitation() {
         this.invitationStatus = InvitationStatus.EXPIRED;
+    }
+
+    /**
+     * Indicates if the invitation is accepted but requires the registration to be completed before marking the
+     * invitation as accepted.
+     *
+     * @return true if the invitation is pending registration, false otherwise.
+     */
+    public boolean getAcceptedPendingRegistration() {
+        return acceptedPendingRegistration;
+    }
+
+    /**
+     * Updates the flag indicating if the invitation is accepted pending on completing the registration process.
+     *
+     * @param acceptedPendingRegistration true if the invitation is pending registration, false otherwise.
+     */
+    public void setAcceptedPendingRegistration(boolean acceptedPendingRegistration) {
+        this.acceptedPendingRegistration = acceptedPendingRegistration;
     }
 
     /**

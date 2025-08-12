@@ -86,8 +86,7 @@ public class InvitationController {
     }
 
     @GetMapping("/invitation")
-    public String openInvitation(Model model,
-                                 @RequestParam(name = "token") String invitationToken,
+    public String openInvitation(@RequestParam(name = "token") String invitationToken,
                                  HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
@@ -109,7 +108,8 @@ public class InvitationController {
                     newUser.setEmail(invitation.getEmail());
                     redirectAttributes.addFlashAttribute("user", newUser);
                     redirectAttributes.addFlashAttribute("location", new Location());
-                    return "redirect:/register?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                    invitationService.markAsAcceptedPendingRegistration(invitation);
+                    return "redirect:/register";
                 }
             }
             //Case: User is logged in

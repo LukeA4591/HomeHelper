@@ -269,7 +269,15 @@ public class InvitationService {
         saveInvitation(invitation);
     }
 
-
+    /**
+     * Marks an invitation as accepted pending registration.
+     *
+     * @param invitation the invitation to mark as registration
+     */
+    public void markAsAcceptedPendingRegistration(Invitation invitation) {
+        invitation.setAcceptedPendingRegistration(true);
+        saveInvitation(invitation);
+    }
 
     /**
      * Perform all Invitation validation steps on supplied information.

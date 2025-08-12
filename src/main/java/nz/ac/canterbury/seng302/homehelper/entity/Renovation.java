@@ -331,6 +331,10 @@ public class Renovation {
         return budget;
     }
 
+    public void setBudget(Budget budget) {
+        this.budget = budget;
+    }
+
     /**
      * Retrieve the string representation of a renovation.
      *

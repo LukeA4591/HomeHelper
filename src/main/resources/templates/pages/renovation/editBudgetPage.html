@@ -15,66 +15,85 @@
         <form class="renovation-card"
         id="budget-form"
         method="post"
-        th:action="@{/myRenovations/{id}/editBuget}">
+              th:action="@{/myRenovations/{id}/editBudget(id=${id})}">
             <div class="w-100">
                 <div class="row mb-4">
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
                         <label class="form-label expense-category-badge miscellaneous" for="miscellaneousInput">Miscellaneous</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="miscellaneousInput" name="miscellaneous"
-                               th:value="${budget.miscellaneousBudget}" placeholder="Enter Miscellaneous Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="miscellaneousInput" name="miscellaneousBudget"
+                               placeholder="Enter Miscellaneous Budget" type="text"  th:value="${budget.miscellaneousBudget}" th:classappend="${miscellaneousError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${miscellaneousError})}"/>
+
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label expense-category-badge material" for="materialInput">Material</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="materialInput" name="material"
-                               th:value="${budget.materialBudget}" placeholder="Enter Material Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="materialInput" name="materialBudget"
+                               placeholder="Enter Material Budget" type="text" th:value="${budget.materialBudget}" th:classappend="${materialError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${materialError})}"/>
+
                     </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
                         <label class="form-label expense-category-badge labour" for="labourInput">Labour</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="labourInput" name="labour"
-                               th:value="${budget.labourBudget}" placeholder="Enter Labour Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="labourInput" name="labourBudget"
+                               placeholder="Enter Labour Budget" type="text" th:value="${budget.labourBudget}" th:classappend="${labourError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${labourError})}"/>
+
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label expense-category-badge equipment" for="equipmentInput">Equipment</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="equipmentInput" name="equipment"
-                               th:value="${budget.equipmentBudget}" placeholder="Enter Equipment Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="equipmentInput" name="equipmentBudget"
+                               placeholder="Enter Equipment Budget" type="text" th:value="${budget.equipmentBudget}" th:classappend="${equipmentError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${equipmentError})}"/>
+
                     </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
                         <label class="form-label expense-category-badge professional-services" for="professionalServicesInput">Professional Services</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="professionalServicesInput" name="professionalServices"
-                               th:value="${budget.professionalServiceBudget}" placeholder="Enter Professional Services Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="professionalServicesInput" name="professionalServiceBudget"
+                               placeholder="Enter Professional Services Budget" type="text" th:value="${budget.professionalServiceBudget}" th:classappend="${professionalServiceError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${professionalServiceError})}"/>
+
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label expense-category-badge permit" for="permitInput">Permit</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="permitInput" name="permit"
-                               th:value="${budget.permitBudget}" placeholder="Enter Permit Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="permitInput" name="permitBudget"
+                               placeholder="Enter Permit Budget" type="text" th:value="${budget.permitBudget}" th:classappend="${permitError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${permitError})}"/>
+
                     </div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
                         <label class="form-label expense-category-badge cleanup" for="cleanupInput">Cleanup</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="cleanupInput" name="cleanup"
-                               th:value="${budget.cleanupBudget}" placeholder="Enter Cleanup Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="cleanupInput" name="cleanupBudget"
+                               placeholder="Enter Cleanup Budget" type="text" th:value="${budget.cleanupBudget}" th:classappend="${cleanupError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${cleanupError})}"/>
+
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label expense-category-badge delivery" for="deliveryInput">Delivery</label>
                         <span class="form-label">Budget (NZD)</span>
-                        <input autocomplete="off" class="form-control" id="deliveryInput" name="delivery"
-                               th:value="${budget.deliveryBudget}" placeholder="Enter Delivery Budget" type="text">
+                        <input autocomplete="off" class="form-control" id="deliveryInput" name="deliveryBudget"
+                               placeholder="Enter Delivery Budget" type="text" th:value="${budget.deliveryBudget}" th:classappend="${deliveryError} != null ? ' error' : ''">
+                        <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${deliveryError})}"/>
+
                     </div>
                 </div>
                 <div class="d-flex justify-content-end align-items-center gap-2">
-                    <button type="button" class="button button-secondary" onclick="goBack()">Cancel</button>
+                    <a class="button button-secondary"
+                       th:href="@{/myRenovations/{id}(id=${id})}">
+                        Cancel
+                    </a>
                     <button class="button button-primary submit-button" id="submitButton" type="submit">Submit</button>
                 </div>
             </div>

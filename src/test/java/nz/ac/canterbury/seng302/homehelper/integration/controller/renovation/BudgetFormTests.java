@@ -94,14 +94,14 @@ public class BudgetFormTests {
         String content = result.getResponse().getContentAsString();
 
         // Regex by ChatGPT
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneousBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"materialBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labourBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipmentBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServiceBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permitBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanupBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"deliveryBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
     }
 
     @Test
@@ -124,14 +124,14 @@ public class BudgetFormTests {
                 .andReturn();
         String content = result.getResponse().getContentAsString();
 
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneousBudget\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"materialBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labourBudget\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipmentBudget\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServiceBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permitBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanupBudget\")(?=[^>]*\\bvalue=\"0\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"deliveryBudget\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
     }
 
     @Test
@@ -154,14 +154,14 @@ public class BudgetFormTests {
                 .andReturn();
         String content = result.getResponse().getContentAsString();
 
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneous\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"material\")(?=[^>]*\\bvalue=\"300.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labour\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipment\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServices\")(?=[^>]*\\bvalue=\"600.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permit\")(?=[^>]*\\bvalue=\"700.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanup\")(?=[^>]*\\bvalue=\"800.00\")[^>]*>.*"));
-        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"delivery\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"miscellaneousBudget\")(?=[^>]*\\bvalue=\"200.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"materialBudget\")(?=[^>]*\\bvalue=\"300.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"labourBudget\")(?=[^>]*\\bvalue=\"400.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"equipmentBudget\")(?=[^>]*\\bvalue=\"500.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"professionalServiceBudget\")(?=[^>]*\\bvalue=\"600.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"permitBudget\")(?=[^>]*\\bvalue=\"700.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"cleanupBudget\")(?=[^>]*\\bvalue=\"800.00\")[^>]*>.*"));
+        assertTrue(content.matches("(?s).*<input(?=[^>]*\\bname=\"deliveryBudget\")(?=[^>]*\\bvalue=\"900.00\")[^>]*>.*"));
     }
 
 

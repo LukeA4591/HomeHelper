@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -132,6 +133,10 @@ public class IndividualRenovationController {
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
         model.addAttribute("pagination", pagination);
+
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("expenseNumber", expenses.size());
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
 
         String referer = request.getHeader("referer");
         if (referer != null && referer.contains("calendar")) {
@@ -339,6 +344,30 @@ public class IndividualRenovationController {
             logger.info("Removed tag '{}' from renovation {}", tag.getTag(), tag.getRenovation().getId());
         }
         return "redirect:" + request.getHeader("Referer");
+    }
+
+    /**
+     * Retrieve Renovation Expenditures page.
+     * @param id            Renovation ID
+     * @param model         Model
+     * @param request       HttpServletRequest
+     * @return              Renovation Expenditures page
+     */
+    @GetMapping("myRenovations/{id}/expenditures")
+    public String renovationExpenditures(
+            @PathVariable(name = "id") long id,
+            Model model,
+            HttpServletRequest request) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{}/expenditures", id);
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
+
+        return "pages/renovation/individualRenovationExpendituresPage";
     }
 
     /**

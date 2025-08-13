@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,7 +45,4 @@ public interface ExpenseRepository extends CrudRepository<Expense, Long> {
      */
     @Query("SELECT e FROM Expense e WHERE e.task IN (SELECT t from Task t WHERE t.renovation.id = :renovationId)")
     List<Expense> findByRenovationId(long renovationId);
-
-    @Query("SELECT SUM(e.expenseCost) AS totalExpense  FROM Expense e WHERE e.task IN (SELECT t from Task t WHERE t.renovation.id = :renovationId) AND e.expenseCategory = :expenseCategory")
-    BigDecimal getTotalExpenseCost(long renovationId, ExpenseCategory expenseCategory);
 }

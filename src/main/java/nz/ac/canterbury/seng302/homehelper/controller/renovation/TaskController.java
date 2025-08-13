@@ -271,7 +271,7 @@ public class TaskController {
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "/tasks/" + task.getId();
+                redirectUrl += "/tasks?page=" + pageNumber;
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {

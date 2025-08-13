@@ -41,6 +41,7 @@ integration-tests:
   artifacts:
     paths:
       - build/jacoco/integration.exec
+      - build/jacoco/integration-report.xml
 
 cucumber-acceptance-tests:
   stage: test
@@ -49,6 +50,7 @@ cucumber-acceptance-tests:
   artifacts:
     paths:
       - build/jacoco/cucumber.exec
+      - build/jacoco/cucumber-report.xml
 
 end2end-tests:
   stage: test
@@ -57,6 +59,7 @@ end2end-tests:
   artifacts:
     paths:
       - build/jacoco/end2end.exec
+      - build/jacoco/end2end-report.xml
 
 generate-test-coverage-reports:
   stage: test

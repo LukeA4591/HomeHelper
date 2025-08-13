@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
+import nz.ac.canterbury.seng302.homehelper.model.Pagination;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -29,6 +31,7 @@ import java.util.List;
 public class NewIndividualRenovationController {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final PaginationService paginationService;
     private final RenovationService renovationService;
     private final UserService userService;
 
@@ -39,7 +42,8 @@ public class NewIndividualRenovationController {
      * @param userService       - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(PaginationService paginationService, RenovationService renovationService, UserService userService) {
+        this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
     }
@@ -56,8 +60,18 @@ public class NewIndividualRenovationController {
     public String getRenovationTasks(
             Model model,
             @ModelAttribute("user") User user,
-            @ModelAttribute("renovation") Renovation renovation
+            @ModelAttribute("renovation") Renovation renovation,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "gotoPage", required = false) String gotoPage,
+            @RequestParam(name = "states", required = false) List<TaskState> states,
+            HttpServletRequest request
     ) {
+        Pagination<Task> pagination = paginationService.paginate(
+                page,
+                gotoPage,
+                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
+                request);
+        model.addAttribute("pagination", pagination);
         return getRenovationPageContent(model, "tasks");
     }
 

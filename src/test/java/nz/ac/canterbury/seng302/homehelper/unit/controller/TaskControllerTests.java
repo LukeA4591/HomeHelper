@@ -45,7 +45,7 @@ class TaskControllerTests {
     void userCameFromTaskTab_userClicksSubmitOnEditTaskPage_returnsToTaskTab() {
         String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
                 null, null, 1, "", "tasks", "NOT_STARTED", model);
-        assertEquals("redirect:/renovation/1/tasks?page=1", redirectUrl);
+        assertEquals("redirect:/renovation/1/tasks/1", redirectUrl);
 
     }
 

@@ -4,9 +4,7 @@
     <title th:text="${renovation.getName()}"></title>
     <th:block th:insert="~{fragments/generalHeadersFragment :: headers}"></th:block>
     <link rel="stylesheet" th:href="@{/css/renovation/sidebar.css}"/>
-    <link th:href="@{/css/calendar.css}" rel="stylesheet"/>
-
-
+    <th:block th:insert="~{'renovation/content/' + ${contentType} :: head}"></th:block>
 </head>
 <body style="padding-top: 70px;">
 
@@ -107,18 +105,8 @@
 </body>
 
 <script th:inline="javascript">
-    let month = /*[[${month}]]*/ "";
-    let year = /*[[${year}]]*/ "";
     const id = /*[[${renovation.id}]]*/ 0;
     const isMember = /*[[${isMember}]]*/ false;
-    const states = /*[[${states}]]*/ [];
-
 </script>
-<script th:src="@{/javascript/stateFilter.js}"></script>
-
-<script th:src="@{/javascript/ajaxHelper.js}"></script>
-
-<script th:src="@{/javascript/tasksCalendarAjax.js}"></script>
-
-
+<th:block th:insert="~{'renovation/content/' + ${contentType} :: scripts}"></th:block>
 </html>

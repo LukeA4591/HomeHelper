@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
@@ -54,6 +55,18 @@ public class BudgetController {
     public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+
+        model.addAttribute("miscellaneousExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
+        model.addAttribute("materialExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MATERIAL));
+        model.addAttribute("labourExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR));
+        model.addAttribute("permitExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PERMIT));
+        model.addAttribute("professionServicesExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PROFESSIONAL_SERVICES));
+        model.addAttribute("equipmentExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.EQUIPMENT));
+        model.addAttribute("cleanupExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.CLEANUP));
+        model.addAttribute("deliveryExpenses", renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.DELIVERY));
         model.addAttribute("budget", budget);
         return "pages/budget/budgetingPage";
     }

@@ -94,7 +94,7 @@ public class InvitationController {
     @GetMapping("/invitation")
     public String openInvitation(Model model,
                                  @RequestParam(name = "token") String invitationToken,
-                                 HttpSession session, HttpServletRequest request) {
+                                 HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used

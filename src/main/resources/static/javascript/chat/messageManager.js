@@ -1,3 +1,5 @@
+import {formatChatShortDate, formatChatTime, isToday} from "./chatUtils.js";
+
 /**
  * Handles the coordination between the chat UI and the WebSocket socket manager.
  */
@@ -9,6 +11,7 @@ export class MessageManager {
     constructor(ui, socketManager) {
         this.ui = ui;
         this.socketManager = socketManager;
+        this.lastMessage = null;
     }
 
     /**
@@ -38,6 +41,39 @@ export class MessageManager {
      * @private
      */
     #handleIncomingMessage(message) {
+        // parse the date from ISO timestamp
+        const parsedDate = new Date(message.date);
+        const formattedDate = isToday(parsedDate) ?
+            formatChatTime(parsedDate) :
+            formatChatShortDate(parsedDate)
+
+        message = {
+            ...message,
+            date: parsedDate,
+            formattedDate: formattedDate
+        };
+
+        if (!this.lastMessage || this.#isDateChangedSinceLastMessage(message.date)) {
+            this.ui.addDateSeparator(message.date);
+        }
+        this.lastMessage = message;
         this.ui.addMessage(message);
+    }
+
+    /**
+     * Determines whether the given message's date differs from the date of the last message.
+     *
+     * @param {Date} date - The date of the incoming message to compare against the last message's date.
+     * @returns {boolean} True if the incoming message's date is different from the last message's date; otherwise, false.
+     */
+    #isDateChangedSinceLastMessage(date) {
+        const a = date;
+        const b = this.lastMessage.date;
+
+        return (
+            a.getFullYear() !== b.getFullYear() ||
+            a.getMonth() !== b.getMonth() ||
+            a.getDate() !== b.getDate()
+        );
     }
 }

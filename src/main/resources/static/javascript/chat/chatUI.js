@@ -1,3 +1,5 @@
+import {formatChatFullDate} from "./chatUtils.js";
+
 /**
  * Handles chat-related UI interactions, including message form submission and message display.
  */
@@ -102,16 +104,42 @@ export class UI {
         const contentElement = clone.querySelector(".message-content")
         const nameElement = clone.querySelector(".user-name")
         const imageElement = clone.querySelector(".user-img")
+        const dateElement = clone.querySelector(".date");
 
         if (contentElement) contentElement.textContent = message.content
         if (nameElement) nameElement.textContent = message.user.firstName + " " + message.user.lastName
         if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
+        if (dateElement) dateElement.innerText = message.formattedDate;
 
-        let atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
+        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
         this.messagesContainer.appendChild(clone)
         if (atBottom || message.user.id === userId) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
         }
+    }
+
+    /**
+     * Inserts a date separator element into the messages container.
+     *
+     * @param {Date} date - The date to display in the separator.
+     */
+    addDateSeparator(date) {
+        if (!this.messagesContainer) {
+            return;
+        }
+
+        const template = this.#getElement("date-separator-template");
+        if (!template) {
+            return;
+        }
+
+        const clone = template.content.cloneNode(true);
+        const dateElement = clone.querySelector(".date");
+        if (dateElement) {
+            dateElement.innerText = formatChatFullDate(date);
+        }
+
+        this.messagesContainer.appendChild(clone)
     }
 
     /**

@@ -115,7 +115,7 @@ public class TaskController {
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
-                                 @RequestParam(name = "referer") String referer,
+                                 @RequestParam(name = "referer", required = false) String referer,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),

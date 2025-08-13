@@ -1,17 +1,17 @@
 <link rel="stylesheet" href="../../../static/css/styles.css">
 <th:block th:fragment="individualRenovationTasksCalendarFragment">
-    <div class="calendar-header">
+    <div class="renovation-card p-2">
+        <div class="calendar-header w-100">
+                <button class="button button-outline-primary month-nav"
+                        th:text="'< ' + ${calendar.previousMonthName()}"
+                        th:attr="data-month=${calendar.previousMonthId()}, data-year=${calendar.previousMonthYear()}"></button>
 
-        <button class="button button-outline-primary month-nav"
-                th:text="'< ' + ${calendar.previousMonthName()}"
-                th:attr="data-month=${calendar.previousMonthId()}, data-year=${calendar.previousMonthYear()}"></button>
+                <div id="month-year" th:text="${calendar.currentMonthName()} + ', ' + ${calendar.currentYear()}"></div>
 
-        <div id="month-year" th:text="${calendar.currentMonthName()} + ', ' + ${calendar.currentYear()}"></div>
-
-        <button class="button button-outline-primary month-nav"
-                th:text="${calendar.nextMonthName()} + ' >'"
-                th:attr="data-month=${calendar.nextMonthId()}, data-year=${calendar.nextMonthYear()}"></button>
-
+                <button class="button button-outline-primary month-nav"
+                        th:text="${calendar.nextMonthName()} + ' >'"
+                        th:attr="data-month=${calendar.nextMonthId()}, data-year=${calendar.nextMonthYear()}"></button>
+            </div>
     </div>
     <div class="calendar-body">
         <div class="calendar-weekdays">

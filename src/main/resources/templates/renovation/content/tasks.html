@@ -3,13 +3,15 @@
 </th:block>
 <div th:fragment="content">
     <div class="d-flex align-content-center justify-content-between mb-2">
-        <h2 class="mb-0">Tasks</h2>
-        <div class="d-flex gap-2">
-            <div th:insert="~{renovation/fragments/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/tasks')}"></div>
-            <a th:if="${isOwner}" class="button button-primary"
-               th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
-                Add New Task
-            </a>
+        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
+        <div class="my-auto">
+            <div class="d-flex flex-column flex-xl-row gap-2">
+                <div th:insert="~{renovation/fragments/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/tasks')}"></div>
+                <a th:if="${isOwner}" class="button button-primary text-nowrap"
+                   th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
+                    Add New Task
+                </a>
+            </div>
         </div>
     </div>
 

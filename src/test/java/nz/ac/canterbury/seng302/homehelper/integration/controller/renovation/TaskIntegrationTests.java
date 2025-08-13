@@ -166,7 +166,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -191,7 +191,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -220,7 +220,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/renovation/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 

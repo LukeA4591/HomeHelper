@@ -4,6 +4,7 @@
     <title>Browse Renovations</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
+    <script lang="javascript" th:src="@{/webjars/chart.js/4.5.0/dist/chart.umd.js}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="padding-top:70px">
@@ -20,31 +21,31 @@
             <div class="row w-100  gx-0">
                 <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
                     <div class="renovation-card">
-                        <span>Pie chart goes here</span>
+                        <canvas id="budgetChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
                     </div>
                 </div>
                 <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
                     <div class="renovation-card">
-                        <span>Pie chart goes here</span>
+                        <canvas id="expenseChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
                     </div>
                 </div>
             </div>
             <div class="renovation-card">
                 <div class="row w-100  gx-0">
-                <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Miscellaneous', currentValue=${miscellaneousExpenses}, max=${budget.getMiscellaneousBudget()}, colour='miscellaneous')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Labour', currentValue=${labourExpenses}, max=${budget.getLabourBudget()}, colour='labour')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Professional Services', currentValue=${professionServicesExpenses}, max=${budget.getProfessionalServiceBudget()}, colour='professional-services')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Cleanup', currentValue=${cleanupExpenses}, max=${budget.getCleanupBudget()}, colour='cleanup')}"></div>
-                </div>
+                    <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Miscellaneous', currentValue=${miscExpenses}, max=${miscBudget}, colour='miscellaneous')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Labour', currentValue=${labourExpenses}, max=${labourBudget}, colour='labour')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Professional Services', currentValue=${serviceExpenses}, max=${serviceBudget}, colour='professional-services')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Cleanup', currentValue=${cleanupExpenses}, max=${cleanupBudget}, colour='cleanup')}"></div>
+                    </div>
 
-                <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=${materialExpenses}, max=${budget.getMaterialBudget()}, colour='material')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Equipment', currentValue=${equipmentExpenses}, max=${budget.getEquipmentBudget()}, colour='equipment')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Permit', currentValue=${permitExpenses}, max=${budget.getPermitBudget()}, colour='permit')}"></div>
-                    <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Delivery', currentValue=${deliveryExpenses}, max=${budget.getDeliveryBudget()}, colour= 'delivery')}"></div>
+                    <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Material', currentValue=${materialExpenses}, max=${materialBudget}, colour='material')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Equipment', currentValue=${equipmentExpenses}, max=${equipmentBudget}, colour='equipment')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Permit', currentValue=${permitExpenses}, max=${permitBudget}, colour='permit')}"></div>
+                        <div th:replace="~{fragments/progressBarFragment :: progressBar(title='Delivery', currentValue=${deliveryExpenses}, max=${deliveryBudget}, colour= 'delivery')}"></div>
+                    </div>
                 </div>
-            </div>
             </div>
             <div class="renovation-card flex-column pb-3">
                 <h5>Budget Summary</h5>
@@ -75,5 +76,27 @@
 
     </div>
 </div>
+<script th:inline="javascript">
+    // Expense values
+    let miscExpenses = /*[[${miscExpenses}]]*/ 0;
+    let materialExpenses = /*[[${materialExpenses}]]*/ 0;
+    let labourExpenses = /*[[${labourExpenses}]]*/ 0;
+    let equipmentExpenses = /*[[${equipmentExpenses}]]*/ 0;
+    let serviceExpenses = /*[[${serviceExpenses}]]*/ 0;
+    let permitExpenses = /*[[${permitExpenses}]]*/ 0;
+    let cleanupExpenses = /*[[${cleanupExpenses}]]*/ 0;
+    let deliveryExpenses = /*[[${deliveryExpenses}]]*/ 0;
+
+    // Budget values
+    let miscBudget = /*[[${miscBudget}]]*/ 0;
+    let materialBudget = /*[[${materialBudget}]]*/ 0;
+    let labourBudget = /*[[${labourBudget}]]*/ 0;
+    let equipmentBudget = /*[[${equipmentBudget}]]*/ 0;
+    let serviceBudget = /*[[${serviceBudget}]]*/ 0;
+    let permitBudget = /*[[${permitBudget}]]*/ 0;
+    let cleanupBudget = /*[[${cleanupBudget}]]*/ 0;
+    let deliveryBudget = /*[[${deliveryBudget}]]*/ 0;
+</script>
+<script lang="javascript" th:src="@{/javascript/customPieChart.js}"></script>
 </body>
 </html>

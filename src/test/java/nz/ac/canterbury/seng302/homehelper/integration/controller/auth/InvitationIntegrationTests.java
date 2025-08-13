@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.auth;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -96,7 +97,7 @@ public class InvitationIntegrationTests {
                 .andExpect(status().is3xxRedirection());
         //TODO: Check if view name is the expected renovation once user permissions are done
         assertNull(session.getAttribute("invitation"));
-        assertTrue(invitation.isResolved());
+        assertSame(InvitationStatus.ACCEPTED, invitation.getInvitationStatus());
         assertTrue(renovation.isMember(testInvitationReceiver));
     }
 
@@ -113,7 +114,7 @@ public class InvitationIntegrationTests {
                         .session(session))
                 .andExpect(status().is3xxRedirection());
         assertNull(session.getAttribute("invitation"));
-        assertFalse(invitation.isResolved());
+        assertSame(InvitationStatus.PENDING, invitation.getInvitationStatus());
         assertFalse(renovation.isMember(testInvitationReceiver));
     }
 
@@ -129,7 +130,7 @@ public class InvitationIntegrationTests {
 
         mockMvc.perform(get("/invitation").param("token", String.valueOf(invitation.getId())).session(session));
         assertNull(session.getAttribute("invitation"));
-        assertTrue(invitation.isResolved());
+        assertSame(InvitationStatus.ACCEPTED, invitation.getInvitationStatus());
         assertTrue(renovation.isMember(testInvitationReceiver));
     }
 
@@ -150,7 +151,7 @@ public class InvitationIntegrationTests {
 
         mockMvc.perform(get("/invitation").param("token", String.valueOf(invitation.getId())).session(session));
         assertNull(session.getAttribute("invitation"));
-        assertFalse(invitation.isResolved());
+        assertSame(InvitationStatus.PENDING, invitation.getInvitationStatus());
         assertFalse(renovation.isMember(testInvitationReceiver));
         assertFalse(renovation.isMember(tempUser));
     }
@@ -161,7 +162,7 @@ public class InvitationIntegrationTests {
                         .param("email", testRenovationOwner.getEmail())
                         .param("password", testRenovationOwnerPassword)
                         .with(csrf()));
-        assertFalse(invitation.isResolved());
+        assertSame(InvitationStatus.PENDING, invitation.getInvitationStatus());
         assertFalse(renovation.isMember(testInvitationReceiver));
     }
 }

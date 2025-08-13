@@ -427,8 +427,12 @@ h1, h2, h3, h4, h5 {
 }
 
 .expense-highlight {
-    color: #ff0012;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .info-message {
@@ -654,6 +658,38 @@ form input:placeholder-shown ~ #clearButton {
     color: #444444;
 }
 
+.invite-details {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.invite-details h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    align-self: center;
+}
+
+.invite-details p {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+}
+
+.invite-details strong {
+    display: inline-block;
+    margin-right: 0.5rem;
+    width: 60px;
+    font-weight: 600;
+}
+
+.invite-declined-title {
+    margin-top: 2rem;
+    color: var(--color-red);
+    font-weight: 700;
+}
+
+
 #paginationSubmitBtn:disabled {
     background-color: #888888;
     cursor: not-allowed;
@@ -688,3 +724,4 @@ form input:placeholder-shown ~ #clearButton {
     background-color: var(--color-gray-light);
     cursor: not-allowed;
 }
+

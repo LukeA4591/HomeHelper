@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +38,7 @@ public class RenovationService {
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
     private final LocationService locationService;
+    private final ExpenseRepository expenseRepository;
 
     /**
      * Constructs a {@code RenovationService} with the given repositories.
@@ -44,12 +47,13 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService) {
+    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
         this.renovationRepository = renovationRepository;
         this.renovationMemberRepository = renovationMemberRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
+        this.expenseRepository = expenseRepository;
     }
 
     /**
@@ -337,5 +341,27 @@ public class RenovationService {
                 .stream()
                 .map(tag -> tag.trim().toLowerCase())
                 .toList();
+    }
+
+    /**
+     * Get all Expenses for a Renovation.
+     * @param renovation        Renovation
+     * @return                  List of Expenses
+     */
+    public List<Expense> getExpenses(Renovation renovation) {
+        return expenseRepository.findByRenovationId(renovation.getId());
+    }
+
+    /**
+     * Sum all provided Expenses.
+     * @param expenses          List of Expenses
+     * @return                  BigDecimal sum of Expenses
+     */
+    public BigDecimal getExpenseTotal(List<Expense> expenses) {
+        BigDecimal total = new BigDecimal(("0"));
+        for (Expense expense : expenses) {
+            total = total.add(expense.getExpenseCost());
+        }
+        return total;
     }
 }

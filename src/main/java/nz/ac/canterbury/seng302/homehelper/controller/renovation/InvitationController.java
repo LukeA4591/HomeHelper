@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -14,8 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.ArrayList;
@@ -50,9 +49,9 @@ public class InvitationController {
     /**
      * Post mapping request for inviting users to a renovation
      *
-     * @param id renovation id
+     * @param id       renovation id
      * @param invitees list of emails from invitees
-     * @param model the model
+     * @param model    the model
      * @return returns the individual renovation page
      */
     @PostMapping("/myRenovations/{id}/invite")
@@ -99,15 +98,26 @@ public class InvitationController {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
-            if (invitationOpt.isEmpty() || invitationOpt.get().isResolved()) {
+            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             //Case: User is not logged in
-            if(auth.getPrincipal().equals("anonymousUser")) {
+            if (auth.getPrincipal().equals("anonymousUser")) {
                 session.setAttribute("invitation", invitation);
-                return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                User user = userService.findUserByEmail(invitation.getEmail());
+                if (user != null) {
+                    return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                } else {
+                    // Page loads with email already entered
+                    User newUser = new User();
+                    newUser.setEmail(invitation.getEmail());
+                    redirectAttributes.addFlashAttribute("user", newUser);
+                    redirectAttributes.addFlashAttribute("location", new Location());
+                    invitationService.markAsAcceptedPendingRegistration(invitation);
+                    return "redirect:/register";
+                }
             }
             //Case: User is logged in
             if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
@@ -119,10 +129,36 @@ public class InvitationController {
             }
 
 
-        } catch (Exception e){
+        } catch (Exception e) {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
         return "pages/homePage";
     }
+
+    @GetMapping("/decline-invitation")
+    public String declineInvitation(Model model,
+                                   @RequestParam(name = "token") String invitationToken,
+                                   HttpSession session, HttpServletRequest request) {
+        try {
+            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+            //Checks if token exists or has already been used
+            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                throw new TokenInvalidException("Token invalid");
+            }
+
+            Invitation invitation = invitationOpt.get();
+            model.addAttribute("invitee", invitation.getEmail());
+            model.addAttribute("renovationName", invitation.getRenovation().getName());
+            model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+
+            invitationService.declineInvitation(invitation);
+
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            return "pages/notFoundPage";
+        }
+       return "pages/declinedInvitationPage";
+    }
+
 }

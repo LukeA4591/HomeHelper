@@ -2,10 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -153,6 +150,11 @@ public class BrowseRenovationsController {
         model.addAttribute("pagination", pagination);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
+
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("expenseNumber", expenses.size());
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
+
         return "pages/renovation/individualPublicRenovationPage";
     }
 }

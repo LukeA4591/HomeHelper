@@ -45,10 +45,16 @@ public class Invitation {
 
 
     /**
-     * Whether the invitation has been responded to by the invitee
+     * The status of the invitation, either pending, accepted, declined or expired
      */
     @Column
-    private boolean resolved;
+    private InvitationStatus invitationStatus;
+
+    /**
+     * Flag indicating if the user has accepted the invite via email but needs to complete the registration process.
+     */
+    @Column
+    private boolean acceptedPendingRegistration;
 
 
     /**
@@ -70,7 +76,7 @@ public class Invitation {
     public Invitation(User user, Renovation renovation) {
         this.user = user;
         this.renovation = renovation;
-        this.resolved = false;
+        this.invitationStatus = InvitationStatus.PENDING;
         this.email = user.getEmail();
     }
 
@@ -84,7 +90,7 @@ public class Invitation {
     public Invitation(String email, Renovation renovation) {
         this.email = email;
         this.renovation = renovation;
-        this.resolved = false;
+        this.invitationStatus = InvitationStatus.PENDING;
     }
 
 
@@ -158,22 +164,52 @@ public class Invitation {
     }
 
     /**
-     * Checks if the invite is resolved
-     *
-     * @return true if resolved, false if not
+     * Changes the invitation state to accepted
      */
-    public boolean isResolved() {
-        return resolved;
+    public void acceptInvitation() {
+        this.invitationStatus = InvitationStatus.ACCEPTED;
     }
 
+    /**
+     * Changes the invitation state to declined
+     */
+    public void declineInvitation() {
+        this.invitationStatus = InvitationStatus.DECLINED;
+    }
 
     /**
-     * Sets the state of the invite
-     *
-     * @param resolved if the invite is resolved or not
+     * Changes the invitation state to expired
      */
-    public void setResolved(boolean resolved) {
-        this.resolved = resolved;
+    public void expireInvitation() {
+        this.invitationStatus = InvitationStatus.EXPIRED;
+    }
+
+    /**
+     * Indicates if the invitation is accepted but requires the registration to be completed before marking the
+     * invitation as accepted.
+     *
+     * @return true if the invitation is pending registration, false otherwise.
+     */
+    public boolean getAcceptedPendingRegistration() {
+        return acceptedPendingRegistration;
+    }
+
+    /**
+     * Updates the flag indicating if the invitation is accepted pending on completing the registration process.
+     *
+     * @param acceptedPendingRegistration true if the invitation is pending registration, false otherwise.
+     */
+    public void setAcceptedPendingRegistration(boolean acceptedPendingRegistration) {
+        this.acceptedPendingRegistration = acceptedPendingRegistration;
+    }
+
+    /**
+     * Gets the current status of an invitation
+     *
+     * @return invitation status
+     */
+    public InvitationStatus getInvitationStatus() {
+        return invitationStatus;
     }
 
 }

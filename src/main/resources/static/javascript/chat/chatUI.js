@@ -45,42 +45,52 @@ export class UI {
                 setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
 
-            inputField.addEventListener("input", (event) => {
+            inputField.addEventListener("input", () => {
                 const currentLength = inputField.value.length;
+                const isTooLong = currentLength > maxLength;
+                const isEmpty = currentLength <= 0;
 
-                if (currentLength > maxLength) {
-                    if (errorMessage) {
-                        errorMessage.textContent = overMaxLengthErrorMessage;
-                        errorMessage.style.display = "block";
-                    }
+                const disableSendButton = () => {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-gray-disabled)";
                         sendButton.disabled = true;
                         sendButton.style.cursor = "default";
                     }
+                };
 
-                } else if (currentLength <= 0) {
-                    if (sendButton) {
-                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
-                        sendButton.disabled = true;
-                        sendButton.style.cursor = "default";
-                    }
-                    if (errorMessage) {
-                        errorMessage.style.display = "none";
-                    }
-                } else {
-                    if (errorMessage) {
-                        errorMessage.style.display = "none";
-                    }
+                const enableSendButton = () => {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-primary)";
                         sendButton.disabled = false;
                         sendButton.style.cursor = "pointer";
                     }
+                };
 
+                const showError = (msg) => {
+                    if (errorMessage) {
+                        errorMessage.textContent = msg;
+                        errorMessage.style.display = "block";
+                    }
+                };
+
+                const hideError = () => {
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
+                    }
+                };
+
+                if (isTooLong) {
+                    showError(overMaxLengthErrorMessage);
+                    disableSendButton();
+                } else if (isEmpty) {
+                    hideError();
+                    disableSendButton();
+                } else {
+                    hideError();
+                    enableSendButton();
                 }
+            });
 
-            })
         }
     }
 

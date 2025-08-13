@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
@@ -16,16 +15,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
-import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
@@ -57,6 +52,23 @@ public class NewIndividualRenovationController {
         this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
+    }
+
+    /**
+     * Handles GET requests for the renovation overview page.
+     *
+     * @param model      The model object.
+     * @param user       The authenticated user.
+     * @param renovation The renovation being accessed.
+     * @return The overview page template.
+     */
+    @GetMapping("")
+    public String getRenovationOverview(
+            Model model,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation
+    ) {
+        return getRenovationPageContent(model, "overview");
     }
 
     /**
@@ -146,36 +158,6 @@ public class NewIndividualRenovationController {
         return getRenovationPageContent(model, "budget");
     }
 
-    // todo move this out of here
-
-    /**
-     * PostMapping for setting a renovation to public or private
-     *
-     * @param id       the id of the renovation to change visibility
-     * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
-     * @return redirect back to the renovation whose publicity was being changed
-     */
-    @PostMapping("setVisibility")
-    public String setRenovationVisibility(@PathVariable(name = "id") long id,
-                                          @RequestParam(name = "isPublic") Boolean isPublic,
-                                          HttpServletRequest request) throws NoResourceFoundException {
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-
-        if (!renovation.getOwner().equals(user)) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
-
-        if (isPublic != null) {
-            renovation.setPublic(isPublic);
-            renovationService.saveRenovation(renovation, user);
-        }
-        return "redirect:/renovation/" + id;
-    }
-
     /**
      * Handles GET requests for the renovation expenses page.
      *
@@ -198,21 +180,32 @@ public class NewIndividualRenovationController {
         return getRenovationPageContent(model, "expenses");
     }
 
+    // todo move this out of here
     /**
-     * Handles GET requests for the renovation overview page.
+     * PostMapping for setting a renovation to public or private
      *
-     * @param model      The model object.
-     * @param user       The authenticated user.
-     * @param renovation The renovation being accessed.
-     * @return The overview page template.
+     * @param renovationId       the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
+     * @return redirect back to the renovation whose publicity was being changed
      */
-    @GetMapping("")
-    public String getRenovationOverview(
-            Model model,
-            @ModelAttribute("user") User user,
-            @ModelAttribute("renovation") Renovation renovation
-    ) {
-        return getRenovationPageContent(model, "overview");
+    @PostMapping("setVisibility")
+    public String setRenovationVisibility(@PathVariable(name = "renovationId") long renovationId,
+                                          @RequestParam(name = "isPublic") Boolean isPublic,
+                                          HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        if (!renovation.getOwner().equals(user)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+        }
+
+        if (isPublic != null) {
+            renovation.setPublic(isPublic);
+            renovationService.saveRenovation(renovation, user);
+        }
+        return "redirect:/renovation/" + renovationId;
     }
 
     /**

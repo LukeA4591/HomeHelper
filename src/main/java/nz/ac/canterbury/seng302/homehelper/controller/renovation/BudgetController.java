@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.BudgetDto;
 import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -36,11 +38,13 @@ public class BudgetController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final ExpenseService expenseService;
 
-    public BudgetController(BudgetService budgetService, RenovationService renovationService, UserService userService, RenovationService renovationService1) {
+    public BudgetController(BudgetService budgetService, RenovationService renovationService, UserService userService, RenovationService renovationService1, ExpenseService expenseService) {
         this.budgetService = budgetService;
         this.userService = userService;
         this.renovationService = renovationService1;
+        this.expenseService = expenseService;
     }
 
     /**
@@ -54,6 +58,22 @@ public class BudgetController {
     public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        BigDecimal miscellaneousTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.MISCELLANEOUS);
+        BigDecimal materialTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.MATERIAL);
+        BigDecimal labourTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.LABOUR);
+        BigDecimal equipmentTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.EQUIPMENT);
+        BigDecimal professionalServiceTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.PROFESSIONAL_SERVICES);
+        BigDecimal permitTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.PERMIT);
+        BigDecimal cleanUpTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.CLEANUP);
+        BigDecimal deliveryTotal = expenseService.totalExpenseByRenovationAndCategory(id, ExpenseCategory.DELIVERY);
+        model.addAttribute("miscellaneousTotal", miscellaneousTotal);
+        model.addAttribute("materialTotal", materialTotal);
+        model.addAttribute("labourTotal", labourTotal);
+        model.addAttribute("equipmentTotal", equipmentTotal);
+        model.addAttribute("professionalServiceTotal", professionalServiceTotal);
+        model.addAttribute("permitTotal", permitTotal);
+        model.addAttribute("cleanUpTotal", cleanUpTotal);
+        model.addAttribute("deliveryTotal", deliveryTotal);
         model.addAttribute("budget", budget);
         return "pages/budget/budgetingPage";
     }

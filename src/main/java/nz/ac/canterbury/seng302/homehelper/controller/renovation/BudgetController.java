@@ -51,7 +51,14 @@ public class BudgetController {
      * @return thymeleaf template for the budgeting page
      */
     @GetMapping("/myRenovations/{id}/budget")
-    public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
+    public String budgetPage(@PathVariable long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        if(user != renovation.getOwner()){
+            throw new UnauthenticatedException();
+        }
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         model.addAttribute("budget", budget);
@@ -65,7 +72,14 @@ public class BudgetController {
      * @return the edit budget page
      */
     @GetMapping("myRenovations/{id}/editBudget")
-    public String editBudget(@PathVariable(name = "id") long id, Model model) throws NoResourceFoundException {
+    public String editBudget(@PathVariable(name = "id") long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        if(user != renovation.getOwner()){
+            throw new UnauthenticatedException();
+        }
         model.addAttribute("id", id);
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));

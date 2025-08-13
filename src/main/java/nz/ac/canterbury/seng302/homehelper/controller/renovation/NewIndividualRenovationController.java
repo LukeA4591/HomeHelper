@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
@@ -9,9 +11,11 @@ import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,6 +23,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
@@ -31,6 +38,7 @@ import java.util.List;
 public class NewIndividualRenovationController {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final AppConfig appConfig;
     private final PaginationService paginationService;
     private final RenovationService renovationService;
     private final UserService userService;
@@ -38,11 +46,14 @@ public class NewIndividualRenovationController {
     /**
      * Constructs a new NewIndividualRenovationController
      *
+     * @param appConfig         - the application config
+     * @param paginationService - the pagination service
      * @param renovationService - the renovation service
      * @param userService       - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(PaginationService paginationService, RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService, UserService userService) {
+        this.appConfig = appConfig;
         this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
@@ -85,14 +96,14 @@ public class NewIndividualRenovationController {
      */
     @GetMapping("calendar")
     public String getRenovationCalendar(
+            Model model,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation,
             @RequestParam(name = "month", required = false) String monthStr,
             @RequestParam(name = "year", required = false) String yearStr,
             @RequestParam(required = false) String dateStr,
             @RequestParam(name = "states", required = false) List<TaskState> states,
-            HttpServletRequest request,
-            Model model
+            HttpServletRequest request
     ) {
         logger.info("GET task calender- month={}, year={}", monthStr, yearStr);
         String referer = request.getHeader("referer");
@@ -133,6 +144,36 @@ public class NewIndividualRenovationController {
             return "redirect:/renovation/" + renovation.getId();
         }
         return getRenovationPageContent(model, "budget");
+    }
+
+    // todo move this out of here
+
+    /**
+     * PostMapping for setting a renovation to public or private
+     *
+     * @param id       the id of the renovation to change visibility
+     * @param isPublic true if the renovation is to be public, false if it is to be private
+     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
+     * @return redirect back to the renovation whose publicity was being changed
+     */
+    @PostMapping("setVisibility")
+    public String setRenovationVisibility(@PathVariable(name = "id") long id,
+                                          @RequestParam(name = "isPublic") Boolean isPublic,
+                                          HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        if (!renovation.getOwner().equals(user)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+        }
+
+        if (isPublic != null) {
+            renovation.setPublic(isPublic);
+            renovationService.saveRenovation(renovation, user);
+        }
+        return "redirect:/renovation/" + id;
     }
 
     /**
@@ -195,7 +236,7 @@ public class NewIndividualRenovationController {
      * @param model        The model object.
      */
     @ModelAttribute
-    public void getRenovationAndUser(@PathVariable(name = "renovationId") Long renovationId, Model model) {
+    public void getRenovationAndUser(@PathVariable(name = "renovationId") Long renovationId, Model model) throws NoResourceFoundException {
         Renovation renovation = null;
         User user = null;
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -237,10 +278,12 @@ public class NewIndividualRenovationController {
         }
 
         if (renovation == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation not found");
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
+        model.addAttribute("baseUrl", appConfig.getBaseUrl());
+        model.addAttribute("fullBaseUrl", appConfig.getFullBaseUrl());
     }
 }

@@ -8,93 +8,7 @@
     position: fixed;
     left: 0;
     top: 66px;
-
-    /*background-color: #ebecef;*/
     background-color: #f5f5f5;
-}
-
-.sidebar-separator {
-    height: 1px;
-    border-top: 1px solid #d4d4d4;
-    /*margin: 1rem 0.5rem;*/
-    /*flex-shrink: 0;*/
-}
-
-.sidebar-header {
-    padding: 1rem;
-    border-bottom: 1px solid #d4d4d4;
-    flex-shrink: 0;
-}
-
-.sidebar-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 0.5rem 0;
-}
-
-.sidebar-group {
-    margin-bottom: 1.5rem;
-}
-
-.sidebar-group-label {
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #6b7280;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.sidebar-group-content {
-    padding: 0 0.5rem;
-}
-
-.sidebar-menu {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.sidebar-menu-button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #374151;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    transition: all 0.15s ease-in-out;
-    text-align: left;
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    box-sizing: border-box;
-}
-
-.sidebar-menu-button:hover {
-    background-color: #f3f4f6;
-    color: #111827;
-}
-
-.sidebar-menu-button.active {
-    background-color: var(--color-primary);
-    color: #ffffff;
-}
-
-.sidebar-menu-button.active:hover {
-    background-color: var(--color-primary);
 }
 
 .main-content {
@@ -111,4 +25,96 @@
     .sidebar {
         display: none;
     }
+}
+
+/* Specific to the renovation sidebar and mobile main navbar */
+.chat-channels {
+    padding: 0 0.5rem;
+}
+
+.chat-channel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    color: #374151;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    text-align: left;
+}
+
+.chat-channel:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+.chat-channel.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.chat-channel.active:hover {
+    background-color: #1d4ed8;
+}
+
+.chat-channel-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chat-channel-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.chat-channel-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-members {
+    padding: 0 0.5rem;
+}
+
+.team-member {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.team-member:hover {
+    background-color: #f9fafb;
+}
+
+.team-member-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.team-member-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-member-role {
+    font-size: 0.75rem;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

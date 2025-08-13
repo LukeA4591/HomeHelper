@@ -182,16 +182,16 @@ public class BrowseRenovationsIntegrationTests {
     void browseRenovation_ValidIdOfPrivateRenovation_ReturnNotFoundPage() throws Exception {
         Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
         mockMvc.perform(get("/browse/" + renovation.getId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
+                .andExpect(status().is4xxClientError())
+                .andExpect(view().name("pages/notFoundPage"));
     }
 
     @Test
     void browseRenovation_InvalidId_ReturnNotFoundPage() throws Exception {
         Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
         mockMvc.perform(get("/browse/" + renovation.getId() + 1))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
+                .andExpect(status().is4xxClientError())
+                .andExpect(view().name("pages/notFoundPage"));
     }
 
     @Test

@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller.user;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,11 +24,13 @@ import java.security.Principal;
 @Controller
 public class UserPageController {
     private final UserService userService;
+    private final LocationService locationService;
     Logger logger = LoggerFactory.getLogger(UserPageController.class);
 
     @Autowired
-    public UserPageController(UserService userService) {
+    public UserPageController(UserService userService, LocationService locationService) {
         this.userService = userService;
+        this.locationService = locationService;
     }
 
     /**
@@ -81,6 +85,7 @@ public class UserPageController {
             userService.updateUser(authUser, fname, lname, email);
         } catch (UserDetailsInvalidException e) {
             model.addAttribute("errors", e);
+            locationService.populateLocationErrors(location, model, e);
             return "pages/user/editUserPage";
         }
         return "redirect:/userPage";

@@ -1,17 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.Map;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -22,17 +31,20 @@ public class ChatController {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final AppConfig appConfig;
     private final SimpMessagingTemplate messagingTemplate;
+    private final UserService userService;
 
     /**
      * Constructs a new ChatController.
      *
      * @param appConfig         The application configuration for retrieving environment-specific settings.
      * @param messagingTemplate The messaging template used to broadcast messages to clients.
+     * @param userService       The user service to be able to access the user repo
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
+        this.userService = userService;
     }
 
     /**
@@ -43,9 +55,12 @@ public class ChatController {
      * @return The path to the Thymeleaf chat page template.
      */
     @GetMapping("/renovation/{renovationId}/chat")
-    public String getChat(@PathVariable long renovationId, Model model) {
+    public String getChat(@PathVariable long renovationId, Model model, HttpServletRequest request) {
         logger.info("GET /renovation/{}/chat", renovationId);
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
+        model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
+        model.addAttribute("userId", user.getId());
         return "pages/renovation/chatPage";
     }
 
@@ -55,12 +70,26 @@ public class ChatController {
      * They are then forwarded to the topic /topic/renovation/{renovationId}/channel/{channelId}, where clients can subscribe.
      *
      * @param message The incoming chat message sent by a client.
+     * @param headerAccessor the accessor to get the headers sent with a message
      */
     @MessageMapping("/chat")
-    public void sendMessage(IncomingMessage message) {
-        logger.debug("Incoming message: {}", message);
+    public void sendMessage(IncomingMessage message, SimpMessageHeaderAccessor headerAccessor) {
+        logger.debug("Incoming message");
         // todo send the chat to the correct channel ID
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content());
+        Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
+        if (sessionAttributes == null) {
+            return;
+        }
+        Object userId = sessionAttributes.get("userId");
+        if (userId == null) {
+            return;
+        }
+        User user = userService.findUserById((long) userId);
+        if (user == null) {
+            return;
+        }
+        ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
+        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }
 }

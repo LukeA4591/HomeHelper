@@ -20,6 +20,7 @@ import org.mockito.MockitoAnnotations;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
 import static org.junit.jupiter.api.Assertions.*;
@@ -116,7 +117,8 @@ class RenovationServiceTest {
         TaskDetailsExceptions exception = assertThrows(TaskDetailsExceptions.class, () -> {
             renovationService.saveTask(1L, task, null);
         });
-        verify(renovationRepository, times(0)).save(renovation);
+        verify(renovationRepository
+                , times(0)).save(renovation);
         assertEquals("Task description cannot be empty", exception.getDescriptionErrorMessage());
     }
 
@@ -187,6 +189,24 @@ class RenovationServiceTest {
         assertTrue(result.isEmpty());
         verify(taskRepository).findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
         verify(taskRepository, never()).findTasksByDateRange(any(), any(), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "0000-00-00",
+            "00-00-0000",
+            "123-2323-123",
+            "ab-brb-brrg",
+            "biirtjihgrtihjjoitjhrt",
+            "32-03-3000"
+    })
+    void saveNewTask_InvalidDate_throwsError(String date) {
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        assertThrows(TaskDetailsExceptions.class, () -> {
+            renovationService.saveTask(renovation.getId(), mockTask, date);
+        });
+        Optional<Task> savedTask = taskRepository.findTaskById(mockTask.getId());
+        assertFalse(savedTask.isPresent());
     }
 
 

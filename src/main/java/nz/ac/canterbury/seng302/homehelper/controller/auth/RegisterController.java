@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.slf4j.Logger;
@@ -24,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class RegisterController {
     private final UserService userService;
+    private final LocationService locationService;
     private final VerificationTokenService verificationTokenService;
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
@@ -34,8 +36,9 @@ public class RegisterController {
      * @param verificationTokenService the verification token service
      */
     @Autowired
-    public RegisterController(UserService userService, VerificationTokenService verificationTokenService) {
+    public RegisterController(UserService userService, LocationService locationService, VerificationTokenService verificationTokenService) {
         this.userService = userService;
+        this.locationService = locationService;
         this.verificationTokenService = verificationTokenService;
     }
 
@@ -82,6 +85,7 @@ public class RegisterController {
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
+            locationService.populateLocationErrors(location, model, e);
             model.addAttribute("errors", e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {

@@ -4,7 +4,8 @@
 export class UI {
 
     /**
-     * Initializes the message form UI and sets up the submit event listener.
+     * Initializes the message form UI and sets up the submit event listener. Also sets up an input listener for
+     * character counting
      *
      * @param {function(string): void} onSendMessageCallback - A callback to invoke when a message is submitted.
      */
@@ -13,6 +14,20 @@ export class UI {
         this.messagesContainer = this.#getElement("message-container");
 
         if (this.messageForm) {
+            const inputField = this.messageForm.querySelector('input[name="message-input"]');
+            const charCounterLabel = this.messageForm.querySelector(".char-counter-label");
+            const errorMessage = this.messageForm.querySelector("#message-error");
+            const sendButton = this.messageForm.querySelector("button[type='submit'], .button-primary");
+            const maxLength = 2048;
+            const overMaxLengthErrorMessage = "Message must be 2048 characters or less"
+
+            // Disables the send button on page load (input length is zero on load)
+            if (sendButton) {
+                sendButton.disabled = true;
+                sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                sendButton.style.cursor = "default";
+            }
+
             this.messageForm.addEventListener("submit", (event) => {
                 event.preventDefault();
 
@@ -24,7 +39,46 @@ export class UI {
 
                 onSendMessageCallback(message);
                 event.target.reset();
+
+                setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
+
+            inputField.addEventListener("input", (event) => {
+                const currentLength = inputField.value.length;
+
+                if (currentLength > maxLength) {
+                    if (errorMessage) {
+                        errorMessage.textContent = overMaxLengthErrorMessage;
+                        errorMessage.style.display = "block";
+                    }
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                        sendButton.disabled = true;
+                        sendButton.style.cursor = "default";
+                    }
+
+                } else if (currentLength <= 0) {
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                        sendButton.disabled = true;
+                        sendButton.style.cursor = "default";
+                    }
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
+                    }
+                } else {
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
+                    }
+                    if (sendButton) {
+                        sendButton.style.backgroundColor = "var(--color-primary)";
+                        sendButton.disabled = false;
+                        sendButton.style.cursor = "pointer";
+                    }
+
+                }
+
+            })
         }
     }
 
@@ -46,13 +100,18 @@ export class UI {
 
         const clone = template.content.cloneNode(true)
         const contentElement = clone.querySelector(".message-content")
+        const nameElement = clone.querySelector(".user-name")
+        const imageElement = clone.querySelector(".user-img")
 
         if (contentElement) contentElement.textContent = message.content
+        if (nameElement) nameElement.textContent = message.user.firstName + " " + message.user.lastName
+        if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
 
+        let atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
         this.messagesContainer.appendChild(clone)
-        //const element = document.createElement('div');
-        //element.innerText = message.content;
-        //this.messagesContainer.appendChild(element);
+        if (atBottom || message.user.id === userId) {
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
+        }
     }
 
     /**
@@ -69,4 +128,6 @@ export class UI {
         }
         return element;
     }
+
+
 }

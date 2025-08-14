@@ -102,8 +102,6 @@ public class BrowseRenovationsControllerTests {
     void testBrowseRenovation_validIdNotPublicDoesNotBelongToRequestingUser_ThenRedirectToMyRenovationsPage() {
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
-        User user2 = mock(User.class);
-        when(renovation.getOwner()).thenReturn(user2);
         when(renovation.getIsPublic()).thenReturn(false);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
 

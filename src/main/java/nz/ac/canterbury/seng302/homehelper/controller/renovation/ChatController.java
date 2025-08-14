@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
@@ -21,6 +20,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.time.Instant;
 import java.util.Map;
 
 /**
@@ -92,8 +92,8 @@ public class ChatController {
             return;
         }
         ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
+        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), Instant.now(), chatUser);
 //        chatMessageService.saveMessage()
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }
 }

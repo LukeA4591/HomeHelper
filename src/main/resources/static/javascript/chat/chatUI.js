@@ -1,3 +1,5 @@
+import {formatChatFullDate} from "./chatUtils.js";
+
 /**
  * Handles chat-related UI interactions, including message form submission and message display.
  */
@@ -43,42 +45,52 @@ export class UI {
                 setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
 
-            inputField.addEventListener("input", (event) => {
+            inputField.addEventListener("input", () => {
                 const currentLength = inputField.value.length;
+                const isTooLong = currentLength > maxLength;
+                const isEmpty = currentLength <= 0;
 
-                if (currentLength > maxLength) {
-                    if (errorMessage) {
-                        errorMessage.textContent = overMaxLengthErrorMessage;
-                        errorMessage.style.display = "block";
-                    }
+                const disableSendButton = () => {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-gray-disabled)";
                         sendButton.disabled = true;
                         sendButton.style.cursor = "default";
                     }
+                };
 
-                } else if (currentLength <= 0) {
-                    if (sendButton) {
-                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
-                        sendButton.disabled = true;
-                        sendButton.style.cursor = "default";
-                    }
-                    if (errorMessage) {
-                        errorMessage.style.display = "none";
-                    }
-                } else {
-                    if (errorMessage) {
-                        errorMessage.style.display = "none";
-                    }
+                const enableSendButton = () => {
                     if (sendButton) {
                         sendButton.style.backgroundColor = "var(--color-primary)";
                         sendButton.disabled = false;
                         sendButton.style.cursor = "pointer";
                     }
+                };
 
+                const showError = (msg) => {
+                    if (errorMessage) {
+                        errorMessage.textContent = msg;
+                        errorMessage.style.display = "block";
+                    }
+                };
+
+                const hideError = () => {
+                    if (errorMessage) {
+                        errorMessage.style.display = "none";
+                    }
+                };
+
+                if (isTooLong) {
+                    showError(overMaxLengthErrorMessage);
+                    disableSendButton();
+                } else if (isEmpty) {
+                    hideError();
+                    disableSendButton();
+                } else {
+                    hideError();
+                    enableSendButton();
                 }
+            });
 
-            })
         }
     }
 
@@ -102,16 +114,42 @@ export class UI {
         const contentElement = clone.querySelector(".message-content")
         const nameElement = clone.querySelector(".user-name")
         const imageElement = clone.querySelector(".user-img")
+        const dateElement = clone.querySelector(".date");
 
         if (contentElement) contentElement.textContent = message.content
         if (nameElement) nameElement.textContent = message.user.firstName + " " + message.user.lastName
         if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
+        if (dateElement) dateElement.innerText = message.formattedDate;
 
-        let atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
+        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
         this.messagesContainer.appendChild(clone)
         if (atBottom || message.user.id === userId) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
         }
+    }
+
+    /**
+     * Inserts a date separator element into the messages container.
+     *
+     * @param {Date} date - The date to display in the separator.
+     */
+    addDateSeparator(date) {
+        if (!this.messagesContainer) {
+            return;
+        }
+
+        const template = this.#getElement("date-separator-template");
+        if (!template) {
+            return;
+        }
+
+        const clone = template.content.cloneNode(true);
+        const dateElement = clone.querySelector(".date");
+        if (dateElement) {
+            dateElement.innerText = formatChatFullDate(date);
+        }
+
+        this.messagesContainer.appendChild(clone)
     }
 
     /**

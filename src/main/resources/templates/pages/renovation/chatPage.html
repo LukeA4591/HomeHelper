@@ -27,7 +27,8 @@
         <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
             <div class="flex-grow-1"></div>
             <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto">
-                <div class="d-flex flex-column justify-content-center align-items-center flex-grow-1" style="min-height: 32rem;">
+                <div class="d-flex flex-column justify-content-center align-items-center flex-grow-1"
+                     style="min-height: 32rem;">
                     <img class="mb-2" th:src="@{/images/favicon.png}" alt="Logo" style="width: 100px; height: 100px">
                     <h4>Welcome to #general</h4>
                 </div>
@@ -60,12 +61,25 @@
                      class="rounded-circle mt-1 user-img" style="width: 36px; height: 36px; object-fit: cover;">
             </div>
             <div class="flex-grow-1 min-w-0 d-flex flex-column">
-                <span class="user-name mb-1" style="font-weight: 500;">Username</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="user-name" style="font-weight: 500;"></span>
+                    <span class="text-muted date" style="font-size: 0.75rem"></span>
+                </div>
                 <div class="message" style="max-width: 100%">
                     <p class="mb-0 message-content text-break"></p>
                 </div>
             </div>
         </div>
+    </div>
+</template>
+
+<template id="date-separator-template">
+    <div class="d-flex align-items-center my-4">
+        <div class="flex-grow-1 border-top"></div>
+        <span class="px-2 small text-muted date">
+
+        </span>
+        <div class="flex-grow-1 border-top"></div>
     </div>
 </template>
 

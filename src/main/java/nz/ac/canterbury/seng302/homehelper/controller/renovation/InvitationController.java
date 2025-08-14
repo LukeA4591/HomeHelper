@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -106,14 +107,8 @@ public class InvitationController {
                                  @RequestParam(name = "token") String invitationToken,
                                  HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
-            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
-            //Checks if token exists or has already been used
-            //TODO test if the token is expired??
-            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
-                //TODO redirect to the invalid invitation page
-                throw new TokenInvalidException("Token invalid");
-            }
-            Invitation invitation = invitationOpt.get();
+            Invitation invitation = validateInvitationToken(invitationToken);
+
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             //Case: User is not logged in
             if (auth.getPrincipal().equals("anonymousUser")) {
@@ -136,10 +131,17 @@ public class InvitationController {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (Objects.equals(user.getEmail(), invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
-                    return "redirect:/browse"; //TODO: NEED TO REDIRECT THEM TO RENOVATION ONCE PERMISSIONS ARE IMPLEMENTED
+                    return "redirect:/myRenovations/" + invitation.getRenovation().getId();
                 }
             }
 
+        } catch (TokenExpiredException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, true);
+
+        } catch (TokenInvalidException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, false);
 
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -156,24 +158,23 @@ public class InvitationController {
      * @return the declined renovation page
      */
     @GetMapping("/decline-invitation")
-    public String declineInvitation(Model model,
-                                   @RequestParam(name = "token") String invitationToken) {
+    public String declineInvitation(Model model, @RequestParam(name = "token") String invitationToken) {
         try {
-            Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+            Invitation invitation = validateInvitationToken(invitationToken);
 
-            //Checks if token exists or has already been used
-            //TODO test if the token is expired??
-            if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
-                //TODO redirect to the invalid invitation page
-                throw new TokenInvalidException("Token invalid");
-            }
-
-            Invitation invitation = invitationOpt.get();
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
             model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
                     + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
+
+        } catch (TokenExpiredException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, true);
+
+        } catch (TokenInvalidException e) {
+            logger.error(e.getMessage());
+            return renderExpiredOrInvalidPage(model, invitationToken, false);
 
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -181,5 +182,58 @@ public class InvitationController {
         }
        return "pages/declinedInvitationPage";
     }
+
+    @GetMapping("/invitation/expiredInvalidInvitation")
+    public String invitationExpired() {
+        return "pages/expiredInvalidInvitationPage";
+    }
+
+    /**
+     * Helper method to validate and return an invitation for accept/decline flow.
+     * @param token  the invitation token from request
+     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
+     */
+    private Invitation validateInvitationToken(String token) {
+        Optional<Invitation> invitationOpt = invitationService.getInvitation(token);
+
+        // Check if token exists
+        if (invitationOpt.isEmpty()) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        Invitation invitation = invitationOpt.get();
+        // Check for expired
+        if (invitation.getInvitationStatus() == InvitationStatus.EXPIRED) {
+            throw new TokenExpiredException("Token expired");
+        }
+
+        // Check for non-pending
+        if (invitation.getInvitationStatus() != InvitationStatus.PENDING) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        return invitation;
+    }
+
+    /**
+     * Helper method to populate the model for the expired/invalid invitation page and return the page.
+     * @param model             the model of the expired/invalid page
+     * @param invitationToken   the invitation token that was caught by the exception
+     * @param isExpired         boolean of if the exception was TokenExpiredException or TokenInvalidException
+     * @return                  the expired/invalid page to show
+     */
+    private String renderExpiredOrInvalidPage(Model model, String invitationToken, boolean isExpired) {
+        Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
+        if (invitation != null) {
+            model.addAttribute("isInviteExpired", isExpired);
+            model.addAttribute("invitee", invitation.getEmail());
+            model.addAttribute("renovationName", invitation.getRenovation().getName());
+            model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
+                    + invitation.getRenovation().getOwner().getLname());
+            return "pages/expiredInvalidInvitationPage";
+        }
+        return "pages/notFoundPage";
+    }
+
 
 }

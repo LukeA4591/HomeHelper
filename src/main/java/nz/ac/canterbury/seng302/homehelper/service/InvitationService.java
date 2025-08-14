@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
@@ -9,14 +8,15 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,17 +35,14 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
-    private final RenovationRepository renovationRepository;
-
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService, RenovationRepository renovationRepository) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
-        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -233,8 +230,7 @@ public class InvitationService {
         }
 
         invitationRepository.findByRenovationAndEmail(reno, email)
-                .ifPresent(invitation -> {
-                    System.out.println(invitation.toString());
+                .forEach(invitation -> {
                     InvitationStatus status = invitation.getInvitationStatus();
                     if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED) {
                         invitationRepository.delete(invitation);
@@ -298,6 +294,35 @@ public class InvitationService {
         invitation.setAcceptedPendingRegistration(true);
         saveInvitation(invitation);
     }
+    /**
+     * Expires an invitation
+     *
+     * @param invitation invitation to be expried
+     */
+    public void expireInvitation(Invitation invitation) {
+        invitation.expireInvitation();
+        saveInvitation(invitation);
+    }
+
+
+    /**
+     * Every 10 seconds, set the status of any expired invitation to expired
+     * For the invitation to be determined to be expired, it must be PENDING, not ACCEPTED/DECLINED
+     */
+    @Scheduled(fixedRate = 10000)
+    public void expireInvitations() {
+        /* Note: The LocalDateTime is gathered from the server that is running the application, not the user
+        This means that if implemented on a separate server, a user cannot break this by changing their system's time */
+        List<Invitation> expiredInvitation = invitationRepository.findByExpiryDateBefore(LocalDateTime.now());
+
+        for (Invitation invitation : expiredInvitation) {
+            if (invitation.getInvitationStatus() == InvitationStatus.PENDING) {
+                expireInvitation(invitation);
+            }
+        }
+
+    }
+
 
     /**
      * Perform all Invitation validation steps on supplied information.

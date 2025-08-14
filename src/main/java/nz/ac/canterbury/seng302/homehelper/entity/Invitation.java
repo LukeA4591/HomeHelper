@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 
@@ -51,6 +52,12 @@ public class Invitation {
     private InvitationStatus invitationStatus;
 
     /**
+     * The datetime that this invitation will become expired
+     */
+    @Column(nullable = false)
+    private LocalDateTime expiryDate;
+
+    /**
      * Flag indicating if the user has accepted the invite via email but needs to complete the registration process.
      */
     @Column
@@ -78,6 +85,7 @@ public class Invitation {
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
         this.email = user.getEmail();
+        this.expiryDate = LocalDateTime.now().plusWeeks(1);
     }
 
     /**
@@ -91,6 +99,7 @@ public class Invitation {
         this.email = email;
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
+        this.expiryDate = LocalDateTime.now().plusWeeks(1);
     }
 
 
@@ -163,9 +172,6 @@ public class Invitation {
         this.renovation = renovation;
     }
 
-    /**
-     * Changes the invitation state to accepted
-     */
     public void acceptInvitation() throws Exception {
         if (invitationStatus == InvitationStatus.PENDING) {
             this.invitationStatus = InvitationStatus.ACCEPTED;
@@ -173,6 +179,7 @@ public class Invitation {
             throw new Exception("You cannot accept an already resolved invitation");
         }
     }
+
 
     /**
      * Changes the invitation state to declined
@@ -184,6 +191,7 @@ public class Invitation {
             throw new Exception("You cannot decline an already resolved invitation");
         }
     }
+
 
     /**
      * Changes the invitation state to expired
@@ -220,6 +228,23 @@ public class Invitation {
         return invitationStatus;
     }
 
+    /**
+     * Sets the expiry datetime of an invitation
+     *
+     * @param expiryDate the wanted expiry datetime for the invitation
+     */
+    public void setExpiryDate(LocalDateTime expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
+    /**
+     * Gets the expiry datetime of an invitation
+     *
+     * @return the expiry datetime for the invitation
+     */
+    public LocalDateTime getExpiryDate() {
+        return expiryDate;
+    }
     /**
      * Sets the invitation status
      *

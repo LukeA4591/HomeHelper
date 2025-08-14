@@ -435,6 +435,15 @@ h1, h2, h3, h4, h5 {
     border-radius: 4px;
 }
 
+.over-budget-highlight {
+    font-weight: 700;
+    font-size: 1.15em;
+    color: #b00020;
+    background-color: color-mix(in srgb, #b00020 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
 .info-message {
     display: flex;
     align-items: center;

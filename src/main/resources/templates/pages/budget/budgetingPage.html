@@ -71,7 +71,7 @@
                         </div>
                 </div>
                 <div class="col-md-4 mt-2">
-                        <div class="budget-box spent">
+                        <div class="budget-box" th:classappend="${budgetSum - expenseSum < 0 ? 'spent-over' : 'spent'}">
                             <p th:text="'$' + ${expenseSum}"></p>
                             <h4>Total Expenses</h4>
                         </div>

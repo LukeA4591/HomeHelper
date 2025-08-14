@@ -132,5 +132,4 @@ public class ChatController {
             logger.warn("Failed to send chat message", e);
         }
     }
-
 }

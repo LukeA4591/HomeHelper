@@ -29,7 +29,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -196,9 +195,9 @@ public class ChatControllerTests {
 
         OutgoingMessage outgoingMessage = captor.getValue();
         assertEquals("Hello World", outgoingMessage.content());
-        assertEquals("Caleb", outgoingMessage.user().getFirstName());
-        assertEquals("Bradshaw", outgoingMessage.user().getLastName());
-        assertEquals("little-caleb-cooper.png", outgoingMessage.user().getImage());
+        assertEquals("Caleb", outgoingMessage.user().firstName());
+        assertEquals("Bradshaw", outgoingMessage.user().lastName());
+        assertEquals("little-caleb-cooper.png", outgoingMessage.user().image());
         assertEquals(Instant.parse("2023-01-01T12:00:00Z"), outgoingMessage.date());
     }
 

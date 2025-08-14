@@ -34,6 +34,13 @@ public class ChatChannelService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Retrieves a chat channel by ID.
+     *
+     * @param channelId the unique ID of the chat channel to retrieve
+     * @return an Optional containing the ChatChannel if found,
+     *         or an empty Optional if no channel exists with the given ID
+     */
     public Optional<ChatChannel> findById(long channelId) {
         return channelRepository.findById(channelId);
     }
@@ -41,7 +48,7 @@ public class ChatChannelService {
     /**
      * Checks if user is a member of the channel
      *
-     * @param user User to check for
+     * @param user      User to check for
      * @param channelId Channel in question
      * @return True is user is member of channel
      */
@@ -70,8 +77,8 @@ public class ChatChannelService {
      * @param channelId the chat channel's ID
      * @param userId    the user's ID to add
      * @return the updated ChatChannel instance
-     * @throws UserNotFoundException if the user is not found
-     * @throws ChatChannelNotFoundException if the channel is not found
+     * @throws UserNotFoundException          if the user is not found
+     * @throws ChatChannelNotFoundException   if the channel is not found
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     public ChatChannel addMemberToChatChannel(long channelId, long userId) {

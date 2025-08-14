@@ -46,7 +46,7 @@ public class ChatHistoryController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
-        return chatMessageService.getLatestMessage(channelId,Integer.MAX_VALUE)
+        return chatMessageService.getLatestMessage(channelId)
                 .stream()
                 .map(OutgoingMessage::new)
                 .toList();

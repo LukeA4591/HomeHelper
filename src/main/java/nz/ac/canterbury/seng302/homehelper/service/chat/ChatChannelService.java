@@ -34,6 +34,10 @@ public class ChatChannelService {
         this.userRepository = userRepository;
     }
 
+    public Optional<ChatChannel> findById(long channelId) {
+        return channelRepository.findById(channelId);
+    }
+
     /**
      * Checks if user is a member of the channel
      *

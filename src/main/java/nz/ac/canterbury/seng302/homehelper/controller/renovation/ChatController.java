@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
@@ -11,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -43,6 +45,7 @@ public class ChatController {
     private final UserService userService;
     private final ChatMessageService chatMessageService;
     private final ChatChannelService chatChannelService;
+    private final RenovationService renovationService;
 
     /**
      * Constructs a new ChatController.
@@ -52,12 +55,13 @@ public class ChatController {
      * @param userService       The user service to be able to access the user repo
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, RenovationService renovationService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
         this.chatMessageService = chatMessageService;
         this.chatChannelService = chatChannelService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -79,8 +83,11 @@ public class ChatController {
         logger.info("GET /renovation/{}/chat", renovationId);
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
-            // if the channel does not exist or the user is not a member of the channel, show not found page
+        ChatChannel channel = chatChannelService.findById(channelId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
+        Renovation renovation = renovationService.findRenovation(renovationId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        if (channel.getRenovation() != renovation || !channel.getMembers().contains(user)) {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
@@ -89,7 +96,6 @@ public class ChatController {
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId",renovationId);
         model.addAttribute("channelId", channelId);
-
         return "pages/renovation/chatPage";
     }
 

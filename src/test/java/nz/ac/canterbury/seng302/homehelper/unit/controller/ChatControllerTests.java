@@ -5,13 +5,16 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -27,7 +30,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,26 +55,34 @@ public class ChatControllerTests {
     private ChatChannelService chatChannelService;
 
     @Mock
+    private RenovationService renovationService;
+
+    @Mock
     private AppConfig appConfig;
 
     @InjectMocks
     private ChatController chatController;
 
     @Test
-    void getChat_GivenUserIsMemberOfChannel_ThenReturnsChatPageView() throws NoResourceFoundException {
+    void getChat_GivenUserIsMemberOfChannelAndChannelBelongsToRenovation_ThenReturnsChatPageView() throws NoResourceFoundException {
         Model model = mock();
         HttpServletRequest request = mock();
         User user = mock();
+        ChatChannel chatChannel = mock();
+        Renovation renovation = mock(Renovation.class);
         long renovationId = 10L;
         long userId = 20L;
         long channelId = 30L;
         when(appConfig.getWebSocketUrl()).thenReturn("websocketurl");
         when(appConfig.getFullBaseUrl()).thenReturn("fullbaseurl");
         when(user.getId()).thenReturn(userId);
+        when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(chatChannel.getRenovation()).thenReturn(renovation);
+        when(chatChannel.getMembers()).thenReturn(List.of(user));
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
-            when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
 
             String result = chatController.getChat(renovationId, channelId, model, request);
             verify(model).addAttribute("webSocketUrl", "websocketurl");
@@ -82,13 +95,73 @@ public class ChatControllerTests {
     }
 
     @Test
-    void getChat_GivenUserIsNotMemberOfChannelOrChannelDoesNotExist_ThenThrowsNoResourceFoundException() {
+    void getChat_GivenChatChannelDoesNotExist_ThenThrowsNoResourceFoundException() {
         Model model = mock();
         HttpServletRequest request = mock();
         User user = mock();
         long renovationId = 10L;
         long channelId = 30L;
-        when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(false);
+        when(chatChannelService.findById(channelId)).thenReturn(Optional.empty());
+
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+
+            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+        }
+    }
+
+    @Test
+    void getChat_GivenRenovationDoesNotExist_ThenThrowsNoResourceFoundException() {
+        Model model = mock();
+        HttpServletRequest request = mock();
+        User user = mock();
+        ChatChannel chatChannel = mock();
+        long renovationId = 10L;
+        long channelId = 30L;
+        when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.empty());
+
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+
+            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+        }
+    }
+
+    @Test
+    void getChat_GivenChannelDoesNotBelongToRenovation_ThenThrowsNoResourceFoundException() {
+        Model model = mock();
+        HttpServletRequest request = mock();
+        User user = mock();
+        ChatChannel chatChannel = mock();
+        Renovation chatChannelRenovation = mock(Renovation.class);
+        Renovation otherRenovation = mock(Renovation.class);
+        long renovationId = 10L;
+        long channelId = 30L;
+        when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(otherRenovation));
+        when(chatChannel.getRenovation()).thenReturn(chatChannelRenovation);
+
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+
+            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+        }
+    }
+
+    @Test
+    void getChat_GivenUserIsNotMemberOfChannel_ThenThrowsNoResourceFoundException() {
+        Model model = mock();
+        HttpServletRequest request = mock();
+        User user = mock();
+        ChatChannel chatChannel = mock();
+        Renovation renovation = mock(Renovation.class);
+        long renovationId = 10L;
+        long channelId = 30L;
+        when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(chatChannel.getRenovation()).thenReturn(renovation);
+        when(chatChannel.getMembers()).thenReturn(List.of());
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);

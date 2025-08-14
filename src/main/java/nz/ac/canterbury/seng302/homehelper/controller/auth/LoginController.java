@@ -5,8 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
-import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,17 +21,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class LoginController {
 
-    private final RenovationService renovationService;
+    private final Logger logger = LoggerFactory.getLogger(LoginController.class);
     private final UserService userService;
-    private final InvitationService invitationService;
-    Logger logger = LoggerFactory.getLogger(LoginController.class);
-
 
     @Autowired
-    public LoginController(UserService userService, RenovationService renovationService, InvitationService invitationService) {
+    public LoginController(UserService userService) {
         this.userService = userService;
-        this.renovationService = renovationService;
-        this.invitationService = invitationService;
     }
 
     /**

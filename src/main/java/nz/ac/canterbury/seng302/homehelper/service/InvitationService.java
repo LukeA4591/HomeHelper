@@ -2,9 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
@@ -35,6 +35,7 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
+
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
@@ -43,10 +44,6 @@ public class InvitationService {
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
-    }
-
-    public Optional<Invitation> findById(UUID invitationId) {
-        return invitationRepository.findById(invitationId);
     }
 
     /**
@@ -298,6 +295,7 @@ public class InvitationService {
         invitation.setAcceptedPendingRegistration(true);
         saveInvitation(invitation);
     }
+
     /**
      * Expires an invitation
      *
@@ -330,8 +328,9 @@ public class InvitationService {
 
     /**
      * Perform all Invitation validation steps on supplied information.
-     * @param emails        List of emails to invite
-     * @param renovation    Renovation to invite to
+     *
+     * @param emails     List of emails to invite
+     * @param renovation Renovation to invite to
      */
     public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
         // For later refactoring: make this less wildly inefficient

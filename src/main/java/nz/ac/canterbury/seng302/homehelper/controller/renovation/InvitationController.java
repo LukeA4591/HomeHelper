@@ -131,7 +131,7 @@ public class InvitationController {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (Objects.equals(user.getEmail(), invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
-                    return "redirect:/browse"; //TODO: NEED TO REDIRECT THEM TO RENOVATION ONCE PERMISSIONS ARE IMPLEMENTED
+                    return "redirect:/myRenovations/" + invitation.getRenovation().getId();
                 }
             }
 

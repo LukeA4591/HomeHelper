@@ -17,7 +17,7 @@
 
 <!-- Main Layout -->
 <div class="container-fluid">
-    <div class="row">
+<!--    <div class="row">-->
         <!-- Desktop Sidebar (hidden on mobile) -->
         <nav class="sidebar">
             <div class="sidebar-header">
@@ -33,7 +33,8 @@
         </nav>
 
         <!-- Main Content -->
-        <main class="main-content py-2 px-4">
+        <main class="main-content pt-4 pb-4 px-4">
+<!--            <main class="main-content pt-2 pb-4 px-4">-->
             <div th:switch="${contentType}">
                 <th:block th:case="'overview'" th:insert="~{renovation/content/overview :: content}"></th:block>
                 <th:block th:case="'tasks'" th:insert="~{renovation/content/tasks :: content}"></th:block>
@@ -45,7 +46,7 @@
                 </th:block>
             </div>
         </main>
-    </div>
+<!--    </div>-->
 </div>
 
 <script th:inline="javascript">

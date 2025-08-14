@@ -378,9 +378,13 @@ public class IndividualRenovationController {
             Model model,
             HttpServletRequest request) throws NoResourceFoundException {
         logger.info("GET /myRenovations/{}/expenditures", id);
+
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+        memberService.checkMembership(user, renovation);
+
         List<Expense> expenses = renovationService.getExpenses(renovation);
         model.addAttribute("renovation", renovation);
         model.addAttribute("expenses", expenses);

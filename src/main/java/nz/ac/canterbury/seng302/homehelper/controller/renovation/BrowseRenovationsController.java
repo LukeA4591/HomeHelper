@@ -131,14 +131,14 @@ public class BrowseRenovationsController {
             isMember = memberService.checkMembership(user, renovation);
         }  catch (UnauthenticatedException | NoResourceFoundException ignored) {}
 
-        if (renovation.getOwner().equals(user)) {
-            isMember = false;
-        }
-
         if (!renovation.getIsPublic()) {
-            if (!renovation.getOwner().equals(user)) {
+            if (!isMember) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
+        }
+
+        if (renovation.getOwner().equals(user)) {
+            isMember = false;
         }
 
         Pagination<Task> pagination = paginationService.paginate(

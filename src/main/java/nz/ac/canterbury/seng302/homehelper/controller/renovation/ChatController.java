@@ -102,11 +102,4 @@ public class ChatController {
         messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
     }
 
-//    @GetMapping("/renovation/{renovationId}/chat/{channelId}/history")
-//    public List<OutgoingMessage> getChatHistory(@PathVariable long renovationId, @PathVariable long channelId, Model model, HttpServletRequest request) {
-//        return chatMessageService.getLatestMessage(channelId)
-//                .stream()
-//                .map(OutgoingMessage::new)
-//                .toList();
-//    }
 }

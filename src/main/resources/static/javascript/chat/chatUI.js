@@ -129,7 +129,7 @@ export class UI {
     }
 
     /**
-     * Inserts a date separator element into the messages container.
+     * Inserts a date separator element into the messages' container.
      *
      * @param {Date} date - The date to display in the separator.
      */

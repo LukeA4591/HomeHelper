@@ -31,6 +31,14 @@ public class ChatHistoryController {
         this.userService = userService;
     }
 
+    /**
+     * Retrieves the full chat history for the specified chat channel.
+     *
+     * @param channelId the unique identifier of the chat channel whose history is to be retrieved
+     * @param request the {@link HttpServletRequest} containing the user's authentication/session details
+     * @return a list of {@link OutgoingMessage} objects representing the channel's message history
+     * @throws NoResourceFoundException if the channel does not exist or the user is not a member
+     */
     @GetMapping("/chat/{channelId}/history")
     public List<OutgoingMessage> getChatHistory(@PathVariable long channelId, HttpServletRequest request) throws NoResourceFoundException {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);

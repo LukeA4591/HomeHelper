@@ -79,7 +79,7 @@ public class RenovationService {
     }
 
     /**
-     * Adds a new renovation to the database.
+     * Saves a renovation to the database.
      * Performs a data validation check on submitted renovation.
      *
      * @param renovation The renovation to be added.
@@ -110,6 +110,7 @@ public class RenovationService {
      * Performs a data validation check on submitted renovation.
      *
      * @param renovation The renovation to be added.
+     * @param roomNames The list of room names to be added to renovation.
      * @param user       The user that owns the renovation being added
      */
     @Transactional

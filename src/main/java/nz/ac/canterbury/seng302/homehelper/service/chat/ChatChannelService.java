@@ -35,11 +35,11 @@ public class ChatChannelService {
     }
 
     /**
+     * Checks if user is a member of the channel
      *
-     *
-     * @param user
-     * @param channelId
-     * @return
+     * @param user User to check for
+     * @param channelId Channel in question
+     * @return True is user is member of channel
      */
     public boolean isUserMemberOfChannel(User user, long channelId) {
         return channelRepository.findById(channelId)

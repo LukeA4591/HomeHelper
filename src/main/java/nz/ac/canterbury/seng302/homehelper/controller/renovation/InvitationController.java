@@ -85,13 +85,25 @@ public class InvitationController {
         }
     }
 
+    /**
+     * Get mapping for accepting an invitation
+     *
+     *
+     * @param model the model
+     * @param invitationToken the unique token associated with an invitation
+     * @param session the http session
+     * @param request the http servlet request
+     * @return
+     */
     @GetMapping("/invitation")
     public String openInvitation(@RequestParam(name = "token") String invitationToken,
                                  HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
             //Checks if token exists or has already been used
+            //TODO test if the token is expired??
             if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                //TODO redirect to the invalid invitation page
                 throw new TokenInvalidException("Token invalid");
             }
             Invitation invitation = invitationOpt.get();
@@ -129,22 +141,31 @@ public class InvitationController {
         return "pages/homePage";
     }
 
+    /**
+     * Get mapping for declining an invitation
+     *
+     * @param model the model
+     * @param invitationToken the unique token associated with an invitation
+     * @return the declined renovation page
+     */
     @GetMapping("/decline-invitation")
     public String declineInvitation(Model model,
-                                   @RequestParam(name = "token") String invitationToken,
-                                   HttpSession session, HttpServletRequest request) {
+                                   @RequestParam(name = "token") String invitationToken) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);
+
             //Checks if token exists or has already been used
+            //TODO test if the token is expired??
             if (invitationOpt.isEmpty() || invitationOpt.get().getInvitationStatus() != InvitationStatus.PENDING) {
+                //TODO redirect to the invalid invitation page
                 throw new TokenInvalidException("Token invalid");
             }
 
             Invitation invitation = invitationOpt.get();
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
-            model.addAttribute("renovationOwner", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
-
+            model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
+                    + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
 
         } catch (Exception e) {

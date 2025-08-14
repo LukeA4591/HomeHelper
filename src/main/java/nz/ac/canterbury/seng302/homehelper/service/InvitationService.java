@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
@@ -33,15 +35,17 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
+    private final RenovationRepository renovationRepository;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService, RenovationRepository renovationRepository) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
+        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -147,16 +151,16 @@ public class InvitationService {
                 .map(invite -> {
                     User invitedUser = invite.getUser();
                     if (invitedUser != null) {
-                        return new PublicUserDetailsRenovation(invitedUser, false, true, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(invitedUser, invite.getRenovation().getId(), invite.getInvitationStatus());
                     }
 
                     String email = invite.getEmail();
                     User resolvedUser = userService.findUserByEmail(email);
                     if (resolvedUser != null) {
-                        return new PublicUserDetailsRenovation(resolvedUser, false, true, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(resolvedUser, invite.getRenovation().getId(), invite.getInvitationStatus());
                     }
 
-                    return new PublicUserDetailsRenovation(-1, "", "", email, null, false, true, invite.getRenovation().getId());
+                    return new PublicUserDetailsRenovation(-1, "", "", email, null, invite.getRenovation().getId(), invite.getInvitationStatus());
                 })
                 .toList();
     }
@@ -227,14 +231,23 @@ public class InvitationService {
         if (!emailValidationError.isEmpty()) {
             throw new IllegalArgumentException(emailValidationError);
         }
+
+        invitationRepository.findByRenovationAndEmail(reno, email)
+                .ifPresent(invitation -> {
+                    System.out.println(invitation.toString());
+                    InvitationStatus status = invitation.getInvitationStatus();
+                    if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED) {
+                        invitationRepository.delete(invitation);
+                    }
+                });
+
+
         User user = userService.findUserByEmail(email);
         Invitation invite;
 
         if (user == null) {
-            logger.info("Creating invite for email {} and renovation {}", email, reno.getId());
             invite = new Invitation(email, reno);
         } else {
-            logger.info("Creating invite for user {} and renovation {}", email, reno.getId());
             invite = new Invitation(user, reno);
         }
         invitationRepository.save(invite);
@@ -250,12 +263,16 @@ public class InvitationService {
      * @param invitation invitation to accept and resolve
      */
     public void acceptInvitation(Invitation invitation) {
-        User realUser = userService.findUserByEmail(invitation.getEmail());
-        Renovation renovation = invitation.getRenovation();
-        renovation.addMember(realUser, MEMBER);
-        renovationService.saveRenovation(renovation, renovation.getOwner());
-        invitation.acceptInvitation();
-        saveInvitation(invitation);
+        try {
+            User realUser = userService.findUserByEmail(invitation.getEmail());
+            Renovation renovation = invitation.getRenovation();
+            renovation.addMember(realUser, MEMBER);
+            renovationService.saveRenovation(renovation, renovation.getOwner());
+            invitation.acceptInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error accepting invitation that has already been resolved", e);
+        }
     }
 
     /**
@@ -264,8 +281,12 @@ public class InvitationService {
      * @param invitation invitation to be declined
      */
     public void declineInvitation(Invitation invitation) {
-        invitation.declineInvitation();
-        saveInvitation(invitation);
+        try {
+            invitation.declineInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error declining invitation that has already been resolved", e);
+        }
     }
 
     /**

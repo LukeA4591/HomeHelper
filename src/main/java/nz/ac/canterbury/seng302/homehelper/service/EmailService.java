@@ -145,9 +145,9 @@ public class EmailService {
             String htmlBody = templateEngine.process(emailTemplate, context);
             helper.setText(htmlBody, true);
             mailSender.send(message);
-            logger.info("Sent email to {}", to);
+            logger.info("Sent email");
         } catch (MessagingException exception) {
-            logger.error("Failed to send email to {}", to, exception);
+            logger.error("Failed to send email", exception);
         }
     }
 }

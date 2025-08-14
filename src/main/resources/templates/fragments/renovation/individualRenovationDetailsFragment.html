@@ -208,7 +208,7 @@
                 </div>
             </div>
             <div th:each="invitation : ${renovation.getInvitations()}"
-                class="col" th:if="${invitation.getInvitationStatus().getDisplayName() == 'Pending Invitation'}">
+                class="col" th:if="${invitation.getInvitationStatus().getDisplayName() != 'Accepted'}">
                 <div class="d-flex align-items-center p-3 renovation-card">
                     <div class="d-flex align-items-center">
                         <img th:if="${invitation.user != null and invitation.user.image != null}"
@@ -229,7 +229,7 @@
                         <div>
                             <h6 class="mb-0" th:text="${invitation.user != null ?
                         invitation.user.fname + ' ' + invitation.user.lname : invitation.email}"></h6>
-                            <small class="text-muted">Pending Invitation</small>
+                            <small class="text-muted" th:text="${invitation.getInvitationStatus().getDisplayName()} + ' Invitation'"></small>
                         </div>
                     </div>
                 </div>

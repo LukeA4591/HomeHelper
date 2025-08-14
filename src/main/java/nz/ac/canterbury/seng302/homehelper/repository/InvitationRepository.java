@@ -38,6 +38,9 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
     @Query("Select i FROM Invitation i WHERE i.renovation = :renovation and i.user = :user")
     Optional<Invitation> findByRenovationAndUser(Renovation renovation, User user);
 
+    @Query("Select i FROM Invitation i LEFT JOIN i.user u WHERE i.renovation = :renovation and (i.user.email = :email or i.email = :email)")
+    Optional<Invitation> findByRenovationAndEmail(Renovation renovation, String email);
+
     /**
      * Returns a list of Invitations associated with the specified Renovation.
      * @param reno      Renovation

@@ -114,7 +114,7 @@ public class InvitationServiceTests {
     }
 
     @Test
-    void acceptInvitationsPendingRegistration_GivenPendingRegistrations_ThenMarksThemAsAccepted() {
+    void acceptInvitationsPendingRegistration_GivenPendingRegistrations_ThenMarksThemAsAccepted() throws Exception {
         String email = "test@test.com";
         Invitation invitation = mock(Invitation.class);
         Renovation renovation = mock(Renovation.class);

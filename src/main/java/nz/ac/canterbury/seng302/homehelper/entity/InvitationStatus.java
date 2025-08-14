@@ -4,7 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
  * Enum to represent the different invitation statuses
  */
 public enum InvitationStatus {
-    PENDING("Pending Invitation"),
+    PENDING("Pending"),
 
     ACCEPTED("Accepted"),
 

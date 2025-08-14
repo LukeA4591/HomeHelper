@@ -31,6 +31,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Optional;
 
+/**
+ * Controller for handling renovation invitations
+ */
 @Controller
 public class InvitationController {
 

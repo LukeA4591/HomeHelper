@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 
 
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
@@ -11,22 +13,24 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -42,8 +46,56 @@ public class ChatControllerTests {
     @Mock
     private ChatMessageService chatMessageService;
 
+    @Mock
+    private ChatChannelService chatChannelService;
+
+    @Mock
+    private AppConfig appConfig;
+
     @InjectMocks
     private ChatController chatController;
+
+    @Test
+    void getChat_GivenUserIsMemberOfChannel_ThenReturnsChatPageView() throws NoResourceFoundException {
+        Model model = mock();
+        HttpServletRequest request = mock();
+        User user = mock();
+        long renovationId = 10L;
+        long userId = 20L;
+        long channelId = 30L;
+        when(appConfig.getWebSocketUrl()).thenReturn("websocketurl");
+        when(appConfig.getFullBaseUrl()).thenReturn("fullbaseurl");
+        when(user.getId()).thenReturn(userId);
+
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+            when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
+
+            String result = chatController.getChat(renovationId, channelId, model, request);
+            verify(model).addAttribute("webSocketUrl", "websocketurl");
+            verify(model).addAttribute("baseUrl", "fullbaseurl");
+            verify(model).addAttribute("userId", userId);
+            verify(model).addAttribute("renovationId", renovationId);
+            verify(model).addAttribute("channelId", channelId);
+            assertEquals("pages/renovation/chatPage", result);
+        }
+    }
+
+    @Test
+    void getChat_GivenUserIsNotMemberOfChannelOrChannelDoesNotExist_ThenThrowsNoResourceFoundException() {
+        Model model = mock();
+        HttpServletRequest request = mock();
+        User user = mock();
+        long renovationId = 10L;
+        long channelId = 30L;
+        when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(false);
+
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+
+            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+        }
+    }
 
     @Test
     void sendMessage_GivenValidUserAndSessionAttributes_ThenSavesAndSendsOutgoingMessage() {

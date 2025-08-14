@@ -95,8 +95,11 @@ export class SocketManager {
             return;
         }
 
+        //This object is what gets turned into a java IncomingMessage
         const message = JSON.stringify({
             content,
+            channelId: channelId,
+            renovationId: renovationId,
         });
 
         try {

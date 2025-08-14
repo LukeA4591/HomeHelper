@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +39,7 @@ public class RenovationService {
     private final TaskRepository taskRepository;
     private final LocationService locationService;
     private final ExpenseRepository expenseRepository;
+    private final ChatChannelService chatChannelService;
 
     /**
      * Constructs a {@code RenovationService} with the given repositories.
@@ -45,12 +48,13 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
         this.expenseRepository = expenseRepository;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -92,6 +96,7 @@ public class RenovationService {
         if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
             // fix to prevent spring automatically saving the renovation before we do manually
             // only connect the renovation to the user when we are ready to save
+
             renovation.setOwner(user);
             renovationRepository.save(renovation);
         } else {

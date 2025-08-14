@@ -4,11 +4,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,13 +39,14 @@ public class RenovationController {
     private final RenovationService renovationService;
     private final PaginationService paginationService;
     private final UserService userService;
-
+    private final ChatChannelService chatChannelService;
 
     @Autowired
-    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -107,6 +110,7 @@ public class RenovationController {
         try {
             renovation.setLocation(location);
             renovationService.saveRenovation(renovation, user);
+            chatChannelService.createChannel(renovation,"general");
             for (String room : roomNames) {
                 renovationService.addRoomToRenovation(renovation.getId(), room);
             }

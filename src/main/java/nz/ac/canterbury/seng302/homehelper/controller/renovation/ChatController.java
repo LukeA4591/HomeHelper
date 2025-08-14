@@ -54,16 +54,21 @@ public class ChatController {
      * Handles HTTP GET requests for the renovation chat page.
      *
      * @param renovationId The ID of the renovation for which the chat page is requested.
+     * @param channelId The ID of the channel wanted to access.
      * @param model        The model used to pass attributes to the view.
+     * @param request The Http request.
      * @return The path to the Thymeleaf chat page template.
      */
-    @GetMapping("/renovation/{renovationId}/chat")
-    public String getChat(@PathVariable long renovationId, Model model, HttpServletRequest request) {
+    @GetMapping("/renovation/{renovationId}/chat/{channelId}")
+    public String getChat(@PathVariable long renovationId, @PathVariable long channelId, Model model, HttpServletRequest request) {
         logger.info("GET /renovation/{}/chat", renovationId);
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
         model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
         model.addAttribute("userId", user.getId());
+        model.addAttribute("renovationId",renovationId);
+        model.addAttribute("channelId", channelId);
+
         return "pages/renovation/chatPage";
     }
 
@@ -93,7 +98,7 @@ public class ChatController {
         }
         ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
         OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), Instant.now(), chatUser);
-//        chatMessageService.saveMessage()
-        messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
+        chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
+        messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
     }
 }

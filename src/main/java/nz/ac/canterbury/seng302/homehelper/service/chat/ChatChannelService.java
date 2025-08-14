@@ -56,9 +56,8 @@ public class ChatChannelService {
      * @return the saved ChatChannel instance
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
-        // todo validation for channel name
-        // no need to call save as the chat channel is saved upon adding the owner as a member
         ChatChannel chatChannel = new ChatChannel(name, renovation);
+        chatChannel = channelRepository.save(chatChannel);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 

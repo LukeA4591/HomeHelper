@@ -86,23 +86,13 @@ public class RenovationService {
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
-    public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+        validateRenovation(renovation, user);
 
-        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
-        String descriptionErrors = validateRenovationDescription(renovation.getDescription());
-
-        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
-        // LocationService throws RenovationDetailsException if Location data is invalid
-        // Otherwise we proceed:
-        if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
-            // fix to prevent spring automatically saving the renovation before we do manually
-            // only connect the renovation to the user when we are ready to save
-
-            renovation.setOwner(user);
-            return renovationRepository.save(renovation);
-        } else {
-            throw new RenovationDetailsException(nameErrors, descriptionErrors);
-        }
+        // fix to prevent spring automatically saving the renovation before we do manually
+        // only connect the renovation to the user when we are ready to save
+        renovation.setOwner(user);
+        return renovationRepository.save(renovation);
     }
 
     /**
@@ -113,15 +103,23 @@ public class RenovationService {
      * @param roomNames The list of room names to be added to renovation.
      * @param user       The user that owns the renovation being added
      */
-    @Transactional
     public void createRenovation(Renovation renovation, List<String> roomNames, User user) throws RenovationDetailsException {
-        renovation = saveRenovation(renovation, user);
-        for (String room : roomNames) {
-            addRoomToRenovation(renovation.getId(), room);
-        }
-        chatChannelService.createChannel(renovation,"general");
+        validateRenovation(renovation, user);
+
+        List<Room> rooms = roomNames.stream().map(room -> new Room(renovation, room)).toList();
+        renovation.getRooms().addAll(rooms);
+        Renovation savedRenovation = saveRenovation(renovation, user);
+        chatChannelService.createChannel(savedRenovation, "general");
     }
 
+    private void validateRenovation(Renovation renovation, User user) {
+        String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
+        String descriptionErrors = validateRenovationDescription(renovation.getDescription());
+        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
+        if (!nameErrors.isEmpty() ||  !descriptionErrors.isEmpty()) {
+            throw new RenovationDetailsException(nameErrors, descriptionErrors);
+        }
+    }
 
     /**
      * Returns Renovation by id

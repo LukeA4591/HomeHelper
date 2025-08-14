@@ -110,9 +110,6 @@ public class RenovationController {
         try {
             renovation.setLocation(location);
             renovationService.createRenovation(renovation, roomNames, user);
-            Pageable page = PageRequest.of(1, 3);
-            model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
-            model.addAttribute("activeLink", "My Renovations");
             return "redirect:/myRenovations/" + renovation.getId();
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -41,6 +42,9 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Invitation> invitations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatChannel> chatChannels = new ArrayList<>();
 
     @Embedded
     private Location location = new Location();

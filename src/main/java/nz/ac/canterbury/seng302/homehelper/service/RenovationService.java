@@ -330,7 +330,7 @@ public class RenovationService {
      * @return                  BigDecimal sum of Expenses
      */
     public BigDecimal getExpenseTotal(List<Expense> expenses) {
-        BigDecimal total = new BigDecimal(("0"));
+        BigDecimal total = new BigDecimal(("0.00"));
         for (Expense expense : expenses) {
             total = total.add(expense.getExpenseCost());
         }

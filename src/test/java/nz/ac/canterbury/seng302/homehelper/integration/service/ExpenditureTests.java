@@ -185,7 +185,7 @@ public class ExpenditureTests {
     @Test
     void sumExpensesByCategory_NoExpensesForCategory_ReturnZero() {
         BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
-        assertEquals(BigDecimal.ZERO, result);
+        assertEquals(new BigDecimal("0.00"), result);
     }
 
     @Test
@@ -201,7 +201,7 @@ public class ExpenditureTests {
         expenseRepository.save(newExpense2);
 
         BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS);
-        assertEquals(BigDecimal.ZERO, result);
+        assertEquals(new BigDecimal("0.00"), result);
     }
 
     @Test
@@ -278,7 +278,7 @@ public class ExpenditureTests {
         expenseRepository.save(expense4);
 
         BigDecimal result = renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR);
-        assertEquals(BigDecimal.ZERO, result);
+        assertEquals(new BigDecimal("0.00"), result);
     }
 
     @Test

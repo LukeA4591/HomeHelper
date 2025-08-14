@@ -57,7 +57,6 @@ public class ChatChannelService {
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
         ChatChannel chatChannel = new ChatChannel(name, renovation);
-        chatChannel = channelRepository.save(chatChannel);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 

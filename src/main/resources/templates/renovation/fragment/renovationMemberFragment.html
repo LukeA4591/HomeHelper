@@ -1,0 +1,18 @@
+<div th:fragment="member(firstName, lastName, image, role)" class="d-flex align-items-center p-3 renovation-card">
+    <div class="d-flex align-items-center">
+        <img th:if="${image != null}"
+             th:src="@{${'/'} + ${image}}"
+             class="rounded-circle me-3 border shadow-sm"
+             height="50" width="50" alt="User Image">
+
+        <img th:if="${image == null}"
+             th:src="@{/images/PlaceholderIcon.png}"
+             class="rounded-circle me-3 border shadow-sm"
+             height="50" width="50" alt="User Image">
+
+        <div>
+            <h6 class="mb-0" th:text="${firstName +  ' ' + lastName}"></h6>
+            <small class="text-muted" th:text="${role}"></small>
+        </div>
+    </div>
+</div>

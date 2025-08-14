@@ -72,11 +72,13 @@
 
 <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>
 <script th:src="@{/javascript/charCounter.js}"></script>
-<script type="module" th:src="@{/javascript/chat/chat.js}"></script>
 <script th:inline="javascript">
     const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
     const baseUrl = /*[[${baseUrl}]]*/ "";
     const userId = /*[[${userId}]]*/0;
+    const renovationId = 0;
+    const channelId = 0;
 </script>
+<script type="module" th:src="@{/javascript/chat/chat.js}"></script>
 </body>
 </html>

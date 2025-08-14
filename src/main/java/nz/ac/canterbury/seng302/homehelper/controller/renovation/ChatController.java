@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +33,7 @@ public class ChatController {
     private final AppConfig appConfig;
     private final SimpMessagingTemplate messagingTemplate;
     private final UserService userService;
+    private final ChatMessageService chatMessageService;
 
     /**
      * Constructs a new ChatController.
@@ -41,10 +43,11 @@ public class ChatController {
      * @param userService       The user service to be able to access the user repo
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
+        this.chatMessageService = chatMessageService;
     }
 
     /**
@@ -89,6 +92,7 @@ public class ChatController {
             return;
         }
         ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
+//        chatMessageService.saveMessage()
         OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + 1 + "/channel/" + 1, outgoingMessage);
     }

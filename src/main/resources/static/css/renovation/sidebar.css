@@ -12,8 +12,8 @@
 }
 
 .main-content {
-    margin-left: 16rem;
-    width: calc(100vw - 16rem);
+    margin-left: calc(16rem);
+    max-width: calc(100vw - 17.5rem);
 }
 
 @media screen and (max-width: 992px) {

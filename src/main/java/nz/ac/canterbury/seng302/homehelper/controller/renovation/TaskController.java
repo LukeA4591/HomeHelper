@@ -1,10 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -24,7 +22,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -60,13 +57,14 @@ public class TaskController {
 
     /**
      * Gets the task form to display
-     * @param id the id of the renovation the task is for
+     *
+     * @param id      the id of the renovation the task is for
      * @param dueDate the due date for the task if task form was accessed via the calendar
-     * @param model model to add information needed in the html:
-     *              - the renovation this task is for
-     *              - the title for the form
-     *              - the name for the submit button
-     *              - the tasks due date if accessed via the calendar
+     * @param model   model to add information needed in the html:
+     *                - the renovation this task is for
+     *                - the title for the form
+     *                - the name for the submit button
+     *                - the tasks due date if accessed via the calendar
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/newTask")
@@ -81,15 +79,16 @@ public class TaskController {
         if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if (pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if (pageReferer != null && pageReferer.contains("tasks")) {
+            model.addAttribute("referer", "tasks");
         }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
-        model.addAttribute("buttonName", "Create");;
+        model.addAttribute("buttonName", "Create");
+        ;
         model.addAttribute("taskState", TaskState.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
@@ -115,7 +114,7 @@ public class TaskController {
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
-                                 @RequestParam(name = "tab", required = false) String tab,
+                                 @RequestParam(name = "referer", required = false) String referer,
                                  Model model) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
@@ -136,13 +135,12 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "?page=1";
+                redirectUrl += "/tasks";
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -159,7 +157,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -193,13 +191,13 @@ public class TaskController {
                 // Leave page as 1
             }
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if (pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if (pageReferer != null && pageReferer.contains("task")) {
+            model.addAttribute("referer", "tasks");
         }
 
-        if(task.getDueDate() != null) {
+        if (task.getDueDate() != null) {
             model.addAttribute("taskDueDate", task.getDueDate().toString());
         }
         model.addAttribute("task", task);
@@ -225,7 +223,7 @@ public class TaskController {
      * @param pageNumber  the page number the task the user edited was on
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model       the model of the task information to display if there is an error in the form
-     * @param tab         the tab that the user was on before going to the edit task page (tasks or calendar)
+     * @param referer     the page that the user was on before going to the edit task page (tasks or calendar)
      * @param stateName   the name of the state/status the task is in
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
@@ -238,7 +236,7 @@ public class TaskController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
-                                     @RequestParam(name = "tab", required = false) String tab,
+                                     @RequestParam(name = "referer", required = false) String referer,
                                      @RequestParam(name = "state") String stateName,
                                      Model model) {
 
@@ -268,13 +266,11 @@ public class TaskController {
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
-            } else if ("tasks".equals(tab)) {
-                redirectUrl += "?page=" + pageNumber;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer != null && referer.contains("calendar")) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "/task/" + task.getId();
+                redirectUrl += "/tasks/" + taskId;
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -293,7 +289,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -323,10 +319,11 @@ public class TaskController {
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     * @param renovationId      Renovation ID
-     * @param taskId            Task ID
-     * @param model             Model
-     * @return                  Individual task page
+     *
+     * @param renovationId Renovation ID
+     * @param taskId       Task ID
+     * @param model        Model
+     * @return Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "renovationId") long renovationId,
@@ -354,9 +351,9 @@ public class TaskController {
      * Displays the form to add expenses to a task.
      *
      * @param renovationId ID of the renovation
-     * @param taskId ID of the task
-     * @param model Spring model
-     * @param request HTTP request to retrieve user
+     * @param taskId       ID of the task
+     * @param model        Spring model
+     * @param request      HTTP request to retrieve user
      * @return expense form page or not found page
      * @throws NoResourceFoundException if task or renovation not found
      */
@@ -387,15 +384,15 @@ public class TaskController {
      * Handles submission of expense list to be added to a task.
      *
      * @param renovationId ID of the renovation
-     * @param taskId ID of the task
-     * @param expenses list of expenses (as DTOs) to add
+     * @param taskId       ID of the task
+     * @param expenses     list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
     public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
-                                         @PathVariable(name = "taskId") long taskId,
-                                         @RequestBody List<ExpenseDto> expenses) {
+                                                    @PathVariable(name = "taskId") long taskId,
+                                                    @RequestBody List<ExpenseDto> expenses) {
         Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
 
         if (taskOpt.isEmpty()) {
@@ -424,14 +421,15 @@ public class TaskController {
 
     /**
      * Delete expense from a task.
-     * @param taskId            Task ID
-     * @param expenseId         Expense ID
-     * @return                  Individual task page
+     *
+     * @param taskId    Task ID
+     * @param expenseId Expense ID
+     * @return Individual task page
      */
     @PostMapping("task/{taskId}/expense/{expenseId}/delete")
     @ResponseBody
-    public ResponseEntity<?> deleteExpense( @PathVariable(name = "taskId") long taskId,
-                                @PathVariable(name = "expenseId") long expenseId) {
+    public ResponseEntity<?> deleteExpense(@PathVariable(name = "taskId") long taskId,
+                                           @PathVariable(name = "expenseId") long expenseId) {
         try {
             taskService.removeExpenseFromTask(expenseId, taskId);
             return ResponseEntity.ok().body("Deleted");

@@ -1,3 +1,9 @@
+<th:block th:fragment="head">
+
+</th:block>
 <div th:fragment="content">
-    <h2>Budget</h2>
+    <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
 </div>
+<th:block th:fragment="scripts">
+
+</th:block>

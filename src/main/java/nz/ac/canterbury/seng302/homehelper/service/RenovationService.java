@@ -355,7 +355,7 @@ public class RenovationService {
      */
     public BigDecimal getExpenseTotalByCategory(Renovation renovation, ExpenseCategory category) {
         BigDecimal sum = expenseRepository.sumByRenovationAndCategory(renovation, category);
-        return (sum != null) ? sum : BigDecimal.ZERO;
+        return (sum != null) ? sum : new BigDecimal("0.00");
     }
 
 }

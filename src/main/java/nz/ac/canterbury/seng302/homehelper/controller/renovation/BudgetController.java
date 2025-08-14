@@ -93,6 +93,7 @@ public class BudgetController {
 
         model.addAttribute("budgetSum", budget.getBudgetSum());
         model.addAttribute("expenseSum", renovationService.getExpenseTotal(renovationService.getExpenses(renovation)));
+        model.addAttribute("renovation", renovation);
         return "pages/budget/budgetingPage";
     }
 
@@ -116,6 +117,7 @@ public class BudgetController {
      * @param id renovations id
      * @param budgetDto data transfer object of budget information
      * @param model the model to pass information to the html page
+     * @param request the request sent by the client to get the logged in user
      * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
      */
     @PostMapping("/myRenovations/{id}/editBudget")
@@ -149,7 +151,7 @@ public class BudgetController {
             return "pages/renovation/editBudgetPage";
         }
 
-        return "redirect:/myRenovations/" + id;
+        return "redirect:/myRenovations/" + id + "/budget";
     }
 
 }

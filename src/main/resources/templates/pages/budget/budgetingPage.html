@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Browse Renovations</title>
+    <title>Renovation Budget</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
     <script lang="javascript" th:src="@{/webjars/chart.js/4.5.0/dist/chart.umd.js}"></script>
@@ -13,10 +13,9 @@
     <div>
         <!-- Page content -->
         <div class="main container-fluid py-4" style="max-width: 80rem;">
-            <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Hello World')}"></div>
-            <div class="d-flex justify-content-between">
-                <h3 class="m-0">Budget</h3>
-                <a class="button button-outline-primary">Edit Budget</a>
+            <div class="d-flex justify-content-between align-items-end">
+                <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.getName()})}"></div>
+                <a class="button button-outline-primary" th:href="@{/myRenovations/{id}/editBudget(id=${renovation.id})}">Edit Budget</a>
             </div>
             <div class="row w-100  gx-0">
                 <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
@@ -52,22 +51,22 @@
             <div class="row ">
                 <div class="col-md-4 mt-2">
                         <div class="budget-box total">
-                        <p>$900</p>
+                            <p th:text="'$' + ${budgetSum}"></p>
                         <h4>Total Budget</h4>
                         </div>
                 </div>
                 <div class="col-md-4 mt-2">
-<!--                    TODO if underbudget overall make append the class 'spent' if overbudget, append class 'spent-over'-->
                         <div class="budget-box spent">
-                            <p>$800</p>
-<!--                            TODO maybe add text here that says how over budget your are-->
+                            <p th:text="'$' + ${expenseSum}"></p>
                             <h4>Total Expenses</h4>
                         </div>
                 </div>
                 <div class="col-md-4 mt-2">
-                        <div class="budget-box still">
-                        <p>$800</p>
-                        <h4>Still to Spend</h4>
+                        <div class="budget-box" th:classappend="${budgetSum - expenseSum < 0 ? 'spent-over' : 'still'}">
+                            <p th:text="${budgetSum - expenseSum < 0} ?
+                                            '$' + (${expenseSum - budgetSum}) :
+                                            '$' + (${budgetSum - expenseSum})"></p>
+                        <h4 th:text="${budgetSum - expenseSum < 0} ? 'Over Budget' : 'Still to Spend'"></h4>
                         </div>
                 </div>
             </div>

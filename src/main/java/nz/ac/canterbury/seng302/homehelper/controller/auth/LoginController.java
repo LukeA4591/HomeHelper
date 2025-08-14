@@ -47,7 +47,6 @@ public class LoginController {
             return "redirect:" + (validateRedirect(redirectUrl) ? redirectUrl : "/");
         }
 
-        System.out.println("Login " + redirectUrl);
         model.addAttribute("user", new User());
         model.addAttribute("activeLink", "login");
         model.addAttribute("redirectUrl", redirectUrl);

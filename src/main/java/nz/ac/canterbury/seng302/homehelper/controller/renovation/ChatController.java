@@ -50,9 +50,12 @@ public class ChatController {
     /**
      * Constructs a new ChatController.
      *
-     * @param appConfig         The application configuration for retrieving environment-specific settings.
-     * @param messagingTemplate The messaging template used to broadcast messages to clients.
-     * @param userService       The user service to be able to access the user repo
+     * @param appConfig           The application config.
+     * @param messagingTemplate   The messaging template.
+     * @param userService         The user service.
+     * @param chatMessageService  The chat message service.
+     * @param chatChannelService  The chat channel service.
+     * @param renovationService   The renovation service.
      */
     @Autowired
     public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, RenovationService renovationService) {

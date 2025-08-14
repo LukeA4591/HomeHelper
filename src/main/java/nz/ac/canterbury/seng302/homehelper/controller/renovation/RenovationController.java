@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
@@ -16,7 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -39,26 +37,24 @@ public class RenovationController {
     private final RenovationService renovationService;
     private final PaginationService paginationService;
     private final UserService userService;
-    private final ChatChannelService chatChannelService;
 
     @Autowired
     public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;
-        this.chatChannelService = chatChannelService;
     }
 
     /**
      * Handles HTTP GET requests to the /myRenovations endpoint for displaying a paginated list
      * of the users renovations.
      *
-     * @param page the current page number to display, defaults to the first page
-     * @param gotoPage an optional specific page to navigate to
-     * @param search an optional search query string used to filter renovations by keyword
+     * @param page            the current page number to display, defaults to the first page
+     * @param gotoPage        an optional specific page to navigate to
+     * @param search          an optional search query string used to filter renovations by keyword
      * @param selectedTagList an optional list of tags used to filter renovations
-     * @param model the Model object used to pass attributes to the view
-     * @param request the HttpServletRequest object containing request data and parameters
+     * @param model           the Model object used to pass attributes to the view
+     * @param request         the HttpServletRequest object containing request data and parameters
      * @return the name of the view template to render
      */
     @GetMapping("/myRenovations")
@@ -125,10 +121,10 @@ public class RenovationController {
     /**
      * A post mapping to delete a renovation
      *
-     * @param id    the id of the renovation to delete
-     * @param model the model only has which link to show as active
+     * @param id          the id of the renovation to delete
+     * @param model       the model only has which link to show as active
      * @param previousUrl the url that was used to access the individual renovation
-     * @param request the server request to check if the user came from myRenovations page
+     * @param request     the server request to check if the user came from myRenovations page
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")

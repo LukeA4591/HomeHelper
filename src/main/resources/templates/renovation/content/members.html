@@ -1,0 +1,14 @@
+<th:block th:fragment="head">
+    <link th:href="@{/css/renovation/members.css}" rel="stylesheet"/>
+</th:block>
+<div th:fragment="content">
+    <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
+
+    <div class="members-container">
+        <div class="flex-fill p-3 bg-light renovation-card">Card 1</div>
+        <div class="flex-fill p-3 bg-light renovation-card">Card 2</div>
+    </div>
+</div>
+<th:block th:fragment="scripts">
+
+</th:block>

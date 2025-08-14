@@ -180,6 +180,24 @@ public class NewIndividualRenovationController {
         return getRenovationPageContent(model, "expenses");
     }
 
+    /**
+     * Handles GET requests for the renovation members page.
+     *
+     * @param model      The model object.
+     * @param user       The authenticated user.
+     * @param renovation The renovation being accessed.
+     * @return The members page template.
+     */
+    @GetMapping("members")
+    public String getRenovationMembers(
+            Model model,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation
+    ) {
+
+        return getRenovationPageContent(model, "members");
+    }
+
     // todo move this out of here
     /**
      * PostMapping for setting a renovation to public or private

@@ -1,0 +1,46 @@
+package nz.ac.canterbury.seng302.homehelper.controller.rest_controller;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
+
+@RestController
+public class ChatHistoryController {
+
+    private final ChatChannelService chatChannelService;
+    private final ChatMessageService chatMessageService;
+    private final UserService userService;
+
+    @Autowired
+    public ChatHistoryController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, UserService userService) {
+        this.chatChannelService = chatChannelService;
+        this.chatMessageService = chatMessageService;
+        this.userService = userService;
+    }
+
+    @GetMapping("/chat/{channelId}/history")
+    public List<OutgoingMessage> getChatHistory(@PathVariable long channelId, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
+        return chatMessageService.getLatestMessage(channelId,Integer.MAX_VALUE)
+                .stream()
+                .map(OutgoingMessage::new)
+                .toList();
+    }
+}

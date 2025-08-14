@@ -109,11 +109,7 @@ public class RenovationController {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         try {
             renovation.setLocation(location);
-            renovationService.saveRenovation(renovation, user);
-            chatChannelService.createChannel(renovation,"general");
-            for (String room : roomNames) {
-                renovationService.addRoomToRenovation(renovation.getId(), room);
-            }
+            renovationService.createRenovation(renovation, roomNames, user);
             Pageable page = PageRequest.of(1, 3);
             model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
             model.addAttribute("activeLink", "My Renovations");

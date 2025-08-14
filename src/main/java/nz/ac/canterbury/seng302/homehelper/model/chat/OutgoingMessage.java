@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.model.chat;
 
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 
 import java.time.Instant;
@@ -15,5 +16,11 @@ public record OutgoingMessage(String content, Instant date, ChatUserDetails user
      * @param content The content of the message to be sent.
      */
     public OutgoingMessage {
+    }
+
+    public OutgoingMessage(ChatMessage chatMessage) {
+        this(chatMessage.getContent(),
+                chatMessage.getTimestamp(),
+                new ChatUserDetails(chatMessage.getSender()));
     }
 }

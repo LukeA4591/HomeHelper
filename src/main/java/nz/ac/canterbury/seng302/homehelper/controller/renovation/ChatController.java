@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -20,7 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -83,7 +84,6 @@ public class ChatController {
     @MessageMapping("/chat")
     public void sendMessage(IncomingMessage message, SimpMessageHeaderAccessor headerAccessor) {
         logger.debug("Incoming message");
-        // todo send the chat to the correct channel ID
         Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
         if (sessionAttributes == null) {
             return;
@@ -97,8 +97,16 @@ public class ChatController {
             return;
         }
         ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
-        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), Instant.now(), chatUser);
-        chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
+        ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
+        OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), savedMessage.getTimestamp(), chatUser);
         messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
     }
+
+//    @GetMapping("/renovation/{renovationId}/chat/{channelId}/history")
+//    public List<OutgoingMessage> getChatHistory(@PathVariable long renovationId, @PathVariable long channelId, Model model, HttpServletRequest request) {
+//        return chatMessageService.getLatestMessage(channelId)
+//                .stream()
+//                .map(OutgoingMessage::new)
+//                .toList();
+//    }
 }

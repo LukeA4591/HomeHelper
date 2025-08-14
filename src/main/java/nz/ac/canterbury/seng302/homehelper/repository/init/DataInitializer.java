@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private static final TaskState[] TASK_STATES = TaskState.values();
     private final InvitationRepository invitationRepository;
+    private final RenovationService renovationService;
 
     /**
      * DataInitializer constructor.
@@ -48,12 +50,13 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
                            RoomRepository roomRepository, PasswordEncoder passwordEncoder,
-                           InvitationRepository invitationRepository) {
+                           InvitationRepository invitationRepository, RenovationService renovationService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
         this.invitationRepository = invitationRepository;
+        this.renovationService = renovationService;
     }
 
 
@@ -144,14 +147,7 @@ public class DataInitializer implements CommandLineRunner {
         // Create reno
         Renovation renovation = new Renovation(name, description);
         renovation.setPublic(isPublic);
-        renovation.setOwner(user);
-        renovationRepository.save(renovation);
-
-        // Create rooms
-        for (String roomName : roomList) {
-            Room room = new Room(renovation, roomName);
-            roomRepository.save(room);
-        }
+        renovationService.createRenovation(renovation, roomList, user);
 
         // Create tasks
         for (Task task : taskList) {

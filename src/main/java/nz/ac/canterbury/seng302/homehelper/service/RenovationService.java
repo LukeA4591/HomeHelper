@@ -84,8 +84,9 @@ public class RenovationService {
      *
      * @param renovation The renovation to be added.
      * @param user       The user that owns the renovation being added
+     * @return the saved renovation.
      */
-    public void saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+    public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
@@ -98,11 +99,28 @@ public class RenovationService {
             // only connect the renovation to the user when we are ready to save
 
             renovation.setOwner(user);
-            renovationRepository.save(renovation);
+            return renovationRepository.save(renovation);
         } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }
+
+    /**
+     * Adds a new renovation to the database.
+     * Performs a data validation check on submitted renovation.
+     *
+     * @param renovation The renovation to be added.
+     * @param user       The user that owns the renovation being added
+     */
+    @Transactional
+    public void createRenovation(Renovation renovation, List<String> roomNames, User user) throws RenovationDetailsException {
+        renovation = saveRenovation(renovation, user);
+        for (String room : roomNames) {
+            addRoomToRenovation(renovation.getId(), room);
+        }
+        chatChannelService.createChannel(renovation,"general");
+    }
+
 
     /**
      * Returns Renovation by id

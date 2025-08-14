@@ -20,6 +20,7 @@ export class MessageManager {
     init() {
         this.ui.initMessagesUI(this.#handleOutgoingMessage.bind(this));
         this.socketManager.onMessage(this.#handleIncomingMessage.bind(this));
+        this.socketManager.onChannelConnect(this.#loadMessageHistory.bind(this));
     }
 
     /**
@@ -75,5 +76,20 @@ export class MessageManager {
             a.getMonth() !== b.getMonth() ||
             a.getDate() !== b.getDate()
         );
+    }
+
+    async #loadMessageHistory(){
+
+        try{
+            const response = await fetch(baseUrl + '/chat/' + channelId + '/history')
+            const messages = await response.json();
+            messages.reverse();
+
+            messages.forEach(message => {
+                this.#handleIncomingMessage(message);
+            });
+        } catch (error) {
+            console.error(error);
+        }
     }
 }

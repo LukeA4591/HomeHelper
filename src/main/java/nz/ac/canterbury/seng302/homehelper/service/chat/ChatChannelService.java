@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 /**
  * Service responsible for managing renovation chat channels.
  */
@@ -30,6 +32,19 @@ public class ChatChannelService {
     public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository) {
         this.channelRepository = channelRepository;
         this.userRepository = userRepository;
+    }
+
+    /**
+     *
+     *
+     * @param user
+     * @param channelId
+     * @return
+     */
+    public boolean isUserMemberOfChannel(User user, long channelId) {
+        return channelRepository.findById(channelId)
+                .filter(channel -> channel.getMembers().contains(user))
+                .isPresent();
     }
 
     /**

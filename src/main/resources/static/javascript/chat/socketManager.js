@@ -8,6 +8,7 @@ export class SocketManager {
         this.subscriptions = {};
         this.connectionHandlers = [];
         this.messageHandlers = [];
+        this.channelConnectedHandlers = []
     }
 
     /**
@@ -79,6 +80,7 @@ export class SocketManager {
                 }
             });
             console.log(`Subscribed to ${destination}`);
+            this.channelConnectedHandlers.forEach((handler) => handler());
         } catch (error) {
             console.error(`Failed to subscribe to channel ${channelId}: ${error.message}`, error)
         }
@@ -134,6 +136,18 @@ export class SocketManager {
     onConnect(handler) {
         if (typeof handler !== "function") {
             throw new Error("Connect handler must be a function");
+        }
+        this.connectionHandlers.push(handler);
+    }
+
+    /**
+     * Registers a handler to be called once a chat channel is successfully connected.
+     *
+     * @param {Function} handler - Function to run on successful connection.
+     */
+    onChannelConnect(handler) {
+        if (typeof handler !== "function") {
+            throw new Error("Channel connect handler must be a function");
         }
         this.connectionHandlers.push(handler);
     }

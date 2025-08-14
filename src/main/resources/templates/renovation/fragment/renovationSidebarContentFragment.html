@@ -14,6 +14,13 @@
                 </li>
                 <li class="sidebar-menu-item">
                     <a class="sidebar-menu-button"
+                       th:classappend="${contentType == 'members' ? 'active' : ''}"
+                       th:href="@{/renovation/{id}/members(id=${renovation.id})}">
+                        Members
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a class="sidebar-menu-button"
                        th:classappend="${contentType == 'tasks' ? 'active' : ''}"
                        th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
                         Tasks
@@ -67,7 +74,7 @@
 
             <!-- Show "View All" button if there are more than 2 members -->
             <div th:if="${#lists.size(renovation.getSortedMembers()) > 2}" class="d-flex justify-content-center">
-                <button type="button" class="button button-transparent-primary pb-0" style="font-size: 0.75rem">View All Members</button>
+                <a th:href="@{/renovation/{id}/members(id=${renovation.id})}" class="button button-transparent-primary pb-0" style="font-size: 0.75rem">View All Members</a>
             </div>
         </div>
     </div>

@@ -26,7 +26,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UriUtils;
+import org.yaml.snakeyaml.util.UriEncoder;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -108,33 +111,32 @@ public class InvitationController {
                                  HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Invitation invitation = validateInvitationToken(invitationToken);
+            Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
 
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            //Case: User is not logged in
-            if (auth.getPrincipal().equals("anonymousUser")) {
-                session.setAttribute("invitation", invitation);
+            if (optionalUser.isEmpty()) {
+                // user is not logged in
                 User user = userService.findUserByEmail(invitation.getEmail());
+                User dto = new User();
+                redirectAttributes.addFlashAttribute("user", dto);
+
                 if (user != null) {
-                    return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                    dto.setEmail(user.getEmail());
+                    return "redirect:/login?redirect=" +
+                            UriUtils.encode("/invitation?token=" + invitationToken, StandardCharsets.UTF_8);
                 } else {
-                    // Page loads with email already entered
-                    User newUser = new User();
-                    newUser.setEmail(invitation.getEmail());
-                    redirectAttributes.addFlashAttribute("user", newUser);
+                    dto.setEmail(invitation.getEmail());
                     redirectAttributes.addFlashAttribute("location", new Location());
                     invitationService.markAsAcceptedPendingRegistration(invitation);
                     return "redirect:/register";
                 }
-            }
-            //Case: User is logged in
-            if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+            } else {
+                // user is logged in
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (Objects.equals(user.getEmail(), invitation.getEmail())) {
+                if (user.getEmail().equals(invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
                     return "redirect:/myRenovations/" + invitation.getRenovation().getId();
                 }
             }
-
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
             return renderExpiredOrInvalidPage(model, invitationToken, true);

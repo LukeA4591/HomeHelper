@@ -45,6 +45,10 @@ public class InvitationService {
         this.renovationService = renovationService;
     }
 
+    public Optional<Invitation> findById(UUID invitationId) {
+        return invitationRepository.findById(invitationId);
+    }
+
     /**
      * Send an email informing recipient about the provided Invitation.
      * Probably redundant, consider removing.

@@ -428,8 +428,12 @@ h1, h2, h3, h4, h5 {
 }
 
 .expense-highlight {
-    color: #ff0012;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .info-message {
@@ -587,35 +591,35 @@ textarea.error:focus {
 }
 
 .miscellaneous {
-    background-color: #7F7F7F;
+    background-color: #7F7F7F !important;
 }
 
 .material {
-    background-color: #E06B29;
+    background-color: #E06B29 !important;
 }
 
 .labour {
-    background-color: #BF4353;
+    background-color: #BF4353 !important;
 }
 
 .equipment {
-    background-color: #B28C7F;
+    background-color: #B28C7F !important;
 }
 
 .professional-services {
-    background-color: #7857E6;
+    background-color: #7857E6 !important;
 }
 
 .permit {
-    background-color: #D4B400;
+    background-color: #D4B400 !important;
 }
 
 .cleanup {
-    background-color: #4A9B58;
+    background-color: #4A9B58 !important;
 }
 
 .delivery {
-    background-color: #5F9DE1;
+    background-color: #5F9DE1 !important;
 }
 
 .invitee-badge-container {
@@ -705,3 +709,4 @@ form input:placeholder-shown ~ #clearButton {
         font-size: 1rem;
     }
 }
+

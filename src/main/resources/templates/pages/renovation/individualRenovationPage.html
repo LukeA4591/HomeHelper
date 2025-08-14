@@ -18,18 +18,19 @@
         <div class="breadcrumbs mb-3" role="button" onclick="goBack()">
             &larr; My Renovations
         </div>
-    </div>
-    <!-- Main Content -->
-    <div class="individual-renovation-content-container">
-        <div class="d-flex gap-3 justify-content-end">
-            <a class="button button-outline-primary"
-               th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
-                Edit
-            </a>
-            <button class="btn btn-outline-danger" data-bs-toggle="modal"
-                    th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
-                Delete
-            </button>
+
+        <!-- Main Content -->
+        <div class="individual-renovation-content-container">
+            <div class="d-flex gap-3 justify-content-end">
+                <a class="button button-outline-primary"
+                   th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
+                    Edit
+                </a>
+                <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                        th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
+                    Delete
+                </button>
+            </div>
         </div>
     </div>
 

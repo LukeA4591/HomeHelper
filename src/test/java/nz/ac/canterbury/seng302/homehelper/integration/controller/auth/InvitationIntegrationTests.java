@@ -47,6 +47,8 @@ public class InvitationIntegrationTests {
     private String testRenovationOwnerPassword;
     private User testInvitationReceiver;
     private String testInvitationReceiverPassword;
+    private User testExpiredInvitationReceiver;
+    private String testExpiredInvitationReceiverPassword;
     private Renovation renovation;
     private Invitation invitation;
     private Invitation unexpiredPendingInvitation;
@@ -68,6 +70,12 @@ public class InvitationIntegrationTests {
         testInvitationReceiver.setActivated(true);
         userRepository.save(testInvitationReceiver);
 
+        testExpiredInvitationReceiverPassword = "Secure_Pass2";
+        encryptedPassword = passwordEncoder.encode(testExpiredInvitationReceiverPassword);
+        testExpiredInvitationReceiver = new User("Corey", "Hines", "corey.h@example.com", encryptedPassword, encryptedPassword);
+        testExpiredInvitationReceiver.setActivated(true);
+        userRepository.save(testExpiredInvitationReceiver);
+
         renovation = new Renovation("Test Reno", "Test Description");
         renovation.setOwner(testRenovationOwner);
         renovationRepository.save(renovation);
@@ -77,7 +85,7 @@ public class InvitationIntegrationTests {
 
         unexpiredPendingInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
 
-        expiredInvitation = invitationService.createInvite(testInvitationReceiver.getEmail(), renovation);
+        expiredInvitation = invitationService.createInvite(testExpiredInvitationReceiver.getEmail(), renovation);
         expiredInvitation.setExpiryDate(LocalDateTime.now().minusMinutes(10));
         expiredInvitation.setInvitationStatus(InvitationStatus.EXPIRED);
 
@@ -211,15 +219,15 @@ public class InvitationIntegrationTests {
     @Test
     void inviteExpired_userAccepts_inviteExpiredAndUserRedirectedToExpiredPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
-                        .param("email", testInvitationReceiver.getEmail())
-                        .param("password", testInvitationReceiverPassword)
+                        .param("email", testExpiredInvitationReceiver.getEmail())
+                        .param("password", testExpiredInvitationReceiverPassword)
                         .with(csrf()))
                 .andReturn()
                 .getRequest()
                 .getSession();
 
         mockMvc.perform(get("/invitation")
-                        .param("token", String.valueOf(expiredInvitation.getId()))
+                        .param("token", expiredInvitation.getId().toString())
                         .session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/expiredInvalidInvitationPage"))
@@ -250,15 +258,15 @@ public class InvitationIntegrationTests {
     @Test
     void inviteExpired_userDeclines_inviteExpiredAndUserRedirectedToExpiredPage() throws Exception {
         MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/do_login")
-                        .param("email", testInvitationReceiver.getEmail())
-                        .param("password", testInvitationReceiverPassword)
+                        .param("email", testExpiredInvitationReceiver.getEmail())
+                        .param("password", testExpiredInvitationReceiverPassword)
                         .with(csrf()))
                 .andReturn()
                 .getRequest()
                 .getSession();
 
         mockMvc.perform(get("/decline-invitation")
-                        .param("token", String.valueOf(expiredInvitation.getId()))
+                        .param("token", expiredInvitation.getId().toString())
                         .session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/expiredInvalidInvitationPage"))

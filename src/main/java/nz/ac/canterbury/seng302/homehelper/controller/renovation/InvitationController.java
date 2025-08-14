@@ -151,9 +151,7 @@ public class InvitationController {
      * @return the declined renovation page
      */
     @GetMapping("/decline-invitation")
-    public String declineInvitation(Model model,
-                                   @RequestParam(name = "token") String invitationToken
-                                    ) {
+    public String declineInvitation(Model model, @RequestParam(name = "token") String invitationToken) {
         try {
             Invitation invitation = validateInvitationToken(invitationToken);
 

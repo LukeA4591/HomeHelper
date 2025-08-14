@@ -230,7 +230,7 @@ public class InvitationService {
         }
 
         invitationRepository.findByRenovationAndEmail(reno, email)
-                .ifPresent(invitation -> {
+                .forEach(invitation -> {
                     InvitationStatus status = invitation.getInvitationStatus();
                     if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED) {
                         invitationRepository.delete(invitation);

@@ -62,7 +62,6 @@ new Chart(budgetChart, {
     options: {
         plugins: {
             legend: {
-                position: 'right',
                 labels: {
                     generateLabels(chart) {
                         return chart.data.labels.map((label, i) => {
@@ -112,7 +111,6 @@ const expenseChartInstance = new Chart(expenseChart, {
     options: {
         plugins: {
             legend: {
-                position: 'right',
                 labels: {
                     generateLabels(chart) {
                         return chart.data.labels.map((label, i) => {

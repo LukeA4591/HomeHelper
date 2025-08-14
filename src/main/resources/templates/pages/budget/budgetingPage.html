@@ -17,18 +17,24 @@
                 <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.getName()})}"></div>
                 <a class="button button-outline-primary" th:href="@{/myRenovations/{id}/editBudget(id=${renovation.id})}">Edit Budget</a>
             </div>
-            <div class="row w-100  gx-0">
-                <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">
-                    <div class="renovation-card">
-                        <canvas id="budgetChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
+
+            <div class="graph-grid">
+                <div class="renovation-card">
+                    <canvas id="budgetChart" th:if="${budgetSum > 0}" style="max-width: 100%"></canvas>
+                    <div th:if="${budgetSum == 0}"
+                         class="d-flex justify-content-center align-items-center text-center flex-grow-1">
+                        <span>Set a budget for this renovation to view your budget breakdown</span>
                     </div>
                 </div>
-                <div class="col-md-6 col-sm-12 ps-md-2 ps-sm-0">
-                    <div class="renovation-card">
-                        <canvas id="expenseChart" style="width: 80vw; max-width: 500px; height:80vw; max-height: 500px"></canvas>
+                <div class="renovation-card">
+                    <canvas id="expenseChart" th:if="${expenseSum > 0}" style="max-width: 100%"></canvas>
+                    <div th:if="${expenseSum == 0}"
+                         class="d-flex justify-content-center align-items-center text-center flex-grow-1">
+                        <span>Add your expenses to this renovation to view your spending breakdown</span>
                     </div>
                 </div>
             </div>
+
             <div class="renovation-card">
                 <div class="row w-100  gx-0">
                     <div class="col-md-6 col-sm-12 pe-md-2 pe-sm-0">

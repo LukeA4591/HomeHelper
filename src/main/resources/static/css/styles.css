@@ -667,3 +667,16 @@ form input:placeholder-shown ~ #clearButton {
     cursor: not-allowed;
 }
 
+.graph-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .graph-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+

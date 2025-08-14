@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-
-import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
@@ -10,13 +8,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -39,17 +35,14 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
-    private final RenovationRepository renovationRepository;
-
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService, RenovationRepository renovationRepository) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
-        this.renovationRepository = renovationRepository;
     }
 
     /**
@@ -238,7 +231,6 @@ public class InvitationService {
 
         invitationRepository.findByRenovationAndEmail(reno, email)
                 .ifPresent(invitation -> {
-                    System.out.println(invitation.toString());
                     InvitationStatus status = invitation.getInvitationStatus();
                     if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED) {
                         invitationRepository.delete(invitation);

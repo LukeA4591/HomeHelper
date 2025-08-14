@@ -85,7 +85,6 @@ public class Invitation {
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
         this.email = user.getEmail();
-        // TODO: DO NOT LET THIS BE MERGED INTO STORY OR DEV UNLESS THIS SAYS plusWeeks(1) !!!!
         this.expiryDate = LocalDateTime.now().plusWeeks(1);
     }
 
@@ -100,7 +99,6 @@ public class Invitation {
         this.email = email;
         this.renovation = renovation;
         this.invitationStatus = InvitationStatus.PENDING;
-        // TODO: DO NOT LET THIS BE MERGED INTO STORY OR DEV UNLESS THIS SAYS plusWeeks(1) !!!!
         this.expiryDate = LocalDateTime.now().plusWeeks(1);
     }
 
@@ -174,19 +172,26 @@ public class Invitation {
         this.renovation = renovation;
     }
 
-    /**
-     * Changes the invitation state to accepted
-     */
-    public void acceptInvitation() {
-        this.invitationStatus = InvitationStatus.ACCEPTED;
+    public void acceptInvitation() throws Exception {
+        if (invitationStatus == InvitationStatus.PENDING) {
+            this.invitationStatus = InvitationStatus.ACCEPTED;
+        } else {
+            throw new Exception("You cannot accept an already resolved invitation");
+        }
     }
+
 
     /**
      * Changes the invitation state to declined
      */
-    public void declineInvitation() {
-        this.invitationStatus = InvitationStatus.DECLINED;
+    public void declineInvitation() throws Exception {
+        if (invitationStatus == InvitationStatus.PENDING) {
+            this.invitationStatus = InvitationStatus.DECLINED;
+        } else {
+            throw new Exception("You cannot decline an already resolved invitation");
+        }
     }
+
 
     /**
      * Changes the invitation state to expired

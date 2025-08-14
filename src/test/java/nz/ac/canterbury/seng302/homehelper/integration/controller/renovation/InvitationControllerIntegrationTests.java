@@ -142,7 +142,7 @@ public class InvitationControllerIntegrationTests {
                         .queryParam("token", pendingInvitation.getId().toString())
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?from=invitation"));
+                .andExpect(redirectedUrl("/register"));
     }
 
     @Test

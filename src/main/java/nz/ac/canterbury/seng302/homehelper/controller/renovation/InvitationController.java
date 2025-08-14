@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -153,10 +152,8 @@ public class InvitationController {
      */
     @GetMapping("/decline-invitation")
     public String declineInvitation(Model model,
-                                   @RequestParam(name = "token") String invitationToken,
-                                   HttpSession session, HttpServletRequest request
+                                   @RequestParam(name = "token") String invitationToken
                                     ) {
-                                   @RequestParam(name = "token") String invitationToken) {
         try {
             Invitation invitation = validateInvitationToken(invitationToken);
 

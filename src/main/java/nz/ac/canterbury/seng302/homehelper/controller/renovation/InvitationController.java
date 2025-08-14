@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
@@ -8,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,14 +57,17 @@ public class InvitationController {
     @PostMapping("/myRenovations/{id}/invite")
     public String inviteMembersToRenovation(@PathVariable String id,
                                             @RequestParam(name = "invitees[]", required = false) ArrayList<String> invitees,
-                                            Model model) {
+                                            Model model, HttpServletRequest request) throws NoResourceFoundException {
 
-        Optional<Renovation> renoOptional = renovationService.getRenovation(Long.parseLong(id));
-        if (renoOptional.isEmpty()) {
-            logger.info("GET /notFound");
-            return "pages/notFoundPage";
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(Long.parseLong(id))
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        if (!renovation.getOwner().equals(user)) {
+            logger.error("User {} invite users to {} without permission", user.getId(), renovation.getId());
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
-        Renovation renovation = renoOptional.get();
+
         logger.info("Invitees {}", invitees);
 
         try {
@@ -96,7 +102,8 @@ public class InvitationController {
      * @return
      */
     @GetMapping("/invitation")
-    public String openInvitation(@RequestParam(name = "token") String invitationToken,
+    public String openInvitation(Model model,
+                                 @RequestParam(name = "token") String invitationToken,
                                  HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             Optional<Invitation> invitationOpt = invitationService.getInvitation(invitationToken);

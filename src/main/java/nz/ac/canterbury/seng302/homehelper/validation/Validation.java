@@ -1,7 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -55,4 +60,18 @@ public class Validation {
      * @return boolean of if the price matches the regex
      */
     public static boolean isPriceValid(String price) {return PRICE_VALIDATION_PATTERN.matcher(price).matches(); }
+
+    /**
+     * Check if a user is a member of a renovation member list
+     *
+     * @param members members of a renovation
+     * @param user user to see if they're a member
+     * @return true if member otherwise false
+     */
+    public static boolean isMember(List<RenovationMember> members, User user) {
+        return members.stream()
+                .map(RenovationMember::getUser)
+                .filter(Objects::nonNull)
+                .anyMatch(u -> u.getId().equals(user.getId()));
+    }
 }

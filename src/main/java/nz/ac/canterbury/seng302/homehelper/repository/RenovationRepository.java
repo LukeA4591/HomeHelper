@@ -117,7 +117,13 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("""
             SELECT r
             FROM Renovation r
-            WHERE r.owner = :owner
+            WHERE 
+                (r.owner = :owner OR EXISTS (
+                    SELECT 1
+                    FROM RenovationMember rm
+                    WHERE rm MEMBER OF r.members
+                      AND rm.user = :owner
+                ))
                 AND (
                     :query = '' OR
                     LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
@@ -126,8 +132,9 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
                 AND (
                     :#{#tags.isEmpty()} = true OR
                     (SELECT COUNT(DISTINCT t.tag)
-                    FROM Tag t
-                    WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+                     FROM Tag t
+                     WHERE t.renovation = r AND LOWER(t.tag) IN :tags)
+                     = :#{#tags.size()}
                 )
             ORDER BY r.createdTimestamp DESC
             """)

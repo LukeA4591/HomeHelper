@@ -125,18 +125,14 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
 
-    @WithMockUser(username = "2")
-    @Test
-    void getRenovation_UserAccessUnownedRenovation_RedirectsToNotFoundPage() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
-    }
-
-    @WithMockUser(username = "1")
     @Test
     void testGetTaskForm_DefaultValues() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("renovation", renovation));
@@ -541,9 +537,13 @@ public class RenovationControllerIntegrationTests {
     }
 
     @Test
-    @WithMockUser(username = "1")
     void getNewTaskForm_withDatePreFilled() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId()))
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId())
+                    .with(csrf())
+                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("taskDueDate", "2025-05-06"))

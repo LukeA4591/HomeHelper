@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -33,6 +34,7 @@ import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidatio
 public class RenovationService {
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final RenovationRepository renovationRepository;
+    private final RenovationMemberRepository renovationMemberRepository;
     private final RoomRepository roomRepository;
     private final TaskRepository taskRepository;
     private final LocationService locationService;
@@ -45,8 +47,9 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
         this.renovationRepository = renovationRepository;
+        this.renovationMemberRepository = renovationMemberRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
@@ -72,6 +75,10 @@ public class RenovationService {
      */
     public List<Renovation> getRenovationByIdAndUser(Long renovationId, User user) {
         return renovationRepository.findByRenovationIdAndUser(renovationId, user);
+    }
+
+    public List<RenovationMember> getRenovationMembers(Renovation renovation) {
+        return renovationMemberRepository.findByRenovation(renovation);
     }
 
     /**

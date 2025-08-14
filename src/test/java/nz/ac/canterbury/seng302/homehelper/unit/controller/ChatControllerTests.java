@@ -4,9 +4,14 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -17,17 +22,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class ChatControllerTests {
-
-    @InjectMocks
-    private ChatController chatController;
 
     @Mock
     private SimpMessagingTemplate simpMessagingTemplate;
@@ -35,87 +39,129 @@ public class ChatControllerTests {
     @Mock
     private UserService userService;
 
-    //ChatGPT helped write this test
+    @Mock
+    private ChatMessageService chatMessageService;
+
+    @InjectMocks
+    private ChatController chatController;
+
     @Test
-    void sendMessage_withUser() {
+    void sendMessage_GivenValidUserAndSessionAttributes_ThenSavesAndSendsOutgoingMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        ChatMessage savedMessage = mock();
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(user.getId()).thenReturn(1L);
+        when(user.getFname()).thenReturn("Caleb");
+        when(user.getLname()).thenReturn("Bradshaw");
+        when(user.getImage()).thenReturn("little-caleb-cooper.png");
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(chatMessageService.saveMessage(2L, 1L, "Hello World")).thenReturn(savedMessage);
+        when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
 
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
-        Map<String, Object> sessionAttributes = new HashMap<>();
-        sessionAttributes.put("userId", 1L);
-        headerAccessor.setSessionAttributes(sessionAttributes);
-
-        User mockUser = new User();
-        mockUser.setFname("Caleb");
-        mockUser.setLname("Bradshaw");
-        mockUser.setImage("little-caleb-cooper.png");
-
-        Mockito.when(userService.findUserById(1L)).thenReturn(mockUser);
-
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 2L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         ArgumentCaptor<OutgoingMessage> captor = ArgumentCaptor.forClass(OutgoingMessage.class);
-        Mockito.verify(simpMessagingTemplate).convertAndSend(
-                eq("/topic/renovation/1/channel/1"),
+        verify(simpMessagingTemplate).convertAndSend(
+                eq("/topic/renovation/1/channel/2"),
                 captor.capture()
         );
+        verify(chatMessageService).saveMessage(2L, 1L, "Hello World");
 
         OutgoingMessage outgoingMessage = captor.getValue();
         assertEquals("Hello World", outgoingMessage.content());
         assertEquals("Caleb", outgoingMessage.user().getFirstName());
         assertEquals("Bradshaw", outgoingMessage.user().getLastName());
         assertEquals("little-caleb-cooper.png", outgoingMessage.user().getImage());
+        assertEquals(Instant.parse("2023-01-01T12:00:00Z"), outgoingMessage.date());
     }
 
     @Test
-    void sendMessage_withUser_sessionAttributesNull() {
+    void sendMessage_GivenNullSessionAttributes_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        when(headerAccessor.getSessionAttributes()).thenReturn(null);
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
-
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        Mockito.verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(chatMessageService);
     }
 
     @Test
-    void sendMessage_withUser_userNull() {
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
-        Map<String, Object> sessionAttributes = new HashMap<>();
-        headerAccessor.setSessionAttributes(sessionAttributes);
+    void sendMessage_GivenMissingUserIdInSession_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of());
 
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        Mockito.verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(chatMessageService);
     }
 
     @Test
-    void sendMessage_withUser_userIdIsNull() {
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
-        Map<String, Object> sessionAttributes = new HashMap<>();
-        sessionAttributes.put("userId", null);
-        headerAccessor.setSessionAttributes(sessionAttributes);
+    void sendMessage_GivenUserNotFound_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(userService.findUserById(1L)).thenReturn(null);
 
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        Mockito.verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(simpMessagingTemplate);
+        verifyNoInteractions(chatMessageService);
     }
 
     @Test
-    void sendMessage_withUser_serviceReturnsNull() {
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor.create();
-        Map<String, Object> sessionAttributes = new HashMap<>();
-        sessionAttributes.put("userId", 1L);
-        headerAccessor.setSessionAttributes(sessionAttributes);
+    void sendMessage_GivenChatChannelUnauthorisedExceptionThrown_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        when(user.getId()).thenReturn(1L);
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+                .thenThrow(new ChatChannelUnauthorisedException("User not apart of channel"));
 
-        Mockito.when(userService.findUserById(1L)).thenReturn(null);
-
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        Mockito.verifyNoInteractions(simpMessagingTemplate);
+        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verifyNoInteractions(simpMessagingTemplate);
     }
 
+    @Test
+    void sendMessage_GivenChatChannelNotFoundExceptionThrown_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        when(user.getId()).thenReturn(1L);
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+                .thenThrow(new ChatChannelNotFoundException("Channel not found"));
+
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verifyNoInteractions(simpMessagingTemplate);
+    }
+
+    @Test
+    void sendMessage_GivenChatMessageExceptionThrown_ThenDoesNotSendMessage() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        when(user.getId()).thenReturn(1L);
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+                .thenThrow(new ChatMessageException("Message invalid"));
+
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verifyNoInteractions(simpMessagingTemplate);
+    }
 }

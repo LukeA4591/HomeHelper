@@ -1,4 +1,4 @@
-import {formatChatShortDate, formatChatTime, isToday} from "./chatUtils.js";
+import {formatChatShortDate, formatChatShortDateTime, formatChatTime, isToday} from "./chatUtils.js";
 
 /**
  * Handles the coordination between the chat UI and the WebSocket socket manager.
@@ -46,7 +46,7 @@ export class MessageManager {
         const parsedDate = new Date(message.date);
         const formattedDate = isToday(parsedDate) ?
             formatChatTime(parsedDate) :
-            formatChatShortDate(parsedDate)
+            formatChatShortDateTime(parsedDate)
 
         message = {
             ...message,

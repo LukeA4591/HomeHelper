@@ -46,18 +46,21 @@ export const formatChatTime = (date) => {
 };
 
 /**
- * Formats a date into a short, numeric date string for chat message display, using the NZ locale
+ * Formats a date into a short, numeric date and time string for chat message display, using the NZ locale.
  *
- * Example output: "11/08/25".
+ * Example output: "11/08/25 10:00 AM".
  *
  * @param {Date} date - The date to format.
- * @returns {string} The formatted date string.
+ * @returns {string} The formatted date-time string.
  */
-export const formatChatShortDate = (date) => {
+export const formatChatShortDateTime = (date) => {
     return new Intl.DateTimeFormat("en-NZ", {
         year: "2-digit",
         month: "2-digit",
         day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true, // ensures AM/PM format
     }).format(date);
 };
 

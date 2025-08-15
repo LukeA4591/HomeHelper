@@ -12,7 +12,7 @@
     </th:block>
 </head>
 <body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
     <div class="d-flex justify-content-between">

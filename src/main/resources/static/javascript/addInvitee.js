@@ -117,13 +117,33 @@ function createAutocompleteOption(result) {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
 
-    if (result.member || result.invited) {
-        disableAutocompleteOption(result, userBadgeDiv)
-    } else {
+    let canBeInvited = true;
+    const statusSpan = document.createElement('span');
+    if (result.member) {
+        statusSpan.textContent = 'is already a member';
+        canBeInvited = false;
+    } else if (result.invited) {
+        if (result.invitationStatus === "DECLINED") {
+            statusSpan.textContent = 'has declined a previous invitation';
+        } else if (result.invitationStatus === "EXPIRED") {
+            statusSpan.textContent = "has an invitation that has expired";
+        } else {
+            statusSpan.textContent = 'already has a pending invitation';
+            canBeInvited = false;
+        }
+    }
+    statusSpan.classList.add("autocomplete-disabled-message");
+
+    if (canBeInvited) {
         userBadgeDiv.onclick = () => {
             addToInviteList(result.email, displayName, result.image, true)
         }
+    } else {
+        disableAutocompleteOption(result, userBadgeDiv)
+
     }
+
+    userBadgeDiv.appendChild(statusSpan);
     autocompleteResultsContainer.appendChild(templateClone);
 }
 
@@ -135,15 +155,6 @@ function createAutocompleteOption(result) {
  * @param userBadgeDiv the div for the autocomplete result to disable
  */
 function disableAutocompleteOption(result, userBadgeDiv) {
-    const statusSpan = document.createElement('span');
-    if (result.member) {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' is already a member';
-    } else {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' already has a pending invitation';
-    }
-    statusSpan.classList.add("autocomplete-disabled-message");
-
-    userBadgeDiv.appendChild(statusSpan);
     userBadgeDiv.style.pointerEvents = "none";
     userBadgeDiv.style.opacity = "0.5";
     userBadgeDiv.classList.add("disabled");

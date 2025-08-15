@@ -1,0 +1,100 @@
+package nz.ac.canterbury.seng302.homehelper.entity.chat;
+
+import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+
+import java.time.Instant;
+
+/**
+ * Represents a message sent within a chat channel.
+ */
+@Entity
+public class ChatMessage {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(nullable = false)
+    private String content;
+
+    @Column(nullable = false)
+    private Instant timestamp;
+
+    @ManyToOne
+    @JoinColumn(name = "channel_id")
+    private ChatChannel channel;
+
+    @ManyToOne
+    @JoinColumn(name = "sender_id")
+    private User sender;
+
+    /**
+     * Required no-args constructor for JPA.
+     */
+    protected ChatMessage() {
+    }
+
+    /**
+     * Constructs a new ChatMessage with required fields for persisting.
+     *
+     * @param content   the content of the message
+     * @param timestamp the time the message was sent
+     * @param channel   the channel this message belongs to
+     * @param sender    the user who sent the message
+     */
+    public ChatMessage(String content, Instant timestamp, ChatChannel channel, User sender) {
+        this.content = content;
+        this.timestamp = timestamp;
+        this.channel = channel;
+        this.sender = sender;
+    }
+
+    /**
+     * Constructs a new ChatMessage with all fields.
+     *
+     * @param id        the message ID
+     * @param content   the content of the message
+     * @param timestamp the time the message was sent
+     * @param channel   the channel this message belongs to
+     * @param sender    the user who sent the message
+     */
+    public ChatMessage(long id, String content, Instant timestamp, ChatChannel channel, User sender) {
+        this.id = id;
+        this.content = content;
+        this.timestamp = timestamp;
+        this.channel = channel;
+        this.sender = sender;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public Instant getTimestamp() {
+        return timestamp;
+    }
+
+    public ChatChannel getChannel() {
+        return channel;
+    }
+
+    public User getSender() {
+        return sender;
+    }
+
+    @Override
+    public String toString() {
+        return "ChatMessage{" +
+                "id=" + id +
+                ", content='" + content + '\'' +
+                ", timestamp=" + timestamp +
+                ", channel=" + channel.getName() +
+                ", sender=" + sender.getEmail() +
+                '}';
+    }
+}

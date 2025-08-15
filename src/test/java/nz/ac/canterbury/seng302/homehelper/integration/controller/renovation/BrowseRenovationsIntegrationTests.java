@@ -55,9 +55,6 @@ public class BrowseRenovationsIntegrationTests {
     @Autowired
     private TagService tagService;
 
-    @MockBean
-    private EmailService emailService;
-
     private User testUser1;
     private User testUser2;
 

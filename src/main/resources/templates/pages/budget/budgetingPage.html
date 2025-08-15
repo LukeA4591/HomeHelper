@@ -27,22 +27,23 @@
                 </a>
             </div>
 
-            <div class="graph-grid">
-                <div class="renovation-card">
-                    <canvas id="budgetChart" th:if="${budgetSum > 0}" style="max-width: 100%"></canvas>
+            <div class="d-flex justify-content-between gap-2 flex-md-row flex-column">
+                <div class="renovation-card chart-card w-100">
+                    <canvas id="budgetChart" th:if="${budgetSum > 0}"></canvas>
                     <div th:if="${budgetSum == 0}"
                          class="d-flex justify-content-center align-items-center text-center flex-grow-1">
                         <span>Set a budget for this renovation to view your budget breakdown</span>
                     </div>
                 </div>
-                <div class="renovation-card">
-                    <canvas id="expenseChart" th:if="${expenseSum > 0}" style="max-width: 100%"></canvas>
+                <div class="renovation-card chart-card w-100">
+                    <canvas id="expenseChart" th:if="${expenseSum > 0}"></canvas>
                     <div th:if="${expenseSum == 0}"
                          class="d-flex justify-content-center align-items-center text-center flex-grow-1">
                         <span>Add your expenses to this renovation to view your spending breakdown</span>
                     </div>
                 </div>
             </div>
+
 
             <div class="renovation-card">
                 <div class="row w-100  gx-0">

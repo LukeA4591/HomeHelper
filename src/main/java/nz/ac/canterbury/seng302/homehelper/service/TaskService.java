@@ -90,4 +90,14 @@ public class TaskService {
         expenseRepository.delete(expense);
     }
 
+    /**
+     * Finds a task in the task repo by id
+     *
+     * @param id tasks id
+     * @return the task object
+     */
+    public Optional<Task> findTaskById(long id) {
+        return taskRepository.findTaskById(id);
+    }
+
 }

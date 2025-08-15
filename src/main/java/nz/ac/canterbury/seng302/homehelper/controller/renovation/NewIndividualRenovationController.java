@@ -4,10 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
-import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +33,7 @@ public class NewIndividualRenovationController {
     private final RenovationService renovationService;
     private final UserService userService;
     private final BudgetService budgetService;
+    private final TaskService taskService;
 
     /**
      * Constructs a new NewIndividualRenovationController
@@ -46,12 +44,13 @@ public class NewIndividualRenovationController {
      * @param userService       - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService, UserService userService, BudgetService budgetService) {
+    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService, UserService userService, BudgetService budgetService, TaskService taskService) {
         this.appConfig = appConfig;
         this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
         this.budgetService = budgetService;
+        this.taskService = taskService;
     }
 
     /**
@@ -96,6 +95,33 @@ public class NewIndividualRenovationController {
                 request);
         model.addAttribute("pagination", pagination);
         return getRenovationPageContent(model, "tasks");
+    }
+
+    /**
+     * Gets an individual view of a task
+     * @param taskId the id of the task
+     * @param model the model object
+     * @param user the authenticated user
+     * @param renovation the renovation object
+     * @return the task page template
+     * @throws NoResourceFoundException when no matching resource is found
+     */
+    @GetMapping("tasks/{taskId}")
+    public String getRenovationTask(
+            @PathVariable(name="taskId") long taskId,
+            Model model,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation) throws NoResourceFoundException {
+        Task task = taskService.findTaskById(taskId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
+        if (task.getRenovation().equals(renovation)) {
+            model.addAttribute("task", task);
+            model.addAttribute("expenseTotal", task.getTotalCost());
+            model.addAttribute("expenseItems", task.getExpenseCount());
+            return getRenovationPageContent(model, "task");
+        } else {
+            throw new NoResourceFoundException(HttpMethod.GET, "Task not found");
+        }
     }
 
     /**
@@ -216,6 +242,9 @@ public class NewIndividualRenovationController {
         if (!isMember) {
             return "redirect:/renovation/" + renovation.getId();
         }
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
         return getRenovationPageContent(model, "expenses");
     }
 

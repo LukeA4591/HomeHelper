@@ -22,17 +22,24 @@
                 <span class="text-break" th:if="${renovation.location.country != ''}"
                       th:text="${renovation.location.country}">Not Found</span>
             </div>
-            <div class="d-flex justify-content-start align-items-center">
+            <div class="d-flex justify-content-start align-items-center mb-2">
                 <img alt="Calendar Icon"
                      height="28"
                      width="28"
-                     th:src="@{'/images/calendarIcon.svg'}" style="margin-right: 8px">
+                     th:src="@{'/images/calendarIcon.svg'}" style="margin-right: 8px; margin-left: 1px">
                 <span class="my-auto text-break"
                       th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></span>
             </div>
+            <div class="d-flex justify-content-start align-items-center">
+                <img alt="Description Icon"
+                     height="28"
+                     width="24"
+                     th:src="@{'/images/descriptionIcon.svg'}" style="margin-right: 11px; margin-left: 3px">
+                <span class="text-break" th:text="${renovation.description}"></span>
+            </div>
         </div>
     </div>
-    <div class="mt-4 d-flex gap-4 flex-column flex-md-row">
+    <div class="d-flex gap-4 flex-column flex-md-row">
         <div class="renovation-card w-100">
             <div class="vstack gap-1">
                 <h6>Rooms:</h6>

@@ -67,7 +67,7 @@
                         <div>
                             <!-- View Button -->
                             <a th:if="${isMember or isOwner}" class="button button-primary mt-2 mt-sm-0 me-2"
-                               th:href="@{/myRenovations/{id}/task/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                               th:href="@{/renovation/{id}/tasks/{taskId}(id=${renovation.id}, taskId=${task.id})}">
                                 View
                             </a>
 

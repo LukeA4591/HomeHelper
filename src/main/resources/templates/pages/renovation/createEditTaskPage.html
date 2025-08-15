@@ -10,7 +10,7 @@
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
     <div class="container position-relative">
-        <h3 class="m-0 text-center" th:text="${isNewTask ? 'Add Task' : 'Edit Task'}">Sign in</h3>
+        <h3 class="m-0 text-center" th:text="${isNewTask ? 'Add Task' : 'Edit Task'}"></h3>
         <form class="renovation-card"
               id="taskForm"
               method="post"
@@ -140,7 +140,7 @@
                     <!-- Otherwise, only include page -->
                     <a class="button button-secondary"
                        th:if="${referer == 'tasks'}"
-                       th:href="@{/renovation/{id}/{tasks}(id=${renovation.id}, page=${pageNumber})}">
+                       th:href="@{/renovation/{id}/tasks(id=${renovation.id}, page=${pageNumber})}">
                         Cancel
                     </a>
 
@@ -158,7 +158,7 @@
                     </a>
 
                     <a class="button button-secondary"
-                       th:if="${referer != 'calendar' && referer != 'tasks' && isNewTask}"
+                       th:if="${referer != 'calendar' && referer != 'tasks' && referer != 'task' && isNewTask}"
                        th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
                         Cancel
                     </a>

@@ -140,7 +140,7 @@ public class TaskController {
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "/tasks";
+                redirectUrl += "/tasks/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -193,7 +193,9 @@ public class TaskController {
         }
         if (pageReferer != null && pageReferer.contains("calendar")) {
             model.addAttribute("referer", "calendar");
-        } else if (pageReferer != null && pageReferer.contains("task")) {
+        } else if (pageReferer != null && pageReferer.contains("tasks/")) {
+            model.addAttribute("referer", "task");
+        } else if (pageReferer != null && pageReferer.contains("tasks")) {
             model.addAttribute("referer", "tasks");
         }
 

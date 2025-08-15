@@ -1,4 +1,4 @@
-import {formatChatShortDate, formatChatShortDateTime, formatChatTime, isToday} from "./chatUtils.js";
+import {formatChatShortDateTime, formatChatTime, isToday} from "./chatUtils.js";
 
 /**
  * Handles the coordination between the chat UI and the WebSocket socket manager.

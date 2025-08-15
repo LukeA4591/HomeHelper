@@ -88,7 +88,7 @@ public class ChatControllerTests {
             verify(model).addAttribute("baseUrl", "fullbaseurl");
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
-            verify(model).addAttribute("channelId", channelId);
+            verify(model).addAttribute("channel", chatChannel);
             assertEquals("pages/renovation/chatPage", result);
         }
     }

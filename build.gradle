@@ -204,7 +204,6 @@ dependencies {
     implementation 'org.springframework.security:spring-security-test'
     implementation 'com.h2database:h2'
     implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.3'
-
     implementation 'org.webjars:webjars-locator:0.52'
     implementation 'org.webjars:bootstrap:5.3.3'
     // Chart.js Spike
@@ -233,4 +232,3 @@ dependencies {
 
 
 }
-

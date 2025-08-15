@@ -17,7 +17,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Objects;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
@@ -49,16 +52,19 @@ public class RegisterController {
      * @return register page
      */
     @GetMapping("/register")
-    public String registerPage(Model model) {
+    public String registerPage(@RequestParam(value = "from", required = false) String from,
+                               @ModelAttribute("user") User user,
+                               @ModelAttribute("location") Location location,
+                               Model model) {
         logger.info("GET /register");
-
         // redirect the user to home if they are already logged in
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
             return "redirect:/";
         }
 
-        model.addAttribute("user", new User());
+        // user will be provided when redirecting to the register page from accepting an invitation
+        model.addAttribute("user", Objects.requireNonNullElseGet(user, User::new));
         model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";

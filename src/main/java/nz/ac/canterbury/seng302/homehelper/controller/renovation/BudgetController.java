@@ -49,15 +49,19 @@ public class BudgetController {
      *
      * @param id renovation id
      * @param model model to populate the view with the budget object
+     * @param request the request from the client to get the logged-in user
      * @return thymeleaf template for the budgeting page
      */
     @GetMapping("/myRenovations/{id}/budget")
-    public String budgetPage(@PathVariable long id, Model model) throws NoResourceFoundException {
+    public String budgetPage(@PathVariable long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        if(user != renovation.getOwner()){
+            throw new UnauthenticatedException();
+        }
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
 
         model.addAttribute("miscExpenses",
                 renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
@@ -101,10 +105,17 @@ public class BudgetController {
      * Get the edit budget form
      * @param id the ID of the renovation
      * @param model the model to pass information to the html page
+     * @param request the request from the client to get the logged-in user
      * @return the edit budget page
      */
     @GetMapping("myRenovations/{id}/editBudget")
-    public String editBudget(@PathVariable(name = "id") long id, Model model) throws NoResourceFoundException {
+    public String editBudget(@PathVariable(name = "id") long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        if(user != renovation.getOwner()){
+            throw new UnauthenticatedException();
+        }
         model.addAttribute("id", id);
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
@@ -117,7 +128,7 @@ public class BudgetController {
      * @param id renovations id
      * @param budgetDto data transfer object of budget information
      * @param model the model to pass information to the html page
-     * @param request the request sent by the client to get the logged in user
+     * @param request the request from the client to get the logged-in user
      * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
      */
     @PostMapping("/myRenovations/{id}/editBudget")
@@ -129,8 +140,7 @@ public class BudgetController {
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
             Renovation renovation = renovationService.getRenovation(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                            "Renovation with the provided ID was not found"));
+                    .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
             if(user != renovation.getOwner()){
                 throw new UnauthenticatedException();
             }
@@ -149,6 +159,8 @@ public class BudgetController {
             model.addAttribute("budget", budgetDto);
             model.addAttribute("id", id);
             return "pages/renovation/editBudgetPage";
+        } catch (NoResourceFoundException e) {
+            throw new RuntimeException(e);
         }
 
         return "redirect:/myRenovations/" + id + "/budget";

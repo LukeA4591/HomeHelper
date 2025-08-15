@@ -1,0 +1,39 @@
+<th:block th:fragment="head">
+    <link th:href="@{/css/renovation/members.css}" rel="stylesheet"/>
+</th:block>
+<div th:fragment="content">
+    <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
+
+    <div class="members-container">
+        <!-- members card -->
+        <div class="flex-fill bg-light renovation-card flex-column">
+            <h5>Members</h5>
+            <div class="d-flex flex-column gap-2">
+                <th:block th:each="member : ${renovation.getSortedMembers()}" th:with="user=${member.user}">
+                    <div class="bg-light" th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user.fname + ' ' + user.lname},
+                                                                                              image=${user.image},
+                                                                                              role=${member.role.displayName})}">
+
+                    </div>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- invitations card -->
+        <div th:if="${isOwner}" class="flex-fill bg-light renovation-card flex-column">
+            <h5>Invitations</h5>
+            <div class="d-flex flex-column gap-2">
+                <th:block th:each="invitation : ${renovation.getInvitations()}" th:with="user=${invitation.user}">
+                    <div th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user != null ? user.fname + ' ' + user.lname : invitation.email},
+                                                                                              image=${user != null ? user.image : null},
+                                                                                              role='Pending Invitation')}">
+
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:fragment="scripts">
+
+</th:block>

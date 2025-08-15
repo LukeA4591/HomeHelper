@@ -301,7 +301,7 @@ public class TaskController {
      *
      * @return thymeleaf individual renovation
      */
-    @PostMapping("/myRenovations/{id}/saveIcon")
+    @PostMapping("/renovation/{id}/saveIcon")
     public String submitTaskIcon(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskId") long taskId,
                                  @RequestParam(name = "selectedIcon") String imageFilename) {
@@ -315,7 +315,7 @@ public class TaskController {
             }
             renovationService.saveTask(id, task, dueDateString);
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:/renovation/" + id + "/tasks";
     }
 
     /**

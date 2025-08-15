@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @Profile("!test")
 public class DataInitializer implements CommandLineRunner {
 
+    private final InvitationService invitationService;
     Logger logger = LoggerFactory.getLogger(DataInitializer.class);
     private final RenovationRepository renovationRepository;
     private final UserRepository userRepository;
@@ -50,13 +52,14 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
                            RoomRepository roomRepository, PasswordEncoder passwordEncoder,
-                           InvitationRepository invitationRepository, RenovationService renovationService) {
+                           InvitationRepository invitationRepository, RenovationService renovationService, InvitationService invitationService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
         this.passwordEncoder = passwordEncoder;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
+        this.invitationService = invitationService;
     }
 
 
@@ -147,7 +150,7 @@ public class DataInitializer implements CommandLineRunner {
         // Create reno
         Renovation renovation = new Renovation(name, description);
         renovation.setPublic(isPublic);
-        renovationService.createRenovation(renovation, roomList, user);
+        renovation = renovationService.createRenovation(renovation, roomList, user);
 
         // Create tasks
         for (Task task : taskList) {
@@ -303,16 +306,17 @@ public class DataInitializer implements CommandLineRunner {
     private void createKitchenRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
-        renovation.setOwner(user);
+        renovation = renovationService.createRenovation(renovation, List.of(), user);
 
         for (User userToAdd: usersToAdd) {
-            renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+            if (userToAdd != user) {
+                renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+            }
         }
-        renovationRepository.save(renovation);
+
 
         for (String email: emailsToInvite) {
-            Invitation invitation = new Invitation(email, renovation);
-            invitationRepository.save(invitation);
+            invitationService.createInvite(email, renovation);
         }
 
         Room kitchen = new Room(renovation, "Kitchen");
@@ -365,15 +369,17 @@ public class DataInitializer implements CommandLineRunner {
     private void createBathroomRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
         Renovation renovation = new Renovation("Luxury Bathroom Remodel",
                 "A complete renovation to transform the bathroom into a modern, luxury retreat with high-end fixtures, flooring, and a spa-like atmosphere.");
-        renovation.setOwner(user);
+
+        renovation = renovationService.createRenovation(renovation, List.of(), user);
+
         for (User userToAdd: usersToAdd) {
-            renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+            if (userToAdd != user) {
+                renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+            }
         }
-        renovationRepository.save(renovation);
 
         for (String email: emailsToInvite) {
-            Invitation invitation = new Invitation(email, renovation);
-            invitationRepository.save(invitation);
+            invitationService.createInvite(email, renovation);
         }
 
 

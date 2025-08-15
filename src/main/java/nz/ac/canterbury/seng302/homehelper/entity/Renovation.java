@@ -307,9 +307,11 @@ public class Renovation {
      * @param role The role of the user.
      */
     public void addMember(User user, RenovationMemberRole role) {
-        RenovationMember member = new RenovationMember(this, user, role);
-        members.add(member);
-        user.getMemberships().add(member);
+
+        if (!isMember(user)) {
+            RenovationMember member = new RenovationMember(this, user, role);
+            members.add(member);
+        }
     }
 
     /**

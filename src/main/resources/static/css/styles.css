@@ -667,6 +667,90 @@ form input:placeholder-shown ~ #clearButton {
     color: #444444;
 }
 
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
+.invite-details {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.invite-details h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    align-self: center;
+}
+
+.invite-details p {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+}
+
+.invite-details strong {
+    display: inline-block;
+    margin-right: 0.5rem;
+    width: 60px;
+    font-weight: 600;
+}
+
+.invite-declined-title {
+    margin-top: 2rem;
+    color: var(--color-red);
+    font-weight: 700;
+}
+
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
 .disabled-button {
     background-color: var(--color-gray-light);
     cursor: not-allowed;

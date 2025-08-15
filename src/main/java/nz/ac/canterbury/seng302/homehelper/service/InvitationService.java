@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
@@ -35,6 +37,7 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
+
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
@@ -253,6 +256,33 @@ public class InvitationService {
     }
 
     /**
+     * Helper method to validate and return an invitation for accept/decline flow.
+     * @param token  the invitation token from request
+     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
+     */
+    public Invitation validateInvitationToken(String token) {
+        Optional<Invitation> invitationOpt = getInvitation(token);
+
+        // Check if token exists
+        if (invitationOpt.isEmpty()) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        Invitation invitation = invitationOpt.get();
+        // Check for expired
+        if (invitation.getInvitationStatus() == InvitationStatus.EXPIRED) {
+            throw new TokenExpiredException("Token expired");
+        }
+
+        // Check for non-pending
+        if (invitation.getInvitationStatus() != InvitationStatus.PENDING) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        return invitation;
+    }
+
+    /**
      * Accepts an invitation
      * Updates the renovation with the new member and marks the invitation as resolved
      *
@@ -294,6 +324,7 @@ public class InvitationService {
         invitation.setAcceptedPendingRegistration(true);
         saveInvitation(invitation);
     }
+
     /**
      * Expires an invitation
      *
@@ -326,8 +357,9 @@ public class InvitationService {
 
     /**
      * Perform all Invitation validation steps on supplied information.
-     * @param emails        List of emails to invite
-     * @param renovation    Renovation to invite to
+     *
+     * @param emails     List of emails to invite
+     * @param renovation Renovation to invite to
      */
     public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
         // For later refactoring: make this less wildly inefficient

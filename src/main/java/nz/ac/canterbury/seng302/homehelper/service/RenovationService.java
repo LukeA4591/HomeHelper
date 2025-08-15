@@ -87,8 +87,9 @@ public class RenovationService {
      *
      * @param renovation The renovation to be added.
      * @param user       The user that owns the renovation being added
+     * @return the saved renovation.
      */
-    public void saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+    public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
 
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
@@ -100,7 +101,7 @@ public class RenovationService {
             // fix to prevent spring automatically saving the renovation before we do manually
             // only connect the renovation to the user when we are ready to save
             renovation.setOwner(user);
-            renovationRepository.save(renovation);
+            return renovationRepository.save(renovation);
         } else {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }

@@ -1,37 +1,39 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
+import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.ui.Model;
-import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Controller for handling renovation invitations
+ */
 @Controller
 public class InvitationController {
 
@@ -48,12 +50,15 @@ public class InvitationController {
     }
 
     /**
-     * Post mapping request for inviting users to a renovation
+     * Sends invitations to a list of email addresses for a given renovation.
      *
-     * @param id       renovation id
-     * @param invitees list of emails from invitees
-     * @param model    the model
-     * @return returns the individual renovation page
+     * @param id       the renovation ID
+     * @param invitees a list of invitee email addresses; may be null or empty
+     * @param model    the Spring model to pass attributes to the view
+     * @param request  the HTTP servlet request, used to identify the logged-in user
+     * @return a redirect to the renovation's page on success, or the individual renovation page with
+     * error messages if validation fails
+     * @throws NoResourceFoundException if the renovation does not exist or the user is not the owner
      */
     @PostMapping("/myRenovations/{id}/invite")
     public String inviteMembersToRenovation(@PathVariable String id,
@@ -93,48 +98,50 @@ public class InvitationController {
     }
 
     /**
-     * Get mapping for accepting an invitation
+     * Opens an invitation link based on a provided token.
+     * If the user is not logged in, they will be redirected to login or registration,
+     * depending on whether they already have an account.
+     * If logged in and the email matches the invitation, the invitation will be accepted.
      *
-     *
-     * @param model the model
-     * @param invitationToken the unique token associated with an invitation
-     * @param session the http session
-     * @param request the http servlet request
-     * @return
+     * @param model              the Spring model to populate view attributes
+     * @param invitationToken    the unique invitation token
+     * @param request            the HTTP servlet request, used to retrieve the logged-in user
+     * @param redirectAttributes attributes to pass in redirects
+     * @return a redirect to the appropriate page.
      */
     @GetMapping("/invitation")
     public String openInvitation(Model model,
                                  @RequestParam(name = "token") String invitationToken,
-                                 HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+                                 HttpServletRequest request,
+                                 RedirectAttributes redirectAttributes) {
         try {
-            Invitation invitation = validateInvitationToken(invitationToken);
+            Invitation invitation = invitationService.validateInvitationToken(invitationToken);
+            Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
 
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            //Case: User is not logged in
-            if (auth.getPrincipal().equals("anonymousUser")) {
-                session.setAttribute("invitation", invitation);
+            if (optionalUser.isEmpty()) {
+                // user is not logged in
                 User user = userService.findUserByEmail(invitation.getEmail());
+                User dto = new User();
+                redirectAttributes.addFlashAttribute("user", dto);
+
                 if (user != null) {
-                    return "redirect:/login?from=invitation"; // Adds attribute so login page knows if to clear session attributes or not
+                    dto.setEmail(user.getEmail());
+                    return "redirect:/login?redirect=" +
+                            UriUtils.encode("/invitation?token=" + invitationToken, StandardCharsets.UTF_8);
                 } else {
-                    // Page loads with email already entered
-                    User newUser = new User();
-                    newUser.setEmail(invitation.getEmail());
-                    redirectAttributes.addFlashAttribute("user", newUser);
+                    dto.setEmail(invitation.getEmail());
                     redirectAttributes.addFlashAttribute("location", new Location());
                     invitationService.markAsAcceptedPendingRegistration(invitation);
                     return "redirect:/register";
                 }
-            }
-            //Case: User is logged in
-            if (auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+            } else {
+                // user is logged in
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (Objects.equals(user.getEmail(), invitation.getEmail())) {
+                if (user.getEmail().equals(invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
                     return "redirect:/myRenovations/" + invitation.getRenovation().getId();
                 }
             }
-
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
             return renderExpiredOrInvalidPage(model, invitationToken, true);
@@ -151,16 +158,17 @@ public class InvitationController {
     }
 
     /**
-     * Get mapping for declining an invitation
+     * Declines an invitation using a provided token.
      *
-     * @param model the model
-     * @param invitationToken the unique token associated with an invitation
-     * @return the declined renovation page
+     * @param model           the Spring model to populate view attributes
+     * @param invitationToken the unique invitation token
+     * @return the declined invitation page if successful, or the expired/invalid page if
+     * the token is invalid or expired
      */
     @GetMapping("/decline-invitation")
     public String declineInvitation(Model model, @RequestParam(name = "token") String invitationToken) {
         try {
-            Invitation invitation = validateInvitationToken(invitationToken);
+            Invitation invitation = invitationService.validateInvitationToken(invitationToken);
 
             model.addAttribute("invitee", invitation.getEmail());
             model.addAttribute("renovationName", invitation.getRenovation().getName());
@@ -180,47 +188,26 @@ public class InvitationController {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
-       return "pages/declinedInvitationPage";
+        return "pages/declinedInvitationPage";
     }
 
+    /**
+     * Displays the expired or invalid invitation page.
+     *
+     * @return the view name for the expired/invalid invitation page
+     */
     @GetMapping("/invitation/expiredInvalidInvitation")
     public String invitationExpired() {
         return "pages/expiredInvalidInvitationPage";
     }
 
     /**
-     * Helper method to validate and return an invitation for accept/decline flow.
-     * @param token  the invitation token from request
-     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
-     */
-    private Invitation validateInvitationToken(String token) {
-        Optional<Invitation> invitationOpt = invitationService.getInvitation(token);
-
-        // Check if token exists
-        if (invitationOpt.isEmpty()) {
-            throw new TokenInvalidException("Token invalid");
-        }
-
-        Invitation invitation = invitationOpt.get();
-        // Check for expired
-        if (invitation.getInvitationStatus() == InvitationStatus.EXPIRED) {
-            throw new TokenExpiredException("Token expired");
-        }
-
-        // Check for non-pending
-        if (invitation.getInvitationStatus() != InvitationStatus.PENDING) {
-            throw new TokenInvalidException("Token invalid");
-        }
-
-        return invitation;
-    }
-
-    /**
      * Helper method to populate the model for the expired/invalid invitation page and return the page.
-     * @param model             the model of the expired/invalid page
-     * @param invitationToken   the invitation token that was caught by the exception
-     * @param isExpired         boolean of if the exception was TokenExpiredException or TokenInvalidException
-     * @return                  the expired/invalid page to show
+     *
+     * @param model           the model of the expired/invalid page
+     * @param invitationToken the invitation token that was caught by the exception
+     * @param isExpired       boolean of if the exception was TokenExpiredException or TokenInvalidException
+     * @return the expired/invalid page to show
      */
     private String renderExpiredOrInvalidPage(Model model, String invitationToken, boolean isExpired) {
         Invitation invitation = invitationService.getInvitation(invitationToken).orElse(null);
@@ -234,6 +221,4 @@ public class InvitationController {
         }
         return "pages/notFoundPage";
     }
-
-
 }

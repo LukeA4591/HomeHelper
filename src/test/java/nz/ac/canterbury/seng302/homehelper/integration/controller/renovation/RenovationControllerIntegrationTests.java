@@ -3,6 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -25,6 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -225,7 +229,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postNewRenovationForm_InvalidInput_RenovationNameEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         String renovationName = "";
 
@@ -261,7 +265,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postNewRenovationForm_InvalidInput_RenovationNameTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         String renovationName = "JSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0b2jJSkIEpXk0JSkIEpXw";
         assertTrue(renovationRepository.findByNameAndUser(renovationName, mockUser).isEmpty());
@@ -280,7 +284,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void showEditRenovationForm_whenUserAuthenticated_andRenovationBelongsToThem() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -301,7 +305,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void showNotFound_whenUserAuthenticated_andRenovationDoesntBelongsToThem() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -311,7 +315,7 @@ public class RenovationControllerIntegrationTests {
         assertFalse(renovationRepository.findByUserId(mockUser, pageable).isEmpty());
 
         List<User> otherUsers = userRepository.findByEmail("anotherUser@test.com");
-        User anotherMockUser = otherUsers.get(0);
+        User anotherMockUser = otherUsers.getFirst();
 
         mockMvc.perform(get("/myRenovations/{id}/editRenovation", testRenovation.getId())
                         .with(csrf())
@@ -323,7 +327,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void showLogin_whenUserUnauthenticated_whenAccessingEditRenovationForm() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -341,7 +345,7 @@ public class RenovationControllerIntegrationTests {
     @MethodSource("provideValidRenovationDetails")
     void postEditRenovationForm_allValidInputs(String renovationName, String description, String roomName1, String roomName2 ) throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -368,7 +372,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postEditRenovationForm_InvalidInput_RenovationDescriptionTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -399,7 +403,7 @@ public class RenovationControllerIntegrationTests {
     @MethodSource("provideInvalidRenovationNames")
     void postEditRenovationForm_InvalidInput_RenovationNameInvalid(String renovationName) throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -422,7 +426,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameEmpty() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -445,7 +449,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameNotUnique() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -472,7 +476,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postEditRenovationForm_InvalidInput_RenovationNameTooLong() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -495,7 +499,7 @@ public class RenovationControllerIntegrationTests {
     @Test
     void postVisibilityForm_SetToFalse() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -512,13 +516,13 @@ public class RenovationControllerIntegrationTests {
 
         Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
         assertTrue(editedRenovation.isPresent());
-        assertEquals(false, editedRenovation.get().getIsPublic());
+        assertFalse(editedRenovation.get().getIsPublic());
     }
 
     @Test
     void postVisibilityForm_SetToTrue() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
-        User mockUser = users.get(0);
+        User mockUser = users.getFirst();
 
         Renovation testRenovation = new Renovation("Test Renovation", "Description");
         testRenovation.setOwner(mockUser);
@@ -535,7 +539,7 @@ public class RenovationControllerIntegrationTests {
 
         Optional<Renovation> editedRenovation = renovationRepository.findById(testRenovation.getId());
         assertTrue(editedRenovation.isPresent());
-        assertEquals(true, editedRenovation.get().getIsPublic());
+        assertTrue(editedRenovation.get().getIsPublic());
     }
 
     @Test
@@ -549,6 +553,908 @@ public class RenovationControllerIntegrationTests {
     }
 
     @Test
+    void postBudgetForm_withValidValues_redirectToRenovation() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "100")
+                        .param("materialBudget", "100")
+                        .param("labourBudget", "100")
+                        .param("equipmentBudget", "100")
+                        .param("professionalServiceBudget", "100")
+                        .param("permitBudget", "100")
+                        .param("cleanupBudget", "100")
+                        .param("deliveryBudget", "100")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+
+        Budget budget = testRenovation.getBudget();
+        assertEquals(BigDecimal.valueOf(100), budget.getMiscellaneousBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getMaterialBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getLabourBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getEquipmentBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getProfessionalServiceBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getPermitBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getCleanupBudget());
+        assertEquals(BigDecimal.valueOf(100), budget.getDeliveryBudget());
+    }
+
+    @Test
+    void postBudgetForm_withNoValuesGiven_redirectToRenovation() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+
+        Budget budget = testRenovation.getBudget();
+        assertEquals(BigDecimal.valueOf(0), budget.getMiscellaneousBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getMaterialBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getLabourBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getEquipmentBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getProfessionalServiceBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getPermitBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getCleanupBudget());
+        assertEquals(BigDecimal.valueOf(0), budget.getDeliveryBudget());
+    }
+
+    @Test
+    void postBudgetForm_withValidDecimals_redirectToRenovation() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "1.11")
+                        .param("materialBudget", "1.11")
+                        .param("labourBudget", "1.11")
+                        .param("equipmentBudget", "1.11")
+                        .param("professionalServiceBudget", "1.11")
+                        .param("permitBudget", "1.11")
+                        .param("cleanupBudget", "1.11")
+                        .param("deliveryBudget", "1.11")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+
+        Budget budget = testRenovation.getBudget();
+        assertEquals(BigDecimal.valueOf(1.11), budget.getMiscellaneousBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getMaterialBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getLabourBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getEquipmentBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getProfessionalServiceBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getPermitBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getCleanupBudget());
+        assertEquals(BigDecimal.valueOf(1.11), budget.getDeliveryBudget());
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_miscellaneousNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "-1")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("miscellaneousError", "Miscellaneous budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_materialNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "-1")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("materialError", "Material budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_labourNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "-1")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("labourError", "Labour budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_equipmentNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "-1")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("equipmentError", "Equipment budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_professionalServicesNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "-1")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("professionalServiceError", "Professional Service budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_permitNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "-1")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("permitError", "Permit budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_cleanupNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "-1")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("cleanupError", "Cleanup budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_deliveryNegative() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "-1")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("deliveryError", "Delivery budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_miscellaneousLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "a")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("miscellaneousError", "Miscellaneous budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_materialLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "a")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("materialError", "Material budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_labourLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "a")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("labourError", "Labour budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_equipmentLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "a")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("equipmentError", "Equipment budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_professionalServicesLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "a")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("professionalServiceError", "Professional Service budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_permitLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "a")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("permitError", "Permit budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_cleanupLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "a")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("cleanupError", "Cleanup budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_deliveryLetters() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "a")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("deliveryError", "Delivery budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_miscellaneousMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "2.111")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("miscellaneousError", "Miscellaneous budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_materialMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "2.111")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("materialError", "Material budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_labourMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "2.111")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("labourError", "Labour budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_equipmentMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "2.111")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("equipmentError", "Equipment budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_professionalServicesMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "2.111")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("professionalServiceError", "Professional Service budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_permitMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "2.111")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("permitError", "Permit budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_cleanupMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "2.111")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("cleanupError", "Cleanup budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_deliveryMoreThanTwoDecimals() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "2.111")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("deliveryError", "Delivery budget must be a positive number in the form 5.99"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_miscellaneousTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "10000000")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("miscellaneousError", "Miscellaneous budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_materialTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "10000000")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("materialError", "Material budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_labourTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "10000000")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("labourError", "Labour budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_equipmentTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "10000000")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("equipmentError", "Equipment budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_professionalServicesTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "10000000")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("professionalServiceError", "Professional Service budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_permitTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "10000000")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("permitError", "Permit budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_cleanupTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "10000000")
+                        .param("deliveryBudget", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("cleanupError", "Cleanup budget must be less than $10,000,000"));
+    }
+
+    @Test
+    void postBudgetForm_invalidInput_deliveryTenMillion() throws Exception {
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        Renovation testRenovation = new Renovation("Test Renovation", "Description");
+        testRenovation.setOwner(mockUser);
+        renovationRepository.save(testRenovation);
+
+        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+                        .param("miscellaneousBudget", "")
+                        .param("materialBudget", "")
+                        .param("labourBudget", "")
+                        .param("equipmentBudget", "")
+                        .param("professionalServiceBudget", "")
+                        .param("permitBudget", "")
+                        .param("cleanupBudget", "")
+                        .param("deliveryBudget", "10000000")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/renovation/editBudgetPage"))
+                .andExpect(model().attribute("deliveryError", "Delivery budget must be less than $10,000,000"));
+    }
+
+    @Test
     void viewRenovation_NoExpensesExist_CorrectExpenditureDisplayed() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");
         User mockUser = users.getFirst();
@@ -557,7 +1463,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", BigDecimal.ZERO))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("0.00")))
                 .andExpect(model().attribute("expenseNumber", 0));
     }
 
@@ -581,7 +1487,7 @@ public class RenovationControllerIntegrationTests {
                 .with(csrf())
                 .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", new BigDecimal("600")))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("600.00")))
                 .andExpect(model().attribute("expenseNumber", 3));
     }
 }

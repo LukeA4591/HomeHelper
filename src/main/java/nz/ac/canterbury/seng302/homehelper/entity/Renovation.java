@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,6 +44,9 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Invitation> invitations = new ArrayList<>();
 
+    @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Budget budget;
+
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ChatChannel> chatChannels = new ArrayList<>();
 
@@ -73,6 +77,11 @@ public class Renovation {
         this.name = name;
         this.description = description;
         location = new Location();
+        this.budget = new Budget(
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
+        );
+        this.budget.setRenovation(this);
     }
 
     /**
@@ -314,6 +323,19 @@ public class Renovation {
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
         user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
+    }
+
+    /**
+     * Gets this renovation's budget
+     *
+     * @return the budget of this renovation
+     */
+    public Budget getBudget() {
+        return budget;
+    }
+
+    public void setBudget(Budget budget) {
+        this.budget = budget;
     }
 
     /**

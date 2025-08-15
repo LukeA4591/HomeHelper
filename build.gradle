@@ -207,6 +207,8 @@ dependencies {
 
     implementation 'org.webjars:webjars-locator:0.52'
     implementation 'org.webjars:bootstrap:5.3.3'
+    // Chart.js Spike
+    implementation 'org.webjars.npm:chart.js:4.5.0'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -228,5 +230,7 @@ dependencies {
 
     // E2E tests
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
+
+
 }
 

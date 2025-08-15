@@ -354,10 +354,32 @@ public class RenovationService {
      * @return                  BigDecimal sum of Expenses
      */
     public BigDecimal getExpenseTotal(List<Expense> expenses) {
-        BigDecimal total = new BigDecimal(("0"));
+        BigDecimal total = new BigDecimal(("0.00"));
         for (Expense expense : expenses) {
             total = total.add(expense.getExpenseCost());
         }
         return total;
     }
+
+    /**
+     * Get list of Expenses for the given Renovation and ExpenseCategory.
+     * @param renovation        Renovation
+     * @param category          ExpenseCategory
+     * @return                  List of Expenses
+     */
+    public List<Expense> getExpensesByCategory(Renovation renovation, ExpenseCategory category) {
+        return expenseRepository.findByRenovationAndCategory(renovation, category);
+    }
+
+    /**
+     * Get sum of Expenses for the given Renovation and ExpenseCategory.
+     * @param renovation        Renovation
+     * @param category          ExpenseCategory
+     * @return                  List of Expenses
+     */
+    public BigDecimal getExpenseTotalByCategory(Renovation renovation, ExpenseCategory category) {
+        BigDecimal sum = expenseRepository.sumByRenovationAndCategory(renovation, category);
+        return (sum != null) ? sum : new BigDecimal("0.00");
+    }
+
 }

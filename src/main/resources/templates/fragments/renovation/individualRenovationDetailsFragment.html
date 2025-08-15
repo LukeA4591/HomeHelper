@@ -8,9 +8,9 @@
                         <h1 class="text-break" th:text="${renovation.name}"></h1>
                         <p th:if="${canEdit}">
                             <b>Current total expenditure:</b>
-                            <span class="expense-highlight" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
+                            <span th:classappend="${renovation.getBudget().getBudgetSum() - expenseTotal < 0 ? 'over-budget-highlight' : 'expense-highlight'}" id="expenseTotal" th:text="${expenseTotal == 0} ? '$0.00' : '$' + ${expenseTotal}"></span>
                             NZD across
-                            <span class="expense-highlight" id="expenseItems" th:text="${expenseNumber}"></span>
+                            <span th:classappend="${renovation.getBudget().getBudgetSum() - expenseTotal < 0 ? 'over-budget-highlight' : 'expense-highlight'}" id="expenseItems" th:text="${expenseNumber}"></span>
                             expense items.
                         </p>
                     </div>

@@ -89,10 +89,6 @@
     transition: background-color 0.15s ease-in-out;
 }
 
-.team-member:hover {
-    background-color: #f9fafb;
-}
-
 .team-member-info {
     flex: 1;
     min-width: 0;
@@ -113,4 +109,13 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.invite-member-button {
+    color: #6b7280;
+    filter: brightness(1.2);
+}
+
+.invite-member-button:hover {
+    filter: brightness(1.2);
 }

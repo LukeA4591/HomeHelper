@@ -11,7 +11,6 @@ let autocompleteResultsContainer,
 
 
 let currentFocusIndex = -1;
-const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 
 
 /**
@@ -72,7 +71,7 @@ async function fetchSuggestedInvitees() {
     }
 
     // Fetch autocomplete results from REST controller
-    const resultsFetch = await fetch(`${baseUrl}invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
+    const resultsFetch = await fetch(`${window.fullBaseUrl}/invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
     if (!resultsFetch.ok) {
         throw new Error("Failed to fetch suggestions");
     }
@@ -107,7 +106,7 @@ async function fetchSuggestedInvitees() {
  */
 function createAutocompleteOption(result) {
     const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
-    templateClone.querySelector(".user-badge-template-image").src = baseUrl + (result.image || 'images/PlaceholderIcon.png');
+    templateClone.querySelector(".user-badge-template-image").src = window.fullBaseUrl + "/" + (result.image || 'images/PlaceholderIcon.png');
     const displayName = (result.firstName && result.lastName) ? result.firstName + ' ' + result.lastName : result.email
     templateClone.querySelector(".user-badge-template-name").textContent = displayName;
     const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
@@ -230,7 +229,7 @@ function clearInput() {
  */
 function addToInviteList(email, displayName, image, recognised) {
     const addedInviteeTemplateClone = addedInviteeTemplate.content.cloneNode(true)
-    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = baseUrl + (image || 'images/PlaceholderIcon.png');
+    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = window.fullBaseUrl + '/' + (image || 'images/PlaceholderIcon.png');
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 

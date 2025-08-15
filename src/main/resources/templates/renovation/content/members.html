@@ -20,7 +20,7 @@
         </div>
 
         <!-- invitations card -->
-        <div class="flex-fill bg-light renovation-card flex-column">
+        <div th:if="${isOwner}" class="flex-fill bg-light renovation-card flex-column">
             <h5>Invitations</h5>
             <div class="d-flex flex-column gap-2">
                 <th:block th:each="invitation : ${renovation.getInvitations()}" th:with="user=${invitation.user}">

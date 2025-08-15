@@ -98,7 +98,7 @@ public class ChatController {
         model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId",renovationId);
-        model.addAttribute("channelId", channelId);
+        model.addAttribute("channel", channel);
         return "pages/renovation/chatPage";
     }
 

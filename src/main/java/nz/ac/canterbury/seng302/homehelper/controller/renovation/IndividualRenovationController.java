@@ -370,12 +370,4 @@ public class IndividualRenovationController {
         return "pages/renovation/individualRenovationExpendituresPage";
     }
 
-    /**
-     * DELETE THIS IT IS JUST A GETTER FOR A PAGE SO I CAN MESS AROUND WITH CHARTS
-     */
-    @GetMapping("charts")
-    public String getChartPage(Model model) {
-        return "pages/customCharts";
-    }
-
 }

@@ -392,4 +392,5 @@ public class IndividualRenovationController {
 
         return "pages/renovation/individualRenovationExpendituresPage";
     }
+
 }

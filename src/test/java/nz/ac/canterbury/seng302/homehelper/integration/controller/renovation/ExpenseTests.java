@@ -35,7 +35,7 @@ public class ExpenseTests {
         Expense expense = new Expense(task, "Test Expense", ExpenseCategory.MISCELLANEOUS, new BigDecimal("100"), now);
         List<Expense> expenses = new ArrayList<>();
         expenses.add(expense);
-        assertEquals(new BigDecimal("100"), renovationService.getExpenseTotal(expenses));
+        assertEquals(new BigDecimal("100.00"), renovationService.getExpenseTotal(expenses));
     }
 
     @Test
@@ -55,7 +55,7 @@ public class ExpenseTests {
         expenses.add(expense1);
         expenses.add(expense2);
         expenses.add(expense3);
-        assertEquals(new BigDecimal("600"), renovationService.getExpenseTotal(expenses));
+        assertEquals(new BigDecimal("600.00"), renovationService.getExpenseTotal(expenses));
     }
 
     @Test

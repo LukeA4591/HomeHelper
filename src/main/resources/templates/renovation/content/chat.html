@@ -80,7 +80,7 @@
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:inline="javascript">
         const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
-        const baseUrl = /*[[${baseUrl}]]*/ "";
+        const baseUrl = /*[[${fullBaseUrl}]]*/ "";
         const userId = /*[[${userId}]]*/0;
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;

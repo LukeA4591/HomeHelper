@@ -1,5 +1,5 @@
 <!--/*@thymesVar id="renovation" type="nz.ac.canterbury.seng302.homehelper.entity.Renovation"*/-->
-<th:block th:fragment="renovationSidebarContent">
+<th:block th:fragment="renovationSidebarContent(renoChannels)">
     <div class="sidebar-group">
         <div class="sidebar-group-label" th:text="${renovation.name}"></div>
 
@@ -105,7 +105,7 @@
         </div>
         <div class="sidebar-group-content">
             <ul class="sidebar-menu">
-                <li class="sidebar-menu-item">
+                <li th:each="channel : ${renoChannels}" class="sidebar-menu-item">
                     <button class="chat-channel">
                         <div class="chat-channel-content">
                             <!-- hashtag -->
@@ -113,29 +113,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
                             </svg>
-                            <span class="chat-channel-name">general</span>
-                        </div>
-                    </button>
-                </li>
-                <li class="sidebar-menu-item">
-                    <button class="chat-channel">
-                        <div class="chat-channel-content">
-                            <svg class="chat-channel-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
-                            </svg>
-                            <span class="chat-channel-name">plumbing</span>
-                        </div>
-                    </button>
-                </li>
-                <li class="sidebar-menu-item">
-                    <button class="chat-channel">
-                        <div class="chat-channel-content">
-                            <svg class="chat-channel-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
-                            </svg>
-                            <span class="chat-channel-name">electrical</span>
+                            <a th:href="@{/renovation/{id}/chat/{channelId}(id=${renovation.id}, channelId=${channel.id})}"
+                               class="text-decoration-none text-reset">
+                                <span th:text="${channel.name}" class="chat-channel-name"></span>
+                            </a>
                         </div>
                     </button>
                 </li>

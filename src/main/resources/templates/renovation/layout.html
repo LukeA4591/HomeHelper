@@ -12,7 +12,7 @@
 <!-- Navbar -->
 <nav th:replace="~{fragments/navBarFragment :: navBar(
     activeLink=${activeLink},
-    extraOffCanvasContent=~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent}
+    extraOffCanvasContent=~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent(renoChannels=${channels})}
 )}"></nav>
 
 <!-- Main Layout -->
@@ -26,7 +26,7 @@
 
         <div class="sidebar-content">
             <th:block
-                    th:replace="~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent}"></th:block>
+                    th:replace="~{renovation/fragment/renovationSidebarContentFragment :: renovationSidebarContent(renoChannels=${channels})}"></th:block>
         </div>
     </nav>
 
@@ -39,6 +39,7 @@
             <th:block th:case="'budget'" th:insert="~{renovation/content/budget :: content}"></th:block>
             <th:block th:case="'expenses'" th:insert="~{renovation/content/expenses :: content}"></th:block>
             <th:block th:case="'members'" th:insert="~{renovation/content/members :: content}"></th:block>
+            <th:block th:case="'chat'" th:insert="~{renovation/content/chat :: content}"></th:block>
             <th:block th:case="*">
                 <p>Content not found</p>
             </th:block>

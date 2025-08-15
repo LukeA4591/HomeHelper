@@ -6,10 +6,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +40,7 @@ public class NewIndividualRenovationController {
     private final PaginationService paginationService;
     private final RenovationService renovationService;
     private final UserService userService;
+    private final ChatChannelService chatChannelService;
 
     /**
      * Constructs a new NewIndividualRenovationController
@@ -47,11 +51,13 @@ public class NewIndividualRenovationController {
      * @param userService       - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService, UserService userService) {
+    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService,
+                                             UserService userService, ChatChannelService chatChannelService) {
         this.appConfig = appConfig;
         this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -97,6 +103,39 @@ public class NewIndividualRenovationController {
         model.addAttribute("pagination", pagination);
         return getRenovationPageContent(model, "tasks");
     }
+
+    /**
+     * Handles HTTP GET requests for the renovation chat page.
+     *
+     * @param channelId channel ID connecting to
+     * @param user user connecting
+     * @param renovation renovation the channel belongs to
+     * @param model  model object
+     * @return The chat page template.
+     * @throws NoResourceFoundException if channel doesn't exist or no permissions
+     */
+    @GetMapping("chat/{channelId}")
+    public String getChat(
+            @PathVariable long channelId,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation,
+            Model model
+    ) throws NoResourceFoundException {
+
+        ChatChannel channel = chatChannelService.findById(channelId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
+
+        if (channel.getRenovation() != renovation || !channel.getMembers().contains(user)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
+        model.addAttribute("channel", channel);
+        model.addAttribute("userId", user.getId());
+        model.addAttribute("renovationId", renovation.getId());
+        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
+        return getRenovationPageContent(model, "chat");
+    }
+
 
     /**
      * Handles GET requests for the renovation calendar page.
@@ -292,6 +331,7 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
+        model.addAttribute("channels", chatChannelService.getChannelByRenovationAndUser(user, renovation));
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
         model.addAttribute("baseUrl", appConfig.getBaseUrl());

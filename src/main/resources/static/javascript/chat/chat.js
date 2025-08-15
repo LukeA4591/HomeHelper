@@ -13,7 +13,7 @@ const messageManager = new MessageManager(ui, socketManager)
  document.addEventListener("DOMContentLoaded",  () => {
      // Register a handler for when the WebSocket connects, then subscribe to renovations channel.
      // TODO - Temporary until renovation channels are implemented.
-     socketManager.onConnect(() => socketManager.subscribeToChannel(1, 1))
+     socketManager.onConnect(() => socketManager.subscribeToChannel(renovationId, channelId))
 
      // Initialise the message manager and connect the socket
      messageManager.init();

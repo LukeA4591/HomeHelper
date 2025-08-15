@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 /**
  * Service responsible for managing renovation chat channels.
  */
@@ -33,6 +35,30 @@ public class ChatChannelService {
     }
 
     /**
+     * Retrieves a chat channel by ID.
+     *
+     * @param channelId the unique ID of the chat channel to retrieve
+     * @return an Optional containing the ChatChannel if found,
+     *         or an empty Optional if no channel exists with the given ID
+     */
+    public Optional<ChatChannel> findById(long channelId) {
+        return channelRepository.findById(channelId);
+    }
+
+    /**
+     * Checks if user is a member of the channel
+     *
+     * @param user      User to check for
+     * @param channelId Channel in question
+     * @return True is user is member of channel
+     */
+    public boolean isUserMemberOfChannel(User user, long channelId) {
+        return channelRepository.findById(channelId)
+                .filter(channel -> channel.getMembers().contains(user))
+                .isPresent();
+    }
+
+    /**
      * Creates a new chat channel associated with a renovation and a name. Adds the renovation owner as a member to
      * the chat channel.
      *
@@ -41,8 +67,6 @@ public class ChatChannelService {
      * @return the saved ChatChannel instance
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
-        // todo validation for channel name
-        // no need to call save as the chat channel is saved upon adding the owner as a member
         ChatChannel chatChannel = new ChatChannel(name, renovation);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
@@ -53,8 +77,8 @@ public class ChatChannelService {
      * @param channelId the chat channel's ID
      * @param userId    the user's ID to add
      * @return the updated ChatChannel instance
-     * @throws UserNotFoundException if the user is not found
-     * @throws ChatChannelNotFoundException if the channel is not found
+     * @throws UserNotFoundException          if the user is not found
+     * @throws ChatChannelNotFoundException   if the channel is not found
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     public ChatChannel addMemberToChatChannel(long channelId, long userId) {

@@ -18,8 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
@@ -33,6 +32,57 @@ public class ChatChannelServiceTests {
     private @Mock User user;
 
     private @InjectMocks ChatChannelService channelService;
+
+    // findById
+
+    @Test
+    void testFindById_GivenChannelDoesNotExist_ThenReturnEmptyOptional() {
+        long channelId = 10L;
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.empty());
+
+        assertTrue(channelService.findById(channelId).isEmpty());
+    }
+
+    @Test
+    void testFindById_GivenChannelDoesExist_ThenReturnEmptyOptional() {
+        long channelId = 10L;
+        ChatChannel channel = mock();
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+
+        Optional<ChatChannel> optionalChatChannel = channelService.findById(channelId);
+        assertTrue(optionalChatChannel.isPresent());
+        assertEquals(channel, optionalChatChannel.get());
+    }
+
+    // isUserMemberOfChannel
+
+    @Test
+    void testIsUserMemberOfChannel_GivenUserIsMemberOfExistingChannel_ReturnTrue() {
+        long channelId = 10L;
+        ChatChannel channel = mock();
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(channel.getMembers()).thenReturn(List.of(user));
+
+        assertTrue(channelService.isUserMemberOfChannel(user, channelId));
+    }
+
+    @Test
+    void testIsUserMemberOfChannel_GivenUserIsNotMemberOfExistingChannel_ReturnTrue() {
+        long channelId = 10L;
+        ChatChannel channel = mock();
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(channel.getMembers()).thenReturn(List.of());
+
+        assertFalse(channelService.isUserMemberOfChannel(user, channelId));
+    }
+
+    @Test
+    void testIsUserMemberOfChannel_GivenChannelDoesNotExist_ReturnTrue() {
+        long channelId = 10L;
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.empty());
+
+        assertFalse(channelService.isUserMemberOfChannel(user, channelId));
+    }
 
     // createChannel
 

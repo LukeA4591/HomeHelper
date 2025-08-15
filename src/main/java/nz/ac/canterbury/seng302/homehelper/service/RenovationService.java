@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +39,7 @@ public class RenovationService {
     private final TaskRepository taskRepository;
     private final LocationService locationService;
     private final ExpenseRepository expenseRepository;
+    private final ChatChannelService chatChannelService;
 
     /**
      * Constructs a {@code RenovationService} with the given repositories.
@@ -45,12 +48,13 @@ public class RenovationService {
      * @param roomRepository       The repository for handling rooms.
      */
     @Autowired
-    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository) {
+    public RenovationService(RenovationRepository renovationRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService) {
         this.renovationRepository = renovationRepository;
         this.roomRepository = roomRepository;
         this.taskRepository = taskRepository;
         this.locationService = locationService;
         this.expenseRepository = expenseRepository;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -75,26 +79,46 @@ public class RenovationService {
     }
 
     /**
-     * Adds a new renovation to the database.
+     * Saves a renovation to the database.
      * Performs a data validation check on submitted renovation.
      *
      * @param renovation The renovation to be added.
      * @param user       The user that owns the renovation being added
+     * @return the saved renovation.
      */
-    public void saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+        validateRenovation(renovation, user);
 
+        // fix to prevent spring automatically saving the renovation before we do manually
+        // only connect the renovation to the user when we are ready to save
+        renovation.setOwner(user);
+        return renovationRepository.save(renovation);
+    }
+
+    /**
+     * Adds a new renovation to the database.
+     * Performs a data validation check on submitted renovation.
+     *
+     * @param renovation The renovation to be added.
+     * @param roomNames The list of room names to be added to renovation.
+     * @param user       The user that owns the renovation being added
+     * @return the saved renovation
+     */
+    public Renovation createRenovation(Renovation renovation, List<String> roomNames, User user) throws RenovationDetailsException {
+        validateRenovation(renovation, user);
+
+        List<Room> rooms = roomNames.stream().map(room -> new Room(renovation, room)).toList();
+        renovation.getRooms().addAll(rooms);
+        Renovation savedRenovation = saveRenovation(renovation, user);
+        chatChannelService.createChannel(savedRenovation, "general");
+        return savedRenovation;
+    }
+
+    private void validateRenovation(Renovation renovation, User user) {
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
-
         locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
-        // LocationService throws RenovationDetailsException if Location data is invalid
-        // Otherwise we proceed:
-        if (nameErrors.isEmpty() && descriptionErrors.isEmpty()) {
-            // fix to prevent spring automatically saving the renovation before we do manually
-            // only connect the renovation to the user when we are ready to save
-            renovation.setOwner(user);
-            renovationRepository.save(renovation);
-        } else {
+        if (!nameErrors.isEmpty() ||  !descriptionErrors.isEmpty()) {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }

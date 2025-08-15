@@ -88,4 +88,8 @@ public class ChatChannel {
     public List<ChatMessage> getMessages() {
         return messages;
     }
+
+    public void addMember(User user) {
+        members.add(user);
+    }
 }

@@ -793,3 +793,10 @@ form input:placeholder-shown ~ #clearButton {
     display: block;           /* remove inline-block gaps */
 }
 
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+}

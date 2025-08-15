@@ -10,12 +10,12 @@ import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Controller;
@@ -27,9 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.security.Principal;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -42,9 +40,8 @@ public class RenovationController {
     private final PaginationService paginationService;
     private final UserService userService;
 
-
     @Autowired
-    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService) {
+    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;
@@ -54,10 +51,10 @@ public class RenovationController {
      * Handles HTTP GET requests to the /myRenovations endpoint for displaying a paginated list
      * of the users renovations.
      *
-     * @param page the current page number to display, defaults to the first page
-     * @param gotoPage an optional specific page to navigate to
-     * @param model the Model object used to pass attributes to the view
-     * @param request the HttpServletRequest object containing request data and parameters
+     * @param page               the current page number to display, defaults to the first page
+     * @param gotoPage           an optional specific page to navigate to
+     * @param model              the Model object used to pass attributes to the view
+     * @param request            the HttpServletRequest object containing request data and parameters
      * @param ownershipFilterStr the filter of which renovations is wanted
      * @return the name of the view template to render
      */
@@ -106,13 +103,7 @@ public class RenovationController {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         try {
             renovation.setLocation(location);
-            renovationService.saveRenovation(renovation, user);
-            for (String room : roomNames) {
-                renovationService.addRoomToRenovation(renovation.getId(), room);
-            }
-            Pageable page = PageRequest.of(1, 3);
-            model.addAttribute("renovations", renovationService.getUserRenovations(user, page));
-            model.addAttribute("activeLink", "My Renovations");
+            renovationService.createRenovation(renovation, roomNames, user);
             return "redirect:/myRenovations/" + renovation.getId();
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
@@ -128,10 +119,10 @@ public class RenovationController {
     /**
      * A post mapping to delete a renovation
      *
-     * @param id    the id of the renovation to delete
-     * @param model the model only has which link to show as active
+     * @param id          the id of the renovation to delete
+     * @param model       the model only has which link to show as active
      * @param previousUrl the url that was used to access the individual renovation
-     * @param request the server request to check if the user came from myRenovations page
+     * @param request     the server request to check if the user came from myRenovations page
      * @return a redirect to my renovations
      */
     @PostMapping("/delete")

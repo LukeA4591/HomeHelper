@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -45,6 +46,9 @@ public class Renovation {
 
     @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Budget budget;
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatChannel> chatChannels = new ArrayList<>();
 
     @Embedded
     private Location location = new Location();
@@ -307,7 +311,6 @@ public class Renovation {
      * @param role The role of the user.
      */
     public void addMember(User user, RenovationMemberRole role) {
-
         if (!isMember(user)) {
             RenovationMember member = new RenovationMember(this, user, role);
             members.add(member);

@@ -5,6 +5,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpMethod;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.ui.Model;
@@ -33,8 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -60,6 +61,9 @@ public class ChatControllerTests {
     private AppConfig appConfig;
 
     @InjectMocks
+    private NewIndividualRenovationController getChatController;
+
+    @InjectMocks
     private ChatController chatController;
 
     @Test
@@ -83,7 +87,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            String result = chatController.getChat(renovationId, channelId, model, request);
+            String result = getChatController.getChat(channelId, user, renovation, model);
             verify(model).addAttribute("webSocketUrl", "websocketurl");
             verify(model).addAttribute("baseUrl", "fullbaseurl");
             verify(model).addAttribute("userId", userId);
@@ -98,14 +102,14 @@ public class ChatControllerTests {
         Model model = mock();
         HttpServletRequest request = mock();
         User user = mock();
-        long renovationId = 10L;
+        Renovation renovation = mock(Renovation.class);
         long channelId = 30L;
         when(chatChannelService.findById(channelId)).thenReturn(Optional.empty());
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
         }
     }
 
@@ -115,6 +119,7 @@ public class ChatControllerTests {
         HttpServletRequest request = mock();
         User user = mock();
         ChatChannel chatChannel = mock();
+        Renovation renovation = mock(Renovation.class);
         long renovationId = 10L;
         long channelId = 30L;
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
@@ -123,7 +128,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
         }
     }
 
@@ -144,7 +149,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model));
         }
     }
 
@@ -164,8 +169,7 @@ public class ChatControllerTests {
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
-
-            assertThrows(NoResourceFoundException.class, () -> chatController.getChat(renovationId, channelId, model, request));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
         }
     }
 

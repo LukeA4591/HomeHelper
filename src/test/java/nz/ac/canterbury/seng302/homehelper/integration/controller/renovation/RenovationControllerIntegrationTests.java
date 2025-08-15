@@ -573,7 +573,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(100), budget.getMiscellaneousBudget());
@@ -607,7 +607,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(0), budget.getMiscellaneousBudget());
@@ -641,7 +641,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(1.11), budget.getMiscellaneousBudget());
@@ -1463,7 +1463,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", BigDecimal.ZERO))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("0.00")))
                 .andExpect(model().attribute("expenseNumber", 0));
     }
 
@@ -1487,7 +1487,7 @@ public class RenovationControllerIntegrationTests {
                 .with(csrf())
                 .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", new BigDecimal("600")))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("600.00")))
                 .andExpect(model().attribute("expenseNumber", 3));
     }
 }

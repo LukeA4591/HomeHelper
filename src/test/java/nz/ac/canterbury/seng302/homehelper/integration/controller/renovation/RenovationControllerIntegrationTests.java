@@ -561,7 +561,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "100")
                         .param("materialBudget", "100")
                         .param("labourBudget", "100")
@@ -573,7 +573,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+                .andExpect(redirectedUrl("/renovation/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(100), budget.getMiscellaneousBudget());
@@ -595,7 +595,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -607,7 +607,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+                .andExpect(redirectedUrl("/renovation/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(0), budget.getMiscellaneousBudget());
@@ -629,7 +629,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "1.11")
                         .param("materialBudget", "1.11")
                         .param("labourBudget", "1.11")
@@ -641,7 +641,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
+                .andExpect(redirectedUrl("/renovation/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(1.11), budget.getMiscellaneousBudget());
@@ -663,7 +663,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "-1")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -688,7 +688,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "-1")
                         .param("labourBudget", "")
@@ -713,7 +713,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "-1")
@@ -738,7 +738,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -763,7 +763,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -788,7 +788,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -813,7 +813,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -838,7 +838,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -863,7 +863,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "a")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -888,7 +888,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "a")
                         .param("labourBudget", "")
@@ -913,7 +913,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "a")
@@ -938,7 +938,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -963,7 +963,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -988,7 +988,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1013,7 +1013,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1038,7 +1038,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1063,7 +1063,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "2.111")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1088,7 +1088,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "2.111")
                         .param("labourBudget", "")
@@ -1113,7 +1113,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "2.111")
@@ -1138,7 +1138,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1163,7 +1163,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1188,7 +1188,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1213,7 +1213,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1238,7 +1238,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1263,7 +1263,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "10000000")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1288,7 +1288,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "10000000")
                         .param("labourBudget", "")
@@ -1313,7 +1313,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "10000000")
@@ -1338,7 +1338,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1363,7 +1363,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1388,7 +1388,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1413,7 +1413,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")
@@ -1438,7 +1438,7 @@ public class RenovationControllerIntegrationTests {
         testRenovation.setOwner(mockUser);
         renovationRepository.save(testRenovation);
 
-        mockMvc.perform(post("/myRenovations/{id}/editBudget", testRenovation.getId())
+        mockMvc.perform(post("/renovation/{id}/editBudget", testRenovation.getId())
                         .param("miscellaneousBudget", "")
                         .param("materialBudget", "")
                         .param("labourBudget", "")

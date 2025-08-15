@@ -2,10 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.model.chat;
 
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 
+import java.time.Instant;
+
 /**
  * Represents a message that is being sent from the server to a client in a chat channel.
  */
-public record OutgoingMessage(String content, ChatUserDetails user) {
+public record OutgoingMessage(String content, Instant date, ChatUserDetails user) {
 
     /**
      * Constructs an OutgoingMessage with the given content.

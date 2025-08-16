@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -91,6 +92,10 @@ public class ChatChannelService {
         return addMemberToChatChannel(channel, user);
     }
 
+    public List<ChatChannel> getChannelByRenovationAndUser(User user, Renovation renovation) {
+        return channelRepository.findByUserAndRenovation(user, renovation);
+    }
+
     /**
      * Adds a user to a chat channel's member list.
      *
@@ -106,4 +111,5 @@ public class ChatChannelService {
         channel.getMembers().add(user);
         return channelRepository.save(channel);
     }
+
 }

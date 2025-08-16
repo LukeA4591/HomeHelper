@@ -9,10 +9,10 @@
 </head>
 <body style="padding-top:70px">
 
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 <div class="d-flex" style="height: calc(100vh - 70px)">
     <div class="d-flex flex-column flex-grow-1 main container-fluid py-4" style="max-width: 75rem">
-        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Renovation')}"></div>
+        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle('Renovation', false)}"></div>
         <div class="d-flex justify-content-start align-items-center gap-4 mt-2 renovation-card py-2 px-3">
             <div>
                 <h5 th:text="${'#' + channel.name}"></h5>

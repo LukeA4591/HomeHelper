@@ -200,12 +200,14 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.security:spring-security-test'
     implementation 'com.h2database:h2'
     implementation 'org.mariadb.jdbc:mariadb-java-client:3.5.3'
-
     implementation 'org.webjars:webjars-locator:0.52'
     implementation 'org.webjars:bootstrap:5.3.3'
+    // Chart.js Spike
+    implementation 'org.webjars.npm:chart.js:4.5.0'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -214,6 +216,9 @@ dependencies {
 
     // Tika Spike
     implementation 'org.apache.tika:tika-core:3.1.0'
+
+    // Web Socket Stuff
+    implementation 'org.webjars.npm:stomp__stompjs:7.1.1'
 
     // Cucumber dependencies
     testImplementation 'io.cucumber:cucumber-java:7.15.0'
@@ -224,5 +229,6 @@ dependencies {
 
     // E2E tests
     testImplementation "com.microsoft.playwright:playwright:1.45.0"
-}
 
+
+}

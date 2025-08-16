@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
@@ -61,7 +62,42 @@ public class BudgetController {
         }
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        model.addAttribute("budget", budget);
+
+        model.addAttribute("miscExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
+        model.addAttribute("miscBudget", budget.getMiscellaneousBudget());
+
+        model.addAttribute("materialExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MATERIAL));
+        model.addAttribute("materialBudget", budget.getMaterialBudget());
+
+        model.addAttribute("labourExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR));
+        model.addAttribute("labourBudget", budget.getLabourBudget());
+
+        model.addAttribute("equipmentExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.EQUIPMENT));
+        model.addAttribute("equipmentBudget", budget.getEquipmentBudget());
+
+        model.addAttribute("serviceExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PROFESSIONAL_SERVICES));
+        model.addAttribute("serviceBudget", budget.getProfessionalServiceBudget());
+
+        model.addAttribute("permitExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PERMIT));
+        model.addAttribute("permitBudget", budget.getPermitBudget());
+
+        model.addAttribute("cleanupExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.CLEANUP));
+        model.addAttribute("cleanupBudget", budget.getCleanupBudget());
+
+        model.addAttribute("deliveryExpenses",
+                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.DELIVERY));
+        model.addAttribute("deliveryBudget", budget.getDeliveryBudget());
+
+        model.addAttribute("budgetSum", budget.getBudgetSum());
+        model.addAttribute("expenseSum", renovationService.getExpenseTotal(renovationService.getExpenses(renovation)));
+        model.addAttribute("renovation", renovation);
         return "pages/budget/budgetingPage";
     }
 
@@ -127,7 +163,7 @@ public class BudgetController {
             throw new RuntimeException(e);
         }
 
-        return "redirect:/myRenovations/" + id;
+        return "redirect:/myRenovations/" + id + "/budget";
     }
 
 }

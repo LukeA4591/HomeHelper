@@ -50,11 +50,18 @@
             <input type="hidden" name="search" th:value="${search}" />
             <input class="form-control" name="gotoPage" placeholder="Page #"
                    style="width: 80px;"
-                   th:value="${gotoPage}" type="text">
+                   th:value="${gotoPage}" id="paginationInput" type="text">
             <span class="align-self-center">of <span th:text="${pagination.getTotalPages()}"></span></span>
-            <button class="button button-primary btn-sm">Go</button>
+            <button class="button button-primary btn-sm"  id="paginationSubmitBtn" disabled>Go</button>
         </form>
+        <script>
+            const input = document.getElementById('paginationInput');
+            const button = document.getElementById('paginationSubmitBtn');
 
+            input.addEventListener('input', () => {
+                button.disabled = input.value.trim() === '';
+            });
+        </script>
         <div class="d-flex justify-content-center">
             <th:block th:insert="~{fragments/errorMessageFragment.html :: errorMessage(${pageError})}"/>
         </div>

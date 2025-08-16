@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
+import nz.ac.canterbury.seng302.homehelper.service.MemberService;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -36,6 +37,9 @@ public class BrowseRenovationsControllerTests {
 
     @Mock
     private PaginationService paginationService;
+
+    @Mock
+    private MemberService memberService;
 
     @Mock
     private CalendarService calendarService;
@@ -98,8 +102,7 @@ public class BrowseRenovationsControllerTests {
     void testBrowseRenovation_validIdNotPublicDoesNotBelongToRequestingUser_ThenRedirectToMyRenovationsPage() {
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
-        User user2 = mock(User.class);
-        when(renovation.getOwner()).thenReturn(user2);
+        when(renovation.getIsPublic()).thenReturn(false);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
@@ -121,6 +124,7 @@ public class BrowseRenovationsControllerTests {
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
         when(renovation.getOwner()).thenReturn(user);
+        when(memberService.checkMembership(user, renovation)).thenReturn(true);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
@@ -142,6 +146,8 @@ public class BrowseRenovationsControllerTests {
     void testBrowseRenovation_validIdAndPublicAndPaginateSuccess_ThenPaginationIsAddedToModel() throws NoResourceFoundException {
         Renovation renovation = mock(Renovation.class);
         when(renovation.getIsPublic()).thenReturn(true);
+        User user = mock(User.class);
+        when(renovation.getOwner()).thenReturn(user);
         when(renovationService.getRenovation(10)).thenReturn(Optional.of(renovation));
         when(paginationService.paginate(
                 eq(1),

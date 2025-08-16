@@ -65,6 +65,7 @@ public class LogoutFeature {
                 .andReturn();
 
         session = (MockHttpSession) result.getRequest().getSession(false);
+        testContext.setSession(session);
 
         assertNotNull(session);
         assertFalse(session.isInvalid());

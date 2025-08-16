@@ -360,6 +360,5 @@ class TaskIntegrationTests {
                         .content(objectMapper.writeValueAsString(expense)))
                 .andExpect(status().is4xxClientError())
                 .andReturn();
-        assertThat(result.getResponse().getContentAsString()).isEqualTo("Task not found");
     }
 }

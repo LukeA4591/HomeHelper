@@ -321,7 +321,7 @@ public class NewIndividualRenovationController {
                         renovation.getName(), isPublic, isMember, isOwner);
             } else {
                 logger.debug("Renovation is private and user is not a member");
-
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
         } catch (NumberFormatException e) {
             logger.debug("Invalid renovation ID format: {}", renovationId);

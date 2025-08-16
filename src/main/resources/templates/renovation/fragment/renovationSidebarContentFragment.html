@@ -105,17 +105,17 @@
         </div>
         <div class="sidebar-group-content">
             <ul class="sidebar-menu">
-                <li th:each="channel : ${renoChannels}" class="sidebar-menu-item">
-                    <button class="chat-channel">
+                <li th:each="renoChannel : ${renoChannels}" class="sidebar-menu-item">
+                    <button class="chat-channel" th:classappend="${channel != null and channel.id == renoChannel.id ? 'active' : ''}">
                         <div class="chat-channel-content">
                             <!-- hashtag -->
                             <svg class="chat-channel-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
                             </svg>
-                            <a th:href="@{/renovation/{id}/chat/{channelId}(id=${renovation.id}, channelId=${channel.id})}"
+                            <a th:href="@{/renovation/{id}/chat/{channelId}(id=${renovation.id}, channelId=${renoChannel.id})}"
                                class="text-decoration-none text-reset">
-                                <span th:text="${channel.name}" class="chat-channel-name"></span>
+                                <span th:text="${renoChannel.name}" class="chat-channel-name"></span>
                             </a>
                         </div>
                     </button>

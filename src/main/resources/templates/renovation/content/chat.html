@@ -3,7 +3,7 @@
 </th:block>
 <div th:fragment="content">
     <div class="d-flex" style="height: calc(100vh - 70px)">
-        <div class="d-flex flex-column flex-grow-1 main container-fluid py-4" style="max-width: 75rem">
+        <div class="d-flex flex-column flex-grow-1 py-4 w-100">
             <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
             <div class="d-flex justify-content-start align-items-center gap-4 mt-2 renovation-card py-2 px-3">
                 <div>
@@ -16,7 +16,7 @@
                 </div>
             </div>
 
-            <div class="container-fluid flex-column flex-grow-1 renovation-card overflow-hidden">
+            <div class="flex-column flex-grow-1 renovation-card overflow-hidden">
                 <div class="flex-grow-1"></div>
                 <div id="message-container" class="d-flex flex-column gap-2 mt-2 overflow-y-auto">
                     <div class="d-flex flex-column justify-content-center align-items-center flex-grow-1"

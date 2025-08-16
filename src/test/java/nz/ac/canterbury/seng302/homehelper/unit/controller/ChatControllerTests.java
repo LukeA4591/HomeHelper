@@ -77,10 +77,9 @@ public class ChatControllerTests {
         long userId = 20L;
         long channelId = 30L;
         when(appConfig.getWebSocketUrl()).thenReturn("websocketurl");
-        when(appConfig.getFullBaseUrl()).thenReturn("fullbaseurl");
         when(user.getId()).thenReturn(userId);
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(renovation.getId()).thenReturn(renovationId);
         when(chatChannel.getRenovation()).thenReturn(renovation);
         when(chatChannel.getMembers()).thenReturn(List.of(user));
 
@@ -89,11 +88,11 @@ public class ChatControllerTests {
 
             String result = getChatController.getChat(channelId, user, renovation, model);
             verify(model).addAttribute("webSocketUrl", "websocketurl");
-            verify(model).addAttribute("baseUrl", "fullbaseurl");
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
             verify(model).addAttribute("channel", chatChannel);
-            assertEquals("pages/renovation/chatPage", result);
+            verify(model).addAttribute("contentType", "chat");
+            assertEquals("renovation/layout", result);
         }
     }
 
@@ -123,7 +122,6 @@ public class ChatControllerTests {
         long renovationId = 10L;
         long channelId = 30L;
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.empty());
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
@@ -143,7 +141,6 @@ public class ChatControllerTests {
         long renovationId = 10L;
         long channelId = 30L;
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(otherRenovation));
         when(chatChannel.getRenovation()).thenReturn(chatChannelRenovation);
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
@@ -163,7 +160,6 @@ public class ChatControllerTests {
         long renovationId = 10L;
         long channelId = 30L;
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(renovationService.findRenovation(renovationId)).thenReturn(Optional.of(renovation));
         when(chatChannel.getRenovation()).thenReturn(renovation);
         when(chatChannel.getMembers()).thenReturn(List.of());
 

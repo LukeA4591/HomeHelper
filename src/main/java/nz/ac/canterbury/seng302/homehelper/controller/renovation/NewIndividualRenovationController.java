@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -107,10 +106,10 @@ public class NewIndividualRenovationController {
     /**
      * Handles HTTP GET requests for the renovation chat page.
      *
-     * @param channelId channel ID connecting to
-     * @param user user connecting
+     * @param channelId  channel ID connecting to
+     * @param user       user connecting
      * @param renovation renovation the channel belongs to
-     * @param model  model object
+     * @param model      model object
      * @return The chat page template.
      * @throws NoResourceFoundException if channel doesn't exist or no permissions
      */
@@ -238,12 +237,13 @@ public class NewIndividualRenovationController {
     }
 
     // todo move this out of here
+
     /**
      * PostMapping for setting a renovation to public or private
      *
-     * @param renovationId       the id of the renovation to change visibility
-     * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
+     * @param renovationId the id of the renovation to change visibility
+     * @param isPublic     true if the renovation is to be public, false if it is to be private
+     * @param request      the request sent, need to retrieve the user to ensure they own the renovation
      * @return redirect back to the renovation whose publicity was being changed
      */
     @PostMapping("setVisibility")

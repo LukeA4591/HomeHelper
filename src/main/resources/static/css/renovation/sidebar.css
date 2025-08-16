@@ -19,8 +19,15 @@
 }
 
 .main-content {
+    display: flex;
     flex: 1;
-    overflow-x: auto
+    overflow: auto;
+    width: 100%;
+}
+
+.main-content.scrollable {
+    flex-direction: column;
+    overflow-y: auto;
 }
 
 /* Specific to the renovation sidebar and mobile main navbar */

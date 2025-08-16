@@ -31,8 +31,9 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="main-content pt-4 pb-4 px-4">
-        <div th:switch="${contentType}">
+    <!-- only allow the chat page to not be scrollable -->
+    <main class="main-content pt-4 pb-4 px-4" th:classappend="${contentType != 'chat' ? 'scrollable' : ''}">
+        <th:block th:switch="${contentType}">
             <th:block th:case="'overview'" th:insert="~{renovation/content/overview :: content}"></th:block>
             <th:block th:case="'tasks'" th:insert="~{renovation/content/tasks :: content}"></th:block>
             <th:block th:case="'calendar'" th:insert="~{renovation/content/calendar :: content}"></th:block>
@@ -43,7 +44,7 @@
             <th:block th:case="*">
                 <p>Content not found</p>
             </th:block>
-        </div>
+        </th:block>
     </main>
 </div>
 

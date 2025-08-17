@@ -65,7 +65,7 @@ public class BudgetFeature {
 
     @When("The user views the budget page for the renovation")
     public void theUserViewsTheBudgetPageForTheRenovation() throws Exception {
-        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/myRenovations/"+ renovation.getId() + "/budget")
+        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/"+ renovation.getId() + "/budget")
                         .session(testContext.getSession())
                         .with(csrf()))
                 .andExpect(status().isOk())

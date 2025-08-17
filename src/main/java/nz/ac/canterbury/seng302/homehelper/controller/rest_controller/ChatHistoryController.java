@@ -12,9 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -47,6 +49,23 @@ public class ChatHistoryController {
         }
 
         return chatMessageService.getLatestMessage(channelId)
+                .stream()
+                .map(OutgoingMessage::new)
+                .toList();
+    }
+
+    @GetMapping("/chat/{channelId}/previous")
+    public List<OutgoingMessage> getPreviousChatHistory(
+            @PathVariable long channelId,
+            @RequestParam long lastMessageId,
+            @RequestParam Instant lastMessageTimestamp,
+            HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
+        return chatMessageService.getPreviousMessages(channelId, lastMessageTimestamp, lastMessageId)
                 .stream()
                 .map(OutgoingMessage::new)
                 .toList();

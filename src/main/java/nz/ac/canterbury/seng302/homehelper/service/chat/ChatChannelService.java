@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -13,6 +15,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.ChatChannelValidation.validateChannelName;
+
 
 /**
  * Service responsible for managing renovation chat channels.
@@ -68,8 +73,24 @@ public class ChatChannelService {
      * @return the saved ChatChannel instance
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
+        validateChannel(name, renovation);
+
         ChatChannel chatChannel = new ChatChannel(name, renovation);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
+    }
+
+    /**
+     * Validates a channel to be created
+     *
+     * @param channelName                   The name of the channel to add
+     * @param renovation                    The renovation to add the channel to
+     * @throws ChatChannelDetailsException  The error to be thrown if the name is invalid
+     */
+    private void validateChannel(String channelName, Renovation renovation) throws ChatChannelDetailsException {
+        String channelNameError = validateChannelName(channelName, channelRepository, renovation);
+        if(!channelNameError.isEmpty()) {
+            throw new ChatChannelDetailsException(channelNameError);
+        }
     }
 
     /**

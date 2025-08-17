@@ -14,13 +14,14 @@ document.addEventListener('DOMContentLoaded', () => {
     channelNameForm = document.getElementById("new-channel-form");
     channelNameErrorText = document.getElementById("channel-error-message");
     channelErrorDiv = document.getElementById("channel-error");
-    newChannelModal = document.getElementById("newChannelModalId");
-    clearErrors();
-});
+    newChannelModal = document.getElementById("newChannelModal");
 
-newChannelModal.addEventListener('hidden.bs.modal', () => {
     clearErrors();
-    channelNameInput.value = "";
+
+    newChannelModal.addEventListener('hidden.bs.modal', () => {
+        clearErrors();
+        if (channelNameInput) channelNameInput.value = "";
+    });
 });
 
 function onCreateClicked() {

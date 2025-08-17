@@ -111,7 +111,6 @@ export class UI {
      *
      * @param {Object} message - The message object to display.
      * @param {Object} message - The message object containing content and user info.
-     * @returns {DocumentFragment|null} - A cloned message element, or null if template not found.
      */
 
     addMessage(message) {
@@ -119,9 +118,17 @@ export class UI {
         if (!element) {
             return;
         }
-        this.messagesContainer.append(element)
 
-        const atBottom = (this.chatAreaContainer.clientHeight + this.chatAreaContainer.scrollTop) >= this.chatAreaContainer.scrollHeight
+        console.log(this.chatAreaContainer.scrollHeight -
+            this.chatAreaContainer.scrollTop -
+            this.chatAreaContainer.clientHeight)
+
+        const atBottom = Math.abs(
+            this.chatAreaContainer.scrollHeight -
+            this.chatAreaContainer.scrollTop -
+            this.chatAreaContainer.clientHeight
+        ) < 2;
+
         this.messagesContainer.appendChild(element)
         if (atBottom || message.user.id === userId) {
             this.chatAreaContainer.scrollTop = this.chatAreaContainer.scrollHeight

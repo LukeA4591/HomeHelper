@@ -180,6 +180,7 @@ public class ChatControllerTests {
         when(user.getImage()).thenReturn("little-caleb-cooper.png");
         when(userService.findUserById(1L)).thenReturn(user);
         when(chatMessageService.saveMessage(2L, 1L, "Hello World")).thenReturn(savedMessage);
+        when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello World", 2L, 1L);

@@ -83,7 +83,6 @@ const loadCalendar = (year, month, day) => {
             preventNewTaskDirect();
         }
         modalOpeners()
-        bindTaskFilterCheckboxes()
     });
 }
 

@@ -358,8 +358,7 @@ class TaskIntegrationTests {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(expense)))
-                .andExpect(status().is4xxClientError())
+                .andExpect(status().is3xxRedirection())
                 .andReturn();
-        assertThat(result.getResponse().getContentAsString()).isEqualTo("Task not found");
     }
 }

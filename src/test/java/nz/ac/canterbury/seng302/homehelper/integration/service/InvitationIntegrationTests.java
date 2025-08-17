@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,6 +26,9 @@ import java.util.Optional;
 @Transactional
 @AutoConfigureMockMvc
 public class InvitationIntegrationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
     private InvitationRepository invitationRepository;
@@ -241,7 +245,6 @@ public class InvitationIntegrationTests {
     void createInvite_RegisteredEmail_Passes() {
         invitation1 = invitationService.createInvite(invitee1.getEmail(), renovation1);
         assertEquals(invitee1, invitation1.getUser());
-        assertNull(invitation1.getEmail());
         assertEquals(renovation1, invitation1.getRenovation());
     }
 

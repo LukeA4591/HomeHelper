@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ public class VerificationTokenServiceTests {
 
     @Mock
     private EmailService emailService;
+
+    @Mock
+    private InvitationService invitationService;
 
     @InjectMocks
     @Spy

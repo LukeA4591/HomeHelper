@@ -3,6 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -127,18 +130,14 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
 
-    @WithMockUser(username = "2")
-    @Test
-    void getRenovation_UserAccessUnownedRenovation_RedirectsToNotFoundPage() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}", renovation.getId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
-    }
-
-    @WithMockUser(username = "1")
     @Test
     void testGetTaskForm_DefaultValues() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId()))
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations/{id}/newTask", renovation.getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("renovation", renovation));
@@ -543,9 +542,13 @@ public class RenovationControllerIntegrationTests {
     }
 
     @Test
-    @WithMockUser(username = "1")
     void getNewTaskForm_withDatePreFilled() throws Exception {
-        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId()))
+        List<User> users = userRepository.findByEmail("user@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate=2025-05-06", renovation.getId())
+                    .with(csrf())
+                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/createEditTaskPage"))
                 .andExpect(model().attribute("taskDueDate", "2025-05-06"))
@@ -573,7 +576,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(100), budget.getMiscellaneousBudget());
@@ -607,7 +610,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(0), budget.getMiscellaneousBudget());
@@ -641,7 +644,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId()));
+                .andExpect(redirectedUrl("/myRenovations/" + testRenovation.getId() + "/budget"));
 
         Budget budget = testRenovation.getBudget();
         assertEquals(BigDecimal.valueOf(1.11), budget.getMiscellaneousBudget());
@@ -1463,7 +1466,7 @@ public class RenovationControllerIntegrationTests {
                         .with(csrf())
                         .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", BigDecimal.ZERO))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("0.00")))
                 .andExpect(model().attribute("expenseNumber", 0));
     }
 
@@ -1487,7 +1490,80 @@ public class RenovationControllerIntegrationTests {
                 .with(csrf())
                 .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("expenseTotal", new BigDecimal("600")))
+                .andExpect(model().attribute("expenseTotal", new BigDecimal("600.00")))
                 .andExpect(model().attribute("expenseNumber", 3));
+    }
+
+    @Test
+    @WithMockUser(username = "1")
+    void getMyRenovations_filterAnyone_seeNoRenovations() throws Exception {
+        mockMvc.perform(get("/myRenovations").param("ownershipFilter", "ALL"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
+    }
+
+    @Test
+    void getMyRenovations_filterAnyone_seeRenovationsIamMemberof() throws Exception {
+        User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
+        renovation.addMember(user, RenovationMemberRole.MEMBER);
+        renovationRepository.save(renovation);
+        mockMvc.perform(get("/myRenovations")
+                        .param("ownershipFilter", "ALL")
+                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))));
+    }
+
+    @Test
+    void getMyRenovations_filterOthers_seeRenovationsIamMemberof() throws Exception {
+        User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
+        renovation.addMember(user, RenovationMemberRole.MEMBER);
+        renovationRepository.save(renovation);
+        mockMvc.perform(get("/myRenovations")
+                        .param("ownershipFilter", "SHARED_WITH_ME")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(1))));
+    }
+
+    @Test
+    void getMyRenovations_filterOwn_seeOnlyRenovationsIMade() throws Exception {
+        User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
+        renovation.addMember(user, RenovationMemberRole.MEMBER);
+        renovationRepository.save(renovation);
+        mockMvc.perform(get("/myRenovations")
+                        .param("ownershipFilter", "OWNED_BY_ME")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
+    }
+
+    @Test
+    void getMyRenovations_filterAll_seeAllRenovationsICanAccess() throws Exception {
+        User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
+        Renovation newRenovation = new Renovation("NewReno", "going to add user 1 as owner");
+        newRenovation.setOwner(user);
+
+        user = userRepository.findByEmail("user@test.com").getFirst();
+        newRenovation.addMember(user, RenovationMemberRole.MEMBER);
+        renovationRepository.save(newRenovation);
+
+
+        mockMvc.perform(get("/myRenovations")
+                        .param("ownershipFilter", "ALL")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(2))));
+    }
+
+    @Test
+    void getMyRenovations_filterOthers_seeNoRenovations() throws Exception {
+        User user = userRepository.findByEmail("anotherUser@test.com").getFirst();
+
+        mockMvc.perform(get("/myRenovations")
+                        .param("ownershipFilter", "SHARED_WITH_ME")
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
 }

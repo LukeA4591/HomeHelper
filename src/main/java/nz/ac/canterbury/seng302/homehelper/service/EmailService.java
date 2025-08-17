@@ -111,14 +111,14 @@ public class EmailService {
     @Async
     public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
         String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        String declineLink = appConfig.getFullBaseUrl() + "/decline-invitation?token=" + invitation.getId();
         Map<String, Object> model = Map.of("invitationLink", invitationLink,
-                "invitation", invitation);
-        if (invitation.getEmail() != null) {
-            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                "invitation", invitation,
+                "declineLink", declineLink);
+        sendHtmlTemplateEmail("email/invitationMailTemplate.html",
                     invitation.getEmail(),
                     "HomeHelper Renovation Invitation",
                     model);
-        }
         return CompletableFuture.completedFuture(null);
     }
 
@@ -145,9 +145,9 @@ public class EmailService {
             String htmlBody = templateEngine.process(emailTemplate, context);
             helper.setText(htmlBody, true);
             mailSender.send(message);
-            logger.info("Sent email to {}", to);
+            logger.info("Sent email");
         } catch (MessagingException exception) {
-            logger.error("Failed to send email to {}", to, exception);
+            logger.error("Failed to send email", exception);
         }
     }
 }

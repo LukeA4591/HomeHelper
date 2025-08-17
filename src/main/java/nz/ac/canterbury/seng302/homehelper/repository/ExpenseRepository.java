@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +40,24 @@ public interface ExpenseRepository extends CrudRepository<Expense, Long> {
      */
     @Query("Select e FROM Expense e WHERE LOWER(e.expenseName) = Lower(:name) AND e.task.id = :taskId")
     List<Expense> findByNameAndTask(String name, long taskId);
+
+    /**
+     * Find all Expenses for the given Renovation in the given ExpenseCategory.
+     * @param renovation        Renovation
+     * @param category          ExpenseCategory
+     * @return                  List of Expenses
+     */
+    @Query("SELECT e FROM Expense e WHERE (e.task.renovation = :renovation) AND (e.expenseCategory = :category)")
+    List<Expense> findByRenovationAndCategory(Renovation renovation, ExpenseCategory category);
+
+    /**
+     * Sum all Expenses for the given Renovation in the given ExpenseCategory.
+     * @param renovation        Renovation
+     * @param category          ExpenseCategory
+     * @return                  List of Expenses
+     */
+    @Query("SELECT SUM(e.expenseCost) FROM Expense e WHERE (e.task.renovation = :renovation) AND (e.expenseCategory = :category)")
+    BigDecimal sumByRenovationAndCategory(Renovation renovation, ExpenseCategory category);
 
     /**
      * Find all Expenses for the given Renovation.

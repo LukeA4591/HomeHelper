@@ -16,6 +16,7 @@ function autocomplete(searchInput) {
         if (!inputString) {return false;}
         currentFocus = -1;
 
+
         const response = await fetch(`${localBaseUrl}tagAutoCompleteRenovation?term=${encodeURIComponent(inputString)}`);
         const suggestions = await response.json();
 

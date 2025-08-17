@@ -451,7 +451,7 @@ public class TaskController {
             }
         }
 
-        return ResponseEntity.ok("myRenovations/" + id + "/task/" + taskId);
+        return ResponseEntity.ok("renovation/" + id + "/tasks/" + taskId);
     }
 
     /**

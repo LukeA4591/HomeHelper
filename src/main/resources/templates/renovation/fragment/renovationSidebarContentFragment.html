@@ -95,44 +95,46 @@
         </div>
     </div>
 
-    <div class="sidebar-separator"></div>
+    <th:block th:if="${isMember}">
+        <div class="sidebar-separator"></div>
 
-    <div class="sidebar-group">
-        <div class="sidebar-group-header">
-            <div class="sidebar-group-label">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>Chat Channels</span>
+        <div class="sidebar-group">
+            <div class="sidebar-group-header">
+                <div class="sidebar-group-label">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Chat Channels</span>
 
-                    <a th:if="${isOwner}" class="invite-member-button" data-bs-toggle="modal"
-                       th:data-bs-target="'#newChannelModal'" type="button">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                             class="lucide lucide-plus-icon lucide-plus">
-                            <path d="M5 12h14"/>
-                            <path d="M12 5v14"/>
-                        </svg>
-                    </a>
+                        <a th:if="${isOwner}" class="invite-member-button" data-bs-toggle="modal"
+                           th:data-bs-target="'#newChannelModal'" type="button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                 class="lucide lucide-plus-icon lucide-plus">
+                                <path d="M5 12h14"/>
+                                <path d="M12 5v14"/>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
             </div>
+            <div class="sidebar-group-content">
+                <ul class="sidebar-menu">
+                    <li th:each="renoChannel : ${renoChannels}" class="sidebar-menu-item">
+                        <a th:href="@{/renovation/{id}/chat/{channelId}(id=${renovation.id}, channelId=${renoChannel.id})}"
+                           class="text-decoration-none text-reset">
+                            <button class="chat-channel" th:classappend="${channel != null and channel.id == renoChannel.id ? 'active' : ''}">
+                                <div class="chat-channel-content">
+                                    <!-- hashtag -->
+                                    <svg class="chat-channel-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                                    </svg>
+                                        <span th:text="${renoChannel.name}" class="chat-channel-name"></span>
+                                </div>
+                            </button>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
-        <div class="sidebar-group-content">
-            <ul class="sidebar-menu">
-                <li th:each="renoChannel : ${renoChannels}" class="sidebar-menu-item">
-                    <a th:href="@{/renovation/{id}/chat/{channelId}(id=${renovation.id}, channelId=${renoChannel.id})}"
-                       class="text-decoration-none text-reset">
-                        <button class="chat-channel" th:classappend="${channel != null and channel.id == renoChannel.id ? 'active' : ''}">
-                            <div class="chat-channel-content">
-                                <!-- hashtag -->
-                                <svg class="chat-channel-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                          d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
-                                </svg>
-                                    <span th:text="${renoChannel.name}" class="chat-channel-name"></span>
-                            </div>
-                        </button>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
+    </th:block>
 </th:block>

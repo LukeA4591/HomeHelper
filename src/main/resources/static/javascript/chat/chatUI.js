@@ -102,32 +102,14 @@ export class UI {
         }
     }
 
-    addMessagesToTop(messages) {
-        const elements = messages.map((message) => this.#createMessageElement(message));
-        this.messagesContainer.prepend(...elements)
-    }
 
     /**
-     * Appends a new message to the messages container in the DOM.
+     * Creates a DOM element representing a single chat message.
      *
-     * @param {Object} message - The message object to display.
+     * @param {Object} message - The message object containing content and user info.
+     * @returns {DocumentFragment|null} - A cloned message element, or null if template not found.
      */
-    addMessage(message) {
-        const element = this.#createMessageElement(message);
-        if (!element) {
-            return;
-        }
-        this.messagesContainer.append(element)
-
-
-        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
-        this.messagesContainer.appendChild(element)
-        if (atBottom || message.user.id === userId) {
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
-        }
-    }
-
-    #createMessageElement(message) {
+    createMessageElement(message) {
         if (!this.messagesContainer) {
             return;
         }
@@ -152,7 +134,15 @@ export class UI {
         return clone;
     }
 
-    #createDateSeparator(date) {
+
+    /**
+     * Creates a DOM element representing a date separator in the chat.
+     *
+     * @param {Date} date - The date to display.
+     * @returns {DocumentFragment|null} - A cloned date separator element, or null if template not found.
+     */
+
+    createDateSeparator(date) {
         if (!this.messagesContainer) {
             return;
         }
@@ -168,6 +158,7 @@ export class UI {
             dateElement.innerText = formatChatFullDate(date);
         }
 
+        return clone;
     }
 
     /**
@@ -176,9 +167,9 @@ export class UI {
     * @param {Date} date - The date to display in the separator.
     */
     addDateSeparator(date) {
-        const element = this.#createDateSeparator(date);
+        const element = this.createDateSeparator(date);
         if (element) {
-            this.messagesContainer.appendChild(clone)
+            this.messagesContainer.appendChild(element)
         }       
     }
 
@@ -196,6 +187,4 @@ export class UI {
         }
         return element;
     }
-
-
 }

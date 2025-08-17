@@ -13,7 +13,7 @@
       <form th:action="@{todo}" method="post">
         <div class="modal-body">
 
-          <div style="max-height: 168px; overflow-y: auto;">
+          <div style="max-height: 130px; overflow-y: auto;">
             <div class="form-check d-flex align-items-center gap-3 py-2 border-bottom ms-2"
                  th:each="member : ${renovation.getSortedMembers()}"
                  th:if="${member.role.displayName != 'Owner'}"
@@ -24,8 +24,8 @@
                      name="userIds"
                      th:id="${user.id}"/>
 
-              <div class="flex-grow-1">
-                <label class="form-check-label fw-semibold" th:for="${inputId}"
+              <div class="d-flex align-items-center flex-grow-1">
+                <label class="team-member-name" th:for="${inputId}"
                        th:text="${user.fname + ' ' + user.lname}"></label>
               </div>
             </div>

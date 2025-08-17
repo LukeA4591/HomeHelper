@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Repository interface for accessing and querying ChatChannel entities from the database.
@@ -22,6 +23,15 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
      * @return a list of chat channels associated with a renovation.
      */
     List<ChatChannel> findByRenovation(Renovation renovation);
+
+    /**
+     * Retrieves an optional of a chat channel associated with a renovation and a given name
+     * @param name       the name of the chat channel
+     * @param renovation the renovation to retrieve the channel from
+     * @return           an optional of a chat channel
+     */
+    @Query("SELECT c FROM ChatChannel c WHERE LOWER(c.name) = LOWER(:name) and c.renovation = :renovation")
+    Optional<ChatChannel> findByNameAndRenovation(String name, Renovation renovation);
 
     /**
      * Checks if a user is a member of a chat channel by querying the join table.

@@ -1,5 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
+
+
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
 
 /**
@@ -16,10 +21,11 @@ public class ChatChannelValidation {
     /**
      * Returns an error message if the channel name is not valid.
      *
-     * @param channelName name of the channel
+     * @param channelName           name of the channel to be validated
+     * @param chatChannelRepository the repository for chat channels
      * @return empty string if valid name, otherwise the relevant error message
      */
-    public static String validateChannelName(String channelName, long channelId, ChatChannelRepository chatChannelRepository) {
+    public static String validateChannelName(String channelName, ChatChannelRepository chatChannelRepository, Renovation renovation) {
         if (channelName.trim().isEmpty()) {
             return CHANNEL_NAME_EMPTY_MESSAGE;
         }
@@ -32,9 +38,8 @@ public class ChatChannelValidation {
             return CHANNEL_NAME_TOO_LONG_MESSAGE;
         }
 
-        if (!chatChannelRepository.findByName(channelName.trim().replaceAll("\s\s+", " ")).stream()
-                .filter(c -> c.getId() != channelId).toList().isEmpty()) {
-            return CHANNEL_NAME_ALREADY_EXISTS_MESSAGE;
+        if (chatChannelRepository.findByNameAndRenovation(channelName, renovation).isPresent()) {
+                return CHANNEL_NAME_ALREADY_EXISTS_MESSAGE;
         }
 
         return "";

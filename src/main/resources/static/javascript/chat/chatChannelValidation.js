@@ -8,6 +8,12 @@ const CHANNEL_NAME_ALREADY_EXISTS_MESSAGE = "A channel with this name already ex
 const CHANNEL_NAME_MAX_LENGTH = 64;
 const nameRegex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
 
+
+/**
+ * Gets all the required html elements from the newChannelModal
+ *
+ * Implements event listeners for hiding the modal and submitting the form on the modal
+ */
 document.addEventListener('DOMContentLoaded', () => {
     createChannelButton = document.getElementById("create-channel");
     channelNameInput = document.getElementById("new-channel-input");
@@ -18,13 +24,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     clearErrors();
 
+    // Listens for modal closing
     newChannelModal.addEventListener('hidden.bs.modal', () => {
         clearErrors();
         if (channelNameInput) channelNameInput.value = "";
     });
+
+    // Listens for modal form submit
+    channelNameForm.addEventListener("submit", (e) => {
+        // Stop default form submission until validation passes
+        e.preventDefault();
+        if (validateChannelName()) {
+            // Submit the form if all validation is passed
+            channelNameForm.submit();
+        }
+    });
 });
 
-function onCreateClicked() {
+/**
+ * Runs front-end validation for the newChannelModal
+ *
+ * Returns true if there are no errors shown, otherwise return false
+ */
+function validateChannelName() {
     clearErrors();
     const nameInput = channelNameInput.value.trim().toLowerCase();
 
@@ -44,18 +66,22 @@ function onCreateClicked() {
         }
     });
 
-    // Submit the form if all validation is passed
-    if (!channelNameInput.classList.contains("error")) {
-        channelNameForm.submit();
-    }
+
+    return !channelNameInput.classList.contains("error");
 }
 
+/**
+ * Helper function to show a given error on the newChannelModal
+ */
 function showErrors(errorMessage) {
     channelErrorDiv.style.display = "block";
     channelNameErrorText.textContent = errorMessage;
     channelNameInput.classList.add("error");
 }
 
+/**
+ * Helper function to clear any error message from the newChannelModal
+ */
 function clearErrors() {
     channelErrorDiv.style.display = "none"
     channelNameErrorText.textContent = "";

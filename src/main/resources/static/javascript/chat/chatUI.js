@@ -10,10 +10,14 @@ export class UI {
      * character counting
      *
      * @param {function(string): void} onSendMessageCallback - A callback to invoke when a message is submitted.
+     * @param onLoadMessageHistoryCallback - A callback to invoke when the message history should be loaded.
      */
     initMessagesUI(onSendMessageCallback, onLoadMessageHistoryCallback) {
         this.messageForm = this.#getElement("message-form");
         this.messagesContainer = this.#getElement("message-container");
+
+        // the container that holds the welcome message, chats, and is scrollable
+        this.chatAreaContainer = this.#getElement("chat-area-container");
 
         if (this.messageForm) {
             const inputField = this.messageForm.querySelector('input[name="message-input"]');
@@ -92,13 +96,35 @@ export class UI {
             });
         }
 
-        if (this.messagesContainer) {
-            this.messagesContainer.addEventListener('scroll', (event) => {
+        if (this.chatAreaContainer) {
+            this.chatAreaContainer.addEventListener('scroll', (event) => {
                 const scrollTop = event.target.scrollTop;
                 if (scrollTop <= 700) {
                     onLoadMessageHistoryCallback();
                 }
             })
+        }
+    }
+
+    /**
+     * Appends a new message to the messages container in the DOM.
+     *
+     * @param {Object} message - The message object to display.
+     * @param {Object} message - The message object containing content and user info.
+     * @returns {DocumentFragment|null} - A cloned message element, or null if template not found.
+     */
+
+    addMessage(message) {
+        const element = this.createMessageElement(message);
+        if (!element) {
+            return;
+        }
+        this.messagesContainer.append(element)
+
+        const atBottom = (this.chatAreaContainer.clientHeight + this.chatAreaContainer.scrollTop) >= this.chatAreaContainer.scrollHeight
+        this.messagesContainer.appendChild(element)
+        if (atBottom || message.user.id === userId) {
+            this.chatAreaContainer.scrollTop = this.chatAreaContainer.scrollHeight
         }
     }
 

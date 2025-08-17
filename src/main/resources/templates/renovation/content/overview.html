@@ -67,7 +67,7 @@
                     </div>
                     <!-- End tag display -->
                     <!-- Tag input -->
-                    <div>
+                    <div th:if="${isOwner}">
                         <form th:if="${renovation.tags.size() < 5}" class="tag-form"
                               th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                               method="post">

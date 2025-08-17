@@ -119,10 +119,6 @@ export class UI {
             return;
         }
 
-        console.log(this.chatAreaContainer.scrollHeight -
-            this.chatAreaContainer.scrollTop -
-            this.chatAreaContainer.clientHeight)
-
         const atBottom = Math.abs(
             this.chatAreaContainer.scrollHeight -
             this.chatAreaContainer.scrollTop -

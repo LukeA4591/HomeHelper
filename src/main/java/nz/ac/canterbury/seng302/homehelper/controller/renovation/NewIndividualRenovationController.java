@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -319,6 +320,9 @@ public class NewIndividualRenovationController {
                 model.addAttribute("isOwner", renovation.getOwner().equals(user));
                 logger.debug("Renovation found and accessible: {} - isPublic={}, isMember={}, isOwner={}",
                         renovation.getName(), isPublic, isMember, isOwner);
+            } else if (user == null & !renovation.getIsPublic()) {
+                logger.debug("Renovation is private and user is not logged in");
+                throw new UnauthenticatedException();
             } else {
                 logger.debug("Renovation is private and user is not a member");
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");

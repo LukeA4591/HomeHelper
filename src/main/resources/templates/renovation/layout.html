@@ -59,6 +59,7 @@
 <script th:inline="javascript">
     const id = /*[[${renovation.id}]]*/ 0;
     const isMember = /*[[${isMember}]]*/ false;
+    const channelNamesList = /*[[${channelNames}]]*/ [];
 </script>
 <th:block th:if="${isOwner}">
     <div th:replace="~{fragments/modals/inviteMemberModal :: inviteMemberModal(renovation=${renovation}, modalId='inviteModal' + ${renovation.id})}"></div>

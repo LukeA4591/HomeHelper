@@ -331,7 +331,9 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
-        model.addAttribute("channels", chatChannelService.getChannelByRenovationAndUser(user, renovation));
+        List<ChatChannel> channels = chatChannelService.getChannelByRenovationAndUser(user, renovation);
+        model.addAttribute("channels", channels);
+        model.addAttribute("channelNames", channels.stream().map(ChatChannel::getName).toList());
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
         model.addAttribute("baseUrl", appConfig.getBaseUrl());

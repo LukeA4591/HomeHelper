@@ -12,15 +12,20 @@
     </div>
 
     <div class="d-flex justify-content-between gap-2 flex-md-row flex-column">
-        <div class="renovation-card chart-card w-100">
-            <canvas id="budgetChart" th:if="${budgetSum > 0}"></canvas>
+        <div class="renovation-card chart-card w-100 text-center">
+            <div style="width: 100%; max-width: 500px; aspect-ratio: 1/1; margin: 0 auto;">
+                <canvas id="budgetChart" th:if="${budgetSum > 0}"></canvas>
+            </div>
             <div th:if="${budgetSum == 0}"
                  class="d-flex justify-content-center align-items-center text-center flex-grow-1">
                 <span>Set a budget for this renovation to view your budget breakdown</span>
             </div>
         </div>
-        <div class="renovation-card chart-card w-100">
-            <canvas id="expenseChart" th:if="${expenseSum > 0}"></canvas>
+
+        <div class="renovation-card chart-card w-100 text-center">
+            <div style="width: 100%; max-width: 500px; aspect-ratio: 1/1; margin: 0 auto;">
+                <canvas id="expenseChart" th:if="${expenseSum > 0}"></canvas>
+            </div>
             <div th:if="${expenseSum == 0}"
                  class="d-flex justify-content-center align-items-center text-center flex-grow-1">
                 <span>Add your expenses to this renovation to view your spending breakdown</span>

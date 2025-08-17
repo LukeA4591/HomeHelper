@@ -764,7 +764,6 @@ form input:placeholder-shown ~ #clearButton {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    aspect-ratio: 1 / 1;
 }
 
 .renovation-card.chart-card canvas {

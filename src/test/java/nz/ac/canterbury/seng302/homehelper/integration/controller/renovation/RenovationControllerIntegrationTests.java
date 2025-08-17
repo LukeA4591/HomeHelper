@@ -130,6 +130,7 @@ public class RenovationControllerIntegrationTests {
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }
 
+    @WithMockUser(username = "1")
     @Test
     void testGetTaskForm_DefaultValues() throws Exception {
         List<User> users = userRepository.findByEmail("user@test.com");

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -44,5 +45,16 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
     boolean isUserMemberOfChannel(
             @Param("channelId") long channelId,
             @Param("userId") long userId
+    );
+
+    @Query("""
+        SELECT c
+        FROM ChatChannel c
+        WHERE c.renovation = :renovation
+          AND (:user MEMBER OF c.members)
+    """)
+    List<ChatChannel> findByUserAndRenovation(
+            @Param("user") User user,
+            @Param("renovation") Renovation renovation
     );
 }

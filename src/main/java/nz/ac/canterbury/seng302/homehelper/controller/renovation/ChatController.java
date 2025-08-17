@@ -67,40 +67,6 @@ public class ChatController {
         this.renovationService = renovationService;
     }
 
-    /**
-     * Handles HTTP GET requests for the renovation chat page.
-     *
-     * @param renovationId The ID of the renovation for which the chat page is requested.
-     * @param channelId The ID of the channel wanted to access.
-     * @param model        The model used to pass attributes to the view.
-     * @param request The Http request.
-     * @return The path to the Thymeleaf chat page template.
-     */
-    @GetMapping("/renovation/{renovationId}/chat/{channelId}")
-    public String getChat(
-            @PathVariable long renovationId,
-            @PathVariable long channelId,
-            Model model,
-            HttpServletRequest request
-    ) throws NoResourceFoundException {
-        logger.info("GET /renovation/{}/chat", renovationId);
-
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        ChatChannel channel = chatChannelService.findById(channelId)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
-        Renovation renovation = renovationService.findRenovation(renovationId)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        if (channel.getRenovation() != renovation || !channel.getMembers().contains(user)) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
-        }
-
-        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
-        model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
-        model.addAttribute("userId", user.getId());
-        model.addAttribute("renovationId",renovationId);
-        model.addAttribute("channel", channel);
-        return "pages/renovation/chatPage";
-    }
 
     /**
      * Handles incoming chat messages sent over WebSocket.

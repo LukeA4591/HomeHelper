@@ -9,7 +9,7 @@
 </head>
 <body style="padding-top:70px">
 <div>
-    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+    <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
     <div>
         <!-- Page content -->
         <div class="main container-fluid py-4" style="max-width: 80rem;">

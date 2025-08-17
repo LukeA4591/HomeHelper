@@ -84,7 +84,7 @@ public class InvitationController {
                 invitationService.sendInvitationEmail(invitation);
             }
             model.addAttribute("renovation", renovation);
-            return "redirect:/myRenovations/" + id;
+            return "redirect:/renovation/" + id + "/members";
         } catch (InvitationException e) {
             // One or more validation errors occurred
             model.addAttribute("renovation", renovation);

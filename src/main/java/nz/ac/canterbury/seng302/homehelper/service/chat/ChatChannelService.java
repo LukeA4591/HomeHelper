@@ -13,6 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.ChatChannelValidation.validateChannelName;
@@ -110,6 +111,10 @@ public class ChatChannelService {
         ChatChannel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> new ChatChannelNotFoundException("Channel with ID " + channelId + " not found"));
         return addMemberToChatChannel(channel, user);
+    }
+
+    public List<ChatChannel> getChannelByRenovationAndUser(User user, Renovation renovation) {
+        return channelRepository.findByUserAndRenovation(user, renovation);
     }
 
     /**

@@ -94,8 +94,7 @@ public class ChatController {
 
         try {
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
-            ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
-            OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), savedMessage.getTimestamp(), chatUser);
+            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);

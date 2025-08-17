@@ -11,7 +11,7 @@ export class UI {
      *
      * @param {function(string): void} onSendMessageCallback - A callback to invoke when a message is submitted.
      */
-    initMessagesUI(onSendMessageCallback) {
+    initMessagesUI(onSendMessageCallback, onLoadMessageHistoryCallback) {
         this.messageForm = this.#getElement("message-form");
         this.messagesContainer = this.#getElement("message-container");
 
@@ -90,8 +90,21 @@ export class UI {
                     enableSendButton();
                 }
             });
-
         }
+
+        if (this.messagesContainer) {
+            this.messagesContainer.addEventListener('scroll', (event) => {
+                const scrollTop = event.target.scrollTop;
+                if (scrollTop <= 700) {
+                    onLoadMessageHistoryCallback();
+                }
+            })
+        }
+    }
+
+    addMessagesToTop(messages) {
+        const elements = messages.map((message) => this.#createMessageElement(message));
+        this.messagesContainer.prepend(...elements)
     }
 
     /**
@@ -100,6 +113,21 @@ export class UI {
      * @param {Object} message - The message object to display.
      */
     addMessage(message) {
+        const element = this.#createMessageElement(message);
+        if (!element) {
+            return;
+        }
+        this.messagesContainer.append(element)
+
+
+        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
+        this.messagesContainer.appendChild(element)
+        if (atBottom || message.user.id === userId) {
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
+        }
+    }
+
+    #createMessageElement(message) {
         if (!this.messagesContainer) {
             return;
         }
@@ -107,7 +135,7 @@ export class UI {
         const template = document.getElementById("message-template")
         if(!template) {
             console.error('Message Template not found')
-            return null
+            return
         }
 
         const clone = template.content.cloneNode(true)
@@ -121,19 +149,10 @@ export class UI {
         if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
         if (dateElement) dateElement.innerText = message.formattedDate;
 
-        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
-        this.messagesContainer.appendChild(clone)
-        if (atBottom || message.user.id === userId) {
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
-        }
+        return clone;
     }
 
-    /**
-     * Inserts a date separator element into the messages' container.
-     *
-     * @param {Date} date - The date to display in the separator.
-     */
-    addDateSeparator(date) {
+    #createDateSeparator(date) {
         if (!this.messagesContainer) {
             return;
         }
@@ -149,7 +168,18 @@ export class UI {
             dateElement.innerText = formatChatFullDate(date);
         }
 
-        this.messagesContainer.appendChild(clone)
+    }
+
+    /**
+     * Inserts a date separator element into the messages' container.
+    *
+    * @param {Date} date - The date to display in the separator.
+    */
+    addDateSeparator(date) {
+        const element = this.#createDateSeparator(date);
+        if (element) {
+            this.messagesContainer.appendChild(clone)
+        }       
     }
 
     /**

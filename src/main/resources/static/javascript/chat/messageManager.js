@@ -12,14 +12,17 @@ export class MessageManager {
         this.ui = ui;
         this.socketManager = socketManager;
         this.lastMessage = null;
+        this.topMessage = null;
+        this.isLoadingPreviousMessages = false;
+        this.loadedAllMessages = false;
     }
 
     /**
      * Initializes the message manager by setting up UI listeners and WebSocket message handlers.
      */
     init() {
-        this.ui.initMessagesUI(this.#handleOutgoingMessage.bind(this));
-        this.socketManager.onMessage(this.#handleIncomingMessage.bind(this));
+        this.ui.initMessagesUI(this.#handleOutgoingMessage.bind(this), this.#loadPreviousMessages.bind(this));
+        this.socketManager.onMessage(this.#handleIncomingRawMessage.bind(this));
         this.socketManager.onChannelConnect(this.#loadMessageHistory.bind(this));
     }
 
@@ -36,28 +39,44 @@ export class MessageManager {
         }
     }
 
-    /**
-     * Handles messages received from the WebSocket and forwards them to the UI.
-     * @param message - The incoming message object.
-     * @private
-     */
-    #handleIncomingMessage(message) {
+    #parseMessage(message) {
         // parse the date from ISO timestamp
         const parsedDate = new Date(message.date);
         const formattedDate = isToday(parsedDate) ?
             formatChatTime(parsedDate) :
             formatChatShortDateTime(parsedDate)
 
-        message = {
+        return message = {
             ...message,
             date: parsedDate,
             formattedDate: formattedDate
         };
+    }
 
+    #handleIncomingRawMessage(message) {
+        message = this.#parseMessage(message);
+        this.#handleIncomingMessage(message);
+    }
+
+    /**
+     * Handles messages received from the WebSocket and forwards them to the UI.
+     * @param message - The incoming message object.
+     * @private
+     */
+    #handleIncomingMessage(message) {
         if (!this.lastMessage || this.#isDateChangedSinceLastMessage(message.date)) {
             this.ui.addDateSeparator(message.date);
         }
         this.lastMessage = message;
+        this.ui.addMessage(message);
+    }
+
+    #handleIncomingPreviousMessages(messages) {
+        this.ui.addMessagesToTop(messages)
+        this.lastMessage = messages[0]
+    }
+
+    #renderMessage(message) {
         this.ui.addMessage(message);
     }
 
@@ -89,13 +108,54 @@ export class MessageManager {
 
         try{
             const response = await fetch(baseUrl + '/chat/' + channelId + '/history')
-            const messages = await response.json();
+            let messages = await response.json();
+            messages = messages.map((message) => this.#parseMessage(message))
             messages.reverse();
             messages.forEach(message => {
                 this.#handleIncomingMessage(message);
             });
+            
+            if (messages.length > 0) {
+                this.firstMessage = messages[0];
+            }
         } catch (error) {
             console.error(error);
+        }
+    }
+
+    async #loadPreviousMessages() {
+        if (!this.firstMessage) {
+            // there are no messages in the channel
+            this.loadedAllMessages = true;
+        }
+        if (this.isLoadingPreviousMessages || this.loadedAllMessages) {
+            return;
+        }
+
+        this.isLoadingPreviousMessages = true;
+
+
+        try {
+            const params = new URLSearchParams();
+            params.append('lastMessageId', this.firstMessage.id);
+            params.append('lastMessageTimestamp', this.firstMessage.date.toISOString());
+            
+            const url = baseUrl + '/chat/' + channelId + "/previous" + "?" + params.toString();
+            const response = await fetch(url)
+            let messages = await response.json();
+            messages = messages.map((message) => this.#parseMessage(message))
+            messages.reverse();
+            this.#handleIncomingPreviousMessages(messages);
+
+            if (messages.length > 0) {
+                this.firstMessage = messages[0];
+            } else {
+                this.loadedAllMessages = true;
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            this.isLoadingPreviousMessages = false;
         }
     }
 }

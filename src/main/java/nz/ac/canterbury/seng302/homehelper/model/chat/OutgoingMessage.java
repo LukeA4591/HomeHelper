@@ -8,7 +8,7 @@ import java.time.Instant;
 /**
  * Represents a message that is being sent from the server to a client in a chat channel.
  */
-public record OutgoingMessage(String content, Instant date, ChatUserDetails user) {
+public record OutgoingMessage(long id, String content, Instant date, ChatUserDetails user) {
 
     /**
      * Constructs an OutgoingMessage with the given content.
@@ -19,7 +19,8 @@ public record OutgoingMessage(String content, Instant date, ChatUserDetails user
     }
 
     public OutgoingMessage(ChatMessage chatMessage) {
-        this(chatMessage.getContent(),
+        this(chatMessage.getId(),
+                chatMessage.getContent(),
                 chatMessage.getTimestamp(),
                 new ChatUserDetails(chatMessage.getSender()));
     }

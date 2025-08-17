@@ -54,6 +54,15 @@ public class ChatHistoryController {
                 .toList();
     }
 
+    /**
+     * Retrieves the previous batch of chat history sent before the provided last message id and timestamp for the
+     * specified chat channel
+     * @param channelId the unique identifier of the chat channel whose history is to be retrieved
+     * @param lastMessageId the message id of which to fetch messages before
+     * @param lastMessageTimestamp the message timestamp of which to fetch messages before
+     * @param request the HttpServletRequest containing the user's authentication/session details
+     * @return a list of OutgoingMessage objects representing the channel's message history
+     */
     @GetMapping("/chat/{channelId}/previous")
     public List<OutgoingMessage> getPreviousChatHistory(
             @PathVariable long channelId,

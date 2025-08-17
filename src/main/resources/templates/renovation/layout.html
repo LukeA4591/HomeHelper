@@ -63,7 +63,9 @@
 <th:block th:if="${isOwner}">
     <div th:replace="~{fragments/modals/inviteMemberModal :: inviteMemberModal(renovation=${renovation}, modalId='inviteModal' + ${renovation.id})}"></div>
     <div th:replace="~{fragments/modals/newChannelModal :: newChannelModal(renovation=${renovation}, modalId='newChannelModal')}"></div>
-    <div th:replace="~{fragments/modals/addChatMembersModal :: addChatMembersModal(modalId='addChatMembersModal')}"></div>
+    <th:block th:if="${isOwner and contentType == 'chat' and channel != null}">
+        <div th:replace="~{fragments/modals/addChatMembersModal :: addChatMembersModal(modalId='addChatMembersModal')}"></div>
+    </th:block>
 </th:block>
 <th:block th:insert="~{'renovation/content/' + ${contentType} :: scripts}"></th:block>
 </html>

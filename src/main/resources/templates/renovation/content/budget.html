@@ -2,7 +2,7 @@
     <script lang="javascript" th:src="@{/webjars/chart.js/4.5.0/dist/chart.umd.js}"></script>
 </th:block>
 <div th:fragment="content">
-    <div class="d-flex justify-content-between align-items-end">
+    <div class="d-flex justify-content-between align-items-center">
         <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
         <a class="button button-outline-primary ms-3"
            th:if="${isOwner}"

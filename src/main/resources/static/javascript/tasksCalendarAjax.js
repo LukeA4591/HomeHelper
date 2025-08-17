@@ -79,7 +79,7 @@ const loadCalendar = (year, month, day) => {
     ajax.fetchHtmlAndUpdate("#calendar", ["month", "year"]).then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
-        if (canEdit || isMember) {
+        if (isMember) {
             preventNewTaskDirect();
         }
         modalOpeners()

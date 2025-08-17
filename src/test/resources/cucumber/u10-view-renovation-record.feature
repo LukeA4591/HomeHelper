@@ -20,5 +20,9 @@ Feature: U10 - As Kaia, I want to see information about my renovation record so 
     Then I am redirected to a "Not Found" page
 
   Scenario: AC5: View private renovation when not logged in
-    Given user "jerry.john@gmail.com" has a renovation with name 'Renovation Name' and description 'Renovation Description'
-    When I try to access user "jerry.john@gmail.com" renovation
+    Given a user exists with first name "Jerry", last name "John", email "jerry.john@gmail.com", password "Abc123!!", retype password "Abc123!!"
+    Given a user exists with first name "Jerry", last name "John", email "jerry.john@gmail.com", password "Abc123!!", retype password "Abc123!!"
+    And user "jerry.john@gmail.com" has a renovation with name 'Renovation Name' and description 'Renovation Description'
+    When I try to access user "jerry.john@gmail.com" renovation unauthenticated
+    Then I am redirected to the Login page
+

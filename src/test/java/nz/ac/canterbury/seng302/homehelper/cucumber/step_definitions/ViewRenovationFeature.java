@@ -47,7 +47,7 @@ public class ViewRenovationFeature {
     public void clickOnRenovation() throws Exception {
         Renovation renovation = testContext.getRenovation();
         User user = testContext.getUser();
-        testContext.setResult(mockMvc.perform(get("/myRenovations/" + renovation.getId())
+        testContext.setResult(mockMvc.perform(get("/renovation/" + renovation.getId())
                 .with(csrf())
                 .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -103,7 +103,24 @@ public class ViewRenovationFeature {
     @Then("I am redirected to a \"Not Found\" page")
     public void redirectedToNotFoundPage() throws Exception {
         MvcResult result = testContext.getResult();
+        assertEquals(404, result.getResponse().getStatus());
+    }
+
+    @Then("I am redirected to the Login page")
+    public void redirectedToLoginPage() throws Exception {
+        MvcResult result = testContext.getResult();
         assertEquals(302, result.getResponse().getStatus());
-        assertEquals( "/notFound", result.getResponse().getHeader("Location"));
+        assertEquals( "/login", result.getResponse().getHeader("Location"));
+    }
+
+    @When("I try to access user {string} renovation unauthenticated")
+    public void accessUserRenovationUnauthenticated(String email) throws Exception {
+        User user = testContext.userRepository.findByEmail(email).getFirst();
+        Renovation userRenovation = user.getRenovations().getFirst();
+        assertNotNull(userRenovation, "Renovation should not be null");
+        testContext.setResult(mockMvc.perform(get("/renovation/" + userRenovation.getId())
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andReturn());
     }
 }

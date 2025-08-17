@@ -32,6 +32,7 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
      */
     List<RenovationMember> findByUser(User user);
 
+
     /**
      * Finds renovation members who have collaborated with the given user on any renovation,
      * excluding the user themselves.

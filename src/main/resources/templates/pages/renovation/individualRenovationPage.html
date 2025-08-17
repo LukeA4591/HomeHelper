@@ -20,7 +20,7 @@
         </div>
 
         <!-- Main Content -->
-        <div class="individual-renovation-content-container">
+        <div class="individual-renovation-content-container" th:if="${!isMember}">
             <div class="d-flex gap-3 justify-content-end">
                 <a class="button button-outline-primary"
                    th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
@@ -34,7 +34,7 @@
         </div>
     </div>
 
-    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true})}"></div>
+    <div th:replace="~{fragments/renovation/individualRenovationDetailsFragment :: individualRenovationDetailsFragment(canEdit=${true}, isMember=${isMember})}"></div>
 </div>
 
 <div id="app-data" th:data-base-url="@{/}" style="display: none"></div>
@@ -46,8 +46,8 @@
     const tab = /*[[${tab}]]*/ "tasks";
     let month = /*[[${month}]]*/ "";
     let year = /*[[${year}]]*/ "";
+    const isMember = /*[[${isMember}]]*/ false;
     const canEdit =  true;
-
 </script>
 <script th:src="@{/javascript/charCounter.js}"></script>
 <script th:src="@{/javascript/stateFilter.js}"></script>

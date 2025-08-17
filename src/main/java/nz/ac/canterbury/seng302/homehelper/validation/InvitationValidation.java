@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
@@ -104,6 +105,10 @@ public class InvitationValidation {
      */
     public static String checkEmail(List<Invitation> invitedUsers, String newUser) {
         for (Invitation invite : invitedUsers) {
+            InvitationStatus status = invite.getInvitationStatus();
+            if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED)
+                continue;
+
             // ChatGPT fix for validation failing:
             // If invite has associated User
             if (invite.getUser() != null && Objects.equals(invite.getUser().getEmail(), newUser)) {

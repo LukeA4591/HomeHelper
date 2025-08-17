@@ -3,8 +3,18 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +44,7 @@ public class NewIndividualRenovationController {
     private final UserService userService;
     private final BudgetService budgetService;
     private final TaskService taskService;
+    private final ChatChannelService chatChannelService;
 
     /**
      * Constructs a new NewIndividualRenovationController
@@ -44,13 +55,17 @@ public class NewIndividualRenovationController {
      * @param userService       - the user service
      */
     @Autowired
-    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService, RenovationService renovationService, UserService userService, BudgetService budgetService, TaskService taskService) {
+    public NewIndividualRenovationController(AppConfig appConfig, PaginationService paginationService,
+                                             RenovationService renovationService, UserService userService,
+                                             BudgetService budgetService, TaskService taskService,
+                                             ChatChannelService chatChannelService) {
         this.appConfig = appConfig;
         this.paginationService = paginationService;
         this.renovationService = renovationService;
         this.userService = userService;
         this.budgetService = budgetService;
         this.taskService = taskService;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -123,6 +138,39 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Task not found");
         }
     }
+
+    /**
+     * Handles HTTP GET requests for the renovation chat page.
+     *
+     * @param channelId  channel ID connecting to
+     * @param user       user connecting
+     * @param renovation renovation the channel belongs to
+     * @param model      model object
+     * @return The chat page template.
+     * @throws NoResourceFoundException if channel doesn't exist or no permissions
+     */
+    @GetMapping("chat/{channelId}")
+    public String getChat(
+            @PathVariable long channelId,
+            @ModelAttribute("user") User user,
+            @ModelAttribute("renovation") Renovation renovation,
+            Model model
+    ) throws NoResourceFoundException {
+
+        ChatChannel channel = chatChannelService.findById(channelId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
+
+        if (channel.getRenovation() != renovation || !channel.getMembers().contains(user)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
+        model.addAttribute("channel", channel);
+        model.addAttribute("userId", user.getId());
+        model.addAttribute("renovationId", renovation.getId());
+        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
+        return getRenovationPageContent(model, "chat");
+    }
+
 
     /**
      * Handles GET requests for the renovation calendar page.
@@ -267,12 +315,13 @@ public class NewIndividualRenovationController {
     }
 
     // todo move this out of here
+
     /**
      * PostMapping for setting a renovation to public or private
      *
-     * @param renovationId       the id of the renovation to change visibility
-     * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
+     * @param renovationId the id of the renovation to change visibility
+     * @param isPublic     true if the renovation is to be public, false if it is to be private
+     * @param request      the request sent, need to retrieve the user to ensure they own the renovation
      * @return redirect back to the renovation whose publicity was being changed
      */
     @PostMapping("setVisibility")
@@ -348,9 +397,12 @@ public class NewIndividualRenovationController {
                 model.addAttribute("isOwner", renovation.getOwner().equals(user));
                 logger.debug("Renovation found and accessible: {} - isPublic={}, isMember={}, isOwner={}",
                         renovation.getName(), isPublic, isMember, isOwner);
+            } else if (user == null & !renovation.getIsPublic()) {
+                logger.debug("Renovation is private and user is not logged in");
+                throw new UnauthenticatedException();
             } else {
                 logger.debug("Renovation is private and user is not a member");
-
+                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
         } catch (NumberFormatException e) {
             logger.debug("Invalid renovation ID format: {}", renovationId);
@@ -360,6 +412,7 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
 
+        model.addAttribute("channels", chatChannelService.getChannelByRenovationAndUser(user, renovation));
         model.addAttribute("renovation", renovation);
         model.addAttribute("user", user);
         model.addAttribute("baseUrl", appConfig.getBaseUrl());

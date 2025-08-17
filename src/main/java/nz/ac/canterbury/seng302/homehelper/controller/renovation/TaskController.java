@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 @Controller
 public class TaskController {
@@ -36,6 +37,7 @@ public class TaskController {
     private final UserService userService;
     private final TaskRepository taskRepository;
     private final TagService tagService;
+    private final MemberService memberService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
     private final ExpenseRepository expenseRepository;
@@ -44,11 +46,14 @@ public class TaskController {
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
-    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService, ExpenseRepository expenseRepository, TaskService taskService) {
+    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
+                          TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
+                          ExpenseRepository expenseRepository, TaskService taskService, MemberService memberService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
+        this.memberService = memberService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
         this.expenseRepository = expenseRepository;
@@ -71,10 +76,15 @@ public class TaskController {
     public String getTaskForm(@PathVariable(name = "id") long id,
                               @RequestParam(name = "taskDueDate", required = false) String dueDate,
                               @RequestHeader(value = "Referer", required = false) String pageReferer,
-                              Model model) {
+                              Model model, HttpServletRequest request) throws NoResourceFoundException {
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
 
         if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
@@ -88,7 +98,6 @@ public class TaskController {
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
         model.addAttribute("buttonName", "Create");
-        ;
         model.addAttribute("taskState", TaskState.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
@@ -115,10 +124,15 @@ public class TaskController {
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
                                  @RequestParam(name = "referer", required = false) String referer,
-                                 Model model) {
+                                 Model model, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
             Task task = new Task(renovation, name.trim(), description.trim(), state, "house.png");
@@ -165,20 +179,26 @@ public class TaskController {
     /**
      * Gets task form to display, inserts into to model task details
      *
-     * @param renovationId the id of the renovation this task is associated with
+     * @param id the id of the renovation this task is associated with
      * @param taskId       the id of the task that is being edited
      * @param model        the model of what to display on the edit form
      * @param pageReferer  the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
-    public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
+    public String getEditTaskForm(@PathVariable(name = "id") long id,
                                   @PathVariable(name = "taskId") long taskId,
                                   @RequestHeader(value = "Referer", required = false) String pageReferer,
-                                  Model model) {
-        Renovation renovation = renovationService.getRenovation(renovationId)
+                                  Model model, HttpServletRequest request) throws NoResourceFoundException {
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         model.addAttribute("renovation", renovation);
         Task task = renovationService.getTask(taskId);
         // ChatGPT was used to understand a referer
@@ -240,11 +260,15 @@ public class TaskController {
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
                                      @RequestParam(name = "referer", required = false) String referer,
                                      @RequestParam(name = "state") String stateName,
-                                     Model model) {
+                                     Model model, HttpServletRequest request) throws NoResourceFoundException {
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         Task task = renovationService.getTask(taskId);
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
@@ -321,20 +345,23 @@ public class TaskController {
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     *
-     * @param renovationId Renovation ID
-     * @param taskId       Task ID
-     * @param model        Model
-     * @return Individual task page
+     * @param id      Renovation ID
+     * @param taskId            Task ID
+     * @param model             Model
+     * @return                  Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
-    public String getEditTaskForm(@PathVariable(name = "renovationId") long renovationId,
+    public String getEditTaskForm(@PathVariable(name = "renovationId") long id,
                                   @PathVariable(name = "taskId") long taskId,
                                   Model model, HttpServletRequest request) throws NoResourceFoundException {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         model.addAttribute("renovation", renovation);
 
         Task task = taskRepository.findTaskById(taskId)
@@ -352,21 +379,24 @@ public class TaskController {
     /**
      * Displays the form to add expenses to a task.
      *
-     * @param renovationId ID of the renovation
-     * @param taskId       ID of the task
-     * @param model        Spring model
-     * @param request      HTTP request to retrieve user
+     * @param id ID of the renovation
+     * @param taskId ID of the task
+     * @param model Spring model
+     * @param request HTTP request to retrieve user
      * @return expense form page or not found page
      * @throws NoResourceFoundException if task or renovation not found
      */
     @GetMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
-    public String getTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+    public String getTaskExpensesForm(@PathVariable(name = "id") long id,
                                       @PathVariable(name = "taskId") long taskId,
                                       Model model, HttpServletRequest request) throws NoResourceFoundException {
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
@@ -385,23 +415,26 @@ public class TaskController {
     /**
      * Handles submission of expense list to be added to a task.
      *
-     * @param renovationId ID of the renovation
-     * @param taskId       ID of the task
-     * @param expenses     list of expenses (as DTOs) to add
+     * @param id ID of the renovation
+     * @param taskId ID of the task
+     * @param expenses list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
-    public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
-                                                    @PathVariable(name = "taskId") long taskId,
-                                                    @RequestBody List<ExpenseDto> expenses) {
-        Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
+    public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long id,
+                                         @PathVariable(name = "taskId") long taskId,
+                                         @RequestBody List<ExpenseDto> expenses,
+                                                    HttpServletRequest request) throws NoResourceFoundException {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        if (taskOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body("Task not found");
-        }
+        memberService.checkMembership(user, renovation);
 
-        Task task = taskOpt.get();
+        Task task = taskRepository.findTaskById(taskId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
 
         for (ExpenseDto expense : expenses) {
 
@@ -418,7 +451,7 @@ public class TaskController {
             }
         }
 
-        return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);
+        return ResponseEntity.ok("myRenovations/" + id + "/task/" + taskId);
     }
 
     /**

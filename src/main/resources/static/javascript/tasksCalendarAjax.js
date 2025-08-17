@@ -66,7 +66,7 @@ const bindShowMoreItemsButton = () => {
 const loadCalendar = (year, month, day) => {
     const endpoint = window.location.pathname.toLowerCase().includes("renovation") ? "myRenovations" : "browse"
 
-    const ajax = new AjaxHelper(endpoint + "/" + id, "tasks-calendar/" + id);
+    const ajax = new AjaxHelper("myRenovations/" + id, "tasks-calendar/" + id);
     ajax.setParam("month", month);
     ajax.setParam("year", year);
 
@@ -79,7 +79,7 @@ const loadCalendar = (year, month, day) => {
     ajax.fetchHtmlAndUpdate("#calendar", ["month", "year"]).then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
-        if (isMember) {
+        if (canEdit || isMember) {
             preventNewTaskDirect();
         }
         modalOpeners()
@@ -125,7 +125,7 @@ const modalOpeners = () => {
 
             window.__modalTimers.push(modalTimer);
         });
-        if (isMember) {
+        if (canEdit || isMember) {
 
             button.addEventListener('dblclick', function (e) {
                 e.stopPropagation();

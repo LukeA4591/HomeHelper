@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,8 +23,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class InvitationServiceTests {
@@ -32,6 +32,7 @@ public class InvitationServiceTests {
     private @Mock EmailService emailService;
     private @Mock UserService userService;
     private @Mock RenovationMemberRepository renovationMemberRepository;
+    private @Mock RenovationService renovationService;
     private @InjectMocks InvitationService invitationService;
 
     private @Mock Renovation renovation;
@@ -110,5 +111,38 @@ public class InvitationServiceTests {
         List<PublicUserDetailsRenovation> details = invitationService.findUserAutoCompletionMatches(owner, renovation, search);
         assertEquals(1, details.size());
         assertTrue(details.containsAll(expectedDetails));
+    }
+
+    @Test
+    void acceptInvitationsPendingRegistration_GivenPendingRegistrations_ThenMarksThemAsAccepted() throws Exception {
+        String email = "test@test.com";
+        Invitation invitation = mock(Invitation.class);
+        Renovation renovation = mock(Renovation.class);
+        User user = mock(User.class);
+        List<Invitation> invitations = List.of(invitation);
+
+        when(invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email))
+                .thenReturn(invitations);
+        when(invitation.getRenovation()).thenReturn(renovation);
+        when(renovation.getOwner()).thenReturn(user);
+
+        invitationService.acceptInvitationsPendingRegistration(email);
+
+        verify(invitation).acceptInvitation();
+        verify(invitationRepository).save(invitation);
+    }
+
+    @Test
+    void setInvitationsPendingRegistrationToFalse_GivenPendingRegistrations_ThenMarksThemAsNotPendingAccepted() {
+        String email = "test@test.com";
+        Invitation invitation = mock(Invitation.class);
+        List<Invitation> invitations = List.of(invitation);
+        when(invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email))
+                .thenReturn(invitations);
+
+        invitationService.setInvitationsPendingRegistrationToFalse(email);
+
+        verify(invitation).setAcceptedPendingRegistration(false);
+        verify(invitationRepository).saveAll(invitations);
     }
 }

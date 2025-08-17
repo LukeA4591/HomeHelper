@@ -43,7 +43,7 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
      * @param channelId the chat channel ID to retrieve messages from
      * @param timestamp the timestamp before which messages should be retrieved
      * @param messageId the ID of the message before which messages should be retrieved (used when timestamps are equal)
-     * @param limit     the maximum number of messages to return
+     * @param pageable  the pageable containing maximum number of messages to return
      * @return a list of ChatMessage objects older than the specified timestamp and ID, ordered by timestamp (DESC)
      * and ID (DESC)
      */

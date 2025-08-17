@@ -843,3 +843,14 @@ form input:placeholder-shown ~ #clearButton {
     background-color: var(--color-primary);
     border: none;
 }
+
+.welcome-section {
+    flex-grow: 1;
+    transition: all 0.3s ease;
+}
+#message-container:empty + .welcome-section {
+    flex-grow: 1;
+}
+#message-container:not(:empty) + .welcome-section {
+    flex-grow: 0;
+}

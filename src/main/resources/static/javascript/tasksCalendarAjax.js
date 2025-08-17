@@ -79,7 +79,7 @@ const loadCalendar = (year, month, day) => {
     ajax.fetchHtmlAndUpdate("#calendar", ["month", "year"]).then(() => {
         bindCalendarNavigation();
         bindShowMoreItemsButton();
-        if (canEdit) {
+        if (canEdit || isMember) {
             preventNewTaskDirect();
         }
         modalOpeners()
@@ -124,7 +124,7 @@ const modalOpeners = () => {
 
             window.__modalTimers.push(modalTimer);
         });
-        if (canEdit) {
+        if (canEdit || isMember) {
 
             button.addEventListener('dblclick', function (e) {
                 e.stopPropagation();

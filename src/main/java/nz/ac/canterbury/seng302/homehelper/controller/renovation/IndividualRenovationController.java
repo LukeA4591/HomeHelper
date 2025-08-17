@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,8 +30,11 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 
 /**
@@ -45,15 +49,19 @@ public class IndividualRenovationController {
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
     private final PaginationService paginationService;
+    private final MemberService memberService;
 
     @Autowired
-    public IndividualRenovationController(UserService userService, RenovationService renovationService, CalendarService calendarService, RenovationRepository renovationRepository, TagService tagService, PaginationService paginationService) {
+    public IndividualRenovationController(UserService userService, RenovationService renovationService,
+                                          CalendarService calendarService, RenovationRepository renovationRepository,
+                                          TagService tagService, PaginationService paginationService, MemberService memberService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
         this.paginationService = paginationService;
+        this.memberService = memberService;
     }
 
     /**
@@ -85,11 +93,12 @@ public class IndividualRenovationController {
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            if (!renovation.getIsPublic() && renovation.getOwner() != user) {
+            boolean isMember = memberService.checkMembership(user, renovation);
+            if (!renovation.getIsPublic() && !isMember) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-        } catch (UnauthenticatedException ignored) {
-        }
+        } catch (UnauthenticatedException ignored) {}
+
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
                 renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
@@ -121,9 +130,19 @@ public class IndividualRenovationController {
                                 Model model, HttpServletRequest request
     ) throws NoResourceFoundException {
         logger.info("GET /myRenovations/{} - page {}", id, page);
+
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovationByIdAndUser(id, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+
+        boolean isMember = memberService.checkMembership(user, renovation);
+
+        if (renovation.getOwner().equals(user)) {
+            isMember = false;
+        }
+
         model.addAttribute("states", states);
 
         Pagination<Task> pagination = paginationService.paginate(
@@ -132,6 +151,10 @@ public class IndividualRenovationController {
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
         model.addAttribute("pagination", pagination);
+
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("expenseNumber", expenses.size());
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
 
         String referer = request.getHeader("referer");
         if (referer != null && referer.contains("calendar")) {
@@ -151,6 +174,7 @@ public class IndividualRenovationController {
             }
         }
 
+        model.addAttribute("isMember", isMember);
         model.addAttribute("renovation", renovation);
         model.addAttribute("tab", tab);
         return "pages/renovation/individualRenovationPage";
@@ -207,7 +231,7 @@ public class IndividualRenovationController {
             if (renovations.isEmpty()) {
                 return "redirect:/notFound";
             }
-            Renovation renovation = renovations.get(0);
+            Renovation renovation = renovations.getFirst();
             model.addAttribute("renovation", renovation);
             model.addAttribute("location", renovation.getLocation());
             List<String> roomNames = new ArrayList<>();
@@ -340,4 +364,33 @@ public class IndividualRenovationController {
         }
         return "redirect:" + request.getHeader("Referer");
     }
+
+    /**
+     * Retrieve Renovation Expenditures page.
+     * @param id            Renovation ID
+     * @param model         Model
+     * @param request       HttpServletRequest
+     * @return              Renovation Expenditures page
+     */
+    @GetMapping("myRenovations/{id}/expenditures")
+    public String renovationExpenditures(
+            @PathVariable(name = "id") long id,
+            Model model,
+            HttpServletRequest request) throws NoResourceFoundException {
+        logger.info("GET /myRenovations/{}/expenditures", id);
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+        memberService.checkMembership(user, renovation);
+
+        List<Expense> expenses = renovationService.getExpenses(renovation);
+        model.addAttribute("renovation", renovation);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
+
+        return "pages/renovation/individualRenovationExpendituresPage";
+    }
+
 }

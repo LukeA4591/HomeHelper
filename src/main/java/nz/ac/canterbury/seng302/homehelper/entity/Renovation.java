@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -39,6 +41,15 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<RenovationMember> members = new HashSet<>();
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Invitation> invitations = new ArrayList<>();
+
+    @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Budget budget;
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatChannel> chatChannels = new ArrayList<>();
+
     @Embedded
     private Location location = new Location();
 
@@ -66,6 +77,11 @@ public class Renovation {
         this.name = name;
         this.description = description;
         location = new Location();
+        this.budget = new Budget(
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
+        );
+        this.budget.setRenovation(this);
     }
 
     /**
@@ -269,6 +285,15 @@ public class Renovation {
     }
 
     /**
+     * Gets all emails and users who have been invited to the renovation
+     *
+     * @return invitations
+     */
+    public List<Invitation> getInvitations() {
+        return invitations;
+    }
+
+    /**
      * Indicates if the provided user is a member of this renovation. If the user is the owner or a member, it will
      * return true.
      *
@@ -286,9 +311,10 @@ public class Renovation {
      * @param role The role of the user.
      */
     public void addMember(User user, RenovationMemberRole role) {
-        RenovationMember member = new RenovationMember(this, user, role);
-        members.add(member);
-        user.getMemberships().add(member);
+        if (!isMember(user)) {
+            RenovationMember member = new RenovationMember(this, user, role);
+            members.add(member);
+        }
     }
 
     /**
@@ -299,6 +325,19 @@ public class Renovation {
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
         user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
+    }
+
+    /**
+     * Gets this renovation's budget
+     *
+     * @return the budget of this renovation
+     */
+    public Budget getBudget() {
+        return budget;
+    }
+
+    public void setBudget(Budget budget) {
+        this.budget = budget;
     }
 
     /**

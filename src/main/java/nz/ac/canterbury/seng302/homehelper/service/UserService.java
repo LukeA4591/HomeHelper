@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.UserPasswordUpdate;
+import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
@@ -97,8 +98,13 @@ public class UserService {
             valid = false;
         }
 
-        locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
-                exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        try {
+            locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
+                    exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        } catch (UserDetailsInvalidException e) {
+            exception = e;
+            valid = false;
+        }
 
         if (!valid) {
             throw exception;
@@ -162,8 +168,13 @@ public class UserService {
             valid = false;
         }
 
-        locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
-                exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        try {
+            locationService.validateUserLocation(user.getLocation(), exception.getFirstNameError(),
+                    exception.getLastNameError(), exception.getEmailError(), exception.getPasswordError());
+        } catch (UserDetailsInvalidException e) {
+            exception = e;
+            valid = false;
+        }
 
         if (!valid) {
             throw exception;

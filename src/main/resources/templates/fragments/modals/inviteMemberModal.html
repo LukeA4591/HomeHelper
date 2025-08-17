@@ -6,7 +6,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="renovationFormLongTitle">Invite Member</h5>
             </div>
-            <form method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/invite'}">
+            <form method="post" th:action="@{'/myRenovations/' + ${renovation.id} + '/invite'}" id="invitation-form">
                 <input type="hidden" name="tab" value="members">
                 <div>
                     <div class="modal-body">
@@ -25,7 +25,6 @@
                                     </button>
                                 </div>
                             </div>
-                            <!-- TODO: Hook up error messages here -->
                             <div id="invitation-error" class="error-message" style="display: none">
                                 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                                      stroke-width="2"
@@ -44,7 +43,7 @@
                             Cancel
                         </button>
                         <!-- TODO: Submit button functionality -->
-                        <button class="button button-primary" name="submitInvite" style="margin-right: 10px">
+                        <button class="button button-primary" name="submitInvite" id="submit-invite" style="margin-right: 10px" type="button">
                             Invite
                         </button>
                     </div>

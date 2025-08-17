@@ -5,7 +5,8 @@ let autocompleteResultsContainer,
     invitationErrorMessage,
     addedInviteesDiv,
     addedInviteeTemplate,
-    invitationModal, autocompleteResultsDivs, autocompleteResults
+    invitationModal, autocompleteResultsDivs, autocompleteResults,
+    invitationForm, submitInviteButton
 
 
 
@@ -19,7 +20,6 @@ const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 document.addEventListener("DOMContentLoaded", () => {
     // Load HTML elements
     autocompleteResultsContainer = document.getElementById('autocomplete-results-container')
-    console.log(autocompleteResultsContainer)
     invitationInput = document.getElementById('invitation-input')
     invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')
@@ -43,6 +43,19 @@ document.addEventListener("DOMContentLoaded", () => {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     })
 
+    invitationForm = document.getElementById("invitation-form")
+    submitInviteButton = document.getElementById("submit-invite")
+    submitInviteButton.onclick =() => {
+        const alreadyInvitedEmails = new Set(
+            Array.from(addedInviteesDiv.querySelectorAll(".invitation-input"))
+                .map(input => input.value.trim().toLowerCase())
+        );
+        if (alreadyInvitedEmails.size !== 0) {
+            invitationForm.submit()
+        } else {
+            addError("You must add at least one member before sending invitations")
+        }
+    }
 })
 
 
@@ -105,13 +118,33 @@ function createAutocompleteOption(result) {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
 
-    if (result.member || result.invited) {
-        disableAutocompleteOption(result, userBadgeDiv)
-    } else {
+    let canBeInvited = true;
+    const statusSpan = document.createElement('span');
+    if (result.member) {
+        statusSpan.textContent = 'is already a member';
+        canBeInvited = false;
+    } else if (result.invited) {
+        if (result.invitationStatus === "DECLINED") {
+            statusSpan.textContent = 'has declined a previous invitation';
+        } else if (result.invitationStatus === "EXPIRED") {
+            statusSpan.textContent = "has an invitation that has expired";
+        } else {
+            statusSpan.textContent = 'already has a pending invitation';
+            canBeInvited = false;
+        }
+    }
+    statusSpan.classList.add("autocomplete-disabled-message");
+
+    if (canBeInvited) {
         userBadgeDiv.onclick = () => {
             addToInviteList(result.email, displayName, result.image, true)
         }
+    } else {
+        disableAutocompleteOption(result, userBadgeDiv)
+
     }
+
+    userBadgeDiv.appendChild(statusSpan);
     autocompleteResultsContainer.appendChild(templateClone);
 }
 
@@ -123,15 +156,6 @@ function createAutocompleteOption(result) {
  * @param userBadgeDiv the div for the autocomplete result to disable
  */
 function disableAutocompleteOption(result, userBadgeDiv) {
-    const statusSpan = document.createElement('span');
-    if (result.member) {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' is already a member';
-    } else {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' already has a pending invitation';
-    }
-    statusSpan.classList.add("autocomplete-disabled-message");
-
-    userBadgeDiv.appendChild(statusSpan);
     userBadgeDiv.style.pointerEvents = "none";
     userBadgeDiv.style.opacity = "0.5";
     userBadgeDiv.classList.add("disabled");

@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.slf4j.Logger;
@@ -16,7 +17,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Objects;
 
 /**
  * Spring Boot controller class; defines endpoints as functions with HTTP mappings
@@ -24,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class RegisterController {
     private final UserService userService;
+    private final LocationService locationService;
     private final VerificationTokenService verificationTokenService;
     Logger logger = LoggerFactory.getLogger(RegisterController.class);
 
@@ -34,8 +39,9 @@ public class RegisterController {
      * @param verificationTokenService the verification token service
      */
     @Autowired
-    public RegisterController(UserService userService, VerificationTokenService verificationTokenService) {
+    public RegisterController(UserService userService, LocationService locationService, VerificationTokenService verificationTokenService) {
         this.userService = userService;
+        this.locationService = locationService;
         this.verificationTokenService = verificationTokenService;
     }
 
@@ -46,16 +52,19 @@ public class RegisterController {
      * @return register page
      */
     @GetMapping("/register")
-    public String registerPage(Model model) {
+    public String registerPage(@RequestParam(value = "from", required = false) String from,
+                               @ModelAttribute("user") User user,
+                               @ModelAttribute("location") Location location,
+                               Model model) {
         logger.info("GET /register");
-
         // redirect the user to home if they are already logged in
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
             return "redirect:/";
         }
 
-        model.addAttribute("user", new User());
+        // user will be provided when redirecting to the register page from accepting an invitation
+        model.addAttribute("user", Objects.requireNonNullElseGet(user, User::new));
         model.addAttribute("location", new Location());
         model.addAttribute("activeLink", "register");
         return "pages/auth/registerPage";
@@ -82,6 +91,7 @@ public class RegisterController {
             redirectAttributes.addFlashAttribute("email", user.getEmail());
             return "redirect:/verification";
         } catch (UserDetailsInvalidException e) {
+            locationService.populateLocationErrors(location, model, e);
             model.addAttribute("errors", e);
             return "pages/auth/registerPage";
         } catch (MessagingException e) {

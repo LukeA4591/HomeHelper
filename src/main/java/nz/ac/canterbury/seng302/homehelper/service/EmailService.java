@@ -5,6 +5,7 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
 import org.slf4j.Logger;
@@ -102,19 +103,22 @@ public class EmailService {
     }
 
     /**
-     * Sends an invitation email to a user
+     * Sends an invitation email to its intended recipient.
      *
-     * @param user the user to send the email to
+     * @param invitation    Invitation object
      * @return a {@link CompletableFuture} that completes when the email has been sent.
      */
     @Async
-    public CompletableFuture<Void> sendInvitationMail(User user) {
-        String inviteResponseLink = appConfig.getFullBaseUrl(); //TODO: add invite response link once its made
-        Map<String, Object> model = Map.of();
+    public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
+        String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        String declineLink = appConfig.getFullBaseUrl() + "/decline-invitation?token=" + invitation.getId();
+        Map<String, Object> model = Map.of("invitationLink", invitationLink,
+                "invitation", invitation,
+                "declineLink", declineLink);
         sendHtmlTemplateEmail("email/invitationMailTemplate.html",
-                user.getEmail(),
-                "HomeHelper Renovation Invitation",
-                model);
+                    invitation.getEmail(),
+                    "HomeHelper Renovation Invitation",
+                    model);
         return CompletableFuture.completedFuture(null);
     }
 
@@ -141,9 +145,9 @@ public class EmailService {
             String htmlBody = templateEngine.process(emailTemplate, context);
             helper.setText(htmlBody, true);
             mailSender.send(message);
-            logger.info("Sent email to {}", to);
+            logger.info("Sent email");
         } catch (MessagingException exception) {
-            logger.error("Failed to send email to {}", to, exception);
+            logger.error("Failed to send email", exception);
         }
     }
 }

@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -16,7 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 public class TestContext {
     private long userId;
     private long renovationId;
-
+    private MockHttpSession session;
 
     private MvcResult result;
 
@@ -72,4 +73,19 @@ public class TestContext {
      * @return              MvcResult
      */
     public MvcResult getResult() { return result; }
+
+    /**
+     * Set Http Session
+     * @param session       MockHttpSession
+     */
+    public void setSession(MockHttpSession session) {
+        this.session = session;
+    }
+
+    /** Get Http Session
+     * @return              MockHttpSession
+     */
+    public MockHttpSession getSession() {
+        return session;
+    }
 }

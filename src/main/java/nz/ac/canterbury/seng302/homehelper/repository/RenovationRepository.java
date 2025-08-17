@@ -4,9 +4,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -115,7 +117,13 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     @Query("""
             SELECT r
             FROM Renovation r
-            WHERE r.owner = :owner
+            WHERE 
+                (r.owner = :owner OR EXISTS (
+                    SELECT 1
+                    FROM RenovationMember rm
+                    WHERE rm MEMBER OF r.members
+                      AND rm.user = :owner
+                ))
                 AND (
                     :query = '' OR
                     LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR
@@ -124,10 +132,52 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
                 AND (
                     :#{#tags.isEmpty()} = true OR
                     (SELECT COUNT(DISTINCT t.tag)
-                    FROM Tag t
-                    WHERE t.renovation = r AND LOWER(t.tag) IN :tags) = :#{#tags.size()}
+                     FROM Tag t
+                     WHERE t.renovation = r AND LOWER(t.tag) IN :tags)
+                     = :#{#tags.size()}
                 )
             ORDER BY r.createdTimestamp DESC
             """)
     Page<Renovation> findByUser(User owner, String query, List<String> tags, Pageable pageable);
+
+    /**
+     * Finds all renovations owned by the given user.
+     *
+     * @param user the user who owns the renovations
+     * @param pageable pagination information
+     * @return a paginated list of renovations owned by the user, ordered by creation timestamp (most recent first)
+     */
+    @Query("select r from Renovation r where r.owner = :user  ORDER BY r.createdTimestamp DESC ")
+    Page<Renovation> findUserRenovations(@Param("user") User user, Pageable pageable);
+
+    /**
+     * Finds all renovations where the given user is a member but not the owner.
+     *
+     * @param user the user who is a member of the renovations
+     * @param pageable pagination information
+     * @return a paginated list of renovations the user is a member of (excluding those they own),
+     *         ordered by creation timestamp (most recent first)
+     */
+    @Query("SELECT r FROM Renovation r WHERE r.owner != :user and EXISTS (SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user) ORDER BY r.createdTimestamp DESC")
+    Page<Renovation> findByUserWhereUserIsMember(@Param("user") User user, Pageable pageable);
+
+    /**
+     * Finds all renovations where the given user is either the owner or a member.
+     *
+     * @param user the user to check ownership or membership against
+     * @param pageable pagination information
+     * @return a paginated list of renovations where the user is either the owner or a member,
+     *         ordered by creation timestamp (most recent first)
+     */
+    @Query("""
+                SELECT r
+                FROM Renovation r
+                WHERE (r.owner = :user OR EXISTS (
+                SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user ))
+                ORDER BY r.createdTimestamp DESC
+            """)
+    Page<Renovation> findByUserOrMembership(
+            @Param("user") User user,
+            Pageable pageable);
+
 }

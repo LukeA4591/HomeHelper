@@ -1,13 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +18,7 @@ import org.mockito.MockitoAnnotations;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,12 +35,19 @@ class RenovationServiceTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private RenovationService renovationService;
+
+
 
     private Renovation renovation;
 
     private Room room;
+
+    private User user;
 
     @BeforeEach
     void setUp() {
@@ -51,6 +57,11 @@ class RenovationServiceTest {
         renovation.setId(1L);
         room = new Room(renovation, "Renovation Room");
         renovation.addRoom(room);
+
+        user = new User("fname","lname","email@email.com","password", "password");
+        user.setActivated(true);
+        user.addRenovation(renovation);
+        userRepository.save(user);
 
         // Set up mock behavior for renovationRepository
         when(renovationRepository.findById(1L)).thenReturn(java.util.Optional.of(renovation));
@@ -116,7 +127,8 @@ class RenovationServiceTest {
         TaskDetailsExceptions exception = assertThrows(TaskDetailsExceptions.class, () -> {
             renovationService.saveTask(1L, task, null);
         });
-        verify(renovationRepository, times(0)).save(renovation);
+        verify(renovationRepository
+                , times(0)).save(renovation);
         assertEquals("Task description cannot be empty", exception.getDescriptionErrorMessage());
     }
 
@@ -187,6 +199,24 @@ class RenovationServiceTest {
         assertTrue(result.isEmpty());
         verify(taskRepository).findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
         verify(taskRepository, never()).findTasksByDateRange(any(), any(), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "0000-00-00",
+            "00-00-0000",
+            "123-2323-123",
+            "ab-brb-brrg",
+            "biirtjihgrtihjjoitjhrt",
+            "32-03-3000"
+    })
+    void saveNewTask_InvalidDate_throwsError(String date) {
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        assertThrows(TaskDetailsExceptions.class, () -> {
+            renovationService.saveTask(renovation.getId(), mockTask, date);
+        });
+        Optional<Task> savedTask = taskRepository.findTaskById(mockTask.getId());
+        assertFalse(savedTask.isPresent());
     }
 
 

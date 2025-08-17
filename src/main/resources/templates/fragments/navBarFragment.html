@@ -109,7 +109,7 @@
                     <!-- Displays when user is logged in -->
                     <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                        href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="me-1 d-none d-sm-inline" th:text="${user.fname + ' ' + user.lname}"></span>
+                        <span class="me-1 d-none d-sm-inline" id="username" th:text="${user.fname + ' ' + user.lname}"></span>
                         <img th:if="${user.image != null}"
                              th:src="@{${'/'} + ${user.image}}"
                              class="rounded-circle" height="40" width="40"  alt="User Image"/>

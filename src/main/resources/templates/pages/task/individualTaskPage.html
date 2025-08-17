@@ -6,9 +6,10 @@
     <link th:href="@{/css/calendar.css}" rel="stylesheet" />
     <link th:href="@{/css/tabs.css}" rel="stylesheet" />
     <link th:href="@{/css/tagAutocomplete.css}" rel="stylesheet"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
-
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
@@ -82,7 +83,8 @@
 
     </div>
 
-
 </div>
+<script th:src="@{/javascript/collapsible.js}"></script>
+<script th:src="@{/javascript/taskExpenses.js}"></script>
 </body>
 </html>

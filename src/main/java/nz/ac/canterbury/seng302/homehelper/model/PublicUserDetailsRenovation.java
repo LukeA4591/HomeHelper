@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.model;
 
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 import java.util.Objects;
@@ -13,6 +14,7 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
     private final boolean member;
     private boolean invited;
     private final long renovationId;
+    private InvitationStatus invitationStatus;
 
     /**
      * Constructs a new PublicUserDetailsRenovation from a User entity.
@@ -26,6 +28,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
         this.member = member;
         this.invited = invited;
         this.renovationId = renovationId;
+    }
+
+    public PublicUserDetailsRenovation(User user, long renovationId, InvitationStatus invitationStatus) {
+        this(user, false, true, renovationId);
+        this.invitationStatus = invitationStatus;
     }
 
     /**
@@ -45,6 +52,11 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
         this.renovationId = renovationId;
     }
 
+    public PublicUserDetailsRenovation(long id, String firstName, String lastName, String email, String image, long renovationId, InvitationStatus invitationStatus) {
+        this(id, firstName, lastName, email, image, false, true, renovationId);
+        this.invitationStatus = invitationStatus;
+    }
+
     public boolean isMember() {
         return member;
     }
@@ -57,9 +69,16 @@ public class PublicUserDetailsRenovation extends PublicUserDetails {
         this.invited = invited;
     }
 
-
     public long getRenovationId() {
         return renovationId;
+    }
+
+    public InvitationStatus getInvitationStatus() {
+        return invitationStatus;
+    }
+
+    public void setInvitationStatus(InvitationStatus invitationStatus) {
+        this.invitationStatus = invitationStatus;
     }
 
     @Override

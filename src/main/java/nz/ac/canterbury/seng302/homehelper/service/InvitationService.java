@@ -1,19 +1,28 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole.MEMBER;
 
 /**
  * Service responsible for handling invitation related operations.
@@ -27,33 +36,34 @@ public class InvitationService {
     private final UserService userService;
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
+    private final RenovationService renovationService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
+        this.renovationService = renovationService;
     }
 
-
     /**
-     * Sends a password reset email to the specified email address.
+     * Send an email informing recipient about the provided Invitation.
+     * Probably redundant, consider removing.
      *
-     * @param email the email of the user requesting the password reset.
-     * @throws IllegalArgumentException If the email format is invalid.
+     * @param invitation Invitation object
      */
-    public void sendInvitationEmail(String email) {
-        String emailValidationError = UserValidation.validateEmailFormat(email);
-        if (!emailValidationError.isEmpty()) {
-            throw new IllegalArgumentException(emailValidationError);
-        }
-        User user = userService.findUserByEmail(email);
-        if (user == null) {
-            return;
-        }
-        emailService.sendInvitationMail(user);
+    public void sendInvitationEmail(Invitation invitation) {
+        emailService.sendInvitationMail(invitation);
+    }
+
+    public void saveInvitation(Invitation invitation) {
+        invitationRepository.save(invitation);
+    }
+
+    public Optional<Invitation> getInvitation(String invitationId) {
+        return invitationRepository.findByInvitationId(UUID.fromString(invitationId));
     }
 
     /**
@@ -141,22 +151,39 @@ public class InvitationService {
                 .map(invite -> {
                     User invitedUser = invite.getUser();
                     if (invitedUser != null) {
-                        return new PublicUserDetailsRenovation(invitedUser, false, true, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(invitedUser, invite.getRenovation().getId(), invite.getInvitationStatus());
                     }
 
                     String email = invite.getEmail();
                     User resolvedUser = userService.findUserByEmail(email);
                     if (resolvedUser != null) {
-                        return new PublicUserDetailsRenovation(resolvedUser, false, true, invite.getRenovation().getId());
+                        return new PublicUserDetailsRenovation(resolvedUser, invite.getRenovation().getId(), invite.getInvitationStatus());
                     }
 
-                    return new PublicUserDetailsRenovation(-1, "", "", email, null, false, true, invite.getRenovation().getId());
+                    return new PublicUserDetailsRenovation(-1, "", "", email, null, invite.getRenovation().getId(), invite.getInvitationStatus());
                 })
                 .toList();
     }
 
     /**
-     * Finds a list of Invites for the specified Renovation.
+     * Finds an Invitation for the given User and Renovation if it exists.
+     *
+     * @param user User
+     * @param reno Renovation
+     * @return Invite
+     */
+    public Optional<Invitation> findByRenovationAndUser(User user, Renovation reno) {
+        Optional<Invitation> invite = invitationRepository.findByRenovationAndUser(reno, user);
+        if (invite.isEmpty()) {
+            logger.info("Invite for user {} {} and renovation {} not found", user.getFname(), user.getLname(), reno.getId());
+        } else {
+            logger.info("Found invite for user {} {} for renovation {}", user.getFname(), user.getLname(), reno.getId());
+        }
+        return invite;
+    }
+
+    /**
+     * Finds a list of Invitations for the specified Renovation.
      *
      * @param reno Renovation
      * @return Invitation list
@@ -168,14 +195,262 @@ public class InvitationService {
     }
 
     /**
-     * Create a new Invitation between the specified User and Renovation.
+     * Finds a list of Invitations for the specified User.
      *
      * @param user User
-     * @param reno Renovation
-     * @return New Invitation
+     * @return Invitation list
      */
-    public Invitation createInvite(User user, Renovation reno) {
-        return new Invitation(user, reno);
+    public List<Invitation> findInvitesByUser(User user) {
+        List<Invitation> invites = invitationRepository.findByUser(user);
+        logger.info("Found {} invites for user {} {}", invites.size(), user.getFname(), user.getLname());
+        return invites;
     }
 
+    /**
+     * Finds a list of Invitations for the specified email address.
+     *
+     * @param email Email address
+     * @return Invitation list
+     */
+    public List<Invitation> findInvitesByEmail(String email) {
+        List<Invitation> invites = invitationRepository.findByEmail(email);
+        logger.info("Found {} invites for email {}", invites.size(), email);
+        return invites;
+    }
+
+    /**
+     * Create a new Invitation for the specified Renovation.
+     * The User with the given email will be invited if they exist, otherwise an invitation is sent to the unregistered email.
+     *
+     * @param email Email to send invite to; user with this email may or may not exist
+     * @param reno  Renovation to invite the recipient to
+     * @return New Invitation object
+     */
+    public Invitation createInvite(String email, Renovation reno) throws IllegalArgumentException {
+        String emailValidationError = UserValidation.validateEmailFormat(email);
+        if (!emailValidationError.isEmpty()) {
+            throw new IllegalArgumentException(emailValidationError);
+        }
+
+        invitationRepository.findByRenovationAndEmail(reno, email)
+                .forEach(invitation -> {
+                    InvitationStatus status = invitation.getInvitationStatus();
+                    if (status == InvitationStatus.EXPIRED || status == InvitationStatus.DECLINED) {
+                        invitationRepository.delete(invitation);
+                    }
+                });
+
+
+        User user = userService.findUserByEmail(email);
+        Invitation invite;
+
+        if (user == null) {
+            invite = new Invitation(email, reno);
+        } else {
+            invite = new Invitation(user, reno);
+        }
+        invitationRepository.save(invite);
+        return invite;
+
+
+    }
+
+    /**
+     * Helper method to validate and return an invitation for accept/decline flow.
+     * @param token  the invitation token from request
+     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
+     */
+    public Invitation validateInvitationToken(String token) {
+        Optional<Invitation> invitationOpt = getInvitation(token);
+
+        // Check if token exists
+        if (invitationOpt.isEmpty()) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        Invitation invitation = invitationOpt.get();
+        // Check for expired
+        if (invitation.getInvitationStatus() == InvitationStatus.EXPIRED) {
+            throw new TokenExpiredException("Token expired");
+        }
+
+        // Check for non-pending
+        if (invitation.getInvitationStatus() != InvitationStatus.PENDING) {
+            throw new TokenInvalidException("Token invalid");
+        }
+
+        return invitation;
+    }
+
+    /**
+     * Accepts an invitation
+     * Updates the renovation with the new member and marks the invitation as resolved
+     *
+     * @param invitation invitation to accept and resolve
+     */
+    public void acceptInvitation(Invitation invitation) {
+        try {
+            User realUser = userService.findUserByEmail(invitation.getEmail());
+            Renovation renovation = invitation.getRenovation();
+            renovation.addMember(realUser, MEMBER);
+            renovationService.saveRenovation(renovation, renovation.getOwner());
+            invitation.acceptInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error accepting invitation that has already been resolved", e);
+        }
+    }
+
+    /**
+     * Declines an invitation
+     *
+     * @param invitation invitation to be declined
+     */
+    public void declineInvitation(Invitation invitation) {
+        try {
+            invitation.declineInvitation();
+            saveInvitation(invitation);
+        } catch (Exception e) {
+            logger.error("Error declining invitation that has already been resolved", e);
+        }
+    }
+
+    /**
+     * Marks an invitation as accepted pending registration.
+     *
+     * @param invitation the invitation to mark as registration
+     */
+    public void markAsAcceptedPendingRegistration(Invitation invitation) {
+        invitation.setAcceptedPendingRegistration(true);
+        saveInvitation(invitation);
+    }
+
+    /**
+     * Expires an invitation
+     *
+     * @param invitation invitation to be expried
+     */
+    public void expireInvitation(Invitation invitation) {
+        invitation.expireInvitation();
+        saveInvitation(invitation);
+    }
+
+
+    /**
+     * Every 10 seconds, set the status of any expired invitation to expired
+     * For the invitation to be determined to be expired, it must be PENDING, not ACCEPTED/DECLINED
+     */
+    @Scheduled(fixedRate = 10000)
+    public void expireInvitations() {
+        /* Note: The LocalDateTime is gathered from the server that is running the application, not the user
+        This means that if implemented on a separate server, a user cannot break this by changing their system's time */
+        List<Invitation> expiredInvitation = invitationRepository.findByExpiryDateBefore(LocalDateTime.now());
+
+        for (Invitation invitation : expiredInvitation) {
+            if (invitation.getInvitationStatus() == InvitationStatus.PENDING) {
+                expireInvitation(invitation);
+            }
+        }
+
+    }
+
+
+    /**
+     * Perform all Invitation validation steps on supplied information.
+     *
+     * @param emails     List of emails to invite
+     * @param renovation Renovation to invite to
+     */
+    public void validateInvitationData(ArrayList<String> emails, Renovation renovation) {
+        // For later refactoring: make this less wildly inefficient
+        InvitationException exception = new InvitationException();
+        boolean valid = true;
+
+        // Check list is nonempty
+        String listEmptyError = InvitationValidation.checkUsers(emails);
+        if (!listEmptyError.isEmpty()) {
+            valid = false;
+            exception.addEmail("");
+            exception.addMessage(listEmptyError);
+            throw exception;
+        }
+
+        // Check all emails are in a valid format
+        for (String email : emails) {
+            String emailValidationError = UserValidation.validateEmailFormat(email);
+            if (!emailValidationError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(emailValidationError);
+            }
+        }
+
+        // Check Renovation owner's email is not in list
+        User owner = renovation.getOwner();
+        String ownerEmailError = InvitationValidation.checkSelf(emails, owner);
+        if (!ownerEmailError.isEmpty()) {
+            valid = false;
+            exception.addEmail(owner.getEmail());
+            exception.addMessage(ownerEmailError);
+        }
+
+        // Check there are no duplicates in list
+        for (String email : emails) {
+            String duplicateUserError = InvitationValidation.checkDuplicates(emails, email);
+            if (!duplicateUserError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(duplicateUserError);
+            }
+        }
+
+        // Check no one in the list has been invited to this Reno already
+        for (String email : emails) {
+            String userAlreadyInvitedError = InvitationValidation.checkEmail(invitationRepository.findByRenovation(renovation), email);
+            if (!userAlreadyInvitedError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(userAlreadyInvitedError);
+            }
+        }
+
+        // Check emails are not already members of this Reno
+        for (String email : emails) {
+            String emailAlreadyAMemberError = InvitationValidation.checkEmailMembership(renovation.getMembers(), email);
+            if (!emailAlreadyAMemberError.isEmpty()) {
+                valid = false;
+                exception.addEmail(email);
+                exception.addMessage(emailAlreadyAMemberError);
+            }
+        }
+
+        // If errors occurred:
+        if (!valid) {
+            throw exception;
+        }
+        //Otherwise everything is valid
+    }
+
+    /**
+     * Accepts all invitations for the given email that are marked as accepted
+     * but pending user registration.
+     *
+     * @param email the email address associated with the pending invitations
+     */
+    public void acceptInvitationsPendingRegistration(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(this::acceptInvitation);
+    }
+
+    /**
+     * Updates all invitations for the given email that are marked as accepted but pending registration by setting
+     * their acceptedPendingRegistration flag to false.
+     *
+     * @param email the email address associated with the pending invitations
+     */
+    public void setInvitationsPendingRegistrationToFalse(String email) {
+        List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
+        invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));
+        invitationRepository.saveAll(invitations);
+    }
 }

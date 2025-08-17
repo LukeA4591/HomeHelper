@@ -427,8 +427,21 @@ h1, h2, h3, h4, h5 {
 }
 
 .expense-highlight {
-    color: #ff0012;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.over-budget-highlight {
+    font-weight: 700;
+    font-size: 1.15em;
+    color: #b00020;
+    background-color: color-mix(in srgb, #b00020 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .info-message {
@@ -586,35 +599,35 @@ textarea.error:focus {
 }
 
 .miscellaneous {
-    background-color: #7F7F7F;
+    background-color: #7F7F7F !important;
 }
 
 .material {
-    background-color: #E06B29;
+    background-color: #E06B29 !important;
 }
 
 .labour {
-    background-color: #BF4353;
+    background-color: #BF4353 !important;
 }
 
 .equipment {
-    background-color: #B28C7F;
+    background-color: #B28C7F !important;
 }
 
 .professional-services {
-    background-color: #7857E6;
+    background-color: #7857E6 !important;
 }
 
 .permit {
-    background-color: #D4B400;
+    background-color: #D4B400 !important;
 }
 
 .cleanup {
-    background-color: #4A9B58;
+    background-color: #4A9B58 !important;
 }
 
 .delivery {
-    background-color: #5F9DE1;
+    background-color: #5F9DE1 !important;
 }
 
 .invitee-badge-container {
@@ -624,34 +637,166 @@ textarea.error:focus {
     display: inline-block;
 }
 
-
-
-
-form input:placeholder-shown+button {
+form input:placeholder-shown ~ #clearButton {
     opacity: 0;
     pointer-events: none;
 }
 
-form button {
-     position: absolute;
-     border: none;
-     display: block;
-     width: 30px;
-     height: 15px;
-     line-height: 16px;
-     font-size: 25px;
-     top: 0;
-     bottom: 0;
-     right: 5px;
-     margin: auto;
-     background: transparent;
-     padding: 0;
-     outline: none;
-     cursor: pointer;
-     transition: .1s;
-    color: #888888;
- }
 
-form button:hover {
+#clearButton {
+    position: absolute;
+    border: none;
+    display: block;
+    width: 30px;
+    height: 15px;
+    line-height: 16px;
+    font-size: 25px;
+    top: 0;
+    bottom: 0;
+    right: 5px;
+    margin: auto;
+    background: transparent;
+    padding: 0;
+    outline: none;
+    cursor: pointer;
+    color: #888888;
+    transition: opacity 0.2s ease;
+}
+
+#clearButton:hover {
     color: #444444;
+}
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
+.invite-details {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.invite-details h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    align-self: center;
+}
+
+.invite-details p {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+}
+
+.invite-details strong {
+    display: inline-block;
+    margin-right: 0.5rem;
+    width: 60px;
+    font-weight: 600;
+}
+
+.invite-declined-title {
+    margin-top: 2rem;
+    color: var(--color-red);
+    font-weight: 700;
+}
+
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
+.disabled-button {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.disabled-button:hover {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.renovation-card.chart-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    aspect-ratio: 1 / 1;
+}
+
+.renovation-card.chart-card canvas {
+    flex: 1 1 auto;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+
+.graph-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* <- avoid content-based min sizing */
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .graph-grid { grid-template-columns: 1fr; }
+}
+
+#expenseChart {
+    width: 100% !important;   /* allow growing and shrinking */
+    display: block;           /* remove inline-block gaps */
+}
+
+#budgetChart {
+    width: 100% !important;   /* allow growing and shrinking */
+    display: block;           /* remove inline-block gaps */
+}
+
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
 }

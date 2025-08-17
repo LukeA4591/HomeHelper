@@ -1,0 +1,42 @@
+<div class="modal fade" th:fragment="addChatMembersModal(modalId)"
+     th:id="${modalId}" tabindex="-1" aria-hidden="true" th:attr="aria-labelledby=${modalId} + 'Label'">
+
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" th:id="${modalId} + 'Label'" th:text="${'Add members to ' + channel.name}">
+        </h5>
+      </div>
+
+<!--      TODO add endpoint when implemented-->
+      <form th:action="@{todo}" method="post">
+        <div class="modal-body">
+
+          <div style="max-height: 168px; overflow-y: auto;">
+            <div class="form-check d-flex align-items-center gap-3 py-2 border-bottom ms-2"
+                 th:each="member : ${renovation.getSortedMembers()}"
+                 th:if="${member.role.displayName != 'Owner'}"
+                 th:with="user=${member.user}">
+
+              <input class="form-check-input mt-0"
+                     type="checkbox"
+                     name="userIds"
+                     th:id="${user.id}"/>
+
+              <div class="flex-grow-1">
+                <label class="form-check-label fw-semibold" th:for="${inputId}"
+                       th:text="${user.fname + ' ' + user.lname}"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="button button-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="button button-primary" type="submit">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

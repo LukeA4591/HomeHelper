@@ -6,10 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -37,6 +34,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -128,4 +126,41 @@ public class ChatController {
             return "redirect:" + request.getHeader("Referer");
         }
     }
+
+
+    /**
+     * POST endpoint to create a new chat channel.
+     * @param renovationId    Renovation ID
+     * @param channelId       Channel Id
+     * @param userIds           Ids' of users to be invited
+     * @return                  Chat page
+     */
+    @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
+    public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
+                                      @PathVariable(name = "channelId") long channelId,
+                                      @RequestParam(required = false)  List<Long> userIds ){
+        logger.info(userIds.toString());
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
+        try {
+            for (Long userId : userIds) {
+                if (!renovation.isMember(userService.findUserById(userId))) {
+                    // User is not a member of renovation so don't add them to channels
+                    // But a normal user should never be able to do this anyway
+                    return "redirect:/notFound";
+                } else {
+                    // Add user to channel
+                    chatChannelService.addMemberToChatChannel(channelId, userId);
+                }
+            }
+        } catch (ChatUserAlreadyMemberException e) {
+            // User is already a member of this channel
+            // A normal user should never be able to reach this
+            logger.info(e.getMessage());
+        }
+
+        return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
+    }
+
 }

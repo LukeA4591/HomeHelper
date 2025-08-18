@@ -9,32 +9,39 @@
         </h5>
       </div>
 
-<!--      TODO add endpoint when implemented-->
-      <form th:action="@{todo}" method="post">
+      <form th:action="@{'/renovation/' + ${renovation.id} + '/chat/' + ${channel.id} +'/add'}" method="post">
         <div class="modal-body">
 
           <div style="max-height: 130px; overflow-y: auto;">
             <div class="form-check d-flex align-items-center gap-3 py-2 border-bottom ms-2"
                  th:each="member : ${renovation.getSortedMembers()}"
-                 th:if="${member.role.displayName != 'Owner'}"
+                 th:if="${member.role.displayName != 'Owner' && !channel.members.contains(member.user)}"
                  th:with="user=${member.user}">
 
               <input class="form-check-input mt-0"
                      type="checkbox"
                      name="userIds"
-                     th:id="${user.id}"/>
+                     th:id="${user.id}"
+                     th:value="${user.id}"/>
 
               <div class="d-flex align-items-center flex-grow-1">
                 <label class="team-member-name" th:for="${inputId}"
                        th:text="${user.fname + ' ' + user.lname}"></label>
               </div>
             </div>
+
+            <div th:if="${renovation.getMembers().size() == channel.members.size()}">
+              <span>No more members left to add</span>
+            </div>
+
           </div>
         </div>
 
         <div class="modal-footer">
           <button class="button button-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
-          <button class="button button-primary" type="submit">Add</button>
+          <button class="button button-secondary disabled-button" th:if='${renovation.getMembers().size() == channel.members.size()}' disabled="">Add</button>
+          <button class="button button-primary" th:unless='${renovation.getMembers().size() == channel.members.size()}' type="submit">Add</button>
+
         </div>
       </form>
     </div>

@@ -54,23 +54,23 @@
     <div class="renovation-card flex-column pb-3">
         <h5>Budget Summary</h5>
         <div class="row ">
-            <div class="col-md-4 mt-2">
+            <div class="col-lg-4 mt-2">
                 <div class="budget-box total">
-                    <p th:text="'$' + ${budgetSum}"></p>
+                    <span class="text-break" th:text="'$' + ${budgetSum}"></span>
                     <h4>Total Budget</h4>
                 </div>
             </div>
-            <div class="col-md-4 mt-2">
+            <div class="col-lg-4 mt-2">
                 <div class="budget-box" th:classappend="${budgetSum - expenseSum < 0 ? 'spent-over' : 'spent'}">
-                    <p th:text="'$' + ${expenseSum}"></p>
+                    <span class="text-break" th:text="'$' + ${expenseSum}"></span>
                     <h4>Total Expenses</h4>
                 </div>
             </div>
-            <div class="col-md-4 mt-2">
+            <div class="col-lg-4 mt-2">
                 <div class="budget-box" th:classappend="${budgetSum - expenseSum < 0 ? 'spent-over' : 'still'}">
-                    <p th:text="${budgetSum - expenseSum < 0} ?
+                    <span class="text-break" th:text="${budgetSum - expenseSum < 0} ?
                                             '$' + (${expenseSum - budgetSum}) :
-                                            '$' + (${budgetSum - expenseSum})"></p>
+                                            '$' + (${budgetSum - expenseSum})"></span>
                     <h4 th:text="${budgetSum - expenseSum < 0} ? 'Over Budget' : 'Still to Spend'"></h4>
                 </div>
             </div>

@@ -19,14 +19,14 @@
     </div>
 
     <!-- Table display on desktop -->
-    <div class="d-none d-md-block table-responsive">
+    <div class="d-none d-lg-block table-responsive">
         <table class="table mb-4" style="table-layout: fixed; width: 100%;" th:if="${expenses.size()} > 0">
             <thead>
             <tr>
-                <th style="cursor: pointer; width: 55%;">Name</th>
-                <th style="cursor: pointer; width: 14%;">Date</th>
-                <th style="cursor: pointer; width: 11%;">Price</th>
-                <th style="cursor: pointer; width: 20%;">Category</th>
+                <th style="cursor: pointer; width: 48%;">Name</th>
+                <th style="cursor: pointer; width: 16%;">Date</th>
+                <th style="cursor: pointer; width: 14%;">Price</th>
+                <th style="cursor: pointer; width: 22%;">Category</th>
             </tr>
             </thead>
             <tbody>
@@ -59,7 +59,7 @@
     <!-- Table display on mobile -->
     <!-- ChatGPT helped figure out how to display a different view for smaller screens
          See also: https://getbootstrap.com/docs/5.0/layout/breakpoints/ -->
-    <div class="d-block d-md-none" th:if="${expenses.size()} > 0">
+    <div class="d-block d-lg-none" th:if="${expenses.size()} > 0">
         <div th:each="expense : ${expenses}" class="card mb-3 position-relative">
             <div class="card-body">
 

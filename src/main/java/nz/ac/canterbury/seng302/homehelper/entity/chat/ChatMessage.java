@@ -15,7 +15,7 @@ public class ChatMessage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 2048)
     private String content;
 
     @Column(nullable = false)

@@ -179,7 +179,7 @@ public class RenovationControllerIntegrationTests {
                 .andReturn();
 
         Renovation createdRenovation = renovationRepository.findByNameAndUser(renovationName, mockUser).getFirst();
-        assertEquals(mvcResult.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+        assertEquals("/renovation/" + createdRenovation.getId() ,mvcResult.getResponse().getRedirectedUrl());
     }
 
     @ParameterizedTest

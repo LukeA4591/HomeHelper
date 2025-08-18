@@ -119,7 +119,7 @@ public class CreateRenovationFeature {
     @Then("The user is redirected to the created renovation page")
     public void userIsRedirectedToTheCreatedRenovationPage() throws Exception {
         Renovation renovation = testContext.getRenovation();
-        String expectedUrl = "/myRenovations/" + renovation.getId();
+        String expectedUrl = "/renovation/" + renovation.getId();
         assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
 
     }

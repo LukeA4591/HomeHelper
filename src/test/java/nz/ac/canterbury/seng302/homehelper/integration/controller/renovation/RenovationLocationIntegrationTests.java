@@ -65,7 +65,7 @@ public class RenovationLocationIntegrationTests {
                 .andReturn();
 
         Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
-        assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+        assertEquals("/renovation/" + createdRenovation.getId(), result.getResponse().getRedirectedUrl());
     }
 
     @Test
@@ -89,7 +89,7 @@ public class RenovationLocationIntegrationTests {
                 .andReturn();
 
         Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
-        assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+        assertEquals("/renovation/" + createdRenovation.getId(), result.getResponse().getRedirectedUrl());
     }
 
     @Test
@@ -113,7 +113,7 @@ public class RenovationLocationIntegrationTests {
                 .andReturn();
 
         Renovation createdRenovation = renovationRepository.findByNameAndUser("Test Renovation", user).get(0);
-        assertEquals(result.getResponse().getRedirectedUrl(), "/myRenovations/" + createdRenovation.getId());
+        assertEquals("/renovation/" + createdRenovation.getId(), result.getResponse().getRedirectedUrl());
     }
 
     @Test

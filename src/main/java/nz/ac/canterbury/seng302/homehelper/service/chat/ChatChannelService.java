@@ -80,6 +80,17 @@ public class ChatChannelService {
     }
 
     /**
+     * Find a channel by the name of the channel and the renovation it belongs to
+     *
+     * @param renovation  The renovation the channel belongs to
+     * @param name        The name of the channel we are searching for
+     * @return            A ChatChannel from the renovation and with the name specified if found
+     */
+    public Optional<ChatChannel> findByRenovationAndName(Renovation renovation, String name) {
+        return channelRepository.findByNameAndRenovation(name, renovation);
+    }
+
+    /**
      * Validates a channel to be created
      *
      * @param channelName                   The name of the channel to add

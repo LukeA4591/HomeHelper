@@ -47,6 +47,9 @@
                     <div>
                         <span class="room-badge" th:each="room : ${renovation.rooms}"><span
                                 th:text="${room.name}">Room Name</span></span>
+                        <span th:if="${renovation.rooms.empty}">
+                            <i>No rooms for this renovation</i>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -70,11 +73,14 @@
                                 </form>
                             </span>
                         </span>
+                        <div class="mt-2 mb-1">
+                            <i th:if="${renovation.tags.empty}">No tags for this renovation</i>
+                        </div>
                         </div>
                     </div>
                     <!-- End tag display -->
                     <!-- Tag input -->
-                    <div>
+                    <div th:if="${isOwner}">
                         <form th:if="${renovation.tags.size() < 5}" class="tag-form"
                               th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                               method="post">

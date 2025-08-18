@@ -113,6 +113,7 @@ public class NewIndividualRenovationController {
                 gotoPage,
                 pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
                 request);
+        model.addAttribute("states", states);
         model.addAttribute("pagination", pagination);
         return getRenovationPageContent(model, "tasks");
     }

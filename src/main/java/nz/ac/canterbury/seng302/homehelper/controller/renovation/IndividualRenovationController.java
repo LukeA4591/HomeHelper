@@ -87,18 +87,17 @@ public class IndividualRenovationController {
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
         logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, monthStr, yearStr);
-        Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            boolean isMember = memberService.checkMembership(user, renovation);
-            if (!renovation.getIsPublic() && !isMember) {
+            if (!renovation.getIsPublic() && !renovation.isMember(user)) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-        } catch (UnauthenticatedException ignored) {}
-
+        } catch (UnauthenticatedException ignored) {
+        }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
                 renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()

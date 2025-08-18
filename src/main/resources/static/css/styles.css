@@ -502,6 +502,7 @@ input.error:focus {
     border-color: var(--color-primary);
     transition: transform 100ms ease-in-out;
     font-weight: 500;
+    cursor: pointer;
 }
 
 .pagination-item:hover {

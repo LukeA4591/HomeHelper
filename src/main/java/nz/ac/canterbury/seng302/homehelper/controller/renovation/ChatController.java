@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
@@ -21,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -28,6 +30,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -98,6 +103,29 @@ public class ChatController {
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
+        }
+    }
+
+    /**
+     * POST endpoint to create a new chat channel.
+     * @param id                Renovation ID
+     * @param channelName       New channel name
+     * @param request           HttpServletRequest
+     * @return                  New channel page
+     */
+    @PostMapping("renovation/{id}/chat/new")
+    public String createChannel(@PathVariable(name = "id") long id,
+                                @RequestParam(required = false) String channelName,
+                                HttpServletRequest request) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found"));
+        try {
+            ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
+            return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
+        } catch (ChatChannelDetailsException e) {
+            logger.info(e.getMessage());
+            return "redirect:" + request.getHeader("Referer");
         }
     }
 }

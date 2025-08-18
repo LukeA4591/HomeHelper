@@ -10,10 +10,14 @@ export class UI {
      * character counting
      *
      * @param {function(string): void} onSendMessageCallback - A callback to invoke when a message is submitted.
+     * @param onLoadMessageHistoryCallback - A callback to invoke when the message history should be loaded.
      */
-    initMessagesUI(onSendMessageCallback) {
+    initMessagesUI(onSendMessageCallback, onLoadMessageHistoryCallback) {
         this.messageForm = this.#getElement("message-form");
         this.messagesContainer = this.#getElement("message-container");
+
+        // the container that holds the welcome message, chats, and is scrollable
+        this.chatAreaContainer = this.#getElement("chat-area-container");
 
         if (this.messageForm) {
             const inputField = this.messageForm.querySelector('input[name="message-input"]');
@@ -90,7 +94,15 @@ export class UI {
                     enableSendButton();
                 }
             });
+        }
 
+        if (this.chatAreaContainer) {
+            this.chatAreaContainer.addEventListener('scroll', (event) => {
+                const scrollTop = event.target.scrollTop;
+                if (scrollTop <= 700) {
+                    onLoadMessageHistoryCallback();
+                }
+            })
         }
     }
 
@@ -98,8 +110,35 @@ export class UI {
      * Appends a new message to the messages container in the DOM.
      *
      * @param {Object} message - The message object to display.
+     * @param {Object} message - The message object containing content and user info.
      */
+
     addMessage(message) {
+        const element = this.createMessageElement(message);
+        if (!element) {
+            return;
+        }
+
+        const atBottom = Math.abs(
+            this.chatAreaContainer.scrollHeight -
+            this.chatAreaContainer.scrollTop -
+            this.chatAreaContainer.clientHeight
+        ) < 2;
+
+        this.messagesContainer.appendChild(element)
+        if (atBottom || message.user.id === userId) {
+            this.chatAreaContainer.scrollTop = this.chatAreaContainer.scrollHeight
+        }
+    }
+
+
+    /**
+     * Creates a DOM element representing a single chat message.
+     *
+     * @param {Object} message - The message object containing content and user info.
+     * @returns {DocumentFragment|null} - A cloned message element, or null if template not found.
+     */
+    createMessageElement(message) {
         if (!this.messagesContainer) {
             return;
         }
@@ -107,7 +146,7 @@ export class UI {
         const template = document.getElementById("message-template")
         if(!template) {
             console.error('Message Template not found')
-            return null
+            return
         }
 
         const clone = template.content.cloneNode(true)
@@ -121,19 +160,18 @@ export class UI {
         if (imageElement) imageElement.src = baseUrl + "/" + message.user.image
         if (dateElement) dateElement.innerText = message.formattedDate;
 
-        const atBottom = (this.messagesContainer.clientHeight + this.messagesContainer.scrollTop) >= this.messagesContainer.scrollHeight
-        this.messagesContainer.appendChild(clone)
-        if (atBottom || message.user.id === userId) {
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight
-        }
+        return clone;
     }
 
+
     /**
-     * Inserts a date separator element into the messages' container.
+     * Creates a DOM element representing a date separator in the chat.
      *
-     * @param {Date} date - The date to display in the separator.
+     * @param {Date} date - The date to display.
+     * @returns {DocumentFragment|null} - A cloned date separator element, or null if template not found.
      */
-    addDateSeparator(date) {
+
+    createDateSeparator(date) {
         if (!this.messagesContainer) {
             return;
         }
@@ -149,7 +187,19 @@ export class UI {
             dateElement.innerText = formatChatFullDate(date);
         }
 
-        this.messagesContainer.appendChild(clone)
+        return clone;
+    }
+
+    /**
+     * Inserts a date separator element into the messages' container.
+    *
+    * @param {Date} date - The date to display in the separator.
+    */
+    addDateSeparator(date) {
+        const element = this.createDateSeparator(date);
+        if (element) {
+            this.messagesContainer.appendChild(element)
+        }       
     }
 
     /**
@@ -166,6 +216,4 @@ export class UI {
         }
         return element;
     }
-
-
 }

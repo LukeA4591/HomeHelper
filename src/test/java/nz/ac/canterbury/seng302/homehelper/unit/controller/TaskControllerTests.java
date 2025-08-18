@@ -67,8 +67,7 @@ class TaskControllerTests {
                     null, null, 1, "", "tasks", "NOT_STARTED", model, request);
 
 
-            assertEquals("redirect:/myRenovations/1?page=1", redirectUrl
-            );
+            assertEquals("redirect:/renovation/1/tasks/1", redirectUrl);
         }
 
     }
@@ -84,8 +83,7 @@ class TaskControllerTests {
 
             String redirectUrl = taskController.submitEditTaskForm(1L, 1L, "TestTask", "This is a task",
                     "2025-06-27", null, 1, "", "calendar", "NOT_STARTED", model, request);
-            assertEquals("redirect:/myRenovations/1?tab=calendar&dateStr=2025-06-27", redirectUrl
-            );
+            assertEquals("redirect:/renovation/1/calendar?dateStr=2025-06-27", redirectUrl);
         }
     }
 }

@@ -119,7 +119,7 @@ public class CreateRenovationFeature {
     @Then("The user is redirected to the created renovation page")
     public void userIsRedirectedToTheCreatedRenovationPage() throws Exception {
         Renovation renovation = testContext.getRenovation();
-        String expectedUrl = "/myRenovations/" + renovation.getId();
+        String expectedUrl = "/renovation/" + renovation.getId();
         assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
 
     }
@@ -143,15 +143,6 @@ public class CreateRenovationFeature {
         assertEquals("Renovation record name cannot be empty", errorMessage);
     }
 
-    @Given("There is a renovation record with name {string} and description {string}")
-    public void createARenovationRecord(String name, String description) throws Exception {
-        mockMvc.perform(post("/myRenovations/newRenovation")
-                        .param("name", name)
-                        .param("description", description)
-                        .param("roomName[]", "")
-                        .with(csrf())
-                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")));
-    }
     @Then("I should see an error message indicating the renovation record name is not unique")
     public void nonUniqueNameError(){
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();

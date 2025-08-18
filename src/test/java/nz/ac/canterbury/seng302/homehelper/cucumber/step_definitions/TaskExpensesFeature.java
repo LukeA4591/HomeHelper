@@ -67,7 +67,7 @@ public class TaskExpensesFeature {
     public void they_are_redirected_to_the_task_details_page_for(String taskName) {
         Renovation renovation = testContext.getRenovation();
         Task task = renovation.getTasks().getFirst();
-        String redirectUrl = "myRenovations/" + renovation.getId() + "/task/" + task.getId();
+        String redirectUrl = "renovation/" + renovation.getId() + "/tasks/" + task.getId();
 
         Assertions.assertThat(responseBody).contains(redirectUrl);
         Assertions.assertThat(taskName).isEqualTo(task.getName());

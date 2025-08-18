@@ -115,7 +115,7 @@ public class ChatHistoryControllerTests {
         mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().is(302));
+                .andExpect(status().is(404));
     }
 
     @Test
@@ -154,7 +154,7 @@ public class ChatHistoryControllerTests {
        mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-               .andExpect(status().is(302));
+               .andExpect(status().is(404));
     }
 
 

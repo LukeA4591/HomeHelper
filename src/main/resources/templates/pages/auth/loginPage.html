@@ -7,8 +7,7 @@
 </head>
 <body style="padding-top:70px">
 
-<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink})}"></nav>
-
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
     <div class="container position-relative">
         <h3 class="m-0 text-center">Sign in</h3>

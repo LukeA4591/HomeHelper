@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -28,6 +29,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -99,5 +103,21 @@ public class ChatController {
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }
+    }
+
+    /**
+     * POST endpoint to create a new chat channel.
+     * @param id                Renovation ID
+     * @param channelName       New channel name
+     * @return                  New channel page
+     */
+    @PostMapping("renovation/{id}/chat/new")
+    public String createChannel(@PathVariable(name = "id") long id,
+                                @RequestParam(required = false) String channelName) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found"));
+        ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
+        return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
     }
 }

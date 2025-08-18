@@ -110,6 +110,7 @@ public class ChatController {
      * POST endpoint to create a new chat channel.
      * @param id                Renovation ID
      * @param channelName       New channel name
+     * @param request           HttpServletRequest
      * @return                  New channel page
      */
     @PostMapping("renovation/{id}/chat/new")

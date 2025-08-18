@@ -64,7 +64,7 @@ class NewIndividualRenovationControllerTests {
     }
 
     @Test
-    void getRenovationOverview_AddsOverviewContent_ReturnsLayout() {
+    void getRenovationOverview_AddsOverviewContent_ReturnsLayout() throws Exception {
         Model model = new ConcurrentModel();
         User u = mock(User.class);
         String view = controller.getRenovationOverview(model, u, mock(Renovation.class));

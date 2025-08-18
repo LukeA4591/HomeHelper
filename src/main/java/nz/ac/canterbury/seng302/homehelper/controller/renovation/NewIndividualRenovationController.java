@@ -81,7 +81,12 @@ public class NewIndividualRenovationController {
             Model model,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation
-    ) {
+    ) throws NoResourceFoundException {
+        Budget budget = budgetService.findByRenovationId(renovation.getId()).stream().findFirst()
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        model.addAttribute("budgetSum", budget.getBudgetSum());
+        model.addAttribute("expenseSum", renovationService.getExpenseTotal(renovationService.getExpenses(renovation)));
+        model.addAttribute("taskCount", taskService.countUncompletedTasksByRenovationId(renovation.getId()));
         return getRenovationPageContent(model, "overview");
     }
 

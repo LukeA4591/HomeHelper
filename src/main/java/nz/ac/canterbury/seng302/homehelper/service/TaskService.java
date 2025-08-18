@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -99,5 +100,7 @@ public class TaskService {
     public Optional<Task> findTaskById(long id) {
         return taskRepository.findTaskById(id);
     }
+
+    public Long countUncompletedTasksByRenovationId(long renovationId) {return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);}
 
 }

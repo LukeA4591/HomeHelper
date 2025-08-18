@@ -47,6 +47,12 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
             @Param("userId") long userId
     );
 
+    /**
+     * Finds a list of chat channels based on a user and a renovation
+     * @param user the logged-in user
+     * @param renovation the renovation to find all channels from
+     * @return a list of channels that match the user and renovation
+     */
     @Query("""
         SELECT c
         FROM ChatChannel c

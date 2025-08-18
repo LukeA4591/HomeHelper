@@ -63,7 +63,7 @@ public class InvitationController {
     @PostMapping("/myRenovations/{id}/invite")
     public String inviteMembersToRenovation(@PathVariable String id,
                                             @RequestParam(name = "invitees[]", required = false) ArrayList<String> invitees,
-                                            Model model, HttpServletRequest request) throws NoResourceFoundException {
+                                            Model model, HttpServletRequest request, RedirectAttributes redirectAttributes) throws NoResourceFoundException {
 
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovation(Long.parseLong(id))
@@ -83,7 +83,7 @@ public class InvitationController {
                 Invitation invitation = invitationService.createInvite(email, renovation);
                 invitationService.sendInvitationEmail(invitation);
             }
-            model.addAttribute("renovation", renovation);
+            redirectAttributes.addFlashAttribute("showToast", true);
             return "redirect:/renovation/" + id + "/members";
         } catch (InvitationException e) {
             // One or more validation errors occurred

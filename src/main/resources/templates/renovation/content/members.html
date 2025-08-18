@@ -11,7 +11,8 @@
             <div class="flex-fill bg-light renovation-card flex-column">
                 <h5>Members</h5>
                 <div class="d-flex flex-column gap-2">
-                    <th:block th:each="member : ${renovation.getSortedMembers()}" th:with="user=${member.user}">
+                    <th:block th:each="member : ${renovation.getSortedMembers()}"
+                              th:with="user=${member.user}">
                         <div class="bg-light" th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user.fname + ' ' + user.lname},
                                                                                                   image=${user.image},
                                                                                                   role=${member.role.displayName})}">
@@ -25,11 +26,16 @@
             <div th:if="${isOwner}" class="flex-fill bg-light renovation-card flex-column">
                 <h5>Invitations</h5>
                 <div class="d-flex flex-column gap-2">
-                    <th:block th:each="invitation : ${renovation.getInvitations()}" th:with="user=${invitation.user}">
+                    <th:block th:each="invitation : ${renovation.getInvitations()}"
+                              th:if="${invitation.invitationStatus.name() != 'ACCEPTED'}"
+                              th:with="user=${invitation.user}">
                         <div th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user != null ? user.fname + ' ' + user.lname : invitation.email},
                                                                                                   image=${user != null ? user.image : null},
-                                                                                                  role='Pending Invitation')}">
-
+                                                                                                   role=${
+                                      invitation.invitationStatus.name() == 'PENDING'  ? 'Pending Invitation'  :
+                                     (invitation.invitationStatus.name() == 'EXPIRED' ? 'Expired Invitation'  :
+                                     (invitation.invitationStatus.name() == 'DECLINED' ? 'Declined Invitation' : null))
+                                     })}">
                         </div>
                     </th:block>
                 </div>

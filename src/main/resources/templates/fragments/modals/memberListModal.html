@@ -7,11 +7,19 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="renovationFormLongTitle">Member List</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-                <div class="modal-body">
-                    <div class="form-check d-flex align-items-center gap-3 py-2 border-bottom ms-2"
-                         th:each="member : ${channel.members}"
-                         th:with="user=${member.user}">
+                <div class="modal-body pt-1" style="max-height: 25rem; overflow-y: auto">
+                    <div th:each="member, iterStat : ${channel.members}"
+                         class="team-members">
+                        <div class="team-member">
+                            <img th:src="@{/images/PlaceholderIcon.png}" class="rounded-circle" height="32" width="32"
+                                 alt="User Image">
+                            <div class="team-member-info">
+                                <div class="team-member-name" th:text="|${member.fname} ${member.lname}|"></div>
+                            </div>
+                        </div>
+                        <hr class="m-0" th:if="${!iterStat.last}">
                     </div>
 
 

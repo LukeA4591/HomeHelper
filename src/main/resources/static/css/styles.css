@@ -832,3 +832,10 @@ form input:placeholder-shown ~ #clearButton {
 #message-container:not(:empty) + .welcome-section {
     flex-grow: 0;
 }
+
+.expandable {
+    transition: transform 0.2s;
+}
+.expandable:hover{
+    transform: scale(1.1);
+}

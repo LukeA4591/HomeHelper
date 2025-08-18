@@ -13,6 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
@@ -27,11 +28,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.ui.Model;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -289,4 +292,83 @@ public class ChatControllerTests {
         verify(chatMessageService).saveMessage(2L, 1L, "Test");
         verifyNoInteractions(simpMessagingTemplate);
     }
+
+    @Test
+    void addMember_NewMember_AddMemberIsCalled() {
+        long renovationId = 1L;
+        long channelId = 42L;
+        long userId = 99L;
+        List<Long> userIds = List.of(userId);
+
+        Renovation renovation = mock(Renovation.class);
+        User user = mock(User.class);
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(userService.findUserById(userId)).thenReturn(user);
+        when(renovation.isMember(user)).thenReturn(true);
+
+        String result = chatController.addMembersToChannel(renovationId, channelId, userIds);
+
+        assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
+        verify(chatChannelService).addMemberToChatChannel(channelId, userId);
+
+    }
+
+    @Test
+    void addMember_RenovationNotFound_Throws404() {
+        // Arrange
+        long renovationId = 1L;
+        long channelId = 42L;
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> chatController.addMembersToChannel(renovationId, channelId, List.of(99L))
+        );
+
+        assertEquals(404, ex.getStatusCode().value());
+        assertTrue(Objects.requireNonNull(ex.getReason()).contains("Renovation with the provided ID was not found"));
+    }
+
+
+    @Test
+    void addMember_UserNotMemberOfRenovation_RedirectsToNotFound() {
+        long renovationId = 1L;
+        long channelId = 42L;
+        long userId = 99L;
+
+        Renovation renovation = mock(Renovation.class);
+        User user = mock(User.class);
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(userService.findUserById(userId)).thenReturn(user);
+        when(renovation.isMember(user)).thenReturn(false);
+
+        String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId));
+
+        assertEquals("redirect:/notFound", result);
+        verify(chatChannelService, never()).addMemberToChatChannel(anyLong(), anyLong());
+    }
+
+    @Test
+    void addMember_UserAlreadyInChannel_LogsAndRedirects() {
+        long renovationId = 1L;
+        long channelId = 42L;
+        long userId = 99L;
+
+        Renovation renovation = mock(Renovation.class);
+        User user = mock(User.class);
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(userService.findUserById(userId)).thenReturn(user);
+        when(renovation.isMember(user)).thenReturn(true);
+
+        doThrow(new ChatUserAlreadyMemberException("already member"))
+                .when(chatChannelService).addMemberToChatChannel(channelId, userId);
+
+        String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId));
+
+        assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
+    }
+
 }

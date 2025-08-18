@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +34,7 @@ public class InvitationServiceTests {
     private @Mock UserService userService;
     private @Mock RenovationMemberRepository renovationMemberRepository;
     private @Mock RenovationService renovationService;
+    private @Mock ChatChannelService chatChannelService;
     private @InjectMocks InvitationService invitationService;
 
     private @Mock Renovation renovation;

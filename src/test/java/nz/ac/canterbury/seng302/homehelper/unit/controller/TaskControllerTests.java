@@ -86,4 +86,5 @@ class TaskControllerTests {
             assertEquals("redirect:/renovation/1/calendar?dateStr=2025-06-27", redirectUrl);
         }
     }
+
 }

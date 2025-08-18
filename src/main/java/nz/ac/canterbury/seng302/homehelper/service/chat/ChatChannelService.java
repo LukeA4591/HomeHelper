@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Optional;
@@ -142,7 +143,7 @@ public class ChatChannelService {
      * @return the updated ChatChannel instance
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
-    private ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
+    private ChatChannel addMemberToChatChannel(ChatChannel channel, User user)   {
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }

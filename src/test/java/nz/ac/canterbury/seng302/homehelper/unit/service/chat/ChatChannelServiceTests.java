@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Optional;
@@ -140,7 +141,7 @@ public class ChatChannelServiceTests {
     }
 
     @Test
-    void testAddMemberToChatChannel_GivenUserNotInChannel_ShouldAddUserAndSave() {
+    void testAddMemberToChatChannel_GivenUserNotInChannel_ShouldAddUserAndSave() throws NoResourceFoundException {
         long channelId = 1L;
         long userId = 2L;
         User user2 = mock(User.class);

@@ -154,4 +154,5 @@ public class ChatController {
 
         return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
     }
+
 }

@@ -72,6 +72,11 @@ public class ChatChannelService {
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 
+    public Optional<ChatChannel> findByRenovationAndName(Renovation renovation, String name) {
+        List<ChatChannel> channels = channelRepository.findByRenovation(renovation);
+        return channels.stream().filter(c -> c.getName().equals(name)).findFirst();
+    }
+
     /**
      * Adds a user to a chat channel's member list.
      *

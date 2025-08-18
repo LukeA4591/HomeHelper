@@ -104,7 +104,7 @@ public class RenovationController {
         try {
             renovation.setLocation(location);
             renovationService.createRenovation(renovation, roomNames, user);
-            return "redirect:/myRenovations/" + renovation.getId();
+            return "redirect:/renovation/" + renovation.getId();
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);

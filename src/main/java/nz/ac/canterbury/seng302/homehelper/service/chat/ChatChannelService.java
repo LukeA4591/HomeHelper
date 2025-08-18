@@ -147,11 +147,6 @@ public class ChatChannelService {
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }
-//        try{
-//            memberService.checkMembership(user, channel.getRenovation());
-//        } catch(NoResourceFoundException e) {
-//            return channelRepository.save(channel);
-//        }
         channel.getMembers().add(user);
         return channelRepository.save(channel);
     }

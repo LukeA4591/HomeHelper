@@ -127,6 +127,14 @@ public class ChatController {
         }
     }
 
+
+    /**
+     * POST endpoint to create a new chat channel.
+     * @param renovationId    Renovation ID
+     * @param channelId       Channel Id
+     * @param userIds           Ids' of users to be invited
+     * @return                  Chat page
+     */
     @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
     public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
                                       @PathVariable(name = "channelId") long channelId,

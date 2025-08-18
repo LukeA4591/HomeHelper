@@ -1,3 +1,4 @@
+
 CREATE SEQUENCE renovation_user_seq INCREMENT BY 50 START WITH 1;
 
 CREATE TABLE budget
@@ -72,14 +73,6 @@ ALTER TABLE chat_channel_member
 ALTER TABLE chat_channel_member
     ADD CONSTRAINT fk_chachamem_on_user FOREIGN KEY (member_id) REFERENCES renovation_user (id);
 
-DROP TABLE expense_seq;
-
-DROP TABLE renovation_user_seq;
-
 ALTER TABLE invitation
 DROP
 COLUMN resolved;
-
-ALTER TABLE invitation
-DROP
-COLUMN id;

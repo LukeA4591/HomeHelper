@@ -52,10 +52,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
                 .addInterceptors(handshakeInterceptor)
-                .setAllowedOriginPatterns(
-                        "http://localhost:*",
-                        "https://localhost:*",
-                        "https://csse-seng302-team900.canterbury.ac.nz"
-                );
+                .setAllowedOrigins(appConfig.getBaseUrl());
     }
 }

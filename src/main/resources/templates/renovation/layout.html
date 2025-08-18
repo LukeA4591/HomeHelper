@@ -41,6 +41,8 @@
             <th:block th:case="'expenses'" th:insert="~{renovation/content/expenses :: content}"></th:block>
             <th:block th:case="'members'" th:insert="~{renovation/content/members :: content}"></th:block>
             <th:block th:case="'chat'" th:insert="~{renovation/content/chat :: content}"></th:block>
+            <th:block th:case="'task'" th:insert="~{renovation/content/task :: content}"></th:block>
+
             <th:block th:case="*">
                 <p>Content not found</p>
             </th:block>

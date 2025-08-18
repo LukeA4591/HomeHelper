@@ -362,27 +362,6 @@ h1, h2, h3, h4, h5 {
     margin-right: 10px;
 }
 
-.add-image-button {
-    position: absolute;
-    left: 60%;
-    bottom: 75%;
-    background-color: var(--color-card-border);
-    border: transparent;
-    text-align: center;
-    text-decoration: none;
-    border-radius: 100%;
-    margin: 4px 2px;
-    font-size: 15px;
-    opacity: 0.6;
-    color: black;
-    padding-left: 8px;
-    padding-right: 8px;
-}
-
-.add-image-button:hover {
-    opacity: 1;
-}
-
 .image-wrap {
     display: inline-block;
     position: relative;
@@ -764,7 +743,6 @@ form input:placeholder-shown ~ #clearButton {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    aspect-ratio: 1 / 1;
 }
 
 .renovation-card.chart-card canvas {

@@ -154,7 +154,7 @@ public class TaskController {
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
                 redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "/tasks";
+                redirectUrl += "/tasks/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -213,7 +213,9 @@ public class TaskController {
         }
         if (pageReferer != null && pageReferer.contains("calendar")) {
             model.addAttribute("referer", "calendar");
-        } else if (pageReferer != null && pageReferer.contains("task")) {
+        } else if (pageReferer != null && pageReferer.contains("tasks/")) {
+            model.addAttribute("referer", "task");
+        } else if (pageReferer != null && pageReferer.contains("tasks")) {
             model.addAttribute("referer", "tasks");
         }
 
@@ -323,7 +325,7 @@ public class TaskController {
      *
      * @return thymeleaf individual renovation
      */
-    @PostMapping("/myRenovations/{id}/saveIcon")
+    @PostMapping("/renovation/{id}/saveIcon")
     public String submitTaskIcon(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskId") long taskId,
                                  @RequestParam(name = "selectedIcon") String imageFilename) {
@@ -337,7 +339,7 @@ public class TaskController {
             }
             renovationService.saveTask(id, task, dueDateString);
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:/renovation/" + id + "/tasks";
     }
 
     /**
@@ -449,7 +451,7 @@ public class TaskController {
             }
         }
 
-        return ResponseEntity.ok("myRenovations/" + id + "/task/" + taskId);
+        return ResponseEntity.ok("renovation/" + id + "/tasks/" + taskId);
     }
 
     /**

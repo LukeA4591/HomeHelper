@@ -3,13 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
+import nz.ac.canterbury.seng302.homehelper.entity.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.*;
@@ -48,21 +47,35 @@ class NewIndividualRenovationControllerTests {
     @Mock
     private ChatChannelService chatChannelService;
 
+    @Mock
+    private BudgetService budgetService;
+
+    @Mock
+    private TaskService taskService;
+
     private NewIndividualRenovationController controller;
 
     @BeforeEach
     void setUp() {
         controller = new NewIndividualRenovationController(
-                appConfig, paginationService, renovationService, userService, chatChannelService
+                appConfig, paginationService, renovationService, userService, budgetService, taskService, chatChannelService
         );
         SecurityContextHolder.clearContext();
     }
 
     @Test
-    void getRenovationOverview_AddsOverviewContent_ReturnsLayout() {
+    void getRenovationOverview_AddsOverviewContent_ReturnsLayout() throws Exception {
         Model model = new ConcurrentModel();
         User u = mock(User.class);
-        String view = controller.getRenovationOverview(model, u, mock(Renovation.class));
+
+        Renovation reno = mock(Renovation.class);
+        Long renoId = 55L;
+        when(reno.getId()).thenReturn(renoId);
+
+        Budget budget = mock(Budget.class);
+        when(budgetService.findByRenovationId(55L)).thenReturn(Optional.ofNullable(budget));
+
+        String view = controller.getRenovationOverview(model, u, reno);
         assertThat(view).isEqualTo("renovation/layout");
         assertThat(model.getAttribute("contentType")).isEqualTo("overview");
     }
@@ -144,7 +157,7 @@ class NewIndividualRenovationControllerTests {
     }
 
     @Test
-    void getRenovationBudget_NotMember_RedirectsToOverview() {
+    void getRenovationBudget_NotMember_RedirectsToOverview() throws NoResourceFoundException {
         Model model = new ConcurrentModel();
         Renovation reno = mock(Renovation.class);
         when(reno.getId()).thenReturn(77L);
@@ -155,11 +168,15 @@ class NewIndividualRenovationControllerTests {
     }
 
     @Test
-    void getRenovationBudget_IsMember_ReturnsLayoutWithBudgetInfo() {
+    void getRenovationBudget_IsMember_ReturnsLayoutWithBudgetInfo() throws NoResourceFoundException {
         Model model = new ConcurrentModel();
+        Renovation reno = mock(Renovation.class);
+        when(reno.getId()).thenReturn(77L);
         User user = mock(User.class);
+        Budget budget = mock(Budget.class);
+        when(budgetService.findByRenovationId(77L)).thenReturn(Optional.ofNullable(budget));
 
-        String view = controller.getRenovationBudget(model, user, mock(Renovation.class), true);
+        String view = controller.getRenovationBudget(model, user, reno, true);
         assertThat(view).isEqualTo("renovation/layout");
         assertThat(model.getAttribute("contentType")).isEqualTo("budget");
     }

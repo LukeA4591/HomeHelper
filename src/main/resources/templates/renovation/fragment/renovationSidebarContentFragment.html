@@ -21,7 +21,7 @@
                 </li>
                 <li class="sidebar-menu-item">
                     <a class="sidebar-menu-button"
-                       th:classappend="${contentType == 'tasks' ? 'active' : ''}"
+                       th:classappend="${(contentType == 'tasks' or contentType == 'task') ? 'active' : ''}"
                        th:href="@{/renovation/{id}/tasks(id=${renovation.id})}">
                         Tasks
                     </a>

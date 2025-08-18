@@ -34,6 +34,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -131,12 +132,23 @@ public class ChatController {
                                       @PathVariable(name = "channelId") long channelId,
                                       @RequestParam(required = false)  List<Long> userIds ){
         logger.info(userIds.toString());
-
+        Renovation renovation = renovationService.getRenovation(renovationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation with the provided ID was not found"));
         try {
             for (Long userId : userIds) {
-                chatChannelService.addMemberToChatChannel(channelId, userId);
+                if (!renovation.isMember(userService.findUserById(userId))) {
+                    // User is not a member of renovation so don't add them to channels
+                    // But a normal user should never be able to do this anyway
+                    return "redirect:/notFound";
+                } else {
+                    // Add user to channel
+                    chatChannelService.addMemberToChatChannel(channelId, userId);
+                }
             }
         } catch (ChatUserAlreadyMemberException e) {
+            // User is already a member of this channel
+            // A normal user should never be able to reach this
             logger.info(e.getMessage());
         }
 

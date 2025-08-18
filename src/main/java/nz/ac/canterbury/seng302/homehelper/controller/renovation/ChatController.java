@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
@@ -113,11 +114,17 @@ public class ChatController {
      */
     @PostMapping("renovation/{id}/chat/new")
     public String createChannel(@PathVariable(name = "id") long id,
-                                @RequestParam(required = false) String channelName) {
+                                @RequestParam(required = false) String channelName,
+                                HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                 "Renovation with the provided ID was not found"));
-        ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
-        return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
+        try {
+            ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
+            return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
+        } catch (ChatChannelDetailsException e) {
+            logger.info(e.getMessage());
+            return "redirect:" + request.getHeader("Referer");
+        }
     }
 }

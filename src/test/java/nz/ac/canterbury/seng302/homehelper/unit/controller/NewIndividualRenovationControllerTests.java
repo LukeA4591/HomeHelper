@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovation.RenovationPublicityController;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -55,11 +56,14 @@ class NewIndividualRenovationControllerTests {
 
     private NewIndividualRenovationController controller;
 
+    private RenovationPublicityController publicityController;
+
     @BeforeEach
     void setUp() {
         controller = new NewIndividualRenovationController(
                 appConfig, paginationService, renovationService, userService, budgetService, taskService, chatChannelService
         );
+        publicityController = new RenovationPublicityController(renovationService, userService);
         SecurityContextHolder.clearContext();
     }
 
@@ -225,7 +229,7 @@ class NewIndividualRenovationControllerTests {
             mocked.when(() -> UserUtil.getUserFromHttpServletRequest(userService, req))
                     .thenReturn(owner);
 
-            String view = controller.setRenovationVisibility(renoId, true, req);
+            String view = publicityController.setRenovationVisibility(renoId, true, req);
 
             verify(reno).setPublic(true);
             verify(renovationService).saveRenovation(reno, owner);
@@ -243,7 +247,7 @@ class NewIndividualRenovationControllerTests {
         );
 
         assertThatThrownBy(() ->
-                controller.setRenovationVisibility(renoId, false, req)
+                publicityController.setRenovationVisibility(renoId, false, req)
         ).isInstanceOf(UnauthenticatedException.class);
 
         verify(renovationService, never()).saveRenovation(any(), any());

@@ -15,7 +15,6 @@ import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
-import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -318,35 +317,6 @@ public class NewIndividualRenovationController {
     ) {
 
         return getRenovationPageContent(model, "members");
-    }
-
-    // todo move this out of here
-
-    /**
-     * PostMapping for setting a renovation to public or private
-     *
-     * @param renovationId the id of the renovation to change visibility
-     * @param isPublic     true if the renovation is to be public, false if it is to be private
-     * @param request      the request sent, need to retrieve the user to ensure they own the renovation
-     * @return redirect back to the renovation whose publicity was being changed
-     */
-    @PostMapping("setVisibility")
-    public String setRenovationVisibility(@PathVariable(name = "renovationId") long renovationId,
-                                          @RequestParam(name = "isPublic") Boolean isPublic,
-                                          HttpServletRequest request) throws NoResourceFoundException {
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovation(renovationId)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-
-        if (!renovation.getOwner().equals(user)) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-        }
-
-        if (isPublic != null) {
-            renovation.setPublic(isPublic);
-            renovationService.saveRenovation(renovation, user);
-        }
-        return "redirect:/renovation/" + renovationId;
     }
 
     /**

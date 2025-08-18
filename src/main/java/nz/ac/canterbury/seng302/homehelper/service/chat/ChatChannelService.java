@@ -124,6 +124,12 @@ public class ChatChannelService {
         return addMemberToChatChannel(channel, user);
     }
 
+    /**
+     * Gets the chat channels based on a renovation and logged-in user
+     * @param user the logged-in user
+     * @param renovation the relevant renovation
+     * @return a list of chat channels matching the user and renovation
+     */
     public List<ChatChannel> getChannelByRenovationAndUser(User user, Renovation renovation) {
         return channelRepository.findByUserAndRenovation(user, renovation);
     }

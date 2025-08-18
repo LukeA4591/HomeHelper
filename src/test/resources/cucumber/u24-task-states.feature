@@ -5,7 +5,7 @@ Feature: U24 - As Lei, I want to be able to manage the state of my tasks for a r
     Given a user registers with first name "<first_name>", last name "<last_name>", email "<user_email>", password "<password>", retype password "<password>"
     And a user with email "<user_email>" creates a renovation with title "<title1>", description "<description1>", timestamp "<timestamp1>"
     When a user with email "<user_email>" creates a new task with name "<task_name>" and description "<task_description>" with state "<state>" for renovation "<title1>"
-    And a user with email "<user_email>" goes to the individual renovation page of renovation with name "<title1>"
+    And a user with email "<user_email>" goes to the individual renovation tasks page of renovation with name "<title1>"
     Then A user with email "<user_email>" has a task for renovation "<title1>" called "<task_name>" with state "<state>"
 
     Examples:

@@ -69,6 +69,9 @@
     <th:block th:if="${isOwner and contentType == 'chat' and channel != null}">
         <div th:replace="~{fragments/modals/addChatMembersModal :: addChatMembersModal(modalId='addChatMembersModal')}"></div>
     </th:block>
+    <th:block th:if="${contentType == 'chat' and channel != null}">
+        <div th:replace="~{fragments/modals/memberListModal :: memberListModal('memberListModal')}"></div>
+    </th:block>
 </th:block>
 <th:block th:insert="~{'renovation/content/' + ${contentType} :: scripts}"></th:block>
 </html>

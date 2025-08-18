@@ -6,10 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
 import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -127,5 +124,22 @@ public class ChatController {
             logger.info(e.getMessage());
             return "redirect:" + request.getHeader("Referer");
         }
+    }
+
+    @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
+    public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
+                                      @PathVariable(name = "channelId") long channelId,
+                                      @RequestParam(required = false)  List<Long> userIds ){
+        logger.info(userIds.toString());
+
+        try {
+            for (Long userId : userIds) {
+                chatChannelService.addMemberToChatChannel(channelId, userId);
+            }
+        } catch (ChatUserAlreadyMemberException e) {
+            logger.info(e.getMessage());
+        }
+
+        return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
     }
 }

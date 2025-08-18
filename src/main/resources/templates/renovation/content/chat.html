@@ -14,7 +14,7 @@
                     <div>
                         <img alt="Member Icon" height="18" style="margin-bottom: 5px"
                              th:src="@{/images/memberIcon.svg}" width="auto">
-                        <span class="fs-6">10</span>
+                        <span class="fs-6" th:text="${channel.members.size()}"></span>
                     </div>
                 </div>
                 <div>

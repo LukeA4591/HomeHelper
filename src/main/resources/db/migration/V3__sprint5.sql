@@ -1,5 +1,4 @@
 
-CREATE SEQUENCE renovation_user_seq INCREMENT BY 50 START WITH 1;
 
 CREATE TABLE budget
 (
@@ -33,21 +32,21 @@ CREATE TABLE chat_channel_member
 CREATE TABLE chat_message
 (
     id         BIGINT AUTO_INCREMENT NOT NULL,
-    content    VARCHAR(255) NOT NULL,
+    content    VARCHAR(2048) NOT NULL,
     timestamp  datetime     NOT NULL,
     channel_id BIGINT NULL,
     sender_id  BIGINT NULL,
     CONSTRAINT pk_chatmessage PRIMARY KEY (id)
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+)CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE invitation
-    ADD accepted_pending_registration BIT(1) NULL;
+    ADD accepted_pending_registration BIT(1) DEFAULT 0;
 
 ALTER TABLE invitation
-    ADD expiry_date datetime NULL;
+    ADD expiry_date datetime DEFAULT CURRENT_TIMESTAMP;
 
 ALTER TABLE invitation
-    ADD invitation_status SMALLINT NULL;
+    ADD invitation_status SMALLINT DEFAULT 3;
 
 ALTER TABLE invitation
     MODIFY expiry_date datetime NOT NULL;
@@ -76,3 +75,33 @@ ALTER TABLE chat_channel_member
 ALTER TABLE invitation
 DROP
 COLUMN resolved;
+
+INSERT INTO chat_channel (name, renovation_id)
+    SELECT 'general', renovation.id FROM renovation;
+
+INSERT INTO chat_channel_member (channel_id, member_id)
+    SELECT chat_channel.id, renovation_member.user_id FROM renovation_member
+    JOIN chat_channel ON chat_channel.renovation_id = renovation_member.renovation_id;
+
+INSERT INTO budget (
+    renovation_id,
+    miscellaneous_budget,
+    material_budget,
+    labour_budget,
+    equipment_budget,
+    professional_service_budget,
+    permit_budget,
+    cleanup_budget,
+    delivery_budget
+)
+SELECT
+    renovation.id,
+    0, 0, 0, 0, 0, 0, 0, 0
+FROM renovation;
+
+
+
+
+
+
+

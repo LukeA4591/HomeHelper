@@ -82,8 +82,6 @@ ALTER TABLE task_room
 ALTER TABLE task_room
     ADD CONSTRAINT fk_task_room_on_task FOREIGN KEY (task_id) REFERENCES task (id);
 
-DROP TABLE renovation_user_seq;
-
 ALTER TABLE task
 DROP COLUMN state;
 

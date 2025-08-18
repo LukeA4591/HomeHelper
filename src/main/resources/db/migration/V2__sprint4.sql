@@ -13,7 +13,7 @@ CREATE TABLE expense
 
 CREATE TABLE invitation
 (
-    id            BINARY(16)   NOT NULL,
+    id            UUID   NOT NULL,
     user_id       BIGINT       NULL,
     email         VARCHAR(255) NULL,
     renovation_id BIGINT       NOT NULL,

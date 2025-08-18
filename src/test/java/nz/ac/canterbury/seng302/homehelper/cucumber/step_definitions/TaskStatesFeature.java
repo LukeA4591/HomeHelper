@@ -49,11 +49,11 @@ public class TaskStatesFeature {
                             .param("state", taskState));
     }
 
-    @When("a user with email {string} goes to the individual renovation page of renovation with name {string}")
-    public void a_user_with_email_goes_to_the_individual_renovation_page_of_renovation_with_name(String email, String renovationName) throws Exception {
+    @When("a user with email {string} goes to the individual renovation tasks page of renovation with name {string}")
+    public void a_user_with_email_goes_to_the_individual_renovation_tasks_page_of_renovation_with_name(String email, String renovationName) throws Exception {
         User user = testContext.userRepository.findByEmail(email).getFirst();
         Long renoId = testContext.renovationRepository.findByNameAndUser(renovationName, user).getFirst().getId();
-        testContext.setResult(mockMvc.perform(get("/myRenovations/{id}", renoId).with(csrf()).with(user(String.valueOf(user.getId()))
+        testContext.setResult(mockMvc.perform(get("/renovation/{id}/tasks", renoId).with(csrf()).with(user(String.valueOf(user.getId()))
                 .password(user.getPassword())
                 .roles("USER"))).andReturn());
     }

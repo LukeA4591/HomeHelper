@@ -45,76 +45,19 @@ public class BudgetController {
     }
 
     /**
-     * Gets the budgeting page for a specific renovation
-     *
-     * @param id renovation id
-     * @param model model to populate the view with the budget object
-     * @param request the request from the client to get the logged-in user
-     * @return thymeleaf template for the budgeting page
-     */
-    @GetMapping("/myRenovations/{id}/budget")
-    public String budgetPage(@PathVariable long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        if(user != renovation.getOwner()){
-            throw new UnauthenticatedException();
-        }
-        Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-
-        model.addAttribute("miscExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MISCELLANEOUS));
-        model.addAttribute("miscBudget", budget.getMiscellaneousBudget());
-
-        model.addAttribute("materialExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.MATERIAL));
-        model.addAttribute("materialBudget", budget.getMaterialBudget());
-
-        model.addAttribute("labourExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.LABOUR));
-        model.addAttribute("labourBudget", budget.getLabourBudget());
-
-        model.addAttribute("equipmentExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.EQUIPMENT));
-        model.addAttribute("equipmentBudget", budget.getEquipmentBudget());
-
-        model.addAttribute("serviceExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PROFESSIONAL_SERVICES));
-        model.addAttribute("serviceBudget", budget.getProfessionalServiceBudget());
-
-        model.addAttribute("permitExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.PERMIT));
-        model.addAttribute("permitBudget", budget.getPermitBudget());
-
-        model.addAttribute("cleanupExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.CLEANUP));
-        model.addAttribute("cleanupBudget", budget.getCleanupBudget());
-
-        model.addAttribute("deliveryExpenses",
-                renovationService.getExpenseTotalByCategory(renovation, ExpenseCategory.DELIVERY));
-        model.addAttribute("deliveryBudget", budget.getDeliveryBudget());
-
-        model.addAttribute("budgetSum", budget.getBudgetSum());
-        model.addAttribute("expenseSum", renovationService.getExpenseTotal(renovationService.getExpenses(renovation)));
-        model.addAttribute("renovation", renovation);
-        return "pages/budget/budgetingPage";
-    }
-
-    /**
      * Get the edit budget form
      * @param id the ID of the renovation
      * @param model the model to pass information to the html page
      * @param request the request from the client to get the logged-in user
      * @return the edit budget page
      */
-    @GetMapping("myRenovations/{id}/editBudget")
+    @GetMapping("renovation/{id}/editBudget")
     public String editBudget(@PathVariable(name = "id") long id, HttpServletRequest request, Model model) throws NoResourceFoundException {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
         if(user != renovation.getOwner()){
-            throw new UnauthenticatedException();
+            return "redirect:/renovation/" + id + "/budget";
         }
         model.addAttribute("id", id);
         Budget budget = budgetService.findByRenovationId(id).stream().findFirst()
@@ -131,11 +74,11 @@ public class BudgetController {
      * @param request the request from the client to get the logged-in user
      * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
      */
-    @PostMapping("/myRenovations/{id}/editBudget")
+    @PostMapping("/renovation/{id}/editBudget")
     public String postEditBudget(@PathVariable(name = "id") long id,
                                  @ModelAttribute BudgetDto budgetDto, HttpServletRequest request,
                                  Model model){
-        logger.info("POST /myRenovations/{id}/editBudget/");
+        logger.info("POST /renovation/{id}/editBudget/");
 
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
@@ -163,7 +106,7 @@ public class BudgetController {
             throw new RuntimeException(e);
         }
 
-        return "redirect:/myRenovations/" + id + "/budget";
+        return "redirect:/renovation/" + id + "/budget";
     }
 
 }

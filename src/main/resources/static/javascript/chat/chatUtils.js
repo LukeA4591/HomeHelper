@@ -29,6 +29,23 @@ export const isYesterday = (date) => {
     );
 }
 
+
+/**
+ * Checks whether two Date objects represent different calendar dates.
+ *
+ * @param {Date} a - The first date to compare.
+ * @param {Date} b - The second date to compare.
+ * @returns {boolean} - Returns true if the two dates are on different days,
+ *                      months, or years; otherwise, returns false.
+*/
+export const isDifferentDate = (a, b) => {
+    return (
+        a.getFullYear() !== b.getFullYear() ||
+        a.getMonth() !== b.getMonth() ||
+        a.getDate() !== b.getDate()
+    );
+}
+
 /**
  * Formats a date into a short time string for chat message display, using the NZ locale
  *

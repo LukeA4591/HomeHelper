@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
@@ -21,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -28,6 +30,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -67,40 +72,6 @@ public class ChatController {
         this.renovationService = renovationService;
     }
 
-    /**
-     * Handles HTTP GET requests for the renovation chat page.
-     *
-     * @param renovationId The ID of the renovation for which the chat page is requested.
-     * @param channelId The ID of the channel wanted to access.
-     * @param model        The model used to pass attributes to the view.
-     * @param request The Http request.
-     * @return The path to the Thymeleaf chat page template.
-     */
-    @GetMapping("/renovation/{renovationId}/chat/{channelId}")
-    public String getChat(
-            @PathVariable long renovationId,
-            @PathVariable long channelId,
-            Model model,
-            HttpServletRequest request
-    ) throws NoResourceFoundException {
-        logger.info("GET /renovation/{}/chat", renovationId);
-
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        ChatChannel channel = chatChannelService.findById(channelId)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
-        Renovation renovation = renovationService.findRenovation(renovationId)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        if (channel.getRenovation() != renovation || !channel.getMembers().contains(user)) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
-        }
-
-        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
-        model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
-        model.addAttribute("userId", user.getId());
-        model.addAttribute("renovationId",renovationId);
-        model.addAttribute("channel", channel);
-        return "pages/renovation/chatPage";
-    }
 
     /**
      * Handles incoming chat messages sent over WebSocket.
@@ -128,11 +99,33 @@ public class ChatController {
 
         try {
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
-            ChatUserDetails chatUser = new ChatUserDetails(user.getFname(), user.getLname(), user.getImage(), user.getId());
-            OutgoingMessage outgoingMessage = new OutgoingMessage(message.content(), savedMessage.getTimestamp(), chatUser);
+            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
+        }
+    }
+
+    /**
+     * POST endpoint to create a new chat channel.
+     * @param id                Renovation ID
+     * @param channelName       New channel name
+     * @param request           HttpServletRequest
+     * @return                  New channel page
+     */
+    @PostMapping("renovation/{id}/chat/new")
+    public String createChannel(@PathVariable(name = "id") long id,
+                                @RequestParam(required = false) String channelName,
+                                HttpServletRequest request) {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "Renovation with the provided ID was not found"));
+        try {
+            ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
+            return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
+        } catch (ChatChannelDetailsException e) {
+            logger.info(e.getMessage());
+            return "redirect:" + request.getHeader("Referer");
         }
     }
 }

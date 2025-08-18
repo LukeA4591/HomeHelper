@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -9,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +26,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -41,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
     private static final TaskState[] TASK_STATES = TaskState.values();
     private final InvitationRepository invitationRepository;
     private final RenovationService renovationService;
+    private final ChatChannelService chatChannelService;
 
     /**
      * DataInitializer constructor.
@@ -52,7 +57,8 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
                            RoomRepository roomRepository, PasswordEncoder passwordEncoder,
-                           InvitationRepository invitationRepository, RenovationService renovationService, InvitationService invitationService) {
+                           InvitationRepository invitationRepository, RenovationService renovationService,
+                           InvitationService invitationService, ChatChannelService chatChannelService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
@@ -60,6 +66,7 @@ public class DataInitializer implements CommandLineRunner {
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
         this.invitationService = invitationService;
+        this.chatChannelService = chatChannelService;
     }
 
 
@@ -307,10 +314,13 @@ public class DataInitializer implements CommandLineRunner {
         Renovation renovation = new Renovation("Modern Kitchen Remodel",
                 "Complete overhaul of the kitchen including new cabinets, countertops, and appliances. The goal is to create a more open and functional cooking space.");
         renovation = renovationService.createRenovation(renovation, List.of(), user);
+        Optional<ChatChannel> optChannel = chatChannelService.findByRenovationAndName(renovation, "general");
+        ChatChannel chatChannel = optChannel.get();
 
         for (User userToAdd: usersToAdd) {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+                chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
             }
         }
 
@@ -372,9 +382,13 @@ public class DataInitializer implements CommandLineRunner {
 
         renovation = renovationService.createRenovation(renovation, List.of(), user);
 
+        Optional<ChatChannel> optChannel = chatChannelService.findByRenovationAndName(renovation, "general");
+        ChatChannel chatChannel = optChannel.get();
+
         for (User userToAdd: usersToAdd) {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
+                chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
             }
         }
 

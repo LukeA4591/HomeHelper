@@ -39,29 +39,29 @@ public class TaskCalendarFeature {
     @Autowired
     private RenovationService renovationService;
 
-    private final User testUser;
-    private final Renovation testRenovation;
+//    private final User testUser;
+//    private final Renovation testRenovation;
     private MvcResult result;
     private Task testTask;
     private final TestContext testContext;
 
     public TaskCalendarFeature(TestContext testContext) {
         this.testContext = testContext;
-        testUser = testContext.getUser();
-        testRenovation = testContext.getRenovation();
+//        testUser = testContext.getUser();
+//        testRenovation = testContext.getRenovation();
     }
 
     @When("The user double clicks the date {string} on the task calendar")
     public void the_user_double_clicks_the_date_on_the_task_calendar(String date) throws Exception {
-        result = mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate={date}", testRenovation.getId(), date)
+        result = mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate={date}", testContext.getRenovation().getId(), date)
                     .with(csrf())
-                    .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                    .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn();
     }
 
     @Then("They are directed to a new task form")
     public void they_are_directed_to_a_new_task_form() throws Exception {
-        String expectedUrl = "/myRenovations/" + testRenovation.getId() + "/newTask";
+        String expectedUrl = "/myRenovations/" + testContext.getRenovation().getId() + "/newTask";
         assertEquals(expectedUrl, result.getRequest().getRequestURI());
     }
 
@@ -72,38 +72,37 @@ public class TaskCalendarFeature {
 
     @Given("There is a task titled {string}")
     public void there_is_a_task_titled(String taskName) throws Exception {
-        testTask = new Task(testRenovation, taskName, "Test Description", "house.png");
-        renovationService.saveTask(testRenovation.getId(), testTask, "2026-01-01");
+        testTask = new Task(testContext.getRenovation(), taskName, "Test Description", "house.png");
+        renovationService.saveTask(testContext.getRenovation().getId(), testTask, "2026-01-01");
     }
 
     @When("The user double clicks on a task in the calendar")
     public void the_user_double_clicks_on_a_task_in_the_calendar() throws Exception {
-        result = mockMvc.perform(get("/myRenovations/{renovationId}/editTask/{taskId}", testRenovation.getId(), testTask.getId())
+        result = mockMvc.perform(get("/myRenovations/{renovationId}/editTask/{taskId}", testContext.getRenovation().getId(), testTask.getId())
                         .with(csrf())
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn();
     }
 
     @Then("They are redirected to the renovation's calendar tab")
     public void they_are_directed_to_the_renovation_s_calendar_tab() {
-        String expectedUrl = "/myRenovations/" + testRenovation.getId() + "?tab=calendar&dateStr=" + testTask.getDueDate();
+        String expectedUrl = "/renovation/" + testContext.getRenovation().getId() + "/calendar?dateStr=" + testTask.getDueDate();
         assertEquals(expectedUrl, result.getResponse().getRedirectedUrl());
     }
 
     @Then("They land on the calendar tab")
     public void they_land_on_the_calendar_tab() {
         // Needed to GPT this step because the cancel button doesn't use mapping unlike the submit button
-        String expectedPath = "/myRenovations/" + testRenovation.getId();
+        String expectedPath = "/renovation/" + testContext.getRenovation().getId() + "/calendar";
         assertEquals(expectedPath, result.getRequest().getRequestURI());
-        assertEquals("calendar", result.getRequest().getParameter("tab"));
         assertEquals(testTask.getDueDate().toString(), result.getRequest().getParameter("dateStr"));
     }
 
     @Given("They are directed to the edit task form for that task")
     public void they_are_redirected_to_the_edit_task_form_for_that_task() throws Exception {
-        result = mockMvc.perform(get("/myRenovations/{renovationId}/editTask/{taskId}", testRenovation.getId(), testTask.getId())
+        result = mockMvc.perform(get("/myRenovations/{renovationId}/editTask/{taskId}", testContext.getRenovation().getId(), testTask.getId())
                         .with(csrf())
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn();
 
         assertEquals("pages/renovation/createEditTaskPage", Objects.requireNonNull(result.getModelAndView()).getViewName());
@@ -112,26 +111,25 @@ public class TaskCalendarFeature {
     @When("The user clicks the cancel button on the edit task form")
     public void the_user_clicks_the_cancel_button_on_the_edit_task_form() throws Exception {
         String date = "2026-01-01";
-        result = mockMvc.perform(get("/myRenovations/{id}", testRenovation.getId())
-                        .param("tab", "calendar")
+        result = mockMvc.perform(get("/renovation/{id}/calendar", testContext.getRenovation().getId())
                         .param("dateStr", date)
-                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn();
     }
 
     @When("The user clicks the submit button on the edit task form")
     public void the_user_clicks_the_submit_button_on_the_edit_task_form() throws Exception {
         result = mockMvc.perform(
-                    post("/myRenovations/{id}/editTask/{taskId}", testRenovation.getId(), testTask.getId())
+                    post("/myRenovations/{id}/editTask/{taskId}", testContext.getRenovation().getId(), testTask.getId())
                     .param("taskName", testTask.getName())
                     .param("taskDescription", testTask.getDescription())
                     .param("taskDueDate", testTask.getDueDate().toString())
                     .param("pageNumber", "1")
                     .param("dateInvalid", "")
-                    .param("tab", "calendar")
                     .param("state", testTask.getState().name())
+                            .param("referer", "calendar")
                     .with(csrf())
-                    .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER"))
+                    .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER"))
         ).andReturn();
     }
 
@@ -142,18 +140,17 @@ public class TaskCalendarFeature {
 
     @Then("The calendar highlights the date {string}")
     public void the_calendar_highlights_the_date(String expectedDate) {
-        String expectedPath = "/myRenovations/" + testRenovation.getId();
+        String expectedPath = "/renovation/" + testContext.getRenovation().getId() + "/calendar";
         String redirectedPath = result.getResponse().getRedirectedUrl();
 
         // I split the functionality here into two paths: one for submit functionality, one for cancel
         if (redirectedPath != null) {
-            String expectedUrl = expectedPath + "?tab=calendar&dateStr=" + expectedDate;
+            String expectedUrl = expectedPath + "?dateStr=" + expectedDate;
             assertEquals(expectedUrl, redirectedPath);
             return;
         }
 
         assertEquals(expectedPath, result.getRequest().getRequestURI());
-        assertEquals("calendar", result.getRequest().getParameter("tab"));
         assertEquals(expectedDate, result.getRequest().getParameter("dateStr"));
     }
 

@@ -8,14 +8,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
     <div class="container position-relative">
         <h3 class="m-0 text-center">Edit Budget</h3>
         <form class="renovation-card"
         id="budget-form"
         method="post"
-              th:action="@{/myRenovations/{id}/editBudget(id=${id})}">
+              th:action="@{/renovation/{id}/editBudget(id=${id})}">
             <div class="w-100">
                 <div class="row mb-4">
                     <div class="col-12 col-md-6 mb-3 mb-md-0">
@@ -91,7 +91,7 @@
                 </div>
                 <div class="d-flex justify-content-end align-items-center gap-2">
                     <a class="button button-secondary"
-                       th:href="@{/myRenovations/{id}/budget(id=${id})}">
+                       th:href="@{/renovation/{id}/budget(id=${id})}">
                         Cancel
                     </a>
                     <button class="button button-primary submit-button" id="submitButton" type="submit">Submit</button>

@@ -75,7 +75,7 @@ public class PublicRenovationFeature {
 
     @When("The user sets the renovation visibility to {string}")
     public void the_user_sets_the_renovation_visibility_to(String isPublic) throws Exception {
-        testContext.setResult(mockMvc.perform(post("/myRenovations/{id}/setVisibility", testRenovation.getId())
+        testContext.setResult(mockMvc.perform(post("/renovation/{id}/setVisibility", testRenovation.getId())
                         .param("isPublic", isPublic)
                         .with(csrf())
                         .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
@@ -92,7 +92,7 @@ public class PublicRenovationFeature {
 
     @And("The user is redirected to the individual renovation page")
     public void the_user_is_redirected_to_the_individual_renovation_page() {
-        String expectedUrl = "/myRenovations/" + testRenovation.getId();
+        String expectedUrl = "/renovation/" + testRenovation.getId();
         assertEquals(expectedUrl, testContext.getResult().getResponse().getRedirectedUrl());
     }
 

@@ -104,7 +104,7 @@ public class RenovationController {
         try {
             renovation.setLocation(location);
             renovationService.createRenovation(renovation, roomNames, user);
-            return "redirect:/myRenovations/" + renovation.getId();
+            return "redirect:/renovation/" + renovation.getId();
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);
@@ -147,17 +147,6 @@ public class RenovationController {
             return "redirect:/myRenovations";
         }
         return "redirect:" + (previousUrl != null ? previousUrl : "/myRenovations");
-    }
-
-    /**
-     * When a renovation is not found a user is redirected to this page
-     *
-     * @return the not found page
-     */
-    @GetMapping("/notFound")
-    public String notFound() {
-        logger.info("GET /notFound");
-        return "pages/notFoundPage";
     }
 
     /**

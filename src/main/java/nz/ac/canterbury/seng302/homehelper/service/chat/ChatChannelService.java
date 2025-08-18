@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -11,7 +13,11 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.ChatChannelValidation.validateChannelName;
+
 
 /**
  * Service responsible for managing renovation chat channels.
@@ -67,8 +73,35 @@ public class ChatChannelService {
      * @return the saved ChatChannel instance
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
+        validateChannel(name, renovation);
+
         ChatChannel chatChannel = new ChatChannel(name, renovation);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
+    }
+
+    /**
+     * Find a channel by the name of the channel and the renovation it belongs to
+     *
+     * @param renovation  The renovation the channel belongs to
+     * @param name        The name of the channel we are searching for
+     * @return            A ChatChannel from the renovation and with the name specified if found
+     */
+    public Optional<ChatChannel> findByRenovationAndName(Renovation renovation, String name) {
+        return channelRepository.findByNameAndRenovation(name, renovation);
+    }
+
+    /**
+     * Validates a channel to be created
+     *
+     * @param channelName                   The name of the channel to add
+     * @param renovation                    The renovation to add the channel to
+     * @throws ChatChannelDetailsException  The error to be thrown if the name is invalid
+     */
+    private void validateChannel(String channelName, Renovation renovation) throws ChatChannelDetailsException {
+        String channelNameError = validateChannelName(channelName, channelRepository, renovation);
+        if(!channelNameError.isEmpty()) {
+            throw new ChatChannelDetailsException(channelNameError);
+        }
     }
 
     /**
@@ -92,6 +125,16 @@ public class ChatChannelService {
     }
 
     /**
+     * Gets the chat channels based on a renovation and logged-in user
+     * @param user the logged-in user
+     * @param renovation the relevant renovation
+     * @return a list of chat channels matching the user and renovation
+     */
+    public List<ChatChannel> getChannelByRenovationAndUser(User user, Renovation renovation) {
+        return channelRepository.findByUserAndRenovation(user, renovation);
+    }
+
+    /**
      * Adds a user to a chat channel's member list.
      *
      * @param channel the chat channel
@@ -106,4 +149,5 @@ public class ChatChannelService {
         channel.getMembers().add(user);
         return channelRepository.save(channel);
     }
+
 }

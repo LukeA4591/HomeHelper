@@ -101,6 +101,12 @@ public class TaskService {
         return taskRepository.findTaskById(id);
     }
 
+    /**
+     * Counts the amount of tasks that are yet to be completed for a renovation
+     *
+     * @param renovationId the id of the relevant renovation
+     * @return the count of the tasks yet to be completed for a renovation
+     */
     public Long countUncompletedTasksByRenovationId(long renovationId) {return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);}
 
 }

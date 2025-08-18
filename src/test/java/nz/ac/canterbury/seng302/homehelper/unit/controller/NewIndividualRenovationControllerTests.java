@@ -67,7 +67,15 @@ class NewIndividualRenovationControllerTests {
     void getRenovationOverview_AddsOverviewContent_ReturnsLayout() throws Exception {
         Model model = new ConcurrentModel();
         User u = mock(User.class);
-        String view = controller.getRenovationOverview(model, u, mock(Renovation.class));
+
+        Renovation reno = mock(Renovation.class);
+        Long renoId = 55L;
+        when(reno.getId()).thenReturn(renoId);
+
+        Budget budget = mock(Budget.class);
+        when(budgetService.findByRenovationId(55L)).thenReturn(Optional.ofNullable(budget));
+
+        String view = controller.getRenovationOverview(model, u, reno);
         assertThat(view).isEqualTo("renovation/layout");
         assertThat(model.getAttribute("contentType")).isEqualTo("overview");
     }

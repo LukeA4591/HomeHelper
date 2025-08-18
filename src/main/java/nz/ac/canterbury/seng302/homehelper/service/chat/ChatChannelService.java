@@ -79,9 +79,15 @@ public class ChatChannelService {
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 
+    /**
+     * Find a channel by the name of the channel and the renovation it belongs to
+     *
+     * @param renovation  The renovation the channel belongs to
+     * @param name        The name of the channel we are searching for
+     * @return            A ChatChannel from the renovation and with the name specified if found
+     */
     public Optional<ChatChannel> findByRenovationAndName(Renovation renovation, String name) {
-        List<ChatChannel> channels = channelRepository.findByRenovation(renovation);
-        return channels.stream().filter(c -> c.getName().equals(name)).findFirst();
+        return channelRepository.findByNameAndRenovation(name, renovation);
     }
 
     /**

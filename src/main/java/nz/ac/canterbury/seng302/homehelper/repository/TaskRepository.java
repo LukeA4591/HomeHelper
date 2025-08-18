@@ -80,4 +80,16 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      */
     @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId AND t.state IN :states")
     List<Task> findTasksByDateRangeAndStates(LocalDate startDate, LocalDate endDate, Long renovationId, Collection<TaskState> states);
+
+    /**
+     * Counts tasks that have not been cancelled or completed
+     *
+     * @param renovationId the id of the relevant renovation
+     * @param completed completed task state
+     * @param cancelled cancelled task state
+     * @return the number of tasks that are yet to be completed
+     */
+    @Query("SELECT COUNT(t) FROM Task t WHERE t.renovation.id = :renovationId  AND t.state != :completed AND t.state != :cancelled")
+    Long countUncompletedTasksByRenovationId(Long renovationId, TaskState completed, TaskState cancelled);
+
 }

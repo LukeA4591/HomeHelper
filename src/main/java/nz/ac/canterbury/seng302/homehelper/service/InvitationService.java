@@ -4,12 +4,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.model.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
@@ -37,15 +39,18 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
+    private final ChatChannelService chatChannelService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
-                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository, RenovationService renovationService) {
+                             RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository,
+                             RenovationService renovationService, ChatChannelService chatChannelService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
+        this.chatChannelService = chatChannelService;
     }
 
     /**
@@ -294,6 +299,11 @@ public class InvitationService {
             Renovation renovation = invitation.getRenovation();
             renovation.addMember(realUser, MEMBER);
             renovationService.saveRenovation(renovation, renovation.getOwner());
+            Optional<ChatChannel> optChannel = chatChannelService.findByRenovationAndName(renovation, "general");
+            if (optChannel.isPresent()) {
+                ChatChannel channel = optChannel.get();
+                chatChannelService.addMemberToChatChannel(channel.getId(), realUser.getId());
+            }
             invitation.acceptInvitation();
             saveInvitation(invitation);
         } catch (Exception e) {

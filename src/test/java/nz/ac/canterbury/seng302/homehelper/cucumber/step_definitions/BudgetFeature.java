@@ -65,7 +65,7 @@ public class BudgetFeature {
 
     @When("The user views the budget page for the renovation")
     public void theUserViewsTheBudgetPageForTheRenovation() throws Exception {
-        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/myRenovations/"+ renovation.getId() + "/budget")
+        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/"+ renovation.getId() + "/budget")
                         .session(testContext.getSession())
                         .with(csrf()))
                 .andExpect(status().isOk())
@@ -125,10 +125,11 @@ public class BudgetFeature {
         String htmlContent = testContext.getResult().getResponse().getContentAsString();
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
 
+
         // Class 'spent-over' has the red styling
         // ChatGPT regex
         String regex = "<div[^>]*class=[\"'][^\"']*\\bbudget-box\\b[^\"']*\\bspent-over\\b[^\"']*[\"'][^>]*>\\s*" +
-                "<p[^>]*>\\s*" + "\\$" + model.get("expenseSum").toString() + "\\s*</p>";
+                "<span[^>]*>\\s*" + "\\$" + model.get("expenseSum").toString() + "\\s*</span>";
 
         Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
         assertTrue(pattern.matcher(htmlContent).find());

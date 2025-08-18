@@ -87,18 +87,17 @@ public class IndividualRenovationController {
                                                       HttpServletRequest request
     ) throws NoResourceFoundException, UnauthenticatedException {
         logger.info("GET /myRenovations/{}/tasks-calendar - month={}, year={}", id, monthStr, yearStr);
-        Renovation renovation = renovationService.getRenovation(id).stream().findFirst()
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         // prevent users access to a private renovations task calendar if they have not created it
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            boolean isMember = memberService.checkMembership(user, renovation);
-            if (!renovation.getIsPublic() && !isMember) {
+            if (!renovation.getIsPublic() && !renovation.isMember(user)) {
                 throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
             }
-        } catch (UnauthenticatedException ignored) {}
-
+        } catch (UnauthenticatedException ignored) {
+        }
 
         BiFunction<LocalDate, LocalDate, List<CalendarItem>> itemsSupplier = (start, end) ->
                 renovationService.getTasksByDateRangeAndStates(start, end, id, states).stream()
@@ -109,105 +108,6 @@ public class IndividualRenovationController {
         model.addAttribute("renovation", renovation);
         model.addAttribute("highlightedDate", dateStr);
         return "fragments/renovation/individualRenovationTasksCalendarFragment";
-    }
-
-    /**
-     * Gets an individual renovation to be shown if the user owns the renovation
-     *
-     * @param id       the id of the renovation.
-     * @param page     the current page of tasks to be shown.
-     * @param gotoPage the page requested to go to entered on the form.
-     * @param model    map-like representation of user email and error message
-     * @param request  the request which we get the session from to carry over the user email from register page
-     * @return thymeleaf template/redirection to be shown
-     */
-    @GetMapping("/myRenovations/{id}")
-    public String getRenovation(@PathVariable(name = "id") long id,
-                                @RequestParam(name = "tab", required = false) String tab,
-                                @RequestParam(name = "page", defaultValue = "1") int page,
-                                @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                @RequestParam(name = "states", required = false) List<TaskState> states,
-                                Model model, HttpServletRequest request
-    ) throws NoResourceFoundException {
-        logger.info("GET /myRenovations/{} - page {}", id, page);
-
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation not found"));
-
-        boolean isMember = memberService.checkMembership(user, renovation);
-
-        if (renovation.getOwner().equals(user)) {
-            isMember = false;
-        }
-
-        model.addAttribute("states", states);
-
-        Pagination<Task> pagination = paginationService.paginate(
-                page,
-                gotoPage,
-                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
-                request);
-        model.addAttribute("pagination", pagination);
-
-        List<Expense> expenses = renovationService.getExpenses(renovation);
-        model.addAttribute("expenseNumber", expenses.size());
-        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
-
-        String referer = request.getHeader("referer");
-        if (referer != null && referer.contains("calendar")) {
-            tab = "calendar";
-        }
-        if (referer != null && referer.contains("month")) {
-            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(referer);
-
-            String month = builder.build().getQueryParams().getFirst("month");
-            if (month != null && !month.trim().isEmpty()) {
-                model.addAttribute("month", month);
-            }
-
-            String year = builder.build().getQueryParams().getFirst("year");
-            if (year != null && !year.trim().isEmpty()) {
-                model.addAttribute("year", year);
-            }
-        }
-
-        model.addAttribute("isMember", isMember);
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("tab", tab);
-        return "pages/renovation/individualRenovationPage";
-    }
-
-    /**
-     * PostMapping for setting a renovation to public or private
-     *
-     * @param id       the id of the renovation to change visibility
-     * @param isPublic true if the renovation is to be public, false if it is to be private
-     * @param request  the request sent, need to retrieve the user to ensure they own the renovation
-     * @return redirect back to the renovation whose publicity was being changed
-     */
-    @PostMapping("/myRenovations/{id}/setVisibility")
-    public String setRenovationVisibility(@PathVariable(name = "id") long id,
-                                          @RequestParam(name = "isPublic") Boolean isPublic,
-                                          HttpServletRequest request) {
-        User user;
-        try {
-            user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        } catch (RuntimeException e) {
-            return "redirect: /login";
-        }
-        List<Renovation> renovations = renovationService.getRenovationByIdAndUser(id, user);
-        if (renovations.isEmpty()) {
-            return "redirect:/notFound";
-        }
-        if (isPublic != null) {
-            Renovation renovation = renovations.getFirst();
-            renovation.setPublic(isPublic);
-            renovationRepository.save(renovation);
-        }
-        return "redirect:/myRenovations/" + id;
     }
 
     /**
@@ -364,33 +264,4 @@ public class IndividualRenovationController {
         }
         return "redirect:" + request.getHeader("Referer");
     }
-
-    /**
-     * Retrieve Renovation Expenditures page.
-     * @param id            Renovation ID
-     * @param model         Model
-     * @param request       HttpServletRequest
-     * @return              Renovation Expenditures page
-     */
-    @GetMapping("myRenovations/{id}/expenditures")
-    public String renovationExpenditures(
-            @PathVariable(name = "id") long id,
-            Model model,
-            HttpServletRequest request) throws NoResourceFoundException {
-        logger.info("GET /myRenovations/{}/expenditures", id);
-
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation not found"));
-        memberService.checkMembership(user, renovation);
-
-        List<Expense> expenses = renovationService.getExpenses(renovation);
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("expenses", expenses);
-        model.addAttribute("expenseTotal", renovationService.getExpenseTotal(expenses));
-
-        return "pages/renovation/individualRenovationExpendituresPage";
-    }
-
 }

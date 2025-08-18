@@ -86,7 +86,7 @@ public class BudgetFormTests {
 
     @Test
     void viewBudgetForm_NoExpensesExist_AutofilledWithZeroes() throws Exception {
-        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+        MvcResult result = mockMvc.perform(get("/renovation/{id}/editBudget", renovation.getId())
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -117,7 +117,7 @@ public class BudgetFormTests {
                 new BigDecimal("900.00")
         ));
 
-        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+        MvcResult result = mockMvc.perform(get("/renovation/{id}/editBudget", renovation.getId())
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -147,7 +147,7 @@ public class BudgetFormTests {
                 new BigDecimal("900.00")
         ));
 
-        MvcResult result = mockMvc.perform(get("/myRenovations/{id}/editBudget", renovation.getId())
+        MvcResult result = mockMvc.perform(get("/renovation/{id}/editBudget", renovation.getId())
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())

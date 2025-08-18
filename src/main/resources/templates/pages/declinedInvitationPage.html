@@ -6,7 +6,7 @@
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"/>
 </head>
 <body style="padding-top: 70px;">
-<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink})}"></nav>
+<nav th:replace="~{fragments/navBarFragment :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 <div style="display:flex; align-items:center; justify-content:center; height:75vh" >
 <div class="renovation-card flex-column w-50">
     <section class="d-flex flex-column justify-content-center">

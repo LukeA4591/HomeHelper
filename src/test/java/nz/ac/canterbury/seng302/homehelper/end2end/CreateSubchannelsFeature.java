@@ -49,15 +49,12 @@ public class CreateSubchannelsFeature {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // ---------- Helpers ----------
-
     private void ensureOnRenovationPage() {
         Renovation r = testContext.getRenovation();
         assertNotNull(r, "Renovation not set in context");
         if (!page.url().contains("/renovation/" + r.getId())) {
             page.navigate(baseUrl + "/renovation/" + r.getId());
         }
-        // wait for the actual sidebar container (visible on desktop)
         page.waitForSelector("nav.sidebar");
     }
 
@@ -80,8 +77,6 @@ public class CreateSubchannelsFeature {
     private void waitModalClosed() {
         page.waitForSelector(MODAL_VISIBLE, new Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN));
     }
-
-    // ---------- GIVENs ----------
 
     @Given("A user registers with first name {string}, last name {string}, email {string} and password {string}")
     public void a_user_registers(String fname, String lname, String email, String password) {
@@ -121,7 +116,6 @@ public class CreateSubchannelsFeature {
         assertEquals(channelName, input.inputValue());
     }
 
-    // ---------- WHENs ----------
 
     // Submit inside the modal
     @When("The user clicks the Create Channel button")
@@ -138,9 +132,7 @@ public class CreateSubchannelsFeature {
         waitModalClosed();
     }
 
-    // ---------- THENs ----------
 
-    // Map "Add Channel" to #newChannelModal for your feature wording
     @Then("The Add Channel modal is closed")
     public void the_named_modal_is_closed() {
         // only one modal under test; assert by visibility

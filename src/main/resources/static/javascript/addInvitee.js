@@ -11,7 +11,6 @@ let autocompleteResultsContainer,
 
 
 let currentFocusIndex = -1;
-const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 
 
 /**
@@ -20,7 +19,6 @@ const baseUrl = document.getElementById('app-data').dataset.baseUrl;
 document.addEventListener("DOMContentLoaded", () => {
     // Load HTML elements
     autocompleteResultsContainer = document.getElementById('autocomplete-results-container')
-    console.log(autocompleteResultsContainer)
     invitationInput = document.getElementById('invitation-input')
     invitationInput.value = "" // Clear input on page reload
     addedInviteesDiv = document.getElementById('added-invitees-div')
@@ -73,7 +71,7 @@ async function fetchSuggestedInvitees() {
     }
 
     // Fetch autocomplete results from REST controller
-    const resultsFetch = await fetch(`${baseUrl}invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
+    const resultsFetch = await fetch(`${window.fullBaseUrl}/invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
     if (!resultsFetch.ok) {
         throw new Error("Failed to fetch suggestions");
     }
@@ -108,7 +106,7 @@ async function fetchSuggestedInvitees() {
  */
 function createAutocompleteOption(result) {
     const templateClone = autocompleteSuggestionTemplate.content.cloneNode(true)
-    templateClone.querySelector(".user-badge-template-image").src = baseUrl + (result.image || 'images/PlaceholderIcon.png');
+    templateClone.querySelector(".user-badge-template-image").src = window.fullBaseUrl + "/" + (result.image || 'images/PlaceholderIcon.png');
     const displayName = (result.firstName && result.lastName) ? result.firstName + ' ' + result.lastName : result.email
     templateClone.querySelector(".user-badge-template-name").textContent = displayName;
     const userBadgeDiv = templateClone.querySelector(".user-badge-template-div")
@@ -119,13 +117,33 @@ function createAutocompleteOption(result) {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
 
-    if (result.member || result.invited) {
-        disableAutocompleteOption(result, userBadgeDiv)
-    } else {
+    let canBeInvited = true;
+    const statusSpan = document.createElement('span');
+    if (result.member) {
+        statusSpan.textContent = 'is already a member';
+        canBeInvited = false;
+    } else if (result.invited) {
+        if (result.invitationStatus === "DECLINED") {
+            statusSpan.textContent = 'has declined a previous invitation';
+        } else if (result.invitationStatus === "EXPIRED") {
+            statusSpan.textContent = "has an invitation that has expired";
+        } else {
+            statusSpan.textContent = 'already has a pending invitation';
+            canBeInvited = false;
+        }
+    }
+    statusSpan.classList.add("autocomplete-disabled-message");
+
+    if (canBeInvited) {
         userBadgeDiv.onclick = () => {
             addToInviteList(result.email, displayName, result.image, true)
         }
+    } else {
+        disableAutocompleteOption(result, userBadgeDiv)
+
     }
+
+    userBadgeDiv.appendChild(statusSpan);
     autocompleteResultsContainer.appendChild(templateClone);
 }
 
@@ -137,15 +155,6 @@ function createAutocompleteOption(result) {
  * @param userBadgeDiv the div for the autocomplete result to disable
  */
 function disableAutocompleteOption(result, userBadgeDiv) {
-    const statusSpan = document.createElement('span');
-    if (result.member) {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' is already a member';
-    } else {
-        statusSpan.textContent = result.firstName + ' ' + result.lastName + ' already has a pending invitation';
-    }
-    statusSpan.classList.add("autocomplete-disabled-message");
-
-    userBadgeDiv.appendChild(statusSpan);
     userBadgeDiv.style.pointerEvents = "none";
     userBadgeDiv.style.opacity = "0.5";
     userBadgeDiv.classList.add("disabled");
@@ -231,7 +240,7 @@ function clearInput() {
  */
 function addToInviteList(email, displayName, image, recognised) {
     const addedInviteeTemplateClone = addedInviteeTemplate.content.cloneNode(true)
-    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = baseUrl + (image || 'images/PlaceholderIcon.png');
+    addedInviteeTemplateClone.querySelector(".invitee-badge-template-image").src = window.fullBaseUrl + '/' + (image || 'images/PlaceholderIcon.png');
     addedInviteeTemplateClone.querySelector(".invitee-badge-template-name").textContent = displayName;
     addedInviteeTemplateClone.querySelector(".invitation-input").value = email;
 

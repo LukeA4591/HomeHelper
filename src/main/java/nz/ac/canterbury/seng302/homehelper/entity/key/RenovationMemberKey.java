@@ -35,10 +35,14 @@ public class RenovationMemberKey {
         return userId;
     }
 
+    public long getRenovationId() {return renovationId;}
+
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof RenovationMemberKey key)) return false;
-        return renovationId == key.renovationId && userId == key.userId;
+        return Objects.equals(renovationId, key.getRenovationId()) &&
+                Objects.equals(userId, key.getUserId());
     }
 
     @Override

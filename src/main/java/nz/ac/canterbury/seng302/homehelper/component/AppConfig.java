@@ -22,6 +22,9 @@ public class AppConfig {
     @Value("${app.base-url}")
     private String baseUrl;
 
+    @Value("${app.ws-url}")
+    private String webSocketUrl;
+
     public String getFullBaseUrl() {
         return fullBaseUrl;
     }
@@ -33,6 +36,15 @@ public class AppConfig {
      */
     public String getBaseUrl() {
         return baseUrl;
+    }
+
+    /**
+     * Returns the application WebSocket URL as defined in the configuration.
+     *
+     * @return the configured WebSocket URL.
+     */
+    public String getWebSocketUrl() {
+        return webSocketUrl;
     }
 
     /**

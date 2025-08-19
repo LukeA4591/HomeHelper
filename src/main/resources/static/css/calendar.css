@@ -1,8 +1,15 @@
+.calendar-container {
+    display: flex;
+    flex-direction: column; /* stack children vertically */
+    justify-content: center;
+}
+
 .calendar {
     background-color: #fff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    margin-top: 15px;
+    margin-top: 5px;
     border-radius: 8px;
+    justify-self: center;
 }
 
 .calendar-header {
@@ -41,7 +48,7 @@
 .calendar-dates .calendar-cell {
     border-bottom: 1px solid #eaeef3;
     border-right: 1px solid #eaeef3;
-    min-height: 13vh;
+    min-height: 12vh;
     border-radius: 0.25rem;
     box-shadow: 0 0 1px gainsboro;
 }

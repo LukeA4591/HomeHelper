@@ -74,32 +74,6 @@ public class ExpenseValidationTests {
     }
 
     /**
-     * Prices that are invalid for an expense
-     * @return a stream of invalid prices for an expense
-     */
-    static Stream<String> invalidPriceInputs() {
-        return Stream.of(
-                "-1",
-                "3.222",
-                "-1.555"
-        );
-    }
-
-    /**
-     * Prices that are valid for an expense
-     * @return a stream of valid prices
-     */
-    static Stream<String> validPriceInputs() {
-        return Stream.of(
-                "0",
-                "0.1",
-                "0.11",
-                "1000000000000000000000000",
-                "100000000000000000000.11"
-        );
-    }
-
-    /**
      * Dates that are invalid for an expense
      * @return a stream of invalid dates
      */
@@ -162,13 +136,19 @@ public class ExpenseValidationTests {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidPriceInputs")
+    @MethodSource("nz.ac.canterbury.seng302.homehelper.data.PriceTestData#invalidPriceInputs")
     public void validatePrice_InvalidPriceInput_ReturnsInvalidPriceMessage(String price) {
         Assertions.assertEquals("Price must be a positive number in the form '5.99'", RenovationValidation.validateExpensePrice(price));
     }
 
     @ParameterizedTest
-    @MethodSource("validPriceInputs")
+    @MethodSource("nz.ac.canterbury.seng302.homehelper.data.PriceTestData#longInputs")
+    public void validatePrice_LongPriceInput_ReturnsInvalidPriceMessage(String price) {
+        Assertions.assertEquals("Price must be less than $10,000,000.00", RenovationValidation.validateExpensePrice(price));
+    }
+
+    @ParameterizedTest
+    @MethodSource("nz.ac.canterbury.seng302.homehelper.data.PriceTestData#validPriceInputs")
     public void validatePrice_ValidPriceInput_ReturnsEmptyString(String price) {
         Assertions.assertEquals("", RenovationValidation.validateExpensePrice(price));
     }

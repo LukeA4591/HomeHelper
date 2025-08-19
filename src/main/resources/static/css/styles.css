@@ -319,6 +319,7 @@ body {
     color: var(--color-primary);
     font-weight: 600;
     text-decoration: none;
+    font-size: 0.875rem;
 }
 
 .breadcrumbs, .breadcrumbs:hover {
@@ -359,27 +360,6 @@ h1, h2, h3, h4, h5 {
 .form-check-label {
     font-size: 15px;
     margin-right: 10px;
-}
-
-.add-image-button {
-    position: absolute;
-    left: 60%;
-    bottom: 75%;
-    background-color: var(--color-card-border);
-    border: transparent;
-    text-align: center;
-    text-decoration: none;
-    border-radius: 100%;
-    margin: 4px 2px;
-    font-size: 15px;
-    opacity: 0.6;
-    color: black;
-    padding-left: 8px;
-    padding-right: 8px;
-}
-
-.add-image-button:hover {
-    opacity: 1;
 }
 
 .image-wrap {
@@ -427,8 +407,21 @@ h1, h2, h3, h4, h5 {
 }
 
 .expense-highlight {
-    color: #ff0012;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.over-budget-highlight {
+    font-weight: 700;
+    font-size: 1.15em;
+    color: #b00020;
+    background-color: color-mix(in srgb, #b00020 15%, transparent);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .info-message {
@@ -509,6 +502,7 @@ input.error:focus {
     border-color: var(--color-primary);
     transition: transform 100ms ease-in-out;
     font-weight: 500;
+    cursor: pointer;
 }
 
 .pagination-item:hover {
@@ -586,35 +580,35 @@ textarea.error:focus {
 }
 
 .miscellaneous {
-    background-color: #7F7F7F;
+    background-color: #7F7F7F !important;
 }
 
 .material {
-    background-color: #E06B29;
+    background-color: #E06B29 !important;
 }
 
 .labour {
-    background-color: #BF4353;
+    background-color: #BF4353 !important;
 }
 
 .equipment {
-    background-color: #B28C7F;
+    background-color: #B28C7F !important;
 }
 
 .professional-services {
-    background-color: #7857E6;
+    background-color: #7857E6 !important;
 }
 
 .permit {
-    background-color: #D4B400;
+    background-color: #D4B400 !important;
 }
 
 .cleanup {
-    background-color: #4A9B58;
+    background-color: #4A9B58 !important;
 }
 
 .delivery {
-    background-color: #5F9DE1;
+    background-color: #5F9DE1 !important;
 }
 
 .invitee-badge-container {
@@ -624,13 +618,11 @@ textarea.error:focus {
     display: inline-block;
 }
 
-
-
-
-form input:placeholder-shown+button {
+form input:placeholder-shown ~ #clearButton {
     opacity: 0;
     pointer-events: none;
 }
+
 
 #clearButton {
     position: absolute;
@@ -648,10 +640,214 @@ form input:placeholder-shown+button {
     padding: 0;
     outline: none;
     cursor: pointer;
-    transition: .1s;
     color: #888888;
+    transition: opacity 0.2s ease;
 }
 
 #clearButton:hover {
     color: #444444;
+}
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
+.invite-details {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.invite-details h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    align-self: center;
+}
+
+.invite-details p {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+}
+
+.invite-details strong {
+    display: inline-block;
+    margin-right: 0.5rem;
+    width: 60px;
+    font-weight: 600;
+}
+
+.invite-declined-title {
+    margin-top: 2rem;
+    color: var(--color-red);
+    font-weight: 700;
+}
+
+
+#paginationSubmitBtn:disabled {
+    background-color: #888888;
+    cursor: not-allowed;
+}
+#paginationSubmitBtn:disabled:hover {
+    background-color: inherit;
+}
+
+.ownershipDropdown {
+    padding: 8px 12px;
+    font-size: 1rem;
+    background-color: white;
+    color: #333;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.ownershipDropdown:hover {
+    filter: brightness(95%);
+}
+
+#ownershipOptions {
+    cursor: pointer;
+    gap: 1px;
+}
+.disabled-button {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.disabled-button:hover {
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.renovation-card.chart-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.renovation-card.chart-card canvas {
+    flex: 1 1 auto;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+    margin-bottom: 1.5rem;
+}
+
+.budget-box {
+    font-weight: bold;
+    display: flex;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    height: 100%;
+    width: 100%;
+    border-radius: 0.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+
+
+.budget-box h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.budget-box p {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+@media (max-width: 1200px) {
+    .budget-box p {
+        font-size: 2rem;
+    }
+    .budget-box h4 {
+        font-size: 1rem;
+    }
+}
+
+.graph-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* <- avoid content-based min sizing */
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .graph-grid { grid-template-columns: 1fr; }
+}
+
+#expenseChart {
+    width: 100% !important;   /* allow growing and shrinking */
+    display: block;           /* remove inline-block gaps */
+}
+
+#budgetChart {
+    width: 100% !important;   /* allow growing and shrinking */
+    display: block;           /* remove inline-block gaps */
+}
+
+
+.divider {
+    width: 100px;
+    height: 5px;
+    background-color: var(--color-primary);
+    border: none;
+}
+
+.welcome-section {
+    flex-grow: 1;
+    transition: all 0.3s ease;
+}
+#message-container:empty + .welcome-section {
+    flex-grow: 1;
+}
+#message-container:not(:empty) + .welcome-section {
+    flex-grow: 0;
+}
+
+.expandable {
+    transition: transform 0.2s;
+}
+.expandable:hover{
+    transform: scale(1.1);
+}
+
+.toast {
+    top: 93px;
+    right: 10px;
+    z-index: 999;
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
 }

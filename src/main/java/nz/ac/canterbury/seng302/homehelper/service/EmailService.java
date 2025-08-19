@@ -104,7 +104,6 @@ public class EmailService {
 
     /**
      * Sends an invitation email to its intended recipient.
-     * Recipient may be a registered user or have an unregistered email.
      *
      * @param invitation    Invitation object
      * @return a {@link CompletableFuture} that completes when the email has been sent.
@@ -112,21 +111,14 @@ public class EmailService {
     @Async
     public CompletableFuture<Void> sendInvitationMail(Invitation invitation) {
         String invitationLink = appConfig.getFullBaseUrl() + "/invitation?token=" + invitation.getId();
+        String declineLink = appConfig.getFullBaseUrl() + "/decline-invitation?token=" + invitation.getId();
         Map<String, Object> model = Map.of("invitationLink", invitationLink,
-                "invitation", invitation);
-        if (invitation.getUser() != null) {
-            // User is registered; send to user's stored email address
-            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
-                    invitation.getUser().getEmail(),
-                    "HomeHelper Renovation Invitation",
-                    model);
-        } else if (invitation.getEmail() != null) {
-            // User is not registered; send to provided email address
-            sendHtmlTemplateEmail("email/invitationMailTemplate.html",
+                "invitation", invitation,
+                "declineLink", declineLink);
+        sendHtmlTemplateEmail("email/invitationMailTemplate.html",
                     invitation.getEmail(),
                     "HomeHelper Renovation Invitation",
                     model);
-        }
         return CompletableFuture.completedFuture(null);
     }
 
@@ -153,9 +145,9 @@ public class EmailService {
             String htmlBody = templateEngine.process(emailTemplate, context);
             helper.setText(htmlBody, true);
             mailSender.send(message);
-            logger.info("Sent email to {}", to);
+            logger.info("Sent email");
         } catch (MessagingException exception) {
-            logger.error("Failed to send email to {}", to, exception);
+            logger.error("Failed to send email", exception);
         }
     }
 }

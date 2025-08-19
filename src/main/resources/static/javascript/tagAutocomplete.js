@@ -4,19 +4,20 @@
 Displays a list of suggestions for autocompletion for the individual renovation tag search bar
 searchInput: the search string inputted by the user
  */
-const baseUrl = document.getElementById('app-data').dataset.baseUrl;
+const localBaseUrl = document.getElementById('app-data').dataset.baseUrl;
 const tagSearchBar = document.querySelector('.autocomplete');
 function autocomplete(searchInput) {
 
-    var currentFocus;
+    let currentFocus;
 
     searchInput.addEventListener("input", async function(e) {
-        var suggestionsDiv, individualSuggestion, i, inputString = this.value;
+        let suggestionsDiv, individualSuggestion, i, inputString = this.value;
         closeAllLists();
         if (!inputString) {return false;}
         currentFocus = -1;
 
-        const response = await fetch(`${baseUrl}tagAutoCompleteRenovation?term=${encodeURIComponent(inputString)}`);
+
+        const response = await fetch(`${localBaseUrl}tagAutoCompleteRenovation?term=${encodeURIComponent(inputString)}`);
         const suggestions = await response.json();
 
         // create a DIV element that will contain the items (values)
@@ -87,9 +88,9 @@ function autocomplete(searchInput) {
     });
     /*execute a function presses a key on the keyboard:*/
     searchInput.addEventListener("keydown", function(e) {
-        var suggestions = document.getElementById(this.id + "autocomplete-list");
+        let suggestions = document.getElementById(this.id + "autocomplete-list");
         if (suggestions) suggestions = suggestions.getElementsByTagName("div");
-        if (e.key == "Tab") {
+        if (e.key === "Tab") {
             if (suggestions && suggestions.length > 0) {
                 e.preventDefault();
                 currentFocus++;
@@ -114,7 +115,7 @@ function autocomplete(searchInput) {
     }
     function removeActive(x) {
         /*a function to remove the "active" class from all autocomplete items:*/
-        for (var i = 0; i < x.length; i++) {
+        for (let i = 0; i < x.length; i++) {
             x[i].classList.remove("autocomplete-active");
         }
     }
@@ -122,9 +123,9 @@ function autocomplete(searchInput) {
         tagSearchBar.classList.remove('drop')
         /*close all autocomplete lists in the document,
         except the one passed as an argument:*/
-        var x = document.getElementsByClassName("autocomplete-items");
-        for (var i = 0; i < x.length; i++) {
-            if (elmnt != x[i] && elmnt != searchInput) {
+        let x = document.getElementsByClassName("autocomplete-items");
+        for (let i = 0; i < x.length; i++) {
+            if (elmnt !== x[i] && elmnt !== searchInput) {
                 x[i].parentNode.removeChild(x[i]);
             }
         }

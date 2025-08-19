@@ -6,13 +6,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.assertj.core.api.Assertions;
-import org.mockito.plugins.MockMaker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -70,7 +67,7 @@ public class TaskExpensesFeature {
     public void they_are_redirected_to_the_task_details_page_for(String taskName) {
         Renovation renovation = testContext.getRenovation();
         Task task = renovation.getTasks().getFirst();
-        String redirectUrl = "myRenovations/" + renovation.getId() + "/task/" + task.getId();
+        String redirectUrl = "renovation/" + renovation.getId() + "/tasks/" + task.getId();
 
         Assertions.assertThat(responseBody).contains(redirectUrl);
         Assertions.assertThat(taskName).isEqualTo(task.getName());

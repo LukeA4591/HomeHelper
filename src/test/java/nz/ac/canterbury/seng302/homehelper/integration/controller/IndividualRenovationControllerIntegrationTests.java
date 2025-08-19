@@ -76,7 +76,7 @@ public class IndividualRenovationControllerIntegrationTests {
 
     @Test
     void getRenovation_NoStateFilter_ReturnsAllTasks() throws Exception {
-        mockMvc.perform(get("/myRenovations/" + renovation.getId())
+        mockMvc.perform(get("/renovation/" + renovation.getId() + "/tasks")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -85,7 +85,7 @@ public class IndividualRenovationControllerIntegrationTests {
 
     @Test
     void getRenovation_CompletedStateFilter_ReturnsTasks() throws Exception {
-        mockMvc.perform(get("/myRenovations/" + renovation.getId())
+        mockMvc.perform(get("/renovation/" + renovation.getId() + "/tasks")
                         .param("states", "COMPLETED")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
@@ -95,7 +95,7 @@ public class IndividualRenovationControllerIntegrationTests {
     @ParameterizedTest
     @MethodSource("irrelevantStates")
     void getRenovation_IrrelevantStates_ReturnsNoTasks(String state) throws Exception {
-        mockMvc.perform(get("/myRenovations/" + renovation.getId())
+        mockMvc.perform(get("/renovation/" + renovation.getId() + "/tasks")
                         .param("states", state)
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))

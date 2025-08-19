@@ -19,7 +19,27 @@ const handleInput = (event, label, maxLength) => {
     const target = event.currentTarget;
 
     // set the character counter label
-    setCharacterCounterLabel(label, target.value.length, maxLength)
+    const currentGraphemeClustersCount = countGraphemeClusters(target.value);
+    setCharacterCounterLabel(label, currentGraphemeClustersCount, maxLength)
+}
+
+/**
+ * Counts the number of user-perceived characters (grapheme clusters) in a string.
+ * Translated from Java to JavaScript by GPT
+ *
+ * @param {string} message - The input string to count grapheme clusters for
+ * @returns {number} The number of grapheme clusters in the string
+ */
+const countGraphemeClusters = (message) => {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const segments = segmenter.segment(message);
+
+    let count = 0;
+    for (const _ of segments) {
+        count++;
+    }
+
+    return count;
 }
 
 /**
@@ -38,8 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const maxLength = parseInt(textarea.getAttribute("data-char-max"), 10);
         if (isNaN(maxLength)) return;
 
-        const currentLength = textarea.value.length;
+        const currentGraphemeClustersCount = countGraphemeClusters(textarea.value);
         textarea.addEventListener("input", (event) => handleInput(event, label, maxLength))
-        setCharacterCounterLabel(label, currentLength, maxLength)
+        setCharacterCounterLabel(label, currentGraphemeClustersCount, maxLength)
     })
 });

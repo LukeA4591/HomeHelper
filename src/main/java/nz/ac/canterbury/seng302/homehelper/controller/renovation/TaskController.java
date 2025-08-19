@@ -1,10 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
@@ -15,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -23,11 +22,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 @Controller
 public class TaskController {
@@ -36,6 +37,7 @@ public class TaskController {
     private final UserService userService;
     private final TaskRepository taskRepository;
     private final TagService tagService;
+    private final MemberService memberService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
     private final ExpenseRepository expenseRepository;
@@ -44,11 +46,14 @@ public class TaskController {
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
-    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository, TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService, ExpenseRepository expenseRepository, TaskService taskService) {
+    public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
+                          TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
+                          ExpenseRepository expenseRepository, TaskService taskService, MemberService memberService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
+        this.memberService = memberService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
         this.expenseRepository = expenseRepository;
@@ -57,36 +62,42 @@ public class TaskController {
 
     /**
      * Gets the task form to display
-     * @param id the id of the renovation the task is for
+     *
+     * @param id      the id of the renovation the task is for
      * @param dueDate the due date for the task if task form was accessed via the calendar
-     * @param model model to add information needed in the html:
-     *              - the renovation this task is for
-     *              - the title for the form
-     *              - the name for the submit button
-     *              - the tasks due date if accessed via the calendar
+     * @param model   model to add information needed in the html:
+     *                - the renovation this task is for
+     *                - the title for the form
+     *                - the name for the submit button
+     *                - the tasks due date if accessed via the calendar
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/newTask")
     public String getTaskForm(@PathVariable(name = "id") long id,
                               @RequestParam(name = "taskDueDate", required = false) String dueDate,
                               @RequestHeader(value = "Referer", required = false) String pageReferer,
-                              Model model) {
+                              Model model, HttpServletRequest request) throws NoResourceFoundException {
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
 
-        if (dueDate != null) {
+        memberService.checkMembership(user, renovation);
+
+        if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if (pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if (pageReferer != null && pageReferer.contains("tasks")) {
+            model.addAttribute("referer", "tasks");
         }
         model.addAttribute("renovation", renovation);
         model.addAttribute("isNewTask", true);
         model.addAttribute("formTitle", "Add Task");
-        model.addAttribute("buttonName", "Create");;
+        model.addAttribute("buttonName", "Create");
         model.addAttribute("taskState", TaskState.NOT_STARTED);
 
         return "pages/renovation/createEditTaskPage";
@@ -112,11 +123,16 @@ public class TaskController {
                                  @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                  @RequestParam(name = "dateInvalid") String dateInvalid,
                                  @RequestParam(name = "state") String stateName,
-                                 @RequestParam(name = "tab", required = false) String tab,
-                                 Model model) {
+                                 @RequestParam(name = "referer", required = false) String referer,
+                                 Model model, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
             Task task = new Task(renovation, name.trim(), description.trim(), state, "house.png");
@@ -133,13 +149,12 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
-
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "?page=1";
+                redirectUrl += "/tasks/" + task.getId();
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -156,7 +171,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", true);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -164,20 +179,26 @@ public class TaskController {
     /**
      * Gets task form to display, inserts into to model task details
      *
-     * @param renovationId the id of the renovation this task is associated with
+     * @param id the id of the renovation this task is associated with
      * @param taskId       the id of the task that is being edited
      * @param model        the model of what to display on the edit form
      * @param pageReferer  the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
-    public String getEditTaskForm(@PathVariable(name = "id") long renovationId,
+    public String getEditTaskForm(@PathVariable(name = "id") long id,
                                   @PathVariable(name = "taskId") long taskId,
                                   @RequestHeader(value = "Referer", required = false) String pageReferer,
-                                  Model model) {
-        Renovation renovation = renovationService.getRenovation(renovationId)
+                                  Model model, HttpServletRequest request) throws NoResourceFoundException {
+
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+
+        Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         model.addAttribute("renovation", renovation);
         Task task = renovationService.getTask(taskId);
         // ChatGPT was used to understand a referer
@@ -190,13 +211,15 @@ public class TaskController {
                 // Leave page as 1
             }
         }
-        if(pageReferer != null && pageReferer.contains("tab=calendar")) {
-            model.addAttribute("tab", "calendar");
-        } else if(pageReferer != null && pageReferer.contains("tab=task")) {
-            model.addAttribute("tab", "tasks");
+        if (pageReferer != null && pageReferer.contains("calendar")) {
+            model.addAttribute("referer", "calendar");
+        } else if (pageReferer != null && pageReferer.contains("tasks/")) {
+            model.addAttribute("referer", "task");
+        } else if (pageReferer != null && pageReferer.contains("tasks")) {
+            model.addAttribute("referer", "tasks");
         }
 
-        if(task.getDueDate() != null) {
+        if (task.getDueDate() != null) {
             model.addAttribute("taskDueDate", task.getDueDate().toString());
         }
         model.addAttribute("task", task);
@@ -222,8 +245,9 @@ public class TaskController {
      * @param pageNumber  the page number the task the user edited was on
      * @param dateInvalid a string that will be empty if the date is valid and non-empty if invalid
      * @param model       the model of the task information to display if there is an error in the form
-     * @param tab         the tab that the user was on before going to the edit task page (tasks or calendar)
+     * @param referer     the page that the user was on before going to the edit task page (tasks or calendar)
      * @param stateName   the name of the state/status the task is in
+     * @param request     the request to see where to send a user back to after editing
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -235,13 +259,17 @@ public class TaskController {
                                      @RequestParam(name = "roomId", required = false) List<Long> roomIds,
                                      @RequestParam(name = "pageNumber") int pageNumber,
                                      @RequestParam(name = "dateInvalid") String dateInvalid,
-                                     @RequestParam(name = "tab", required = false) String tab,
+                                     @RequestParam(name = "referer", required = false) String referer,
                                      @RequestParam(name = "state") String stateName,
-                                     Model model) {
+                                     Model model, HttpServletRequest request) throws NoResourceFoundException {
 
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         Task task = renovationService.getTask(taskId);
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
@@ -265,13 +293,11 @@ public class TaskController {
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
-            String redirectUrl = "redirect:/myRenovations/" + id;
-            if ("calendar".equals(tab) && dueDate != null && !dueDate.isEmpty()) {
-                redirectUrl += "?tab=calendar&dateStr=" + dueDate;
-            } else if ("tasks".equals(tab)) {
-                redirectUrl += "?page=" + pageNumber;
+            String redirectUrl = "redirect:/renovation/" + id;
+            if (referer != null && referer.contains("calendar")) {
+                redirectUrl += "/calendar?dateStr=" + dueDate;
             } else {
-                redirectUrl += "/task/" + task.getId();
+                redirectUrl += "/tasks/" + taskId;
             }
             return redirectUrl;
         } catch (TaskDetailsExceptions e) {
@@ -290,7 +316,7 @@ public class TaskController {
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
             model.addAttribute("taskState", state);
-            model.addAttribute("tab", tab);
+            model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
     }
@@ -300,7 +326,7 @@ public class TaskController {
      *
      * @return thymeleaf individual renovation
      */
-    @PostMapping("/myRenovations/{id}/saveIcon")
+    @PostMapping("/renovation/{id}/saveIcon")
     public String submitTaskIcon(@PathVariable(name = "id") long id,
                                  @RequestParam(name = "taskId") long taskId,
                                  @RequestParam(name = "selectedIcon") String imageFilename) {
@@ -314,25 +340,29 @@ public class TaskController {
             }
             renovationService.saveTask(id, task, dueDateString);
         }
-        return "redirect:/myRenovations/" + id;
+        return "redirect:/renovation/" + id + "/tasks";
     }
 
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     * @param renovationId      Renovation ID
+     * @param id      Renovation ID
      * @param taskId            Task ID
      * @param model             Model
      * @return                  Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
-    public String getEditTaskForm(@PathVariable(name = "renovationId") long renovationId,
+    public String getEditTaskForm(@PathVariable(name = "renovationId") long id,
                                   @PathVariable(name = "taskId") long taskId,
                                   Model model, HttpServletRequest request) throws NoResourceFoundException {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
+
         model.addAttribute("renovation", renovation);
 
         Task task = taskRepository.findTaskById(taskId)
@@ -350,7 +380,7 @@ public class TaskController {
     /**
      * Displays the form to add expenses to a task.
      *
-     * @param renovationId ID of the renovation
+     * @param id ID of the renovation
      * @param taskId ID of the task
      * @param model Spring model
      * @param request HTTP request to retrieve user
@@ -358,13 +388,16 @@ public class TaskController {
      * @throws NoResourceFoundException if task or renovation not found
      */
     @GetMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
-    public String getTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+    public String getTaskExpensesForm(@PathVariable(name = "id") long id,
                                       @PathVariable(name = "taskId") long taskId,
                                       Model model, HttpServletRequest request) throws NoResourceFoundException {
-        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        Renovation renovation = renovationService.getRenovationByIdAndUser(renovationId, user).stream().findFirst()
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+
+        memberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
@@ -383,28 +416,31 @@ public class TaskController {
     /**
      * Handles submission of expense list to be added to a task.
      *
-     * @param renovationId ID of the renovation
+     * @param id ID of the renovation
      * @param taskId ID of the task
      * @param expenses list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
-    public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long renovationId,
+    public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long id,
                                          @PathVariable(name = "taskId") long taskId,
-                                         @RequestBody List<ExpenseDto> expenses) {
-        Optional<Task> taskOpt = taskRepository.findTaskById(taskId);
+                                         @RequestBody List<ExpenseDto> expenses,
+                                                    HttpServletRequest request) throws NoResourceFoundException {
+        Renovation renovation = renovationService.getRenovation(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                        "Renovation not found"));
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        if (taskOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body("Task not found");
-        }
+        memberService.checkMembership(user, renovation);
 
-        Task task = taskOpt.get();
+        Task task = taskRepository.findTaskById(taskId)
+                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
 
         for (ExpenseDto expense : expenses) {
 
             try {
-                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category);
+                ExpenseCategory category = ExpenseCategory.fromDisplayName(expense.category.trim());
                 BigDecimal cost = new BigDecimal(String.format("%s", expense.price));
                 LocalDate date = LocalDate.parse(expense.date);
 
@@ -416,6 +452,25 @@ public class TaskController {
             }
         }
 
-        return ResponseEntity.ok("myRenovations/" + renovationId + "/task/" + taskId);
+        return ResponseEntity.ok("renovation/" + id + "/tasks/" + taskId);
+    }
+
+    /**
+     * Delete expense from a task.
+     *
+     * @param taskId    Task ID
+     * @param expenseId Expense ID
+     * @return Individual task page
+     */
+    @PostMapping("task/{taskId}/expense/{expenseId}/delete")
+    @ResponseBody
+    public ResponseEntity<?> deleteExpense(@PathVariable(name = "taskId") long taskId,
+                                           @PathVariable(name = "expenseId") long expenseId) {
+        try {
+            taskService.removeExpenseFromTask(expenseId, taskId);
+            return ResponseEntity.ok().body("Deleted");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Expense not found");
+        }
     }
 }

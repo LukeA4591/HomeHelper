@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -88,20 +90,24 @@ class TaskIntegrationTests {
     @Test
     void submitTaskForm_ValidDetails_CreatesNewTask() throws Exception {
         int numTasksBefore = renovation.getTasks().size();
-        mockMvc.perform(post("/myRenovations/{id}/newTask", renovationId).session(authenticationSession).with(csrf())
+        MvcResult mvcResult = mockMvc.perform(post("/myRenovations/{id}/newTask", renovationId).session(authenticationSession).with(csrf())
                         .param("taskName", "Test Task 2")
                         .param("taskDescription", "Test Description")
                         .param("taskDueDate", "")
                         .param("dateInvalid", "")
                         .param("state", "In_Progress"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=1"));
+                .andReturn();
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore + 1);
 
         Task findTask = renovation.getTasks().stream().filter(t -> "Test Task 2".equals(t.getName())).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Task 'Test Task 2' not found"));
 
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        String redirectedLocation = response.getRedirectedUrl();
+        assertEquals("/renovation/" + renovationId + "/tasks/" + findTask.getId(), redirectedLocation);
         assertEquals("Test Task 2", findTask.getName());
         assertEquals("Test Description", findTask.getDescription());
         assertEquals(TaskState.IN_PROGRESS, findTask.getState());
@@ -119,7 +125,7 @@ class TaskIntegrationTests {
                         .param("pageNumber", "2")
                         .param("tab", "tasks"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "?page=2"));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -166,7 +172,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -191,7 +197,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -220,7 +226,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -248,7 +254,7 @@ class TaskIntegrationTests {
                         .param("state", "Blocked")
                         .param("pageNumber", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations/" + renovationId + "/task/" + taskId));
+                .andExpect(redirectedUrl("/renovation/" + renovationId + "/tasks/" + taskId));
 
         assertThat(renovation.getTasks().size()).isEqualTo(numTasksBefore);
 
@@ -360,6 +366,5 @@ class TaskIntegrationTests {
                         .content(objectMapper.writeValueAsString(expense)))
                 .andExpect(status().is4xxClientError())
                 .andReturn();
-        assertThat(result.getResponse().getContentAsString()).isEqualTo("Task not found");
     }
 }

@@ -13,7 +13,7 @@ CREATE TABLE expense
 
 CREATE TABLE invitation
 (
-    id            BINARY(16)   NOT NULL,
+    id            UUID   NOT NULL,
     user_id       BIGINT       NULL,
     email         VARCHAR(255) NULL,
     renovation_id BIGINT       NOT NULL,
@@ -81,8 +81,6 @@ ALTER TABLE task_room
 
 ALTER TABLE task_room
     ADD CONSTRAINT fk_task_room_on_task FOREIGN KEY (task_id) REFERENCES task (id);
-
-DROP TABLE renovation_user_seq;
 
 ALTER TABLE task
 DROP COLUMN state;

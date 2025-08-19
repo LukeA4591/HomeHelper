@@ -1,6 +1,17 @@
+# Description 
+
 # Merge Review Policy
 
-# Checklist
+## Reviewee Checklist
+If you cannot complete some items of this checklist please detail in the merge request description
+- [ ] Have you written and run manual tests?
+- [ ] Have you fixed the code smells specified by sonarqube?
+- [ ] Have you reached the sonarqube's desired code coverage?
+- [ ] Have you fixed sonarqube's security hotspots?
+- [ ] Have you checked the code is fully documented? 
+- [ ] Have you sent a link to this merge request on mattermost so the team can review?
+
+## Reviewer Checklist
 
 - [ ] Does the code meet the DOD expectations?
 - [ ] Does the code follow our coding architecture and conventions?

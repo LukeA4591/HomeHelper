@@ -25,7 +25,7 @@ public class SecurityConfiguration {
      * URLs that should bypass security.
      */
     public static final String[] PASSTHROUGH_URLS = {
-            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**",
+            "/h2/**", "/webjars/**", "/css/**", "/javascript/**", "/user-photos/**", "/images/**", "/fonts/**", "/ws/**", "/ws"
     };
 
     /**
@@ -33,7 +33,7 @@ public class SecurityConfiguration {
      */
     public static final String[] ALLOWED_URLS = {
             "/", "/home", "/register", "/login", "/demo", "/logout", "/do_login", "/verification", "/forgotten-password", "/reset-password", "/tagAutoComplete",
-            "/browse/**", "/browse", "/autocomplete", "/tasks-calendar/**"
+            "/browse/**", "/browse", "/autocomplete", "/tasks-calendar/**", "/invitation", "/decline-invitation", "/expired-invitation", "/renovation/**"
     };
 
     private final CustomAuthenticationProvider authProvider;

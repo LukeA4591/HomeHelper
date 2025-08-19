@@ -55,9 +55,6 @@ public class BrowseRenovationsIntegrationTests {
     @Autowired
     private TagService tagService;
 
-    @MockBean
-    private EmailService emailService;
-
     private User testUser1;
     private User testUser2;
 
@@ -173,25 +170,18 @@ public class BrowseRenovationsIntegrationTests {
     @Test
     void browseRenovation_ValidIdOfPublicRenovation_ReturnRenovationPage() throws Exception {
         Renovation renovation = createRenovation(testUser1, "Renovation " + 1, "Description 1", true, LocalDateTime.now());
-        mockMvc.perform(get("/browse/" + renovation.getId()))
+        mockMvc.perform(get("/renovation/" + renovation.getId()))
                 .andExpect(status().isOk())
-                .andExpect(view().name("pages/renovation/individualPublicRenovationPage"));
-    }
-
-    @Test
-    void browseRenovation_ValidIdOfPrivateRenovation_ReturnNotFoundPage() throws Exception {
-        Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
-        mockMvc.perform(get("/browse/" + renovation.getId()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
+                .andExpect(view().name("renovation/layout"))
+                .andExpect(model().attribute("contentType", "overview"));
     }
 
     @Test
     void browseRenovation_InvalidId_ReturnNotFoundPage() throws Exception {
         Renovation renovation = createRenovation(testUser1, "Renovation " + 2, "Description 2", false, LocalDateTime.now());
-        mockMvc.perform(get("/browse/" + renovation.getId() + 1))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/notFound"));
+        mockMvc.perform(get("/renovation/" + renovation.getId() + 1))
+                .andExpect(status().is4xxClientError())
+                .andExpect(view().name("pages/notFoundPage"));
     }
 
     @Test

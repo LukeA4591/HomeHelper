@@ -2,15 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -39,14 +34,17 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final PaginationService paginationService;
+    private final MemberService memberService;
     private final AppConfig appConfig;
 
     @Autowired
-    public BrowseRenovationsController(UserService userService, RenovationService renovationService, PaginationService paginationService, AppConfig appConfig) {
+    public BrowseRenovationsController(UserService userService, RenovationService renovationService,
+                                       PaginationService paginationService, AppConfig appConfig, MemberService memberService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.appConfig = appConfig;
+        this.memberService = memberService;
     }
 
     /**
@@ -100,52 +98,5 @@ public class BrowseRenovationsController {
         }
 
         return "pages/renovation/browseRenovationsPage";
-    }
-
-    /**
-     * Get an individual Renovation from Browse Renovations
-     *
-     * @param id       Renovation ID
-     * @param tab      Task/calendar tab
-     * @param page     Pagination page number
-     * @param gotoPage Pagination page to go to
-     * @param states   Task states
-     * @param request  HTTP Request object
-     * @param model    Model object
-     * @return Individual renovation page
-     * @throws NoResourceFoundException NoResourceFoundException
-     */
-    @GetMapping("/browse/{id}")
-    public String getBrowseRenovation(@PathVariable(name = "id") long id,
-                                      @RequestParam(name = "tab", required = false) String tab,
-                                      @RequestParam(name = "page", defaultValue = "1") int page,
-                                      @RequestParam(name = "gotoPage", required = false) String gotoPage,
-                                      @RequestParam(name = "states", required = false) List<TaskState> states,
-                                      HttpServletRequest request, Model model) throws NoResourceFoundException {
-        Renovation renovation = renovationService.getRenovation(id)
-                .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        model.addAttribute("states", states == null ? new ArrayList<>() : states);
-
-        if (!renovation.getIsPublic()) {
-            try {
-                User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-                if (!renovation.getOwner().equals(user)) {
-                    throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-                }
-            } catch (UnauthenticatedException ignored) {
-                throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
-            }
-
-        }
-
-        Pagination<Task> pagination = paginationService.paginate(
-                page,
-                gotoPage,
-                pageable -> renovationService.getTaskListFiltered(renovation.getId(), states, pageable),
-                request);
-        model.addAttribute("pagination", pagination);
-        model.addAttribute("renovation", renovation);
-        model.addAttribute("tab", tab);
-        return "pages/renovation/individualPublicRenovationPage";
     }
 }

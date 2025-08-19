@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -42,6 +44,12 @@ public class Renovation {
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Invitation> invitations = new ArrayList<>();
 
+    @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Budget budget;
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatChannel> chatChannels = new ArrayList<>();
+
     @Embedded
     private Location location = new Location();
 
@@ -69,6 +77,11 @@ public class Renovation {
         this.name = name;
         this.description = description;
         location = new Location();
+        this.budget = new Budget(
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
+        );
+        this.budget.setRenovation(this);
     }
 
     /**
@@ -261,13 +274,14 @@ public class Renovation {
     }
 
     /**
-     * Gets the members associated with this renovation sorted by role. Includes the owner of the renovation.
+     * Gets the members associated with this renovation sorted by role and name. Includes the owner of the renovation.
      *
      * @return a sorted list of members associated this renovation.
      */
     public List<RenovationMember> getSortedMembers() {
         return members.stream()
-                .sorted(Comparator.comparing(member -> member.getRole().ordinal()))
+                .sorted(Comparator.comparing((RenovationMember member) -> member.getRole().ordinal())
+                        .thenComparing((RenovationMember member) -> member.getUser().getFname() + " " + member.getUser().getLname()))
                 .collect(Collectors.toList());
     }
 
@@ -298,9 +312,10 @@ public class Renovation {
      * @param role The role of the user.
      */
     public void addMember(User user, RenovationMemberRole role) {
-        RenovationMember member = new RenovationMember(this, user, role);
-        members.add(member);
-        user.getMemberships().add(member);
+        if (!isMember(user)) {
+            RenovationMember member = new RenovationMember(this, user, role);
+            members.add(member);
+        }
     }
 
     /**
@@ -311,6 +326,19 @@ public class Renovation {
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
         user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
+    }
+
+    /**
+     * Gets this renovation's budget
+     *
+     * @return the budget of this renovation
+     */
+    public Budget getBudget() {
+        return budget;
+    }
+
+    public void setBudget(Budget budget) {
+        this.budget = budget;
     }
 
     /**

@@ -34,6 +34,14 @@ export class UI {
                 sendButton.style.cursor = "default";
             }
 
+            const disableSendButton = () => {
+                if (sendButton) {
+                    sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                    sendButton.disabled = true;
+                    sendButton.style.cursor = "default";
+                }
+            };
+
             this.messageForm.addEventListener("submit", (event) => {
                 event.preventDefault();
 
@@ -45,6 +53,7 @@ export class UI {
 
                 onSendMessageCallback(message);
                 event.target.reset();
+                disableSendButton();
 
                 setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
@@ -53,14 +62,6 @@ export class UI {
                 const currentGraphemeClustersCount = countGraphemeClusters(inputField.value);
                 const isTooLong = currentGraphemeClustersCount > maxLength;
                 const isEmpty = currentGraphemeClustersCount <= 0;
-
-                const disableSendButton = () => {
-                    if (sendButton) {
-                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
-                        sendButton.disabled = true;
-                        sendButton.style.cursor = "default";
-                    }
-                };
 
                 const enableSendButton = () => {
                     if (sendButton) {
@@ -131,6 +132,13 @@ export class UI {
         }
     }
 
+    /**
+     * Clears all of the messages inside the message container.
+     */
+    clearAllMessages() {
+        this.messagesContainer.innerHTML = ""
+    }
+
 
     /**
      * Creates a DOM element representing a single chat message.
@@ -144,7 +152,7 @@ export class UI {
         }
 
         const template = document.getElementById("message-template")
-        if(!template) {
+        if (!template) {
             console.error('Message Template not found')
             return
         }
@@ -192,14 +200,14 @@ export class UI {
 
     /**
      * Inserts a date separator element into the messages' container.
-    *
-    * @param {Date} date - The date to display in the separator.
-    */
+     *
+     * @param {Date} date - The date to display in the separator.
+     */
     addDateSeparator(date) {
         const element = this.createDateSeparator(date);
         if (element) {
             this.messagesContainer.appendChild(element)
-        }       
+        }
     }
 
     /**

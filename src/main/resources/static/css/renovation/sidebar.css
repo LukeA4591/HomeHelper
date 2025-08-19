@@ -114,11 +114,11 @@
     text-overflow: ellipsis;
 }
 
-.invite-member-button {
+.invite-member-button .new-channel-button {
     color: #6b7280;
     filter: brightness(1.2);
 }
 
-.invite-member-button:hover {
+.invite-member-button:hover .new-channel-button:hover {
     filter: brightness(1.2);
 }

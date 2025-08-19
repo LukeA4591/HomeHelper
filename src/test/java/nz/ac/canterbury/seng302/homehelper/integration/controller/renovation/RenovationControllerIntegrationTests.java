@@ -114,10 +114,13 @@ public class RenovationControllerIntegrationTests {
         userRepository.save(secondUser);
     }
 
-    @WithMockUser(username = "2")
     @Test
     void getAllUserRenovations_UserAccessOnlyTheirRenovations_HasNoRenovations() throws Exception {
-        mockMvc.perform(get("/myRenovations"))
+        List<User> users = userRepository.findByEmail("anotherUser@test.com");
+        User mockUser = users.getFirst();
+        mockMvc.perform(get("/myRenovations")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/renovation/myRenovationsPage"))
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
@@ -1494,7 +1497,12 @@ public class RenovationControllerIntegrationTests {
     @Test
     @WithMockUser(username = "1")
     void getMyRenovations_filterAnyone_seeNoRenovations() throws Exception {
-        mockMvc.perform(get("/myRenovations").param("ownershipFilter", "ALL"))
+        List<User> users = userRepository.findByEmail("anotherUser@test.com");
+        User mockUser = users.getFirst();
+
+        mockMvc.perform(get("/myRenovations").param("ownershipFilter", "ALL")
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
     }

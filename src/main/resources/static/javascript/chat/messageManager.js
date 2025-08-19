@@ -75,6 +75,7 @@ export class MessageManager {
      * @private
      */
     #handleIncomingMessage(message) {
+        console.log(!this.lastMessage, this.lastMessage && this.#isDateChangedSinceLastMessage(message.date))
         if (!this.lastMessage || this.#isDateChangedSinceLastMessage(message.date)) {
             this.ui.addDateSeparator(message.date);
         }
@@ -138,6 +139,10 @@ export class MessageManager {
             let messages = await response.json();
             messages = messages.map((message) => this.#parseMessage(message))
             messages.reverse();
+
+            this.ui.clearAllMessages();
+            this.lastMessage = null;
+
             messages.forEach(message => {
                 this.#handleIncomingMessage(message);
             });

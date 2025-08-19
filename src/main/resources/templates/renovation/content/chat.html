@@ -17,7 +17,7 @@
                             <img alt="Member Icon" height="18" style="margin-bottom: 5px"
                                  th:src="@{/images/memberIcon.svg}" width="auto">
                         </button>
-                        <span class="fs-6">10</span>
+                        <span class="fs-6" th:text="${channel.members.size}"></span>
                     </div>
                 </div>
                 <div>
@@ -91,7 +91,6 @@
         </div>
     </template>
 </th:block>
-
 <th:block th:fragment="scripts">
     <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>
     <script th:src="@{/javascript/charCounter.js}"></script>

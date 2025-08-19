@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovation.RenovationPublicityController;
 import nz.ac.canterbury.seng302.homehelper.entity.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -55,11 +56,14 @@ class NewIndividualRenovationControllerTests {
 
     private NewIndividualRenovationController controller;
 
+    private RenovationPublicityController publicityController;
+
     @BeforeEach
     void setUp() {
         controller = new NewIndividualRenovationController(
                 appConfig, paginationService, renovationService, userService, budgetService, taskService, chatChannelService
         );
+        publicityController = new RenovationPublicityController(renovationService, userService);
         SecurityContextHolder.clearContext();
     }
 
@@ -225,7 +229,7 @@ class NewIndividualRenovationControllerTests {
             mocked.when(() -> UserUtil.getUserFromHttpServletRequest(userService, req))
                     .thenReturn(owner);
 
-            String view = controller.setRenovationVisibility(renoId, true, req);
+            String view = publicityController.setRenovationVisibility(renoId, true, req);
 
             verify(reno).setPublic(true);
             verify(renovationService).saveRenovation(reno, owner);
@@ -234,7 +238,7 @@ class NewIndividualRenovationControllerTests {
     }
 
     @Test
-    void setRenovationVisibility_NotOwner_UnAuthExcpetion() {
+    void setRenovationVisibility_NotOwner_UnAuthException() {
         long renoId = 321L;
         HttpServletRequest req = mock(HttpServletRequest.class);
 
@@ -243,99 +247,9 @@ class NewIndividualRenovationControllerTests {
         );
 
         assertThatThrownBy(() ->
-                controller.setRenovationVisibility(renoId, false, req)
+                publicityController.setRenovationVisibility(renoId, false, req)
         ).isInstanceOf(UnauthenticatedException.class);
 
         verify(renovationService, never()).saveRenovation(any(), any());
-    }
-
-    @Test
-    void getRenovationAndUser_PublicReno_AddsModelAndChannels() throws Exception {
-        Model model = new ConcurrentModel();
-
-        User user = mock(User.class);
-        User user2 = mock(User.class);
-        when(userService.findUserById(77L)).thenReturn(user);
-
-        Renovation reno = mock(Renovation.class);
-        when(reno.getIsPublic()).thenReturn(true);
-        when(reno.isMember(any())).thenReturn(false);
-        when(reno.getOwner()).thenReturn(user2);
-        when(reno.getName()).thenReturn("Kitchen Reno");
-
-        when(renovationService.findRenovation(55L)).thenReturn(Optional.of(reno));
-
-        when(chatChannelService.getChannelByRenovationAndUser(user, reno))
-                .thenReturn(List.of(mock(ChatChannel.class)));
-
-        when(appConfig.getBaseUrl()).thenReturn("http://base/");
-        when(appConfig.getFullBaseUrl()).thenReturn("http://full/");
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(77L, null)
-        );
-
-        controller.getRenovationAndUser(55L, model);
-
-        assertThat(model.getAttribute("renovation")).isSameAs(reno);
-        assertThat(model.getAttribute("user")).isSameAs(user);
-        assertThat(model.getAttribute("isPublic")).isEqualTo(true);
-        assertThat(model.getAttribute("isMember")).isEqualTo(false);
-        assertThat(model.getAttribute("isOwner")).isEqualTo(false);
-        assertThat(model.getAttribute("channels")).asList().hasSize(1);
-        assertThat(model.getAttribute("baseUrl")).isEqualTo("http://base/");
-        assertThat(model.getAttribute("fullBaseUrl")).isEqualTo("http://full/");
-    }
-
-    @Test
-    void getRenovationAndUser_PrivateRenoNotMember_Throws404() {
-        Model model = new ConcurrentModel();
-
-        UserDetails ud = mock(UserDetails.class);
-        when(ud.getUsername()).thenReturn("123");
-        User user = mock(User.class);
-        when(userService.findUserById(123L)).thenReturn(user);
-
-        Renovation reno = mock(Renovation.class);
-
-        when(reno.getIsPublic()).thenReturn(false);
-        when(reno.isMember(any())).thenReturn(false);
-
-        when(renovationService.findRenovation(5L)).thenReturn(Optional.of(reno));
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(ud, null)
-        );
-
-        assertThatThrownBy(() -> controller.getRenovationAndUser(5L, model))
-                .isInstanceOf(NoResourceFoundException.class)
-                .hasMessageContaining("Renovation not found");
-    }
-
-    @Test
-    void getRenovationAndUser_PrivateRenovation_AllowsAccessAndAttributesGood() throws Exception {
-        Model model = new ConcurrentModel();
-
-        User user = mock(User.class);
-        when(user.getEmail()).thenReturn("mem@x");
-        when(userService.findUserById(200L)).thenReturn(user);
-
-        Renovation reno = mock(Renovation.class);
-        when(reno.getIsPublic()).thenReturn(false);
-        when(reno.isMember(any())).thenReturn(true);
-        when(reno.getOwner()).thenReturn(user);
-        when(reno.getName()).thenReturn("Kitchen Reno");
-
-        when(renovationService.findRenovation(77L)).thenReturn(Optional.of(reno));
-
-        SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(200L, null)
-        );
-
-        controller.getRenovationAndUser(77L, model);
-
-        assertThat(model.getAttribute("isPublic")).isEqualTo(false);
-        assertThat(model.getAttribute("isMember")).isEqualTo(true);
-        assertThat(model.getAttribute("isOwner")).isEqualTo(true);
     }
 }

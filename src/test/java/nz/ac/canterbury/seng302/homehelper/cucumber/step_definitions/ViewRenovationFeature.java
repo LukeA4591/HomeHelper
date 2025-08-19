@@ -94,7 +94,7 @@ public class ViewRenovationFeature {
         User user = testContext.userRepository.findByEmail(email).getFirst();
         Renovation userRenovation = user.getRenovations().getFirst();
         assertNotNull(userRenovation, "Renovation should not be null");
-        testContext.setResult(mockMvc.perform(get("/myRenovations/" + userRenovation.getId())
+        testContext.setResult(mockMvc.perform(get("/renovation/" + userRenovation.getId())
                 .with(csrf())
                 .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn());

@@ -502,6 +502,7 @@ input.error:focus {
     border-color: var(--color-primary);
     transition: transform 100ms ease-in-out;
     font-weight: 500;
+    cursor: pointer;
 }
 
 .pagination-item:hover {
@@ -838,4 +839,15 @@ form input:placeholder-shown ~ #clearButton {
 }
 .expandable:hover{
     transform: scale(1.1);
+}
+
+.toast {
+    top: 93px;
+    right: 10px;
+    z-index: 999;
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
 }

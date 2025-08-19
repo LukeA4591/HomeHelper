@@ -247,6 +247,7 @@ public class TaskController {
      * @param model       the model of the task information to display if there is an error in the form
      * @param referer     the page that the user was on before going to the edit task page (tasks or calendar)
      * @param stateName   the name of the state/status the task is in
+     * @param request     the request to see where to send a user back to after editing
      * @return if there are no errors in the form redirect to the individual renovation, or the task form with errors preventing submission
      */
     @PostMapping("/myRenovations/{id}/editTask/{taskId}")

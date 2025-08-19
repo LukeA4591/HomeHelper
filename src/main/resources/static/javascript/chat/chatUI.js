@@ -50,9 +50,9 @@ export class UI {
             });
 
             inputField.addEventListener("input", () => {
-                const currentLength = inputField.value.length;
-                const isTooLong = currentLength > maxLength;
-                const isEmpty = currentLength <= 0;
+                const currentGraphemeClustersCount = countGraphemeClusters(inputField.value);
+                const isTooLong = currentGraphemeClustersCount > maxLength;
+                const isEmpty = currentGraphemeClustersCount <= 0;
 
                 const disableSendButton = () => {
                     if (sendButton) {

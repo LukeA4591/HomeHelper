@@ -131,6 +131,13 @@ export class UI {
         }
     }
 
+    /**
+     * Clears all of the messages inside the message container.
+     */
+    clearAllMessages() {
+        this.messagesContainer.innerHTML = ""
+    }
+
 
     /**
      * Creates a DOM element representing a single chat message.
@@ -144,7 +151,7 @@ export class UI {
         }
 
         const template = document.getElementById("message-template")
-        if(!template) {
+        if (!template) {
             console.error('Message Template not found')
             return
         }
@@ -192,14 +199,14 @@ export class UI {
 
     /**
      * Inserts a date separator element into the messages' container.
-    *
-    * @param {Date} date - The date to display in the separator.
-    */
+     *
+     * @param {Date} date - The date to display in the separator.
+     */
     addDateSeparator(date) {
         const element = this.createDateSeparator(date);
         if (element) {
             this.messagesContainer.appendChild(element)
-        }       
+        }
     }
 
     /**

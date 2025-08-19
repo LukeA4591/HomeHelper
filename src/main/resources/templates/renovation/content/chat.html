@@ -21,7 +21,7 @@
                     </div>
                 </div>
                 <div>
-                    <button class="button button-primary" th:if="${isOwner}" data-bs-toggle="modal"
+                    <button class="button button-primary" th:if="${isOwner && channel.name != 'general'}" data-bs-toggle="modal"
                             th:data-bs-target="'#addChatMembersModal'">
                         Add Members
                     </button>

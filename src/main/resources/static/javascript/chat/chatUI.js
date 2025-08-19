@@ -34,6 +34,14 @@ export class UI {
                 sendButton.style.cursor = "default";
             }
 
+            const disableSendButton = () => {
+                if (sendButton) {
+                    sendButton.style.backgroundColor = "var(--color-gray-disabled)";
+                    sendButton.disabled = true;
+                    sendButton.style.cursor = "default";
+                }
+            };
+
             this.messageForm.addEventListener("submit", (event) => {
                 event.preventDefault();
 
@@ -45,6 +53,7 @@ export class UI {
 
                 onSendMessageCallback(message);
                 event.target.reset();
+                disableSendButton();
 
                 setCharacterCounterLabel(charCounterLabel, 0, 2048);
             });
@@ -53,14 +62,6 @@ export class UI {
                 const currentGraphemeClustersCount = countGraphemeClusters(inputField.value);
                 const isTooLong = currentGraphemeClustersCount > maxLength;
                 const isEmpty = currentGraphemeClustersCount <= 0;
-
-                const disableSendButton = () => {
-                    if (sendButton) {
-                        sendButton.style.backgroundColor = "var(--color-gray-disabled)";
-                        sendButton.disabled = true;
-                        sendButton.style.cursor = "default";
-                    }
-                };
 
                 const enableSendButton = () => {
                     if (sendButton) {

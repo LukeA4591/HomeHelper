@@ -13,8 +13,12 @@
                     <div th:each="member, iterStat : ${channel.members}"
                          class="team-members">
                         <div class="team-member">
-                            <img th:src="@{/images/PlaceholderIcon.png}" class="rounded-circle" height="32" width="32"
-                                 alt="User Image">
+                            <img th:if="${member.image != null}"
+                                 th:src="@{${'/'} + ${member.image}}"
+                                 class="rounded-circle" height="32" width="32" alt="User Image"/>
+                            <img th:if="${member.image == null}"
+                                 th:src="@{/images/PlaceholderIcon.png}"
+                                 class="rounded-circle" height="32" width="32" alt="User Image"/>
                             <div class="team-member-info">
                                 <div class="team-member-name" th:text="|${member.fname} ${member.lname}|"></div>
                             </div>

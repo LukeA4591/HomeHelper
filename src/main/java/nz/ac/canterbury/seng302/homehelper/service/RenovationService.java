@@ -104,12 +104,11 @@ public class RenovationService {
      * @param roomNames The list of room names to be added to renovation.
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
-     * @return the saved renovation
      */
     public Renovation createRenovation(Renovation renovation, List<String> roomNames, User user) throws RenovationDetailsException {
         validateRenovation(renovation, user);
 
-        List<Room> rooms = roomNames.stream().map(room -> new Room(renovation, room)).toList();
+        List<Room> rooms = roomNames.stream().filter(name -> !name.isBlank()).map(room -> new Room(renovation, room)).toList();
         renovation.getRooms().addAll(rooms);
         Renovation savedRenovation = saveRenovation(renovation, user);
         chatChannelService.createChannel(savedRenovation, "general");

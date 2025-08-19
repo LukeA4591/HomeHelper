@@ -51,19 +51,11 @@
     text-align: left;
 }
 
-.chat-channel:hover {
-    background-color: #f3f4f6;
-    color: #111827;
-}
-
 .chat-channel.active {
-    background-color: #2563eb;
+    background-color: #193cb8;
     color: #ffffff;
 }
 
-.chat-channel.active:hover {
-    background-color: #1d4ed8;
-}
 
 .chat-channel-content {
     display: flex;

@@ -78,8 +78,12 @@
                  th:if="${iterStat.index < 2}"
                  class="team-members">
                 <div class="team-member">
-                    <img th:src="@{/images/PlaceholderIcon.png}" class="rounded-circle" height="32" width="32"
-                         alt="User Image">
+                    <img th:if="${member.user.image != null}"
+                         th:src="@{${'/'} + ${member.user.image}}"
+                         class="rounded-circle" height="32" width="32" style="border-radius: 50%" alt="User Image"/>
+                    <img th:if="${member.user.image == null}"
+                         th:src="@{/images/PlaceholderIcon.png}"
+                         class="rounded-circle" height="32" width="32" style="border-radius: 50%"  alt="User Image"/>
                     <div class="team-member-info">
                         <div class="team-member-name" th:text="|${member.user.fname} ${member.user.lname}|"></div>
                         <div class="team-member-role" th:text="${member.role.displayName}"></div>

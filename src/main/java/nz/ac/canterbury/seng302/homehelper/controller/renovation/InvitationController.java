@@ -139,7 +139,7 @@ public class InvitationController {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (user.getEmail().equals(invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
-                    return "redirect:/myRenovations/" + invitation.getRenovation().getId();
+                    return "redirect:/renovation/" + invitation.getRenovation().getId();
                 }
             }
         } catch (TokenExpiredException e) {

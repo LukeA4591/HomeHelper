@@ -113,7 +113,6 @@ export class MessageManager {
 
         // prepend adds all of the elements to the top of the messages container
         this.ui.messagesContainer.prepend(...elements)
-        this.lastMessage = messages[0]
     }
 
     /**

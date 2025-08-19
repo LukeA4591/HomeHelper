@@ -32,7 +32,7 @@ CREATE TABLE chat_channel_member
 CREATE TABLE chat_message
 (
     id         BIGINT AUTO_INCREMENT NOT NULL,
-    content    VARCHAR(2048) NOT NULL,
+    content    TEXT() NOT NULL,
     timestamp  datetime     NOT NULL,
     channel_id BIGINT NULL,
     sender_id  BIGINT NULL,

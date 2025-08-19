@@ -65,7 +65,7 @@ public class InvitationIntegrationTests {
                         .queryParam("token", token.toString())
                         .with(user(String.valueOf(invitee.getId()))))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/myRenovations/" + renovation.getId()));
+                .andExpect(view().name("redirect:/renovation/" + renovation.getId()));
 
         Optional<Invitation> optionalInvitation = invitationService.getInvitation(token.toString());
         assertTrue(optionalInvitation.isPresent());
@@ -112,7 +112,7 @@ public class InvitationIntegrationTests {
                         .queryParam("token", token.toString())
                         .with(user(String.valueOf(invitee.getId()))))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/myRenovations/" + renovation.getId()));
+                .andExpect(view().name("redirect:/renovation/" + renovation.getId()));
     }
 
     @Test

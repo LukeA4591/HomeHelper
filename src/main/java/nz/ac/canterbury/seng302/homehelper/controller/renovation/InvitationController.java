@@ -141,6 +141,7 @@ public class InvitationController {
                     invitationService.acceptInvitation(invitation);
                     return "redirect:/renovation/" + invitation.getRenovation().getId();
                 }
+                return renderExpiredOrInvalidPage(model, invitationToken, false);
             }
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
@@ -154,7 +155,6 @@ public class InvitationController {
             logger.error(e.getMessage());
             return "pages/notFoundPage";
         }
-        return "pages/homePage";
     }
 
     /**

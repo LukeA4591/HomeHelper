@@ -39,7 +39,6 @@ const countGraphemeClusters = (message) => {
         count++;
     }
 
-    console.log(count)
     return count;
 }
 

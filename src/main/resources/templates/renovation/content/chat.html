@@ -12,9 +12,12 @@
                         <h5 class="mb-0" th:text="${'#' + channel.name}"></h5>
                     </div>
                     <div>
-                        <img alt="Member Icon" height="18" style="margin-bottom: 5px"
-                             th:src="@{/images/memberIcon.svg}" width="auto">
-                        <span class="fs-6" th:text="${channel.members.size()}"></span>
+                        <button type="button" class="bg-transparent border-0 expandable" data-bs-toggle="modal"
+                                th:data-bs-target="'#memberListModal'">
+                            <img alt="Member Icon" height="18" style="margin-bottom: 5px"
+                                 th:src="@{/images/memberIcon.svg}" width="auto">
+                        </button>
+                        <span class="fs-6" th:text="${channel.members.size}"></span>
                     </div>
                 </div>
                 <div>

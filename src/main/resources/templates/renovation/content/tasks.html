@@ -7,7 +7,7 @@
             <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
             <div class="my-auto">
                 <div class="d-flex flex-column flex-xl-row gap-2">
-                    <div th:insert="~{renovation/fragments/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/tasks')}"></div>
+                    <div th:insert="~{renovation/fragment/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/tasks')}"></div>
                     <a th:if="${isOwner}" class="button button-primary text-nowrap"
                        th:href="@{/myRenovations/{id}/newTask(id=${renovation.id})}">
                         Add New Task

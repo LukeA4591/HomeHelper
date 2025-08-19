@@ -5,7 +5,7 @@
     <div class="flex flex-column w-100">
         <div class="d-flex align-content-center justify-content-between">
             <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
-            <div th:replace="~{renovation/fragments/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/calendar')}"></div>
+            <div th:replace="~{renovation/fragment/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/calendar')}"></div>
         </div>
         <div id="calendar" class="w-100" ></div>
     </div>

@@ -78,6 +78,7 @@ public class RenovationController {
         Function<Pageable, Page<Renovation>> pageSupplier = pageable ->
                 renovationService.findUsersAccessibleRenovations(user, finalOwnershipFilter, pageable);
         Pagination<Renovation> pagination = paginationService.paginate(page, gotoPage, pageSupplier, request);
+        model.addAttribute("userId", user.getId());
         model.addAttribute("pagination", pagination);
         model.addAttribute("ownershipFilter", ownershipFilter);
         model.addAttribute("activeLink", "My Renovations");

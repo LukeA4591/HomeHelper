@@ -47,7 +47,7 @@
             </a>
             <button class="button button-outline-danger" data-bs-toggle="modal"
                     th:data-bs-target="'#deleteModal' + ${renovation.id}"
-                    th:if="${myRenovationsPage}"
+                    th:if="${myRenovationsPage and renovation.owner.id == userId}"
                     type="button">
                 Delete
             </button>

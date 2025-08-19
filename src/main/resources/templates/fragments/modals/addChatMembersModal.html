@@ -18,7 +18,7 @@
                  th:if="${member.role.displayName != 'Owner' && !channel.members.contains(member.user)}"
                  th:with="user=${member.user}">
 
-              <input class="form-check-input mt-0"
+              <input class="form-check-input mt-0 user-checkbox"
                      type="checkbox"
                      name="userIds"
                      th:id="${user.id}"
@@ -35,15 +35,28 @@
             </div>
 
           </div>
+
+          <div id="member-error" class="error-message" style="display: none">
+            <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                 stroke-width="2"
+                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" x2="12" y1="8" y2="12"/>
+              <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <span id="member-error-message"></span>
+          </div>
+
         </div>
 
         <div class="modal-footer">
           <button class="button button-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
           <button class="button button-secondary disabled-button" th:if='${renovation.getMembers().size() == channel.members.size()}' disabled="">Add</button>
-          <button class="button button-primary" th:unless='${renovation.getMembers().size() == channel.members.size()}' type="submit">Add</button>
+          <button class="button button-primary" th:unless='${renovation.getMembers().size() == channel.members.size()}' id="addMembersSubmitButton"  type="submit">Add</button>
 
         </div>
       </form>
     </div>
   </div>
+  <script th:src="@{/javascript/chat/addMemberModal.js}"></script>
 </div>

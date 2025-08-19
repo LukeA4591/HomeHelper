@@ -274,13 +274,14 @@ public class Renovation {
     }
 
     /**
-     * Gets the members associated with this renovation sorted by role. Includes the owner of the renovation.
+     * Gets the members associated with this renovation sorted by role and name. Includes the owner of the renovation.
      *
      * @return a sorted list of members associated this renovation.
      */
     public List<RenovationMember> getSortedMembers() {
         return members.stream()
-                .sorted(Comparator.comparing(member -> member.getRole().ordinal()))
+                .sorted(Comparator.comparing((RenovationMember member) -> member.getRole().ordinal())
+                        .thenComparing((RenovationMember member) -> member.getUser().getFname() + " " + member.getUser().getLname()))
                 .collect(Collectors.toList());
     }
 

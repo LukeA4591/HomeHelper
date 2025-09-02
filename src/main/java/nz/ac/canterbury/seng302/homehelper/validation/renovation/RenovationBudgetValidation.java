@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.validation;
+package nz.ac.canterbury.seng302.homehelper.validation.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;

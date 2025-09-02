@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import static java.util.Arrays.stream;
-import static nz.ac.canterbury.seng302.homehelper.validation.RenovationBudgetValidation.validateBudgetField;
+import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationBudgetValidation.validateBudgetField;
 
 @Controller
 public class BudgetController {

@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -12,7 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetailsRenovatio
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
-import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.renovation.InvitationValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

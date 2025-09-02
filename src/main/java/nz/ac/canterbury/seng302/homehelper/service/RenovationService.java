@@ -25,7 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation.*;
+import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationValidation.*;
 
 /**
  * Service class for Renovation, defined by the @link{Service} annotation.

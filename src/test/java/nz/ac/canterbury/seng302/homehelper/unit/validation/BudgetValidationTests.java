@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Map;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.RenovationBudgetValidation.*;
+import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationBudgetValidation.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BudgetValidationTests {

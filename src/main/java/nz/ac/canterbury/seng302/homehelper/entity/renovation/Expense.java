@@ -1,8 +1,8 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 
-import java.math.BigDecimal;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
 import org.junit.jupiter.api.BeforeEach;

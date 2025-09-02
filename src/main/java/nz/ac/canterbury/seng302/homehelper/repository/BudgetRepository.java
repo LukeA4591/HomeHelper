@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 

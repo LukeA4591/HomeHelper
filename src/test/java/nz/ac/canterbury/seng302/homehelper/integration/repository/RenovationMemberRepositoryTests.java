@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.repository;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;

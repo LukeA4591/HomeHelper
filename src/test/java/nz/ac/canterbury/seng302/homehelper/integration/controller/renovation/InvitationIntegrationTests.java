@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;

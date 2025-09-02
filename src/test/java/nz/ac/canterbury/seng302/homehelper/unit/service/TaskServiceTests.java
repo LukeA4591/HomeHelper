@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;

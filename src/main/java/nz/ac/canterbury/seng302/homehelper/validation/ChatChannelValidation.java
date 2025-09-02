@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 

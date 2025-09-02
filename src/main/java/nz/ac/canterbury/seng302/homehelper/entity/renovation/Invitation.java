@@ -1,7 +1,9 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 
 
 import java.time.LocalDateTime;

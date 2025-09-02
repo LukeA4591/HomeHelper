@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

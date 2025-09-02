@@ -1,6 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
-
-import jakarta.persistence.*;
+package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import java.io.Serializable;
 import java.util.Objects;

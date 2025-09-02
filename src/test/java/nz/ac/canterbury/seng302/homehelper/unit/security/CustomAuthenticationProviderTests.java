@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.security;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
-import nz.ac.canterbury.seng302.homehelper.security.CustomAuthenticationProvider;
+import nz.ac.canterbury.seng302.homehelper.config.security.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
 import org.junit.jupiter.api.Test;

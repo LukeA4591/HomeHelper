@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.security;
+package nz.ac.canterbury.seng302.homehelper.config.security;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;

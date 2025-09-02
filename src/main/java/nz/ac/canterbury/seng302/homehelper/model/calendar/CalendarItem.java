@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity.calendar;
+package nz.ac.canterbury.seng302.homehelper.model.calendar;
 
 import java.time.LocalDate;
 

@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarCell;
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarCell;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.exceptions.CalendarException;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
 import org.junit.jupiter.api.BeforeEach;

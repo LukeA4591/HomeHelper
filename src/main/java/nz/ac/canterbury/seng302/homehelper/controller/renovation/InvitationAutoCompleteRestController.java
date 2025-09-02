@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller.rest_controller;
+package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -24,7 +24,7 @@ import java.util.List;
  * endpoint to return a list of user suggestions based on the search input.
  */
 @RestController
-public class InvitationAutoCompleteController {
+public class InvitationAutoCompleteRestController {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final RenovationService renovationService;
@@ -32,7 +32,7 @@ public class InvitationAutoCompleteController {
     private final InvitationService invitationService;
 
     @Autowired
-    public InvitationAutoCompleteController(RenovationService renovationService, UserService userService, InvitationService invitationService) {
+    public InvitationAutoCompleteRestController(RenovationService renovationService, UserService userService, InvitationService invitationService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.invitationService = invitationService;

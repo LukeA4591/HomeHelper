@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller.rest_controller;
+package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
@@ -16,17 +16,17 @@ import java.util.List;
  * Provides an endpoint to return a list of tag suggestions based on user input.
  */
 @RestController
-public class TagAutoCompleteController {
+public class TagAutoCompleteRestController {
 
     private final TagService tagService;
 
     /**
-     * Constructs a TagAutoCompleteController with the given TagService.
+     * Constructs a TagAutoCompleteRestController with the given TagService.
      *
      * @param tagService the TagService used to perform tag searches
      */
     @Autowired
-    public TagAutoCompleteController(TagService tagService) {
+    public TagAutoCompleteRestController(TagService tagService) {
         this.tagService = tagService;
     }
 

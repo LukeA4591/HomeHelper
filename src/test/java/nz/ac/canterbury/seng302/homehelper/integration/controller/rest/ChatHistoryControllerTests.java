@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.rest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.controller.rest_controller.ChatHistoryController;
+import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatHistoryController;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;

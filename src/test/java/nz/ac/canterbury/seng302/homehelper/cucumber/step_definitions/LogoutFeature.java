@@ -6,7 +6,7 @@ import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;

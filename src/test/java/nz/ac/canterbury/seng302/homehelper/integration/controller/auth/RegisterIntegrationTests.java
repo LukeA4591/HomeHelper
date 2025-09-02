@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.auth;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.auth.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;

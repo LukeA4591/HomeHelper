@@ -10,7 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;

@@ -8,7 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;

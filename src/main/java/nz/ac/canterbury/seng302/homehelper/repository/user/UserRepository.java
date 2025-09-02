@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.repository;
+package nz.ac.canterbury.seng302.homehelper.repository.user;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;

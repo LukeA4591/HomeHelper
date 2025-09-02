@@ -18,8 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.stream.Stream;
 
-import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.COMPLETED;
-import static nz.ac.canterbury.seng302.homehelper.entity.TaskState.NOT_STARTED;
+import static nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState.COMPLETED;
+import static nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState.NOT_STARTED;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;

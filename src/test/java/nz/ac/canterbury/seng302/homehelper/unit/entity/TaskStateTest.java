@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.entity;
 
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;

@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

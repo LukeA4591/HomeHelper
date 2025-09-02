@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.model.auth;
 
 /**
  * Represents a user's password reset request containing the new password and the retyped new password. This class is

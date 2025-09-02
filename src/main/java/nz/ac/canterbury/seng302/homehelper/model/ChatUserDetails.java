@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.model;
 
 
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 /**
  * Represents the only details needed for a chat message to prevent revealing sensitive information

@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;

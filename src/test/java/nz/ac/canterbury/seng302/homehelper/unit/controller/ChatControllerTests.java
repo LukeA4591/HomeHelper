@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;

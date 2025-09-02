@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;

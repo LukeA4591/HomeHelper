@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.RenovationController;
-import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;

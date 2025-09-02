@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
 import jakarta.mail.MessagingException;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.InvitationService;

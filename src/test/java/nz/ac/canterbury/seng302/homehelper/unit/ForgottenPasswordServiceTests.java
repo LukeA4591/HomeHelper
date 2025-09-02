@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
-import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;

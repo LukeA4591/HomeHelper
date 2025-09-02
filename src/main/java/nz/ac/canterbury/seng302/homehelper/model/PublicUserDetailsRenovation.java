@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.model;
 
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 import java.util.Objects;
 

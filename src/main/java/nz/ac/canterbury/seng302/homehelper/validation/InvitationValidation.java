@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 import java.util.ArrayList;
 import java.util.List;

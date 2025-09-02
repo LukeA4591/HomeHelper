@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;

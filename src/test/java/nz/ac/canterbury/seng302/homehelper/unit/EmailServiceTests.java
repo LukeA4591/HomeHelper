@@ -2,9 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.VerificationToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

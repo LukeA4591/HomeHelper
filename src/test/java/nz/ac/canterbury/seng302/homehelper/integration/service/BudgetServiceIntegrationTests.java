@@ -1,11 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.repository.BudgetRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.BudgetRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
 import org.junit.jupiter.api.BeforeEach;

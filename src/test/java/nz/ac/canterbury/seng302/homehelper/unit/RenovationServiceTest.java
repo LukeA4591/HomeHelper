@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
-import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;

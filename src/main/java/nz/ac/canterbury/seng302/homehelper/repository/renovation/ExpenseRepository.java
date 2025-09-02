@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.repository;
+package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;

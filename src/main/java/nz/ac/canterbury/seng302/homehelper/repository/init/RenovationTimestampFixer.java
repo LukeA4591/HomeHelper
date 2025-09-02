@@ -5,7 +5,7 @@ package nz.ac.canterbury.seng302.homehelper.repository.init;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;

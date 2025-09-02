@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

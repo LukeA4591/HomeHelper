@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -16,8 +16,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.springframework.transaction.annotation.Transactional;
-import nz.ac.canterbury.seng302.homehelper.repository.BudgetRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.BudgetRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
 import org.junit.jupiter.api.BeforeEach;

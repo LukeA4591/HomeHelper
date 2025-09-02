@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.ChatChannelValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.chat.ChatChannelValidation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -9,7 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthoris
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.ChatValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.chat.ChatValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;

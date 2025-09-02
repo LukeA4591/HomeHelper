@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.ChatChannelValidation.validateChannelName;
+import static nz.ac.canterbury.seng302.homehelper.validation.chat.ChatChannelValidation.validateChannelName;
 
 
 /**

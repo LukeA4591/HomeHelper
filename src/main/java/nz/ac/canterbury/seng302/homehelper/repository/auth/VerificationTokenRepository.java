@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.repository;
+package nz.ac.canterbury.seng302.homehelper.repository.auth;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;

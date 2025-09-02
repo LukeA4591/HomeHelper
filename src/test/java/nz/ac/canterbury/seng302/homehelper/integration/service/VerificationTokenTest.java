@@ -5,7 +5,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.VerificationTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.auth.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

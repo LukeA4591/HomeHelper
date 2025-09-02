@@ -4,7 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
-import nz.ac.canterbury.seng302.homehelper.repository.ForgottenPasswordTokenRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.auth.ForgottenPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ForgottenPasswordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;

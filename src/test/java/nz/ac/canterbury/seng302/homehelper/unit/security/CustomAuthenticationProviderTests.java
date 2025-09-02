@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidExceptio
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.config.security.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

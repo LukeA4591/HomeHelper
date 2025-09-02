@@ -13,7 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepos
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.validation.renovation.InvitationValidation;
-import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

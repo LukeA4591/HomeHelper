@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.validation;
+package nz.ac.canterbury.seng302.homehelper.validation.user;
 
 import org.apache.tika.Tika;
 import org.springframework.web.multipart.MultipartFile;

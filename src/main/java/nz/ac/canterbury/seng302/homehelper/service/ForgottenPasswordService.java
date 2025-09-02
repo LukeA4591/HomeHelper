@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordExceptio
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
 import nz.ac.canterbury.seng302.homehelper.repository.auth.ForgottenPasswordTokenRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.UserValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

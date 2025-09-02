@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.exceptions;
+package nz.ac.canterbury.seng302.homehelper.exceptions.renovation;
 
 /**
  * Exception thrown when there are validation errors in a task expense form.

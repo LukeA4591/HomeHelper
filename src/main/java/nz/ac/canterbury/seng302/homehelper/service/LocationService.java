@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserDetailsInvalidException;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;

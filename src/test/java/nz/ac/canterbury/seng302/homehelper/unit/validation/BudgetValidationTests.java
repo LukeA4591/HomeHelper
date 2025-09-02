@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.BudgetException;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.BudgetDto;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

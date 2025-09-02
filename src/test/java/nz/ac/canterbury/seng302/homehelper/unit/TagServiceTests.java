@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TagException;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;

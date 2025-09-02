@@ -1,17 +1,14 @@
-package nz.ac.canterbury.seng302.homehelper.exceptions;
+package nz.ac.canterbury.seng302.homehelper.exceptions.renovation;
 
-/**
- * Exception for errors in Renovation details. Extends LocationException.
- */
-public class RenovationDetailsException extends LocationException {
-
+public class TaskDetailsExceptions extends RuntimeException {
     private final String nameErrorMessage;
     private final String descriptionErrorMessage;
+    private final String dueDateErrorMessage;
 
-    public RenovationDetailsException(String nameErrorMessage, String descriptionErrorMessage) {
-        super();
+    public TaskDetailsExceptions(String nameErrorMessage, String descriptionErrorMessage, String dueDateErrorMessage) {
         this.nameErrorMessage = nameErrorMessage;
         this.descriptionErrorMessage = descriptionErrorMessage;
+        this.dueDateErrorMessage = dueDateErrorMessage;
     }
 
     /**
@@ -32,4 +29,12 @@ public class RenovationDetailsException extends LocationException {
         return descriptionErrorMessage;
     }
 
+    /**
+     * Gets the due date error message
+     *
+     * @return the due date error message
+     */
+    public String getDueDateErrorMessage() {
+        return dueDateErrorMessage;
+    }
 }

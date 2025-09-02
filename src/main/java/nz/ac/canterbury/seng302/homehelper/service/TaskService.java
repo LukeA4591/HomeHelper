@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskExpenseException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;

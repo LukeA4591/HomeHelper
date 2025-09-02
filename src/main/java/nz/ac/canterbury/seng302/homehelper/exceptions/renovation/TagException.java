@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.exceptions;
+package nz.ac.canterbury.seng302.homehelper.exceptions.renovation;
 
 /**
  * Exception thrown when handling and saving tags to renovations

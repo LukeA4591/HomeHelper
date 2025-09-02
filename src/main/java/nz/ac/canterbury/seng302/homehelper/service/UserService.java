@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotActivatedException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.model.auth.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-import static nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException.*;
+import static nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserUpdatePasswordException.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.

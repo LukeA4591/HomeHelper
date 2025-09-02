@@ -1,4 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.exceptions;
+package nz.ac.canterbury.seng302.homehelper.exceptions.auth;
+
+import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
 
 /**
  * Exception to be thrown when user details are invalid on registering, signing in or updating

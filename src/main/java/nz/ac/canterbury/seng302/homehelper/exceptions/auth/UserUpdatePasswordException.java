@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.exceptions;
+package nz.ac.canterbury.seng302.homehelper.exceptions.auth;
 
 /**
  * Exception thrown when there are errors during a user's password update. This exception provides specific error

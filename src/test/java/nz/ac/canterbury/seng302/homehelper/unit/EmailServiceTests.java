@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit;
 
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;

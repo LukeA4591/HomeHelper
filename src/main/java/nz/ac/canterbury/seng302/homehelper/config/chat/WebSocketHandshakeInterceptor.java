@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.config;
+package nz.ac.canterbury.seng302.homehelper.config.chat;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;

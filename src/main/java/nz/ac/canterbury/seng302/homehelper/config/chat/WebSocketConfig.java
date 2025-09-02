@@ -1,6 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.config;
+package nz.ac.canterbury.seng302.homehelper.config.chat;
 
-import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;

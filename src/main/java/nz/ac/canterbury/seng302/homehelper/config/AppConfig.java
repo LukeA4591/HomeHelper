@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.component;
+package nz.ac.canterbury.seng302.homehelper.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;

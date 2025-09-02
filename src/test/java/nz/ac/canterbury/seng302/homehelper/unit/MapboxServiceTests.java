@@ -11,7 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,6 +44,7 @@ class MapboxServiceTests {
 
         assertEquals(expectedResponse, result);
     }
+
     @Test
     void mapboxServiceRequest_UnsuccessfulRequest_ReturnsErrorResponse() {
         mapboxService.setRestTemplate(restTemplate);

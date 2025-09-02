@@ -1,15 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 
-
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.ChatController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
@@ -23,7 +22,10 @@ import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;

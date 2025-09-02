@@ -22,8 +22,6 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
@@ -62,7 +60,7 @@ public class BudgetFeature {
 
     @When("The user views the budget page for the renovation")
     public void theUserViewsTheBudgetPageForTheRenovation() throws Exception {
-        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/"+ renovation.getId() + "/budget")
+        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + renovation.getId() + "/budget")
                         .session(testContext.getSession())
                         .with(csrf()))
                 .andExpect(status().isOk())

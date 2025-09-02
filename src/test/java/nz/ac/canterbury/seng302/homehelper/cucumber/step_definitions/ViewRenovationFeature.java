@@ -35,7 +35,7 @@ public class ViewRenovationFeature {
     }
 
     @Given("There exists a renovation with name {string} and description {string}")
-    public void createExistingRenovation(String name, String description){
+    public void createExistingRenovation(String name, String description) {
         Renovation renovation = new Renovation(name, description);
         renovation.setOwner(testContext.getUser());
         testContext.renovationRepository.save(renovation);
@@ -47,11 +47,12 @@ public class ViewRenovationFeature {
         Renovation renovation = testContext.getRenovation();
         User user = testContext.getUser();
         testContext.setResult(mockMvc.perform(get("/renovation/" + renovation.getId())
-                .with(csrf())
-                .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn());
     }
+
     @Then("I can see the renovation record information with name {string} and description {string}")
     public void canSeeRenovationRecordInformation(String name, String description) throws Exception {
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
@@ -60,6 +61,7 @@ public class ViewRenovationFeature {
         assertEquals(name, renovation.getName());
         assertEquals(description, renovation.getDescription());
     }
+
     @When("I click on \"My Renovations\"")
     public void clickOnMyRenovations() throws Exception {
         User user = testContext.getUser();
@@ -69,6 +71,7 @@ public class ViewRenovationFeature {
                 .andExpect(status().isOk())
                 .andReturn());
     }
+
     @Then("I can see a list of all the renovation records I have created")
     public void canSeeAListOfRenovationRecords() throws Exception {
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
@@ -94,8 +97,8 @@ public class ViewRenovationFeature {
         Renovation userRenovation = user.getRenovations().getFirst();
         assertNotNull(userRenovation, "Renovation should not be null");
         testContext.setResult(mockMvc.perform(get("/renovation/" + userRenovation.getId())
-                .with(csrf())
-                .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn());
     }
 
@@ -109,7 +112,7 @@ public class ViewRenovationFeature {
     public void redirectedToLoginPage() throws Exception {
         MvcResult result = testContext.getResult();
         assertEquals(302, result.getResponse().getStatus());
-        assertEquals( "/login", result.getResponse().getHeader("Location"));
+        assertEquals("/login", result.getResponse().getHeader("Location"));
     }
 
     @When("I try to access user {string} renovation unauthenticated")

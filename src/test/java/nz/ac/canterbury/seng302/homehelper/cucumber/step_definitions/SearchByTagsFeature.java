@@ -34,7 +34,7 @@ public class SearchByTagsFeature {
 
     private final TestContext testContext;
 
-    private List<String> tags = new ArrayList<>();
+    private final List<String> tags = new ArrayList<>();
 
     private String searchString = "";
 
@@ -65,7 +65,7 @@ public class SearchByTagsFeature {
     @When("an anonymous user presses the search icon")
     public void an_anonymous_user_presses_the_search_icon() throws Exception {
         String query = String.join(",", tags);
-        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query))
+        testContext.setResult(mockMvc.perform(get("/browse?search=" + searchString + "&selectedTagList=" + query))
                 .andReturn());
     }
 
@@ -74,7 +74,7 @@ public class SearchByTagsFeature {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         Renovation renovation = testContext.renovationRepository.findByNameAndUser(renovationTitle, user).stream().findFirst().orElseThrow();
         List<Tag> tagsForRenovations = testContext.tagRepository.findByRenovation(renovation.getId());
-        assertTrue(tagsForRenovations.stream().anyMatch( tag -> tag.getTag().equals(tagName)));
+        assertTrue(tagsForRenovations.stream().anyMatch(tag -> tag.getTag().equals(tagName)));
         Map<String, Object> model = Objects.requireNonNull(testContext.getResult().getModelAndView()).getModel();
         Pagination<Renovation> pagination = (Pagination<Renovation>) model.get("pagination");
         assertTrue(pagination.getItems().contains(renovation));
@@ -99,7 +99,7 @@ public class SearchByTagsFeature {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         tags.add(tagName);
         String query = String.join(",", tags);
-        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString + "&selectedTagList=" + query)
+        testContext.setResult(mockMvc.perform(get("/browse?search=" + searchString + "&selectedTagList=" + query)
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -111,9 +111,9 @@ public class SearchByTagsFeature {
     public void a_user_with_email_searches_with_the_search(String email, String searchString) throws Exception {
         User user = testContext.userRepository.findByEmail(email).stream().findFirst().orElseThrow();
         this.searchString = searchString;
-        testContext.setResult(mockMvc.perform(get("/browse?search="+ searchString)
+        testContext.setResult(mockMvc.perform(get("/browse?search=" + searchString)
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                        .andReturn());
+                .andReturn());
     }
 }

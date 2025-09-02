@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Map;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationBudgetValidation.*;
+import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationBudgetValidation.validateBudgetField;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BudgetValidationTests {
@@ -173,6 +173,7 @@ public class BudgetValidationTests {
         BudgetDto dto = new BudgetDto.Builder().withPermitBudget(price).build();
         assertDoesNotThrow(() -> validateBudgetField(dto));
     }
+
     @ParameterizedTest
     @MethodSource("nz.ac.canterbury.seng302.homehelper.data.PriceTestData#invalidPriceInputs")
     void validateBudgetField_GivenInvalidCleanupBudget_ShouldThrowException(String price) {

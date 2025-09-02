@@ -26,7 +26,6 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -95,8 +94,8 @@ public class ExpenseIntegrationTests {
         long expenseId = expense.getId();
 
         mockMvc.perform(MockMvcRequestBuilders.post("/task/" + task.getId() + "/expense/" + expenseId + "/delete")
-                    .session(authenticationSession)
-                    .with(csrf()))
+                        .session(authenticationSession)
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 

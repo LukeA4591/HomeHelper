@@ -64,7 +64,7 @@ public class FileUploadValidationTests {
      */
     @Test
     void checkFileSize_LessThan10MB_ReturnTrue() {
-        Mockito.when(file.getSize()).thenReturn(9l * 1024 * 1024);
+        Mockito.when(file.getSize()).thenReturn(9L * 1024 * 1024);
         boolean result = ImageValidation.checkFileSize(file);
         assertTrue(result);
     }
@@ -74,7 +74,7 @@ public class FileUploadValidationTests {
      */
     @Test
     void checkFileSize_Exactly10MB_ReturnTrue() {
-        Mockito.when(file.getSize()).thenReturn(10l * 1024 * 1024);
+        Mockito.when(file.getSize()).thenReturn(10L * 1024 * 1024);
         boolean result = ImageValidation.checkFileSize(file);
         assertTrue(result);
     }
@@ -84,7 +84,7 @@ public class FileUploadValidationTests {
      */
     @Test
     void checkFileSize_Over10MB_ReturnFalse() {
-        Mockito.when(file.getSize()).thenReturn(11l * 1024 * 1024);
+        Mockito.when(file.getSize()).thenReturn(11L * 1024 * 1024);
         boolean result = ImageValidation.checkFileSize(file);
         assertFalse(result);
     }
@@ -94,7 +94,7 @@ public class FileUploadValidationTests {
      */
     @Test
     void checkFileSize_WayOver10MB_ReturnFalse() {
-        Mockito.when(file.getSize()).thenReturn(110l * 1024 * 1024);
+        Mockito.when(file.getSize()).thenReturn(110L * 1024 * 1024);
         boolean result = ImageValidation.checkFileSize(file);
         assertFalse(result);
     }

@@ -17,7 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -110,7 +111,6 @@ public class AcceptDeclineInvitationFeature {
     }
 
 
-
     @When("A user with email {string} that is not logged in clicks the Decline button on the email invitation")
     public void a_user_with_email_that_is_not_logged_in_clicks_the_decline_button_on_the_email_invitation(String inviteeEmail) throws Exception {
         Invitation invitation = invitationRepository.findById(invitationId).get();
@@ -130,7 +130,7 @@ public class AcceptDeclineInvitationFeature {
     @Then("The user is redirected to the declined invitation page")
     public void the_user_is_redirected_to_the_declined_invitation_page() {
         assertThat(testContext.getResult().getModelAndView().getViewName())
-                .isEqualTo( "pages/declinedInvitationPage");
+                .isEqualTo("pages/declinedInvitationPage");
 
     }
 }

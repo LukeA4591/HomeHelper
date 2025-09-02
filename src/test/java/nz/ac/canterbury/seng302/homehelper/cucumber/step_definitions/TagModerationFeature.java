@@ -22,8 +22,8 @@ public class TagModerationFeature {
 
     @Autowired
     private MockMvc mockMvc;
-    private User testUser;
-    private Renovation testRenovation;
+    private final User testUser;
+    private final Renovation testRenovation;
     private MvcResult result;
 
     public TagModerationFeature(TestContext testContext) {
@@ -34,9 +34,9 @@ public class TagModerationFeature {
     @When("The user adds a tag named {string}")
     public void the_user_adds_a_tag_named(String tagName) throws Throwable {
         result = mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
-                    .param("tagName", tagName)
-                    .with(csrf())
-                    .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .param("tagName", tagName)
+                        .with(csrf())
+                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
     }

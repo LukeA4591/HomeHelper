@@ -50,7 +50,7 @@ public class LoginFeature {
 
     @Then("I am taken to the home page")
     public void i_am_taken_to_the_home_page() {
-         String redirectedUrl = PlaywrightCucumberTest.page.url();
-         Assertions.assertTrue(redirectedUrl.contains("home"));
+        String redirectedUrl = PlaywrightCucumberTest.page.url();
+        Assertions.assertTrue(redirectedUrl.contains("home"));
     }
 }

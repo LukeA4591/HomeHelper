@@ -71,8 +71,8 @@ public class LogoutFeature {
         assertFalse(session.isInvalid());
         // ChatGPT helped figure out how to actually get the page content after redirect
         MvcResult redirected = mockMvc.perform(
-                            get("/home")
-                            .session(session))
+                        get("/home")
+                                .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
 

@@ -32,6 +32,7 @@ public class TestContext {
 
     /**
      * Gets the user set for a test context
+     *
      * @return a user
      */
     public User getUser() {
@@ -40,6 +41,7 @@ public class TestContext {
 
     /**
      * Sets a user for a test context
+     *
      * @param user the user for the test context
      */
     public void setUser(User user) {
@@ -48,6 +50,7 @@ public class TestContext {
 
     /**
      * Gets the renovation set for a test context
+     *
      * @return a renovation
      */
     public Renovation getRenovation() {
@@ -56,6 +59,7 @@ public class TestContext {
 
     /**
      * Sets a renovation for a test context
+     *
      * @param renovation the renovation for the test context
      */
     public void setRenovation(Renovation renovation) {
@@ -64,26 +68,35 @@ public class TestContext {
 
     /**
      * Set a MvcResult for a test context
-     * @param result        The MvcResult for the test context
+     *
+     * @param result The MvcResult for the test context
      */
-    public void setResult(MvcResult result) { this.result = result; }
+    public void setResult(MvcResult result) {
+        this.result = result;
+    }
 
     /**
      * Gets the MvcResult for a test context
-     * @return              MvcResult
+     *
+     * @return MvcResult
      */
-    public MvcResult getResult() { return result; }
+    public MvcResult getResult() {
+        return result;
+    }
 
     /**
      * Set Http Session
-     * @param session       MockHttpSession
+     *
+     * @param session MockHttpSession
      */
     public void setSession(MockHttpSession session) {
         this.session = session;
     }
 
-    /** Get Http Session
-     * @return              MockHttpSession
+    /**
+     * Get Http Session
+     *
+     * @return MockHttpSession
      */
     public MockHttpSession getSession() {
         return session;

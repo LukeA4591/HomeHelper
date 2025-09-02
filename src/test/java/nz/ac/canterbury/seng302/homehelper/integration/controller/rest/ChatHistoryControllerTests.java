@@ -4,15 +4,15 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatHistoryController;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,31 +66,15 @@ public class ChatHistoryControllerTests {
         renovation = new Renovation("Social Club", "IssaSocialClub");
         renovation.setOwner(user);
         renovationRepository.save(renovation);
-        chatChannel = chatChannelService.createChannel(renovation, "general" );
+        chatChannel = chatChannelService.createChannel(renovation, "general");
     }
 
     @Test
     public void testChatHistoryBlueSky() throws Exception {
         String messageBody = "Test Message";
-        chatMessageService.saveMessage(chatChannel.getId(),user.getId(),messageBody);
+        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody);
 
-        MvcResult result = mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
-                    .with(csrf())
-                    .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String jsonResponse = result.getResponse().getContentAsString();
-        List<OutgoingMessage> messages = mapper.readValue(
-                jsonResponse,
-                new TypeReference<List<OutgoingMessage>>() {}
-        );
-        assertFalse(messages.isEmpty());
-        assertEquals(messageBody, messages.getFirst().content());
-    }
-    @Test
-    public void getChatHistoryNoMessages() throws Exception {
-        MvcResult result = mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
+        MvcResult result = mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -99,7 +83,26 @@ public class ChatHistoryControllerTests {
         String jsonResponse = result.getResponse().getContentAsString();
         List<OutgoingMessage> messages = mapper.readValue(
                 jsonResponse,
-                new TypeReference<List<OutgoingMessage>>() {}
+                new TypeReference<List<OutgoingMessage>>() {
+                }
+        );
+        assertFalse(messages.isEmpty());
+        assertEquals(messageBody, messages.getFirst().content());
+    }
+
+    @Test
+    public void getChatHistoryNoMessages() throws Exception {
+        MvcResult result = mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String jsonResponse = result.getResponse().getContentAsString();
+        List<OutgoingMessage> messages = mapper.readValue(
+                jsonResponse,
+                new TypeReference<List<OutgoingMessage>>() {
+                }
         );
         assertTrue(messages.isEmpty());
     }
@@ -109,7 +112,7 @@ public class ChatHistoryControllerTests {
         user = new User("Test", "Test Li", "123@gmail.com", "password", "password");
         userRepository.save(user);
 
-        mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
+        mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().is(404));
@@ -125,9 +128,9 @@ public class ChatHistoryControllerTests {
         chatChannelRepository.save(chatChannel);
 
         String messageBody = "Test Message";
-        chatMessageService.saveMessage(chatChannel.getId(),user.getId(),messageBody);
+        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody);
 
-        MvcResult result = mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
+        MvcResult result = mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
@@ -136,11 +139,13 @@ public class ChatHistoryControllerTests {
         String jsonResponse = result.getResponse().getContentAsString();
         List<OutgoingMessage> messages = mapper.readValue(
                 jsonResponse,
-                new TypeReference<List<OutgoingMessage>>() {}
+                new TypeReference<List<OutgoingMessage>>() {
+                }
         );
         assertFalse(messages.isEmpty());
         assertEquals(messageBody, messages.getFirst().content());
     }
+
     @Test
     public void getChatHistoryIsRenovationMemberAndNotChannelMember() throws Exception {
         user = new User("JustMember", "JustMember", "123@gmail.com", "password", "password");
@@ -148,10 +153,10 @@ public class ChatHistoryControllerTests {
         renovation.addMember(user, RenovationMemberRole.MEMBER);
         renovationRepository.save(renovation);
 
-       mockMvc.perform(get("/chat/" +chatChannel.getId()+"/history")
+        mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-               .andExpect(status().is(404));
+                .andExpect(status().is(404));
     }
 
 

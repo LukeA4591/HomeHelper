@@ -46,7 +46,6 @@ class RenovationServiceTest {
     private RenovationService renovationService;
 
 
-
     private Renovation renovation;
 
     private Room room;
@@ -62,7 +61,7 @@ class RenovationServiceTest {
         room = new Room(renovation, "Renovation Room");
         renovation.addRoom(room);
 
-        user = new User("fname","lname","email@email.com","password", "password");
+        user = new User("fname", "lname", "email@email.com", "password", "password");
         user.setActivated(true);
         user.addRenovation(renovation);
         userRepository.save(user);
@@ -113,7 +112,7 @@ class RenovationServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", "   " })
+    @ValueSource(strings = {"", "   "})
     void testSaveTask_InvalidDescription_ThrowsTaskDetailsExceptions(String invalidDescription) {
         Task task = new Task(renovation, "Valid Name", invalidDescription, "image");
 
@@ -160,7 +159,7 @@ class RenovationServiceTest {
     void filterTaskStates_noStates_returnsAllTasks() {
         LocalDate startDate = LocalDate.of(2025, 1, 1);
         LocalDate endDate = LocalDate.of(2025, 1, 31);
-        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED, "image");
         when(taskRepository.findTasksByDateRange(startDate, endDate, renovation.getId()))
                 .thenReturn(List.of(mockTask));
 
@@ -177,7 +176,7 @@ class RenovationServiceTest {
         LocalDate startDate = LocalDate.of(2025, 1, 1);
         LocalDate endDate = LocalDate.of(2025, 1, 31);
         List<TaskState> states = List.of(TaskState.IN_PROGRESS, COMPLETED);
-        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED, "image");
 
         when(taskRepository.findTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states)).thenReturn(List.of(mockTask));
         List<Task> result = renovationService.getTasksByDateRangeAndStates(startDate, endDate, renovation.getId(), states);
@@ -215,7 +214,7 @@ class RenovationServiceTest {
             "32-03-3000"
     })
     void saveNewTask_InvalidDate_throwsError(String date) {
-        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED ,"image");
+        Task mockTask = new Task(renovation, "Task Name", "Description", COMPLETED, "image");
         assertThrows(TaskDetailsExceptions.class, () -> {
             renovationService.saveTask(renovation.getId(), mockTask, date);
         });

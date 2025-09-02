@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExpenseSumValidationTests {
 
@@ -63,6 +62,7 @@ public class ExpenseSumValidationTests {
 
     /**
      * Valid lists of expense values for testing.
+     *
      * @return Stream of ArrayLists containing valid expense BigDecimals
      */
     static Stream<ArrayList<BigDecimal>> validExpenses() {
@@ -109,8 +109,6 @@ public class ExpenseSumValidationTests {
         }
         assertEquals(expenses.size(), task.getExpenseCount());
     }
-
-
 
 
 }

@@ -1,12 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.rest;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,8 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -76,9 +77,9 @@ public class ChatControllerTests {
     @Test
     public void createChat_InvalidName_NotCreated() throws Exception {
         mockMvc.perform(post("/renovation/" + renovation.getId() + "/chat/new")
-                            .param("channelName", "Invalid,Channel")
-                            .with(csrf())
-                            .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                        .param("channelName", "Invalid,Channel")
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andReturn();
 
         Optional<ChatChannel> newChannel = chatChannelRepository.findByNameAndRenovation("Invalid,Channel", renovation);

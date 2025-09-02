@@ -54,8 +54,8 @@ public class ExpensesBreakdownFeature {
         Task task = testContext.getRenovation().getTasks().getFirst();
         long expenseId = expenseRepository.findByNameAndTask(expenseName, task.getId()).getFirst().getId();
         mockMvc.perform(MockMvcRequestBuilders.post("/task/" + task.getId() + "/expense/" + expenseId + "/delete")
-                .with(csrf())
-                .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
     }

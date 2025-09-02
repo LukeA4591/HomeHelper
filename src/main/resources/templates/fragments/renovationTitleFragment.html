@@ -1,17 +1,17 @@
 <div th:fragment="renovationTitle(title, showEditDelete)">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex flex-column flex-md-row justify-content-between">
         <div class="vstack gap-1">
             <h1 class="text-break" th:text="${title}"></h1>
             <div class="divider"></div>
         </div>
         <div th:if="${showEditDelete}" class="individual-renovation-content-container">
             <div class="vstack gap-2">
-                <div class="d-flex gap-3 justify-content-end">
+                <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
                     <a class="button button-outline-primary"
                        th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
                         Edit
                     </a>
-                    <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    <button class="button button-outline-danger" data-bs-toggle="modal"
                             th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
                         Delete
                     </button>

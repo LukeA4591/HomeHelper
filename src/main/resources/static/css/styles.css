@@ -212,6 +212,12 @@ body {
     color: var(--color-text-dark);
 }
 
+@media (max-width: 768px) {
+    .renovation-card, .task-card {
+        flex-direction: column;
+    }
+}
+
 .expense-card {
     display: flex;
     flex-direction: row;
@@ -313,6 +319,13 @@ body {
     display: flex;
     align-items: center;
     gap:8px;
+}
+
+@media (max-width: 768px) {
+    .renovation-actions, .task-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
 }
 
 .breadcrumbs, .breadcrumbs a {
@@ -489,6 +502,8 @@ input.error:focus {
     gap: 8px;
     justify-content: center;
     list-style: none;
+    flex-wrap: wrap;
+    padding-left: 0;
 }
 
 .pagination-item {
@@ -518,6 +533,13 @@ input.error:focus {
     padding: 4px 8px;
     background-color: var(--color-primary);
     color: white;
+}
+
+@media (max-width: 576px) {
+    .pagination-button {
+        padding: 2px 6px;
+        font-size: 0.7rem;
+    }
 }
 
 .pagination-button.disabled {

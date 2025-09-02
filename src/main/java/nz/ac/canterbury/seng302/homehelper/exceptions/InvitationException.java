@@ -12,12 +12,28 @@ public class InvitationException extends IllegalArgumentException {
         this.messages = new ArrayList<>();
     }
 
-    public ArrayList<String> getEmails() { return emails; }
-    public void setEmails(ArrayList<String> emails) { this.emails = emails; }
-    public void addEmail(String email) { this.emails.add(email); }
+    public ArrayList<String> getEmails() {
+        return emails;
+    }
 
-    public ArrayList<String> getMessages() { return messages; }
-    public void setMessages(ArrayList<String> messages) { this.messages = messages; }
-    public void addMessage(String message) { this.messages.add(message); }
+    public void setEmails(ArrayList<String> emails) {
+        this.emails = emails;
+    }
+
+    public void addEmail(String email) {
+        this.emails.add(email);
+    }
+
+    public ArrayList<String> getMessages() {
+        return messages;
+    }
+
+    public void setMessages(ArrayList<String> messages) {
+        this.messages = messages;
+    }
+
+    public void addMessage(String message) {
+        this.messages.add(message);
+    }
 
 }

@@ -51,7 +51,7 @@ public class AppConfig {
      * Creates a UriComponentsBuilder initialised with the application's base URL,
      * the current request URI, and its query string.
      *
-     * @param request   the current HTTP request.
+     * @param request the current HTTP request.
      * @return a UriComponentsBuilder representing the full request URI.
      */
     public UriComponentsBuilder buildUriFromRequest(HttpServletRequest request) {

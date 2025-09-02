@@ -10,8 +10,8 @@ public class PaginationException extends RuntimeException {
      * Constructs a new PaginationException with the specified detail message
      * and an indicator for whether it was due to gotoPage input.
      *
-     * @param message   the detail message
-     * @param gotoPage  true if the error resulted from gotoPage input, false otherwise.
+     * @param message  the detail message
+     * @param gotoPage true if the error resulted from gotoPage input, false otherwise.
      */
     public PaginationException(String message, boolean gotoPage) {
         super(message);

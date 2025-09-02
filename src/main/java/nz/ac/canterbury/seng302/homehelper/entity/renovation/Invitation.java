@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -79,8 +78,8 @@ public class Invitation {
      * Constructs an Invitation with a specified User and Renovation.
      * Use if the invite recipient already has an account.
      *
-     * @param user          User being invited
-     * @param renovation    Renovation the User is invited to
+     * @param user       User being invited
+     * @param renovation Renovation the User is invited to
      */
     public Invitation(User user, Renovation renovation) {
         this.user = user;
@@ -94,8 +93,8 @@ public class Invitation {
      * Constructs an Invitation with a specified email and Renovation.
      * Use if there is no User registered to the invitee's email address.
      *
-     * @param email         Invitee's email
-     * @param renovation    Renovation the recipient is invited to
+     * @param email      Invitee's email
+     * @param renovation Renovation the recipient is invited to
      */
     public Invitation(String email, Renovation renovation) {
         this.email = email;
@@ -145,15 +144,21 @@ public class Invitation {
 
     /**
      * Set email address if recipient does not have an account.
-     * @param email     Email address string
+     *
+     * @param email Email address string
      */
-    public void setEmail(String email) { this.email = email; }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
     /**
      * Get email address if recipient does not have an account.
-     * @return          Email address string
+     *
+     * @return Email address string
      */
-    public String getEmail() { return email; }
+    public String getEmail() {
+        return email;
+    }
 
     /**
      * Gets the renovation the user is invited to
@@ -247,6 +252,7 @@ public class Invitation {
     public LocalDateTime getExpiryDate() {
         return expiryDate;
     }
+
     /**
      * Sets the invitation status
      *

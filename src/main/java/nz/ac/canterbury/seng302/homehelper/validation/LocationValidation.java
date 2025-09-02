@@ -44,8 +44,9 @@ public class LocationValidation {
 
     /**
      * Validate street address input.
-     * @param street    User's address input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param street User's address input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validateStreet(String street) {
         if (street == null || street.isEmpty()) {
@@ -63,13 +64,14 @@ public class LocationValidation {
 
     /**
      * Validate suburb input. May optionally be empty.
-     * @param suburb    User's suburb input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param suburb User's suburb input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validateSuburb(String suburb) {
         if (suburb == null || suburb.isEmpty()) {
-           // May be empty
-           return "";
+            // May be empty
+            return "";
         }
         if (suburb.length() > MAXIMUM_LENGTH) {
             return SUBURB_LENGTH_EXCEEDED_MESSAGE;
@@ -83,8 +85,9 @@ public class LocationValidation {
 
     /**
      * Validate city input.
-     * @param city      User's city input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param city User's city input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validateCity(String city) {
         if (city == null || city.isEmpty()) {
@@ -102,8 +105,9 @@ public class LocationValidation {
 
     /**
      * Validate region input.
-     * @param region    User's region input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param region User's region input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validateRegion(String region) {
         if (region == null || region.isEmpty()) {
@@ -122,8 +126,9 @@ public class LocationValidation {
 
     /**
      * Validate postcode input.
-     * @param postcode  User's postcode input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param postcode User's postcode input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validatePostcode(String postcode) {
         if (postcode == null || postcode.isEmpty()) {
@@ -141,8 +146,9 @@ public class LocationValidation {
 
     /**
      * Validate country input.
-     * @param country   User's country input
-     * @return          Error string if input is invalid; empty string if valid
+     *
+     * @param country User's country input
+     * @return Error string if input is invalid; empty string if valid
      */
     public static String validateCountry(String country) {
         if (country == null || country.isEmpty()) {
@@ -160,8 +166,9 @@ public class LocationValidation {
 
     /**
      * Checks no required fields are missing. Check this if the user included at least one nonempty field.
-     * @param location      Location object to check
-     * @return              Boolean result of check
+     *
+     * @param location Location object to check
+     * @return Boolean result of check
      */
     public static Boolean allRequiredFields(Location location) {
         return !location.getStreetAddress().isEmpty() && !location.getCity().isEmpty()
@@ -170,12 +177,13 @@ public class LocationValidation {
 
     /**
      * Checks if all fields in the Location are empty; if True, then user did not supply a Location.
-     * @param location      Location object to check
-     * @return              Boolean result of check
+     *
+     * @param location Location object to check
+     * @return Boolean result of check
      */
     public static Boolean allFieldsEmpty(Location location) {
         return location.getStreetAddress().isEmpty() && location.getSuburb().isEmpty()
                 && location.getCity().isEmpty() && location.getPostcode().isEmpty()
-                && location.getCountry().isEmpty() &&location.getRegion().isEmpty();
+                && location.getCountry().isEmpty() && location.getRegion().isEmpty();
     }
 }

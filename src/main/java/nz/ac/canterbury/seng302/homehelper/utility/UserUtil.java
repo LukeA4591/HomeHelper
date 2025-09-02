@@ -52,8 +52,9 @@ public class UserUtil {
     }
 
     /**
-     *  Formats a local date time in format 02 May, 2024
-     * @param  date LocateDateTime to be formatted
+     * Formats a local date time in format 02 May, 2024
+     *
+     * @param date LocateDateTime to be formatted
      * @return String with the formatted date
      */
     public static String formatDate(LocalDateTime date) {
@@ -61,8 +62,9 @@ public class UserUtil {
     }
 
     /**
-     *  Formats a local date in format 02 May, 2024
-     * @param  date LocateDateTime to be formatted
+     * Formats a local date in format 02 May, 2024
+     *
+     * @param date LocateDateTime to be formatted
      * @return String with the formatted date
      */
     public static String formatDate(LocalDate date) {

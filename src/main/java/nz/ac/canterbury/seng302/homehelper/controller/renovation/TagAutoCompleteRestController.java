@@ -33,7 +33,7 @@ public class TagAutoCompleteRestController {
     /**
      * Endpoint for fetching tag suggestions based on a partial input string.
      *
-     * @param tag the partial tag input entered by the user
+     * @param tag     the partial tag input entered by the user
      * @param request the request sent by the browser to get the authenticated user from
      * @return a list of suggested tag strings matching the input
      */
@@ -52,6 +52,7 @@ public class TagAutoCompleteRestController {
 
     /**
      * Gets a list of autocompleted suggestions when the user searches for a tag
+     *
      * @param searchTerm the search input from the user
      * @return a list of the tag names which is used by the frontend
      */

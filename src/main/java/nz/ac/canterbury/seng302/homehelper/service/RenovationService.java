@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
@@ -9,11 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.OwnershipFilter;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,7 +86,7 @@ public class RenovationService {
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
-     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
+    public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
         validateRenovation(renovation, user);
 
         // fix to prevent spring automatically saving the renovation before we do manually
@@ -104,7 +100,7 @@ public class RenovationService {
      * Performs a data validation check on submitted renovation.
      *
      * @param renovation The renovation to be added.
-     * @param roomNames The list of room names to be added to renovation.
+     * @param roomNames  The list of room names to be added to renovation.
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
@@ -122,7 +118,7 @@ public class RenovationService {
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
         locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
-        if (!nameErrors.isEmpty() ||  !descriptionErrors.isEmpty()) {
+        if (!nameErrors.isEmpty() || !descriptionErrors.isEmpty()) {
             throw new RenovationDetailsException(nameErrors, descriptionErrors);
         }
     }
@@ -324,21 +320,20 @@ public class RenovationService {
      * Retrieves a paginated list of Renovation entities that a user has access to
      * The query and tags are normalised (trimmed and lowercased) before being passed to the repository
      *
-     * @param user      the User who owns the renovations.
-     * @param ownershipFilter  the filter of who owns the renovations
-     * @param pageable  pagination and sorting information.
+     * @param user            the User who owns the renovations.
+     * @param ownershipFilter the filter of who owns the renovations
+     * @param pageable        pagination and sorting information.
      * @return a Page of Renovation entities owned by the user and matching the criteria.
      */
     public Page<Renovation> findUsersAccessibleRenovations(User user, OwnershipFilter ownershipFilter, Pageable pageable) {
         Page<Renovation> renovations = null;
-        switch (ownershipFilter){
+        switch (ownershipFilter) {
             case ALL -> renovations = renovationRepository.findByUserOrMembership(user, pageable);
-            case OWNED_BY_ME -> renovations = renovationRepository.findUserRenovations(user,  pageable);
+            case OWNED_BY_ME -> renovations = renovationRepository.findUserRenovations(user, pageable);
             case SHARED_WITH_ME -> renovations = renovationRepository.findByUserWhereUserIsMember(user, pageable);
         }
         return renovations;
     }
-
 
 
     /**

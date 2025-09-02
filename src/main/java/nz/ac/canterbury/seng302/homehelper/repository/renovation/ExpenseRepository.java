@@ -43,26 +43,29 @@ public interface ExpenseRepository extends CrudRepository<Expense, Long> {
 
     /**
      * Find all Expenses for the given Renovation in the given ExpenseCategory.
-     * @param renovation        Renovation
-     * @param category          ExpenseCategory
-     * @return                  List of Expenses
+     *
+     * @param renovation Renovation
+     * @param category   ExpenseCategory
+     * @return List of Expenses
      */
     @Query("SELECT e FROM Expense e WHERE (e.task.renovation = :renovation) AND (e.expenseCategory = :category)")
     List<Expense> findByRenovationAndCategory(Renovation renovation, ExpenseCategory category);
 
     /**
      * Sum all Expenses for the given Renovation in the given ExpenseCategory.
-     * @param renovation        Renovation
-     * @param category          ExpenseCategory
-     * @return                  List of Expenses
+     *
+     * @param renovation Renovation
+     * @param category   ExpenseCategory
+     * @return List of Expenses
      */
     @Query("SELECT SUM(e.expenseCost) FROM Expense e WHERE (e.task.renovation = :renovation) AND (e.expenseCategory = :category)")
     BigDecimal sumByRenovationAndCategory(Renovation renovation, ExpenseCategory category);
 
     /**
      * Find all Expenses for the given Renovation.
-     * @param renovationId  Renovation ID
-     * @return              List of Expenses
+     *
+     * @param renovationId Renovation ID
+     * @return List of Expenses
      */
     @Query("SELECT e FROM Expense e WHERE e.task IN (SELECT t from Task t WHERE t.renovation.id = :renovationId)")
     List<Expense> findByRenovationId(long renovationId);

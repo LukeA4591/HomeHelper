@@ -5,7 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -47,13 +50,13 @@ public class BrowseRenovationsController {
      * Handles HTTP GET requests to the /browse endpoint for displaying a paginated list
      * of public renovations.
      *
-     * @param page              the current page number to display, defaults to the first page
-     * @param gotoPage          an optional specific page to navigate to
-     * @param search            an optional search query string used to filter renovations by keyword
-     * @param tags              an optional list of tags used to filter renovations
-     * @param onlyMine          an optional flag indicating whether to show only the users own renovations.
-     * @param model             the Model object used to pass attributes to the view
-     * @param request           the HttpServletRequest object containing request data and parameters
+     * @param page     the current page number to display, defaults to the first page
+     * @param gotoPage an optional specific page to navigate to
+     * @param search   an optional search query string used to filter renovations by keyword
+     * @param tags     an optional list of tags used to filter renovations
+     * @param onlyMine an optional flag indicating whether to show only the users own renovations.
+     * @param model    the Model object used to pass attributes to the view
+     * @param request  the HttpServletRequest object containing request data and parameters
      * @return the name of the view template to render
      */
     @GetMapping("/browse")

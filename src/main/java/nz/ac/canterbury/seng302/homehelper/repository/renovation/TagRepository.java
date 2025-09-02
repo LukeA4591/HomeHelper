@@ -3,10 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.TagKey;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
 
@@ -17,16 +17,18 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
 
     /**
      * Find tags that match the supplied renovation ID
-     * @param id        ID of renovation
-     * @return          List of matching tags
+     *
+     * @param id ID of renovation
+     * @return List of matching tags
      */
     @Query("SELECT t FROM Tag t WHERE t.renovation.id = :id")
     List<Tag> findByRenovation(long id);
 
     /**
      * Find renovations that match the supplied tag text
-     * @param tag       Tag text string
-     * @return          List of matching renovations
+     *
+     * @param tag Tag text string
+     * @return List of matching renovations
      */
     @Query("SELECT t FROM Tag t WHERE t.tag = :tag")
     List<Tag> findByTag(String tag);
@@ -34,8 +36,9 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
 
     /**
      * Find a list of tag strings that match or partially match the search term string
-     * @param searchTerm        User inputted search string
-     * @return                  List of matching tag names as strings
+     *
+     * @param searchTerm User inputted search string
+     * @return List of matching tag names as strings
      */
     @Query("SELECT DISTINCT t.tag from Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
     List<String> getDistinctTagsBySearchTerm(String searchTerm);
@@ -50,16 +53,17 @@ public interface TagRepository extends CrudRepository<Tag, TagKey> {
      * @return a list of unique tag strings satisfying the search and visibility criteria
      */
     @Query("""
-      SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-      AND (COALESCE(t.renovation.isPublic, FALSE) = TRUE OR t.renovation.owner.id = :userId)""")
+            SELECT DISTINCT t.tag FROM Tag t WHERE LOWER(t.tag) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+            AND (COALESCE(t.renovation.isPublic, FALSE) = TRUE OR t.renovation.owner.id = :userId)""")
     List<String> searchForOwnedAndPublicTags(String searchTerm, Long userId);
 
     /**
      * Find renovations that match a list of tags and only return them if they are public, and match all the tags and search term
-     * @param tags the tags to match
-     * @param tagCount the amount of tags being handed in
+     *
+     * @param tags       the tags to match
+     * @param tagCount   the amount of tags being handed in
      * @param searchTerm the term to search by
-     * @param pageable to allow the renovations to be returned in a pageable form
+     * @param pageable   to allow the renovations to be returned in a pageable form
      * @return a list of public renovations that match all tags passed in
      */
     // ChatGPT helped write this query

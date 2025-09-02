@@ -6,16 +6,24 @@ package nz.ac.canterbury.seng302.homehelper.model.renovation;
  */
 public class ExpenseDto {
 
-    /** The name or description of the expense item. */
+    /**
+     * The name or description of the expense item.
+     */
     public String name;
 
-    /** The category of the expense (e.g., Material, Labour). */
+    /**
+     * The category of the expense (e.g., Material, Labour).
+     */
     public String category;
 
-    /** The date the expense was incurred, in ISO format (yyyy-MM-dd). */
+    /**
+     * The date the expense was incurred, in ISO format (yyyy-MM-dd).
+     */
     public String date;
 
-    /** The price or cost of the expense item. */
+    /**
+     * The price or cost of the expense item.
+     */
     public double price;
 
     /**

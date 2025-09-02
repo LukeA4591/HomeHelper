@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
-
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
 
@@ -39,7 +37,7 @@ public class ChatChannelValidation {
         }
 
         if (chatChannelRepository.findByNameAndRenovation(channelName, renovation).isPresent()) {
-                return CHANNEL_NAME_ALREADY_EXISTS_MESSAGE;
+            return CHANNEL_NAME_ALREADY_EXISTS_MESSAGE;
         }
 
         return "";

@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.model.calendar.Calendar;
-import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
@@ -11,6 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -150,12 +149,12 @@ public class IndividualRenovationController {
     /**
      * Posts a renovation form from editing
      *
-     * @param id                    the id of the renovation that has been edited
-     * @param roomNames             a new list of room names for the renovation
-     * @param roomIds               a list of roomIds with -1 if the room is a new room
-     * @param model                 the model give the html if updating renovation is not successful
-     * @param request               the request sent by the browser to get the authenticated user from
-     * @param redirectedUrl         the url that directed the user to the edit page
+     * @param id            the id of the renovation that has been edited
+     * @param roomNames     a new list of room names for the renovation
+     * @param roomIds       a list of roomIds with -1 if the room is a new room
+     * @param model         the model give the html if updating renovation is not successful
+     * @param request       the request sent by the browser to get the authenticated user from
+     * @param redirectedUrl the url that directed the user to the edit page
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -217,7 +216,7 @@ public class IndividualRenovationController {
      *
      * @param id                 the ID of the renovation
      * @param tagName            the name of the tag
-     * @param request   HttpServletRequest object
+     * @param request            HttpServletRequest object
      * @param redirectAttributes container for flash attributes used during a redirect
      * @return redirection string to the renovation page
      */
@@ -243,9 +242,9 @@ public class IndividualRenovationController {
     /**
      * Delete a tag from renovation
      *
-     * @param id                 the ID of the renovation
-     * @param tagName            the name of the tag
-     * @param request       HttpServletRequest object
+     * @param id      the ID of the renovation
+     * @param tagName the name of the tag
+     * @param request HttpServletRequest object
      * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")

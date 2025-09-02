@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -32,25 +32,25 @@ public class Renovation {
     private String description;
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Room> rooms = new ArrayList<>();
+    private final List<Room> rooms = new ArrayList<>();
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Task> tasks = new ArrayList<>();
+    private final List<Task> tasks = new ArrayList<>();
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Tag> tags = new ArrayList<>();
+    private final List<Tag> tags = new ArrayList<>();
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<RenovationMember> members = new HashSet<>();
+    private final Set<RenovationMember> members = new HashSet<>();
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Invitation> invitations = new ArrayList<>();
+    private final List<Invitation> invitations = new ArrayList<>();
 
     @OneToOne(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Budget budget;
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ChatChannel> chatChannels = new ArrayList<>();
+    private final List<ChatChannel> chatChannels = new ArrayList<>();
 
     @Embedded
     private Location location = new Location();

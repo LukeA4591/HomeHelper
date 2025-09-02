@@ -6,9 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepos
 import java.time.LocalDate;
 import java.util.regex.Pattern;
 
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isNameValid;
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isPriceValid;
+import static nz.ac.canterbury.seng302.homehelper.validation.Validation.*;
 
 /**
  * A utility class for validating renovation records and room names. This class provides methods to validate the
@@ -152,6 +150,7 @@ public class RenovationValidation {
 
     /**
      * Checks the validity of the expenses name
+     *
      * @param expenseName the name of the expense
      * @return a string of an error message if an error occurs, or an empty string if name is valid
      */
@@ -170,6 +169,7 @@ public class RenovationValidation {
 
     /**
      * Checks the validity of the expenses price
+     *
      * @param expensePrice the price of the expense
      * @return a string of an error message if an error occurs, or an empty string if price is valid
      */
@@ -191,6 +191,7 @@ public class RenovationValidation {
 
     /**
      * Checks the validity of the expense date
+     *
      * @param expenseDate the date of the expense
      * @return a string of an error message if an error occurs, or an empty string if date is valid
      */

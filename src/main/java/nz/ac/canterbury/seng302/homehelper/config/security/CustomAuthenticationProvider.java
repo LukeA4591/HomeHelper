@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.config.security;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      * @param authentication An authentication object containing the user's email and password.
      * @return A UsernamePasswordAuthenticationToken if authentication is successful.
      * @throws UserDetailsInvalidException if the email and password combination is incorrect.
-     * @throws UserNotActivatedException     if the user's account is not activated.
+     * @throws UserNotActivatedException   if the user's account is not activated.
      */
     @Override
     public Authentication authenticate(Authentication authentication) throws UserDetailsInvalidException {

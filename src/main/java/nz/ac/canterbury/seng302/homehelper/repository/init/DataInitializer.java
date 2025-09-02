@@ -51,10 +51,11 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * DataInitializer constructor.
-     * @param renovationRepository      RenovationRepository object
-     * @param userRepository            UserRepository object
-     * @param roomRepository            RoomRepository object
-     * @param passwordEncoder           PasswordEncoder object
+     *
+     * @param renovationRepository RenovationRepository object
+     * @param userRepository       UserRepository object
+     * @param roomRepository       RoomRepository object
+     * @param passwordEncoder      PasswordEncoder object
      */
     @Autowired
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
@@ -74,7 +75,8 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Perform initial data injection.
-     * @param args      Args
+     *
+     * @param args Args
      */
     @Override
     @Transactional
@@ -138,7 +140,8 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Create a default user who will own all pre-populated Renovations.
-     * @return      Default User object
+     *
+     * @return Default User object
      */
     private User createDefaultUser(String firstName, String lastName, String email, String password) {
         String encodedPassword = passwordEncoder.encode(password);
@@ -150,10 +153,11 @@ public class DataInitializer implements CommandLineRunner {
     /**
      * Inserts a new renovation as part of data initialization.
      * Renovation is created with supplied parameters.
-     * @param user              Renovation's owner
-     * @param name              Renovation's name
-     * @param description       Renovation's description
-     * @param taskList          List of Renovation tasks
+     *
+     * @param user        Renovation's owner
+     * @param name        Renovation's name
+     * @param description Renovation's description
+     * @param taskList    List of Renovation tasks
      */
     private void insertRenovation(User user, String name, String description, List<Task> taskList, List<String> roomList, List<String> tagList, Boolean isPublic) {
         // Create reno
@@ -181,9 +185,10 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Insert Renovations by reading from a .csv file.
-     * @param user          Renovation's owner
-     * @param filePath      File path of .csv file
-     * @throws IOException  File read error
+     *
+     * @param user     Renovation's owner
+     * @param filePath File path of .csv file
+     * @throws IOException File read error
      */
     public void insertFromCsv(User user, String filePath) throws IOException {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream(filePath);
@@ -209,7 +214,7 @@ public class DataInitializer implements CommandLineRunner {
                     String[] taskNames = columns[3].split(";");
                     String[] taskDescs = columns[4].split(";");
                     String[] taskIcons = columns[5].split(";");
-                    List<String> tags = Arrays.asList(columns[6].split(";"));
+                    String[] tags = columns[6].split(";");
                     boolean isPublic = Boolean.parseBoolean(columns[7]);
                     // Format for adding expenses to CSV:
                     // Use ; to split tasks, use | to split expenses. Example: Recognize|Feeling;;Camera
@@ -243,7 +248,7 @@ public class DataInitializer implements CommandLineRunner {
 
                     // Make sure all tags are lowercase
                     List<String> lowercaseTags = new ArrayList<>();
-                    for (String tag: tags) {
+                    for (String tag : tags) {
                         lowercaseTags.add(tag.toLowerCase());
                     }
 
@@ -261,6 +266,7 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Gets a random TaskState to add to a task
+     *
      * @return a random TaskState
      */
     private TaskState getRandomTaskState() {
@@ -269,6 +275,7 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Gets a random date between two dates inclusively
+     *
      * @param start The earliest possible date
      * @param end   The latest possible date
      * @return a random date between the start and end date inclusively
@@ -284,8 +291,9 @@ public class DataInitializer implements CommandLineRunner {
     /**
      * Read a line of .csv file containing Renovation data.
      * Thank you to ChatGPT for this one.
-     * @param line      Line from .csv to read
-     * @return          Array of elements from line, separated on commas
+     *
+     * @param line Line from .csv to read
+     * @return Array of elements from line, separated on commas
      */
     private String[] parseLine(String line) {
         List<String> tokens = new ArrayList<>();
@@ -308,8 +316,9 @@ public class DataInitializer implements CommandLineRunner {
 
     /**
      * Create the default "kitchen" Renovation with provided data.
-     * @param user          Default User object; Renovation's owner
-     * @param usersToAdd    List of default User objects; Members
+     *
+     * @param user           Default User object; Renovation's owner
+     * @param usersToAdd     List of default User objects; Members
      * @param emailsToInvite List of email strings; Invitees
      */
     private void createKitchenRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
@@ -319,7 +328,7 @@ public class DataInitializer implements CommandLineRunner {
         Optional<ChatChannel> optChannel = chatChannelService.findByRenovationAndName(renovation, "general");
         ChatChannel chatChannel = optChannel.get();
 
-        for (User userToAdd: usersToAdd) {
+        for (User userToAdd : usersToAdd) {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
@@ -327,7 +336,7 @@ public class DataInitializer implements CommandLineRunner {
         }
 
 
-        for (String email: emailsToInvite) {
+        for (String email : emailsToInvite) {
             invitationService.createInvite(email, renovation);
         }
 
@@ -347,7 +356,7 @@ public class DataInitializer implements CommandLineRunner {
                 "Install durable and stylish quartz countertops to replace the old ones.", getRandomTaskState(), "house.png");
         task2.setDueDate(LocalDate.of(2025, 7, 16));
         Expense expC = new Expense(task2, "Installation fee", ExpenseCategory.LABOUR, new BigDecimal("1000.1"), LocalDate.now());
-        Expense expD = new Expense(task2, "Countertops", ExpenseCategory.MATERIAL,  new BigDecimal("2000"), LocalDate.now());
+        Expense expD = new Expense(task2, "Countertops", ExpenseCategory.MATERIAL, new BigDecimal("2000"), LocalDate.now());
         Expense expE = new Expense(task2, "Snacks", ExpenseCategory.PROFESSIONAL_SERVICES, new BigDecimal("25.98"), LocalDate.now());
         task2.addExpense(expC);
         task2.addExpense(expD);
@@ -374,8 +383,9 @@ public class DataInitializer implements CommandLineRunner {
      * Create the default "bathroom" Renovation with provided data.
      * Includes enough Tasks to demonstrate all pagination functionality as per NFRs.
      * Expense data was generated by ChatGPT and sanity-checked
-     * @param user          Default User object; Renovation's owner
-     * @param usersToAdd    List of default User objects; Members
+     *
+     * @param user           Default User object; Renovation's owner
+     * @param usersToAdd     List of default User objects; Members
      * @param emailsToInvite List of email strings; Invitees
      */
     private void createBathroomRenovation(User user, List<User> usersToAdd, List<String> emailsToInvite) {
@@ -387,14 +397,14 @@ public class DataInitializer implements CommandLineRunner {
         Optional<ChatChannel> optChannel = chatChannelService.findByRenovationAndName(renovation, "general");
         ChatChannel chatChannel = optChannel.get();
 
-        for (User userToAdd: usersToAdd) {
+        for (User userToAdd : usersToAdd) {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
             }
         }
 
-        for (String email: emailsToInvite) {
+        for (String email : emailsToInvite) {
             invitationService.createInvite(email, renovation);
         }
 

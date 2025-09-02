@@ -2,19 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,16 +115,17 @@ public class NewIndividualRenovationController {
 
     /**
      * Gets an individual view of a task
-     * @param taskId the id of the task
-     * @param model the model object
-     * @param user the authenticated user
+     *
+     * @param taskId     the id of the task
+     * @param model      the model object
+     * @param user       the authenticated user
      * @param renovation the renovation object
      * @return the task page template
      * @throws NoResourceFoundException when no matching resource is found
      */
     @GetMapping("tasks/{taskId}")
     public String getRenovationTask(
-            @PathVariable(name="taskId") long taskId,
+            @PathVariable(name = "taskId") long taskId,
             Model model,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation) throws NoResourceFoundException {
@@ -229,7 +227,7 @@ public class NewIndividualRenovationController {
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation,
             @ModelAttribute("isMember") boolean isMember
-    ) throws NoResourceFoundException  {
+    ) throws NoResourceFoundException {
         if (!isMember) {
             return "redirect:/renovation/" + renovation.getId();
         }

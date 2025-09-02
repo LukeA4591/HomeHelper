@@ -42,7 +42,7 @@ public class Expense {
     /**
      * Creates a new Expense object with default state
      *
-     * @param task the task that the expense belongs to
+     * @param task        the task that the expense belongs to
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
@@ -56,6 +56,7 @@ public class Expense {
 
     /**
      * Gets the id of the expense
+     *
      * @return the expense's id
      */
     public long getId() {
@@ -64,6 +65,7 @@ public class Expense {
 
     /**
      * Sets the id of the expense
+     *
      * @param id the id of the expense
      */
     public void setId(long id) {
@@ -72,22 +74,25 @@ public class Expense {
 
     /**
      * Gets the task of the expense
+     *
      * @return the expense's task
      */
-    public Task getTask(){
+    public Task getTask() {
         return task;
     }
 
     /**
      * Sets the task of the expense
+     *
      * @param task the task of the expense
      */
-    public void setTask(Task task){
+    public void setTask(Task task) {
         this.task = task;
     }
 
     /**
      * Gets the name of the expense
+     *
      * @return the expense's name
      */
     public String getExpenseName() {
@@ -96,6 +101,7 @@ public class Expense {
 
     /**
      * Sets the name of the expense
+     *
      * @param expenseName the name of the expense
      */
     public void setExpenseName(String expenseName) {
@@ -104,6 +110,7 @@ public class Expense {
 
     /**
      * Gets the category of the expense
+     *
      * @return the expense's category
      */
     public String getExpenseCategory() {
@@ -112,6 +119,7 @@ public class Expense {
 
     /**
      * Sets the category of the expense
+     *
      * @param expenseCategory the category of the expense
      */
     public void setExpenseCategory(String expenseCategory) {
@@ -120,6 +128,7 @@ public class Expense {
 
     /**
      * Gets the cost of the expense
+     *
      * @return the expense's cost
      */
     public BigDecimal getExpenseCost() {
@@ -128,6 +137,7 @@ public class Expense {
 
     /**
      * Sets the cost of the expense
+     *
      * @param expenseCost the cost of the expense
      */
     public void setExpenseCost(BigDecimal expenseCost) {
@@ -136,6 +146,7 @@ public class Expense {
 
     /**
      * Gets the date of creation of the expense
+     *
      * @return the expense's date of creation
      */
     public LocalDate getExpenseDate() {
@@ -144,6 +155,7 @@ public class Expense {
 
     /**
      * Sets the date of creation of the expense
+     *
      * @param expenseDate the date of creation of the expense
      */
     public void setExpenseDate(LocalDate expenseDate) {

@@ -59,9 +59,8 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     /**
      * Finds tasks by its renovation ID and between a date range
      *
-     *
-     * @param startDate the start of the date range
-     * @param endDate the end of the date range
+     * @param startDate    the start of the date range
+     * @param endDate      the end of the date range
      * @param renovationId the id of the renovation
      * @return An optional containing the task if found, otherwise empty.
      */
@@ -71,11 +70,10 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     /**
      * Finds tasks by its renovation ID and between a date range, filters the tasks so that only tasks with relevant states are returned.
      *
-     *
-     * @param startDate the start of the date range
-     * @param endDate the end of the date range
+     * @param startDate    the start of the date range
+     * @param endDate      the end of the date range
      * @param renovationId the id of the renovation
-     * @param states a collection of wanted task states
+     * @param states       a collection of wanted task states
      * @return An optional containing the task if found, otherwise empty.
      */
     @Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :startDate AND :endDate AND t.renovation.id = :renovationId AND t.state IN :states")
@@ -85,8 +83,8 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      * Counts tasks that have not been cancelled or completed
      *
      * @param renovationId the id of the relevant renovation
-     * @param completed completed task state
-     * @param cancelled cancelled task state
+     * @param completed    completed task state
+     * @param cancelled    cancelled task state
      * @return the number of tasks that are yet to be completed
      */
     @Query("SELECT COUNT(t) FROM Task t WHERE t.renovation.id = :renovationId  AND t.state != :completed AND t.state != :cancelled")

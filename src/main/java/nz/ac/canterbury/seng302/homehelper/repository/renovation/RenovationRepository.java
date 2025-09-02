@@ -142,7 +142,7 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     /**
      * Finds all renovations owned by the given user.
      *
-     * @param user the user who owns the renovations
+     * @param user     the user who owns the renovations
      * @param pageable pagination information
      * @return a paginated list of renovations owned by the user, ordered by creation timestamp (most recent first)
      */
@@ -152,10 +152,10 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     /**
      * Finds all renovations where the given user is a member but not the owner.
      *
-     * @param user the user who is a member of the renovations
+     * @param user     the user who is a member of the renovations
      * @param pageable pagination information
      * @return a paginated list of renovations the user is a member of (excluding those they own),
-     *         ordered by creation timestamp (most recent first)
+     * ordered by creation timestamp (most recent first)
      */
     @Query("SELECT r FROM Renovation r WHERE r.owner != :user and EXISTS (SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user) ORDER BY r.createdTimestamp DESC")
     Page<Renovation> findByUserWhereUserIsMember(@Param("user") User user, Pageable pageable);
@@ -163,10 +163,10 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
     /**
      * Finds all renovations where the given user is either the owner or a member.
      *
-     * @param user the user to check ownership or membership against
+     * @param user     the user to check ownership or membership against
      * @param pageable pagination information
      * @return a paginated list of renovations where the user is either the owner or a member,
-     *         ordered by creation timestamp (most recent first)
+     * ordered by creation timestamp (most recent first)
      */
     @Query("""
                 SELECT r

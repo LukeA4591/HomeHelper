@@ -21,7 +21,7 @@ public class BudgetService {
     /**
      * Constructs a {@code BudgetService} with the given repositories.
      *
-     * @param budgetRepository     The repository for handling budgets
+     * @param budgetRepository The repository for handling budgets
      */
     @Autowired
     public BudgetService(BudgetRepository budgetRepository) {
@@ -58,9 +58,9 @@ public class BudgetService {
     /**
      * Updates a specific budget category for a given budget.
      *
-     * @param budgetId        The ID of the budget to update.
-     * @param category        The category to update (from ExpenseCategory).
-     * @param newAmount       The new amount to set.
+     * @param budgetId  The ID of the budget to update.
+     * @param category  The category to update (from ExpenseCategory).
+     * @param newAmount The new amount to set.
      * @return An optional containing the updated budget if found, otherwise empty.
      */
     public Optional<Budget> updateBudgetCategory(long budgetId, ExpenseCategory category, BigDecimal newAmount) {
@@ -106,8 +106,8 @@ public class BudgetService {
     /**
      * Updates the budget with the given ID using the fields from the provided updated budget.
      *
-     * @param budgetId          The ID of the budget to update.
-     * @param updatedBudget     The budget object containing updated values.
+     * @param budgetId      The ID of the budget to update.
+     * @param updatedBudget The budget object containing updated values.
      * @return The updated budget, or Optional.empty() if not found.
      */
     public Optional<Budget> updateBudget(long budgetId, Budget updatedBudget) {

@@ -54,14 +54,14 @@ public class Budget {
     /**
      * Creates a new Budget instance.
      *
-     * @param MiscellaneousBudget        the budget for miscellaneous costs
-     * @param MaterialBudget             the budget for materials
-     * @param LabourBudget               the budget for labour
-     * @param EquipmentBudget            the budget for equipment
-     * @param ProfessionalServiceBudget  the budget for professional services
-     * @param PermitBudget               the budget for permits
-     * @param CleanupBudget              the budget for cleanup
-     * @param DeliveryBudget             the budget for delivery
+     * @param MiscellaneousBudget       the budget for miscellaneous costs
+     * @param MaterialBudget            the budget for materials
+     * @param LabourBudget              the budget for labour
+     * @param EquipmentBudget           the budget for equipment
+     * @param ProfessionalServiceBudget the budget for professional services
+     * @param PermitBudget              the budget for permits
+     * @param CleanupBudget             the budget for cleanup
+     * @param DeliveryBudget            the budget for delivery
      */
     public Budget(BigDecimal MiscellaneousBudget, BigDecimal MaterialBudget,
                   BigDecimal LabourBudget, BigDecimal EquipmentBudget, BigDecimal ProfessionalServiceBudget,

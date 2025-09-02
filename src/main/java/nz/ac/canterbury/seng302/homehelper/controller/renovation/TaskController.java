@@ -183,10 +183,10 @@ public class TaskController {
     /**
      * Gets task form to display, inserts into to model task details
      *
-     * @param id the id of the renovation this task is associated with
-     * @param taskId       the id of the task that is being edited
-     * @param model        the model of what to display on the edit form
-     * @param pageReferer  the referer which contains the page number the task to be edited was on
+     * @param id          the id of the renovation this task is associated with
+     * @param taskId      the id of the task that is being edited
+     * @param model       the model of what to display on the edit form
+     * @param pageReferer the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -350,10 +350,11 @@ public class TaskController {
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     * @param id      Renovation ID
-     * @param taskId            Task ID
-     * @param model             Model
-     * @return                  Individual task page
+     *
+     * @param id     Renovation ID
+     * @param taskId Task ID
+     * @param model  Model
+     * @return Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "renovationId") long id,
@@ -384,9 +385,9 @@ public class TaskController {
     /**
      * Displays the form to add expenses to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
-     * @param model Spring model
+     * @param id      ID of the renovation
+     * @param taskId  ID of the task
+     * @param model   Spring model
      * @param request HTTP request to retrieve user
      * @return expense form page or not found page
      * @throws NoResourceFoundException if task or renovation not found
@@ -420,16 +421,16 @@ public class TaskController {
     /**
      * Handles submission of expense list to be added to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
+     * @param id       ID of the renovation
+     * @param taskId   ID of the task
      * @param expenses list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
     public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long id,
-                                         @PathVariable(name = "taskId") long taskId,
-                                         @RequestBody List<ExpenseDto> expenses,
+                                                    @PathVariable(name = "taskId") long taskId,
+                                                    @RequestBody List<ExpenseDto> expenses,
                                                     HttpServletRequest request) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),

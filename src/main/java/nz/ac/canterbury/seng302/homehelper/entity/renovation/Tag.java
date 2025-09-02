@@ -23,12 +23,14 @@ public class Tag {
     /**
      * Empty JPA constructor
      */
-    public Tag() {}
+    public Tag() {
+    }
 
     /**
      * Constructor with parameters
-     * @param tag           Tag string
-     * @param renovation    Renovation to attach to
+     *
+     * @param tag        Tag string
+     * @param renovation Renovation to attach to
      */
     public Tag(String tag, Renovation renovation) {
         this.tag = tag;
@@ -36,27 +38,38 @@ public class Tag {
     }
 
     // Getters and Setters:
+
     /**
      * Get tag text
-     * @return      Tag text string
+     *
+     * @return Tag text string
      */
-    public String getTag() { return tag; }
+    public String getTag() {
+        return tag;
+    }
 
     /**
      * Set tag text
-     * @param tag   Tag text string
+     *
+     * @param tag Tag text string
      */
-    public void setTag(String tag) { this.tag = tag; }
+    public void setTag(String tag) {
+        this.tag = tag;
+    }
 
     /**
      * Get renovation associated with tag
-     * @return      Renovation object
+     *
+     * @return Renovation object
      */
-    public Renovation getRenovation() { return renovation; }
+    public Renovation getRenovation() {
+        return renovation;
+    }
 
     /**
      * Set renovation associated with tag
-     * @param renovation    Renovation object
+     *
+     * @param renovation Renovation object
      */
     public void setRenovation(Renovation renovation) {
         this.renovation = renovation;

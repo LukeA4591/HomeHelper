@@ -5,22 +5,24 @@ package nz.ac.canterbury.seng302.homehelper.exceptions;
  */
 public class TagException extends Exception {
 
-  private final String message;
+    private final String message;
 
-  /**
-   * Constructor
-   * @param message   Error message
-   */
-  public TagException(String message) {
-    this.message = message;
-  }
+    /**
+     * Constructor
+     *
+     * @param message Error message
+     */
+    public TagException(String message) {
+        this.message = message;
+    }
 
-  /**
-   * Get error message
-   * @return    Error message
-   */
-  public String getMessage() {
-    return message;
-  }
+    /**
+     * Get error message
+     *
+     * @return Error message
+     */
+    public String getMessage() {
+        return message;
+    }
 
 }

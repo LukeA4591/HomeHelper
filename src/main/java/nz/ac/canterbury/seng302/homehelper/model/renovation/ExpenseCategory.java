@@ -6,31 +6,49 @@ package nz.ac.canterbury.seng302.homehelper.model.renovation;
  */
 public enum ExpenseCategory {
 
-    /** General expenses that don't fit into a specific category. */
+    /**
+     * General expenses that don't fit into a specific category.
+     */
     MISCELLANEOUS("Miscellaneous"),
 
-    /** Costs related to materials used in the task. */
+    /**
+     * Costs related to materials used in the task.
+     */
     MATERIAL("Material"),
 
-    /** Costs for labor or human effort. */
+    /**
+     * Costs for labor or human effort.
+     */
     LABOUR("Labour"),
 
-    /** Costs for renting or purchasing equipment. */
+    /**
+     * Costs for renting or purchasing equipment.
+     */
     EQUIPMENT("Equipment"),
 
-    /** Costs for professional or contractor services. */
+    /**
+     * Costs for professional or contractor services.
+     */
     PROFESSIONAL_SERVICES("Professional Services"),
 
-    /** Fees associated with obtaining permits. */
+    /**
+     * Fees associated with obtaining permits.
+     */
     PERMIT("Permit"),
 
-    /** Costs for cleaning up after a task is completed. */
+    /**
+     * Costs for cleaning up after a task is completed.
+     */
     CLEANUP("Cleanup"),
 
-    /** Expenses related to delivery of goods or services. */
+    /**
+     * Expenses related to delivery of goods or services.
+     */
     DELIVERY("Delivery");
 
-    /** The human-readable display name of the category. */
+    /**
+     * The human-readable display name of the category.
+     */
     private final String displayName;
 
     /**

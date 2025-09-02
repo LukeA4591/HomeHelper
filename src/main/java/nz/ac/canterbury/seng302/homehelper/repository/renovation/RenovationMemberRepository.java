@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.key.RenovationMemberKey;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.entity.key.RenovationMemberKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -45,16 +45,16 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
      * a renovation with the given user and match the optional query
      */
     @Query("""
-    SELECT DISTINCT r2.user
-    FROM RenovationMember r1
-    JOIN RenovationMember r2 ON r1.renovation = r2.renovation
-    WHERE r1.user = :user
-      AND r2.user != :user
-      AND (
-          :query = '' OR
-          LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%'))
-      )
-    """)
+            SELECT DISTINCT r2.user
+            FROM RenovationMember r1
+            JOIN RenovationMember r2 ON r1.renovation = r2.renovation
+            WHERE r1.user = :user
+              AND r2.user != :user
+              AND (
+                  :query = '' OR
+                  LOWER(r2.user.email) LIKE LOWER(CONCAT('%', :query, '%'))
+              )
+            """)
     List<User> findCollaboratorsInRenovations(User user, String query);
 
 }

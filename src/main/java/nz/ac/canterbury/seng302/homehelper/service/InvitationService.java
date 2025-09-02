@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
@@ -262,8 +262,9 @@ public class InvitationService {
 
     /**
      * Helper method to validate and return an invitation for accept/decline flow.
-     * @param token  the invitation token from request
-     * @return       the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
+     *
+     * @param token the invitation token from request
+     * @return the Invitation object if valid, or throws TokenInvalidException / TokenExpiredException
      */
     public Invitation validateInvitationToken(String token) {
         Optional<Invitation> invitationOpt = getInvitation(token);

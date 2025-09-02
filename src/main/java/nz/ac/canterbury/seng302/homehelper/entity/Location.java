@@ -15,7 +15,9 @@ public class Location {
     private String suburb = "";
     private String region = "";
 
-    public Location(){}
+    public Location() {
+    }
+
     public Location(String streetAddress, String country, String postcode, String city, String suburb, String region) {
         this.streetAddress = streetAddress;
         this.country = country;
@@ -24,9 +26,11 @@ public class Location {
         this.suburb = suburb;
         this.region = region;
     }
+
     public String getStreetAddress() {
         return streetAddress;
     }
+
     public void setStreetAddress(String streetAddress) {
         this.streetAddress = streetAddress;
     }
@@ -63,7 +67,11 @@ public class Location {
         this.suburb = suburb;
     }
 
-    public String getRegion() {return region;}
+    public String getRegion() {
+        return region;
+    }
 
-    public void setRegion(String region) {this.region = region;}
+    public void setRegion(String region) {
+        this.region = region;
+    }
 }

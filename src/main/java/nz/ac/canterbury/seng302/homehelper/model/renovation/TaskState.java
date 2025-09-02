@@ -37,7 +37,7 @@ public enum TaskState {
     /**
      * Constructs a TaskState with the given display name and bootstrap badge class name.
      *
-     * @param displayName The readable name of the task state.
+     * @param displayName    The readable name of the task state.
      * @param badgeClassName The CSS class name for styling this state.
      */
     TaskState(String displayName, String badgeClassName) {

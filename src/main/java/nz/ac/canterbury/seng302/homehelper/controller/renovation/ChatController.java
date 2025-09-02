@@ -2,10 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -46,12 +46,12 @@ public class ChatController {
     /**
      * Constructs a new ChatController.
      *
-     * @param appConfig           The application config.
-     * @param messagingTemplate   The messaging template.
-     * @param userService         The user service.
-     * @param chatMessageService  The chat message service.
-     * @param chatChannelService  The chat channel service.
-     * @param renovationService   The renovation service.
+     * @param appConfig          The application config.
+     * @param messagingTemplate  The messaging template.
+     * @param userService        The user service.
+     * @param chatMessageService The chat message service.
+     * @param chatChannelService The chat channel service.
+     * @param renovationService  The renovation service.
      */
     @Autowired
     public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, RenovationService renovationService) {
@@ -69,7 +69,7 @@ public class ChatController {
      * Messages are expected to be sent to the /app/chat STOMP endpoint.
      * They are then forwarded to the topic /topic/renovation/{renovationId}/channel/{channelId}, where clients can subscribe.
      *
-     * @param message The incoming chat message sent by a client.
+     * @param message        The incoming chat message sent by a client.
      * @param headerAccessor the accessor to get the headers sent with a message
      */
     @MessageMapping("/chat")
@@ -99,10 +99,11 @@ public class ChatController {
 
     /**
      * POST endpoint to create a new chat channel.
-     * @param id                Renovation ID
-     * @param channelName       New channel name
-     * @param request           HttpServletRequest
-     * @return                  New channel page
+     *
+     * @param id          Renovation ID
+     * @param channelName New channel name
+     * @param request     HttpServletRequest
+     * @return New channel page
      */
     @PostMapping("renovation/{id}/chat/new")
     public String createChannel(@PathVariable(name = "id") long id,
@@ -110,7 +111,7 @@ public class ChatController {
                                 HttpServletRequest request) {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                "Renovation with the provided ID was not found"));
+                        "Renovation with the provided ID was not found"));
         try {
             ChatChannel newChannel = chatChannelService.createChannel(renovation, channelName);
             return "redirect:/renovation/" + id + "/chat/" + newChannel.getId();
@@ -123,15 +124,16 @@ public class ChatController {
 
     /**
      * POST endpoint to create a new chat channel.
-     * @param renovationId    Renovation ID
-     * @param channelId       Channel Id
-     * @param userIds           Ids' of users to be invited
-     * @return                  Chat page
+     *
+     * @param renovationId Renovation ID
+     * @param channelId    Channel Id
+     * @param userIds      Ids' of users to be invited
+     * @return Chat page
      */
     @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
     public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
                                       @PathVariable(name = "channelId") long channelId,
-                                      @RequestParam(required = false)  List<Long> userIds ){
+                                      @RequestParam(required = false) List<Long> userIds) {
         logger.info(userIds.toString());
         Renovation renovation = renovationService.getRenovation(renovationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),

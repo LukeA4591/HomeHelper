@@ -4,8 +4,8 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import org.slf4j.Logger;
@@ -42,7 +42,7 @@ public class EmailService {
      *
      * @param mailSender     the Spring Mail object that handles email sending
      * @param templateEngine the Spring object that handles connecting variables to a html template for use in an email
-     * @param appConfig        component to get the base URL the app is running on
+     * @param appConfig      component to get the base URL the app is running on
      */
     @Autowired
     public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine, AppConfig appConfig) {
@@ -105,7 +105,7 @@ public class EmailService {
     /**
      * Sends an invitation email to its intended recipient.
      *
-     * @param invitation    Invitation object
+     * @param invitation Invitation object
      * @return a {@link CompletableFuture} that completes when the email has been sent.
      */
     @Async
@@ -116,9 +116,9 @@ public class EmailService {
                 "invitation", invitation,
                 "declineLink", declineLink);
         sendHtmlTemplateEmail("email/invitationMailTemplate.html",
-                    invitation.getEmail(),
-                    "HomeHelper Renovation Invitation",
-                    model);
+                invitation.getEmail(),
+                "HomeHelper Renovation Invitation",
+                model);
         return CompletableFuture.completedFuture(null);
     }
 

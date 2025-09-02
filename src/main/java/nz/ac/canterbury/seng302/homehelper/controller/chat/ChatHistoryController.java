@@ -36,7 +36,7 @@ public class ChatHistoryController {
      * Retrieves the full chat history for the specified chat channel.
      *
      * @param channelId the unique identifier of the chat channel whose history is to be retrieved
-     * @param request the {@link HttpServletRequest} containing the user's authentication/session details
+     * @param request   the {@link HttpServletRequest} containing the user's authentication/session details
      * @return a list of {@link OutgoingMessage} objects representing the channel's message history
      * @throws NoResourceFoundException if the channel does not exist or the user is not a member
      */
@@ -56,10 +56,11 @@ public class ChatHistoryController {
     /**
      * Retrieves the previous batch of chat history sent before the provided last message id and timestamp for the
      * specified chat channel
-     * @param channelId the unique identifier of the chat channel whose history is to be retrieved
-     * @param lastMessageId the message id of which to fetch messages before
+     *
+     * @param channelId            the unique identifier of the chat channel whose history is to be retrieved
+     * @param lastMessageId        the message id of which to fetch messages before
      * @param lastMessageTimestamp the message timestamp of which to fetch messages before
-     * @param request the HttpServletRequest containing the user's authentication/session details
+     * @param request              the HttpServletRequest containing the user's authentication/session details
      * @return a list of OutgoingMessage objects representing the channel's message history
      */
     @GetMapping("/chat/{channelId}/previous")

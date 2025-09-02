@@ -54,10 +54,10 @@ public class User {
     private List<Authority> userRoles = new ArrayList<>();
 
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Renovation> renovations = new ArrayList<>();
+    private final List<Renovation> renovations = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<RenovationMember> memberships = new HashSet<>();
+    private final Set<RenovationMember> memberships = new HashSet<>();
 
 
     /**

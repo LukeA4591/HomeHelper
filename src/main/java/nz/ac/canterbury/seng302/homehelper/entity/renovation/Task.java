@@ -149,14 +149,18 @@ public class Task implements CalendarItem {
      *
      * @param state the state for the task
      */
-    public void setState(TaskState state) { this.state = state; }
+    public void setState(TaskState state) {
+        this.state = state;
+    }
 
     /**
      * Get the state for the task
      *
      * @return the current task state
      */
-    public TaskState getState() { return this.state; }
+    public TaskState getState() {
+        return this.state;
+    }
 
     /**
      * Gets the due date of the task
@@ -284,6 +288,7 @@ public class Task implements CalendarItem {
 
     /**
      * Calculates the total cost of the task
+     *
      * @return the sum of the task's expense costs
      */
     @Transient
@@ -297,6 +302,7 @@ public class Task implements CalendarItem {
 
     /**
      * Count the total number of individual expenses.
+     *
      * @return Integer number of individual expense items for this task.
      */
     @Transient

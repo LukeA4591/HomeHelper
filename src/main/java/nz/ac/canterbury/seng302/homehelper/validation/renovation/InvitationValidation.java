@@ -21,9 +21,10 @@ public class InvitationValidation {
 
     /**
      * Check the current list of users to invite and make sure the given user is not already there.
-     * @param currentUsers      Current list of users to invite.
-     * @param newUser           User to check.
-     * @return                  Empty string if user is not already in list, otherwise error message.
+     *
+     * @param currentUsers Current list of users to invite.
+     * @param newUser      User to check.
+     * @return Empty string if user is not already in list, otherwise error message.
      */
     public static String checkDuplicates(ArrayList<String> currentUsers, String newUser) {
         int counter = 0;
@@ -41,9 +42,10 @@ public class InvitationValidation {
 
     /**
      * Check to ensure the current (logged in) user is not in the invite list.
-     * @param inviteUsers       List of users to be invited.
-     * @param currentUser       Current (logged in) user.
-     * @return                  Empty string if user is not in the list, otherwise error message.
+     *
+     * @param inviteUsers List of users to be invited.
+     * @param currentUser Current (logged in) user.
+     * @return Empty string if user is not in the list, otherwise error message.
      */
     public static String checkSelf(List<String> inviteUsers, User currentUser) {
         for (String user : inviteUsers) {
@@ -56,8 +58,9 @@ public class InvitationValidation {
 
     /**
      * Check that the list of users to invite is not empty.
-     * @param inviteUsers       List of users to be invited.
-     * @return                  Empty string if list is nonempty, otherwise error message.
+     *
+     * @param inviteUsers List of users to be invited.
+     * @return Empty string if list is nonempty, otherwise error message.
      */
     public static String checkUsers(ArrayList<String> inviteUsers) {
         if (inviteUsers == null || inviteUsers.isEmpty()) {
@@ -68,9 +71,10 @@ public class InvitationValidation {
 
     /**
      * Check that given user is not already a member of the renovation.
-     * @param currentMembers    List of renovation's current members.
-     * @param newUser           New user to be added.
-     * @return                  Empty string if user is not a member, otherwise error message.
+     *
+     * @param currentMembers List of renovation's current members.
+     * @param newUser        New user to be added.
+     * @return Empty string if user is not a member, otherwise error message.
      */
     public static String checkUserMembership(ArrayList<User> currentMembers, User newUser) {
         for (User member : currentMembers) {
@@ -83,9 +87,10 @@ public class InvitationValidation {
 
     /**
      * Check that given email is not already a member of the renovation.
-     * @param currentMembers    List of renovation's current members.
-     * @param email             New email to be added.
-     * @return                  Empty string if email is not a member, otherwise error message.
+     *
+     * @param currentMembers List of renovation's current members.
+     * @param email          New email to be added.
+     * @return Empty string if email is not a member, otherwise error message.
      */
     public static String checkEmailMembership(Set<RenovationMember> currentMembers, String email) {
         for (RenovationMember member : currentMembers) {
@@ -99,9 +104,9 @@ public class InvitationValidation {
     /**
      * Check that a given user's email is not already invited to a renovation
      *
-     * @param invitedUsers    List of renovation's current members + users that have been invited
-     * @param newUser         New user to be added
-     * @return                Empty string if user is not invited (member or pending), otherwise error message
+     * @param invitedUsers List of renovation's current members + users that have been invited
+     * @param newUser      New user to be added
+     * @return Empty string if user is not invited (member or pending), otherwise error message
      */
     public static String checkEmail(List<Invitation> invitedUsers, String newUser) {
         for (Invitation invite : invitedUsers) {

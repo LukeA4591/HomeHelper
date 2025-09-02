@@ -13,7 +13,7 @@ public enum InvitationStatus {
     EXPIRED("Expired");
 
     private final String displayName;
-    
+
     /**
      * Constructor for Invitation Status
      *

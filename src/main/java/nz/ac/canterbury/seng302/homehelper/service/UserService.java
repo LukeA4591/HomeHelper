@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.model.auth.UserPasswordUpdate;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotActivatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.model.auth.UserPasswordUpdate;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.slf4j.Logger;
@@ -119,8 +119,8 @@ public class UserService {
      * Validates that the user is able to be logged in
      *
      * @param user to log in
-     * @throws IllegalArgumentException thrown if email is unknown, in the wrong format or password is incorrect
-     * @throws UserNotActivatedException  thrown if the user cannot be activated
+     * @throws IllegalArgumentException  thrown if email is unknown, in the wrong format or password is incorrect
+     * @throws UserNotActivatedException thrown if the user cannot be activated
      */
     public void validateUserForSignIn(User user) throws UserDetailsInvalidException, UserNotActivatedException {
         String emailFormatCheck = UserValidation.validateEmailFormat(user.getEmail());

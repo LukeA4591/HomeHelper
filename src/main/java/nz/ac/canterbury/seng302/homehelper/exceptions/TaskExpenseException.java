@@ -6,21 +6,27 @@ package nz.ac.canterbury.seng302.homehelper.exceptions;
  */
 public class TaskExpenseException extends RuntimeException {
 
-    /** Error message related to the expense name field. */
+    /**
+     * Error message related to the expense name field.
+     */
     private final String nameErrorMessage;
 
-    /** Error message related to the expense amount field. */
+    /**
+     * Error message related to the expense amount field.
+     */
     private final String expenseErrorMessage;
 
-    /** Error message related to the expense date field. */
+    /**
+     * Error message related to the expense date field.
+     */
     private final String dateErrorMessage;
 
     /**
      * Constructs a new TaskExpenseException with specific error messages.
      *
-     * @param nameErrorMessage     error message for the name field
-     * @param expenseErrorMessage  error message for the expense amount field
-     * @param dateErrorMessage     error message for the date field
+     * @param nameErrorMessage    error message for the name field
+     * @param expenseErrorMessage error message for the expense amount field
+     * @param dateErrorMessage    error message for the date field
      */
     public TaskExpenseException(String nameErrorMessage, String expenseErrorMessage, String dateErrorMessage) {
         this.nameErrorMessage = nameErrorMessage;

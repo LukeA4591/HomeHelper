@@ -25,12 +25,13 @@ import java.util.Optional;
 public class TaskService {
     private final TaskRepository taskRepository;
     private final ExpenseRepository expenseRepository;
-    private Logger logger = LoggerFactory.getLogger(TaskService.class);
+    private final Logger logger = LoggerFactory.getLogger(TaskService.class);
+
     /**
      * Constructs a {@code RenovationService} with the given repositories.
      *
-     * @param taskRepository          The repository for handling tasks.
-     * @param expenseRepository       The repository for handling expenses.
+     * @param taskRepository    The repository for handling tasks.
+     * @param expenseRepository The repository for handling expenses.
      */
     @Autowired
     public TaskService(TaskRepository taskRepository, ExpenseRepository expenseRepository) {
@@ -69,7 +70,7 @@ public class TaskService {
         String expenseNameError = RenovationValidation.validateExpenseName(expense.getExpenseName());
         String expenseDateError = RenovationValidation.validateExpenseDate(expense.getExpenseDate().toString());
         String expensePriceError = RenovationValidation.validateExpensePrice(expense.getExpenseCost().toString());
-        if(!expenseNameError.isEmpty() || !expenseDateError.isEmpty() || !expensePriceError.isEmpty()) {
+        if (!expenseNameError.isEmpty() || !expenseDateError.isEmpty() || !expensePriceError.isEmpty()) {
             throw new TaskExpenseException(expenseNameError, expenseDateError, expensePriceError);
         }
         Task task = expense.getTask();
@@ -81,7 +82,7 @@ public class TaskService {
      * Removes an existing expense from the database
      *
      * @param expenseId The expense to be removed
-     * @param taskId The task that the expense to be removed belongs to
+     * @param taskId    The task that the expense to be removed belongs to
      */
     public void removeExpenseFromTask(long expenseId, long taskId) {
         Task task = taskRepository.findTaskById(taskId).orElseThrow();
@@ -107,6 +108,8 @@ public class TaskService {
      * @param renovationId the id of the relevant renovation
      * @return the count of the tasks yet to be completed for a renovation
      */
-    public Long countUncompletedTasksByRenovationId(long renovationId) {return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);}
+    public Long countUncompletedTasksByRenovationId(long renovationId) {
+        return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);
+    }
 
 }

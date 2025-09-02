@@ -8,7 +8,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
-import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.model.renovation;
 
 /**
  * Enum to represent the different invitation statuses

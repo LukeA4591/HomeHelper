@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.model;
+package nz.ac.canterbury.seng302.homehelper.model.renovation;
 
 /**
  * A Data Transfer Object (DTO) representing an expense entry submitted from the client (usually via JSON).

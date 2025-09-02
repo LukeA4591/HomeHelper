@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.model.renovation;
 
 /**
  * Represents the category of an expense that can be assigned to a task.

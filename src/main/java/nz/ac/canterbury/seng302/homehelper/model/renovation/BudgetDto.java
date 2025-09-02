@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.model;
+package nz.ac.canterbury.seng302.homehelper.model.renovation;
 
 /**
  * Data Transfer Object representing the different budget categories that can be updated.

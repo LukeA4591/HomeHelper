@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
-import nz.ac.canterbury.seng302.homehelper.model.BudgetDto;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.BudgetDto;
 
 import java.math.BigDecimal;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.model;
+package nz.ac.canterbury.seng302.homehelper.model.renovation;
 
 /**
  * Represents the role of a member within a renovation project.

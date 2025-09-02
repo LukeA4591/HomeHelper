@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole.MEMBER;
+import static nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole.MEMBER;
 
 /**
  * Service responsible for handling invitation related operations.

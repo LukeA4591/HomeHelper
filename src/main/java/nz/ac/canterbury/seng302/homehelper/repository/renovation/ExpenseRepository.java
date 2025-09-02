@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 

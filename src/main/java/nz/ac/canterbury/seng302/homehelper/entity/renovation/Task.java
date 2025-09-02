@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
 import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

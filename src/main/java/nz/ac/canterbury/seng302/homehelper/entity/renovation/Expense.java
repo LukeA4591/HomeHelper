@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -46,7 +46,7 @@ public class Expense {
      * @param expenseName the name of the expense
      * @param expenseCost the price of the expense
      */
-    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, BigDecimal expenseCost,  LocalDate expenseDate) {
+    public Expense(Task task, String expenseName, ExpenseCategory expenseCategory, BigDecimal expenseCost, LocalDate expenseDate) {
         this.task = task;
         this.expenseName = expenseName;
         this.expenseCategory = expenseCategory;

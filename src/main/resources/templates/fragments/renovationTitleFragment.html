@@ -16,16 +16,18 @@
                         Delete
                     </button>
                 </div>
-                <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
-                    <form id="visibilityForm" method="POST"
-                          th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
-                        <input type="hidden" name="isPublic" value="false">
-                    </form>
-                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                           th:checked="${renovation.isPublic}">
-                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                        Make my renovation public
-                    </label>
+                <div class="d-flex flex-grow-1 justify-content-start">
+                    <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0 mb-2 mb-md-0">
+                        <form id="visibilityForm" method="POST"
+                              th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                               th:checked="${renovation.isPublic}">
+                        <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
+                            Make my renovation public
+                        </label>
+                    </div>
                 </div>
             </div>
             <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>

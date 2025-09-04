@@ -12,7 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseReposito
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationValidation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

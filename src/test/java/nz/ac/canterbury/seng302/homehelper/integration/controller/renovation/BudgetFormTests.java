@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.BudgetRepositor
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

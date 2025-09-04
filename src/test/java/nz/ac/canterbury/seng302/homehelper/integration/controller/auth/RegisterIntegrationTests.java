@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.auth.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

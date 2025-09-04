@@ -9,7 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;

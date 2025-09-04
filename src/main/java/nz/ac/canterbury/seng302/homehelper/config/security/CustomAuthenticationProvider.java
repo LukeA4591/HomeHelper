@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.config.security;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserDetailsInvalidException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotActivatedException;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.validation.user.UserValidation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;

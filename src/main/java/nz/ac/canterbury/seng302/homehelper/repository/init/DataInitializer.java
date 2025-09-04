@@ -11,8 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepos
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

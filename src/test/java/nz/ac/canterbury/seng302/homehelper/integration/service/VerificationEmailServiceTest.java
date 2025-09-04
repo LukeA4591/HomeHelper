@@ -6,7 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.VerificationToken;
 import nz.ac.canterbury.seng302.homehelper.repository.auth.VerificationTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.VerificationTokenService;
+import nz.ac.canterbury.seng302.homehelper.service.auth.VerificationTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

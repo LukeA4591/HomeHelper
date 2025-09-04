@@ -1,31 +1,33 @@
 <div th:fragment="renovationTitle(title, showEditDelete)">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex flex-column flex-md-row justify-content-between">
         <div class="vstack gap-1">
             <h1 class="text-break" th:text="${title}"></h1>
             <div class="divider"></div>
         </div>
         <div th:if="${showEditDelete}" class="individual-renovation-content-container">
             <div class="vstack gap-2">
-                <div class="d-flex gap-3 justify-content-end">
+                <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
                     <a class="button button-outline-primary"
                        th:href="@{/myRenovations/{id}/editRenovation(id=${renovation.id})}">
                         Edit
                     </a>
-                    <button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    <button class="button button-outline-danger" data-bs-toggle="modal"
                             th:data-bs-target="'#deleteModal' + ${renovation.id}" type="button">
                         Delete
                     </button>
                 </div>
-                <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0">
-                    <form id="visibilityForm" method="POST"
-                          th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
-                        <input type="hidden" name="isPublic" value="false">
-                    </form>
-                    <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
-                           th:checked="${renovation.isPublic}">
-                    <label class="form-check-label" for="publicRenovation" style="margin-left: 5px">
-                        Make my renovation public
-                    </label>
+                <div class="d-flex flex-grow-1 justify-content-start">
+                    <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0 mb-2 mb-md-0">
+                        <form id="visibilityForm" method="POST"
+                              th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
+                            <input type="hidden" name="isPublic" value="false">
+                        </form>
+                        <input class="form-check-input" type="checkbox" value="" id="publicRenovation"
+                               th:checked="${renovation.isPublic}">
+                        <label class="form-check-label fs-6" for="publicRenovation" style="margin-left: 5px">
+                            Make my renovation public
+                        </label>
+                    </div>
                 </div>
             </div>
             <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>

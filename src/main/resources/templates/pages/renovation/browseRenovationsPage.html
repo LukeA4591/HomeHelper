@@ -15,7 +15,7 @@
 
     <div class="mb-4">
         <div class="renovation-card d-flex flex-column gap-2 mt-2">
-            <form class="d-flex gap-2">
+            <form class="d-flex flex-column flex-md-row gap-2">
                 <div class="dropdown flex-grow-1">
                     <input name="search"
                            id="searchInput"
@@ -41,7 +41,7 @@
             </div>
 
 
-            <div class="d-flex justify-content-between align-items-start w-100 mt-2">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start w-100 mt-2">
                 <div class="d-flex flex-wrap align-items-center w-100"
                      th:with="isSearching=${!#strings.isEmpty(search) or !#lists.isEmpty(tags)}">
                     <span class="mb-0 me-1"
@@ -54,7 +54,7 @@
                 </div>
 
                 <!-- Show my renovations checkbox -->
-                <div class="checkbox-wrapper form-check form-switch auth-tooltip ms-3 flex-shrink-0"
+                <div class="checkbox-wrapper form-check form-switch auth-tooltip flex-shrink-0 mt-2 mt-md-0"
                      th:attr="data-bs-toggle=${!isAuthenticated ? 'tooltip' : null},
                           title=${!isAuthenticated ? 'You must be logged in to use this option' : null}">
                     <input class="form-check-input"

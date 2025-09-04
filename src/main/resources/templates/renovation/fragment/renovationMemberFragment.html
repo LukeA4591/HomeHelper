@@ -1,4 +1,4 @@
-<div th:fragment="member(name, image, role)" class="d-flex align-items-center p-3 renovation-card">
+<div th:fragment="member(name, image, role)" class="d-flex align-items-md-center p-3 renovation-card">
     <div class="d-flex align-items-center">
         <img th:if="${image != null}"
              th:src="@{${'/'} + ${image}}"
@@ -11,8 +11,8 @@
              height="50" width="50" alt="User Image">
 
         <div>
-            <h6 class="mb-0" th:text="${name}"></h6>
-            <small class="text-muted" th:text="${role}"></small>
+            <h6 class="mb-0 text-break" th:text="${name}"></h6>
+            <small class="text-muted text-break" th:text="${role}"></small>
         </div>
     </div>
 </div>

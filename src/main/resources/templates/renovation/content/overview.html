@@ -6,22 +6,22 @@
         <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, ${isOwner})}"></div>
         <div class="d-flex justify-content-between">
             <div>
-                <div th:if="${renovation.location.city != ''}" class="d-flex justify-content-start align-items-center mb-2">
+                <div th:if="${renovation.location.city != ''}" class="d-flex justify-content-start align-items-md-center mb-2 flex-wrap">
                     <img alt="Location Icon"
                          height="30"
                          width="30"
                          th:src="@{'/images/locationPin.svg'}" style="margin-right: 5px">
-                    <span class="text-break" th:if="${renovation.location.streetAddress != ''}"
-                          th:text="${renovation.location.streetAddress}">Not Found</span>
-                    <span th:if="${renovation.location.streetAddress != ''}">, &nbsp</span>
-                    <span class="text-break" th:if="${renovation.location.suburb != ''}"
-                          th:text="${renovation.location.suburb}">Not Found</span>
-                    <span th:if="${renovation.location.suburb != ''}">, &nbsp</span>
-                    <span class="text-break" th:if="${renovation.location.postcode != ''}"
-                          th:text="${ renovation.location.city + ' ' + renovation.location.postcode}">Not Found</span>
-                    <span th:if="${renovation.location.postcode != ''}">, &nbsp</span>
-                    <span class="text-break" th:if="${renovation.location.country != ''}"
-                          th:text="${renovation.location.country}">Not Found</span>
+                        <span th:if="${renovation.location.streetAddress != ''}"
+                              th:text="${renovation.location.streetAddress}">Not Found</span>
+                        <span th:if="${renovation.location.streetAddress != ''}">, &nbsp</span>
+                        <span th:if="${renovation.location.suburb != ''}"
+                              th:text="${renovation.location.suburb}">Not Found</span>
+                        <span th:if="${renovation.location.suburb != ''}">, &nbsp</span>
+                        <span th:if="${renovation.location.postcode != ''}"
+                              th:text="${ renovation.location.city + ' ' + renovation.location.postcode}">Not Found</span>
+                        <span th:if="${renovation.location.postcode != ''}">, &nbsp</span>
+                        <span th:if="${renovation.location.country != ''}"
+                              th:text="${renovation.location.country}">Not Found</span>
                 </div>
                 <div class="d-flex justify-content-start align-items-center mb-2">
                     <img alt="Calendar Icon"
@@ -31,16 +31,14 @@
                     <span class="my-auto text-break"
                           th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></span>
                 </div>
-                <div th:if="${renovation.description != null and renovation.description != ''}" class="d-flex justify-content-start align-items-center">
-                    <img alt="Description Icon"
-                         height="28"
-                         width="24"
-                         th:src="@{'/images/descriptionIcon.svg'}" style="margin-right: 8px; margin-left: 3px">
-                    <span class="text-break" th:text="${renovation.description}"></span>
-                </div>
             </div>
         </div>
-        <div class="mt-4 d-flex gap-4 flex-column flex-md-row">
+        <div th:if="${renovation.description != null and renovation.description != ''}"  class="d-flex p-0">
+            <div class="renovation-card w-100 mt-2">
+                <span class="text-break" th:text="${renovation.description}"></span>
+            </div>
+        </div>
+        <div class="mt-2 d-flex gap-4 flex-column flex-md-row">
             <div class="renovation-card w-100">
                 <div class="vstack gap-1">
                     <h6>Rooms:</h6>
@@ -85,7 +83,7 @@
                               th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                               method="post">
                             <div class="d-flex gap-2 flex-column">
-                                <div class="d-flex gap-2">
+                                <div class="d-flex flex-column flex-md-row gap-2">
                                     <input id="tagAutocomplete" class="flex-grow-1 tag-input form-control" autocomplete="off"
                                            placeholder="Enter New Tag"
                                            th:value="${tagName}" name="tagName" type="text">

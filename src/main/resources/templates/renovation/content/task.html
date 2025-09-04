@@ -3,7 +3,7 @@
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </th:block>
 <div th:fragment="content">
-    <div class="d-flex justify-content-between align-items-end">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end">
         <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
         <a class="button button-outline-primary"
            th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">Edit</a>

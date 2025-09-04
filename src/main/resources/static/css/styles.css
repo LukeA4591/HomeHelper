@@ -247,6 +247,7 @@ body {
 .form-check-label {
     color: #6b7280;
     word-break: break-word;
+    font-size: 1.35rem;
 }
 
 .renovation-title, .task-title {
@@ -872,4 +873,16 @@ form input:placeholder-shown ~ #clearButton {
 .fade-out {
     opacity: 0;
     transition: opacity 1s ease-in-out;
+}
+
+.invite-member-button {
+    color: var(--color-primary);
+}
+
+.invite-member-button:hover {
+    color: var(--color-primary-hover)
+}
+
+.badge {
+    font-size: 0.90rem  !important;
 }

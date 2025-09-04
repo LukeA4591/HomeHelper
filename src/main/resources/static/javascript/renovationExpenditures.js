@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const headers = document.querySelectorAll('th');
     const tbody = document.querySelector('tbody');
 
+    if (!tbody) return; // stop if no tbody exists
+
     let sortState = {
         columnIndex: -1,
         ascending: true

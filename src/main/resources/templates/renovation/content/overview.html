@@ -31,11 +31,11 @@
                     <span class="my-auto text-break"
                           th:text="${'Created on ' + T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(renovation.createdTimestamp)}"></span>
                 </div>
-                <div th:if="${renovation.description != null and renovation.description != ''}"  class="container-fluid p-0">
-                    <div class="renovation-card w-100 mt-2">
-                        <span class="text-break" th:text="${renovation.description}"></span>
-                    </div>
-                </div>
+            </div>
+        </div>
+        <div th:if="${renovation.description != null and renovation.description != ''}"  class="d-flex p-0">
+            <div class="renovation-card w-100 mt-2">
+                <span class="text-break" th:text="${renovation.description}"></span>
             </div>
         </div>
         <div class="mt-2 d-flex gap-4 flex-column flex-md-row">

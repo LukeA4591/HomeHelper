@@ -7,6 +7,7 @@ public class PriceTestData {
 
     /**
      * Prices that are invalid for an expense
+     *
      * @return a stream of invalid prices for an expense
      */
     static Stream<String> invalidPriceInputs() {
@@ -19,7 +20,8 @@ public class PriceTestData {
 
     /**
      * Prices that are too big for an expense.
-     * @return  Stream of long price values
+     *
+     * @return Stream of long price values
      */
     static Stream<String> longInputs() {
         return Stream.of(
@@ -31,6 +33,7 @@ public class PriceTestData {
 
     /**
      * Prices that are valid for an expense
+     *
      * @return a stream of valid prices
      */
     static Stream<String> validPriceInputs() {

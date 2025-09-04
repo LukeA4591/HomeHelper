@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.chat;
 
 import jakarta.persistence.*;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 import java.time.Instant;
 

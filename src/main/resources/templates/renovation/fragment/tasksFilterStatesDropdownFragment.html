@@ -7,7 +7,7 @@
     <form method="get"
           th:action="@{${formAction}}">
         <ul class="dropdown-menu w-100" aria-labelledby="filterStatesBtn">
-            <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.entity.TaskState).values()}"
+            <li th:each="state : ${T(nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState).values()}"
                 class="dropdown-item mb-2">
                 <label class="form-check d-flex align-items-center gap-2">
                     <input class="form-check-input task-filter-checkbox"

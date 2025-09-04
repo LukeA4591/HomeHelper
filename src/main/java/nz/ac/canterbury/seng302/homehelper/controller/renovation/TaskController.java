@@ -1,13 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
-import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,10 +36,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 @Controller
 public class TaskController {
@@ -179,10 +188,10 @@ public class TaskController {
     /**
      * Gets task form to display, inserts into to model task details
      *
-     * @param id the id of the renovation this task is associated with
-     * @param taskId       the id of the task that is being edited
-     * @param model        the model of what to display on the edit form
-     * @param pageReferer  the referer which contains the page number the task to be edited was on
+     * @param id          the id of the renovation this task is associated with
+     * @param taskId      the id of the task that is being edited
+     * @param model       the model of what to display on the edit form
+     * @param pageReferer the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -346,10 +355,11 @@ public class TaskController {
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     * @param id      Renovation ID
-     * @param taskId            Task ID
-     * @param model             Model
-     * @return                  Individual task page
+     *
+     * @param id     Renovation ID
+     * @param taskId Task ID
+     * @param model  Model
+     * @return Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "renovationId") long id,
@@ -380,9 +390,9 @@ public class TaskController {
     /**
      * Displays the form to add expenses to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
-     * @param model Spring model
+     * @param id      ID of the renovation
+     * @param taskId  ID of the task
+     * @param model   Spring model
      * @param request HTTP request to retrieve user
      * @return expense form page or not found page
      * @throws NoResourceFoundException if task or renovation not found
@@ -416,16 +426,16 @@ public class TaskController {
     /**
      * Handles submission of expense list to be added to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
+     * @param id       ID of the renovation
+     * @param taskId   ID of the task
      * @param expenses list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
     public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long id,
-                                         @PathVariable(name = "taskId") long taskId,
-                                         @RequestBody List<ExpenseDto> expenses,
+                                                    @PathVariable(name = "taskId") long taskId,
+                                                    @RequestBody List<ExpenseDto> expenses,
                                                     HttpServletRequest request) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),

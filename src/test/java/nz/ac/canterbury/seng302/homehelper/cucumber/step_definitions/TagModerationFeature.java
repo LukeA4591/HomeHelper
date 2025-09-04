@@ -4,8 +4,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -22,8 +22,8 @@ public class TagModerationFeature {
 
     @Autowired
     private MockMvc mockMvc;
-    private User testUser;
-    private Renovation testRenovation;
+    private final User testUser;
+    private final Renovation testRenovation;
     private MvcResult result;
 
     public TagModerationFeature(TestContext testContext) {
@@ -34,9 +34,9 @@ public class TagModerationFeature {
     @When("The user adds a tag named {string}")
     public void the_user_adds_a_tag_named(String tagName) throws Throwable {
         result = mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
-                    .param("tagName", tagName)
-                    .with(csrf())
-                    .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
+                        .param("tagName", tagName)
+                        .with(csrf())
+                        .with(user(String.valueOf(testUser.getId())).password(testUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
     }

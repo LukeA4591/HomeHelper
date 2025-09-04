@@ -75,7 +75,6 @@ export class MessageManager {
      * @private
      */
     #handleIncomingMessage(message) {
-        console.log(!this.lastMessage, this.lastMessage && this.#isDateChangedSinceLastMessage(message.date))
         if (!this.lastMessage || this.#isDateChangedSinceLastMessage(message.date)) {
             this.ui.addDateSeparator(message.date);
         }

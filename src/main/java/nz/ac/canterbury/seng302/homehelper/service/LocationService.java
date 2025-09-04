@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.exceptions.LocationException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserDetailsInvalidException;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -26,10 +26,10 @@ public class LocationService {
      * Run validation for user-submitted Renovation location details.
      * Throws RenovationDetailsException if any checks fail.
      *
-     * @param location                      User-submitted location data
-     * @param nameErrorMessage              Renovation name error
-     * @param descriptionErrorMessage       Renovation description error
-     * @throws RenovationDetailsException   Error validating user data; contains relevant error messages
+     * @param location                User-submitted location data
+     * @param nameErrorMessage        Renovation name error
+     * @param descriptionErrorMessage Renovation description error
+     * @throws RenovationDetailsException Error validating user data; contains relevant error messages
      */
     public void validateRenovationLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
 
@@ -97,12 +97,12 @@ public class LocationService {
      * Run validation for user-submitted User location details.
      * Throws UserDetailsInvalidException if any checks fail.
      *
-     * @param location                      User-submitted location data
-     * @param firstNameError                User first name error message
-     * @param lastNameError                 User last name error message
-     * @param emailError                    Use email error message
-     * @param passwordError                 User password error message
-     * @throws UserDetailsInvalidException  Error validating user data; contains relevant error messages
+     * @param location       User-submitted location data
+     * @param firstNameError User first name error message
+     * @param lastNameError  User last name error message
+     * @param emailError     Use email error message
+     * @param passwordError  User password error message
+     * @throws UserDetailsInvalidException Error validating user data; contains relevant error messages
      */
     public void validateUserLocation(Location location, String firstNameError, String lastNameError, String emailError, String passwordError) throws UserDetailsInvalidException {
 
@@ -173,9 +173,10 @@ public class LocationService {
 
     /**
      * Add error messages to model if there are problems with the create/edit Renovation forms.
-     * @param location              Location object
-     * @param model                 Model object
-     * @param e                     RenovationDetailsException containing error messages
+     *
+     * @param location Location object
+     * @param model    Model object
+     * @param e        RenovationDetailsException containing error messages
      */
     public void populateLocationErrors(@ModelAttribute("location") Location location, Model model, LocationException e) {
         model.addAttribute("location", location);

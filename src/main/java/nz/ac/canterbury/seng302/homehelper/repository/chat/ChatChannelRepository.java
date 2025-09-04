@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository.chat;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -27,9 +27,10 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
 
     /**
      * Retrieves an optional of a chat channel associated with a renovation and a given name
+     *
      * @param name       the name of the chat channel
      * @param renovation the renovation to retrieve the channel from
-     * @return           an optional of a chat channel
+     * @return an optional of a chat channel
      */
     @Query("SELECT c FROM ChatChannel c WHERE LOWER(c.name) = LOWER(:name) and c.renovation = :renovation")
     Optional<ChatChannel> findByNameAndRenovation(String name, Renovation renovation);
@@ -49,16 +50,17 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
 
     /**
      * Finds a list of chat channels based on a user and a renovation
-     * @param user the logged-in user
+     *
+     * @param user       the logged-in user
      * @param renovation the renovation to find all channels from
      * @return a list of channels that match the user and renovation
      */
     @Query("""
-        SELECT c
-        FROM ChatChannel c
-        WHERE c.renovation = :renovation
-          AND (:user MEMBER OF c.members)
-    """)
+                SELECT c
+                FROM ChatChannel c
+                WHERE c.renovation = :renovation
+                  AND (:user MEMBER OF c.members)
+            """)
     List<ChatChannel> findByUserAndRenovation(
             @Param("user") User user,
             @Param("renovation") Renovation renovation

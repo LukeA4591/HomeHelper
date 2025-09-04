@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.entity;
 
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.Calendar;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

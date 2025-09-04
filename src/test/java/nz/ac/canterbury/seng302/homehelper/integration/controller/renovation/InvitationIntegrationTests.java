@@ -1,11 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.model.RenovationMemberRole;
-import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +23,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

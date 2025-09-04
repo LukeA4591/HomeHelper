@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.model.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
-import nz.ac.canterbury.seng302.homehelper.model.ChatUserDetails;
+import nz.ac.canterbury.seng302.homehelper.model.user.ChatUserDetails;
 
 import java.time.Instant;
 

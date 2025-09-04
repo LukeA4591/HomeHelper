@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
-import nz.ac.canterbury.seng302.homehelper.validation.ChatValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.chat.ChatValidation;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;

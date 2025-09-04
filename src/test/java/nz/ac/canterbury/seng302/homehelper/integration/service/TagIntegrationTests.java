@@ -1,23 +1,23 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TagException;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Page;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -173,11 +173,11 @@ public class TagIntegrationTests {
 
     @Test
     public void save_TooManyTags_ThrowsMaxTagsMessage() throws TagException {
-        tagService.save(new Tag("One",   renovation));
-        tagService.save(new Tag("Two",   renovation));
+        tagService.save(new Tag("One", renovation));
+        tagService.save(new Tag("Two", renovation));
         tagService.save(new Tag("Three", renovation));
-        tagService.save(new Tag("Four",  renovation));
-        tagService.save(new Tag("Five",  renovation));
+        tagService.save(new Tag("Four", renovation));
+        tagService.save(new Tag("Five", renovation));
         TagException e = assertThrows(TagException.class, () -> tagService.save(new Tag("Six", renovation)));
         assertEquals("Renovations can't have more than 5 tags.", e.getMessage());
     }
@@ -201,10 +201,10 @@ public class TagIntegrationTests {
         when(profanityService.containsProfanity("fuck")).thenReturn(true);
 
         mockMvc.perform(post("/myRenovations/{id}", testRenovation.getId())
-                    .param("tagName", "fuck")
+                        .param("tagName", "fuck")
                         .header("Referer", "/myRenovations/" + testRenovation.getId())
-                    .with(csrf())
-                    .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(mockUser.getId())).password(mockUser.getPassword()).roles("USER")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:/myRenovations/" + testRenovation.getId()))
                 .andExpect(flash().attribute("tagError", "Tag does not follow the system language standards"));

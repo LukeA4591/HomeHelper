@@ -4,9 +4,9 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -38,15 +37,15 @@ public class TaskStatesFeature {
     public void a_user_with_email_creates_a_new_task_with_name_and_description_with_state_for_renovation(String email, String taskName, String taskDescription, String taskState, String renovationName) throws Exception {
         User user = testContext.userRepository.findByEmail(email).getFirst();
         Long renoId = testContext.renovationRepository.findByNameAndUser(renovationName, user).getFirst().getId();
-            mockMvc.perform(post("/myRenovations/{id}/newTask", renoId)
-                            .with(csrf())
-                            .with(user(String.valueOf(user.getId()))
-                                    .password(user.getPassword())
-                                    .roles("USER"))
-                            .param("taskName", taskName)
-                            .param("taskDescription", taskDescription)
-                            .param("dateInvalid", "")           // no quotes, just an empty string
-                            .param("state", taskState));
+        mockMvc.perform(post("/myRenovations/{id}/newTask", renoId)
+                .with(csrf())
+                .with(user(String.valueOf(user.getId()))
+                        .password(user.getPassword())
+                        .roles("USER"))
+                .param("taskName", taskName)
+                .param("taskDescription", taskDescription)
+                .param("dateInvalid", "")           // no quotes, just an empty string
+                .param("state", taskState));
     }
 
     @When("a user with email {string} goes to the individual renovation tasks page of renovation with name {string}")

@@ -1,17 +1,20 @@
 package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.MapboxService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
+
 import java.util.Map;
 
 /**
  * Controller to handle requests to Map Box for location autocomplete
- *
+ * <p>
  * Code modified from chat gpt
  */
 @RestController
@@ -50,7 +53,7 @@ public class MapboxController {
         } catch (Exception e) {
             logger.error(e.getMessage());
         }
-        return mapboxService.autocomplete(query,lat,lon);
+        return mapboxService.autocomplete(query, lat, lon);
     }
 
     private String extractClientIp(HttpServletRequest request) {

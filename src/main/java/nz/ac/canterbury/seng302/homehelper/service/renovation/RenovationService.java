@@ -87,6 +87,7 @@ public class RenovationService {
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
+    @Transactional(rollbackOn = RenovationDetailsException.class)
     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
         validateRenovation(renovation, user);
 

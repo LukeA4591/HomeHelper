@@ -60,7 +60,8 @@ public class MapboxControllerTest {
 
         when(mapboxService.autocomplete(eq(query), eq(-43.5321), eq(172.6362)))
                 .thenReturn(mockResponse);
-
+        // Currently not returning anything
+        // Problem relates to the ip addressing, but unsure how to fix at this time
         mockMvc.perform(get("/autocomplete")
                         .param("query", query)
                         .header("X-Test-IP", "8.8.8.8")

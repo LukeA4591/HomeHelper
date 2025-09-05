@@ -35,7 +35,9 @@ public class RenovationMemberKey {
         return userId;
     }
 
-    public long getRenovationId() {return renovationId;}
+    public long getRenovationId() {
+        return renovationId;
+    }
 
     @Override
     public boolean equals(Object o) {

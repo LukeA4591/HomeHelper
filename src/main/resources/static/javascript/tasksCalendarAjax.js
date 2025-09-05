@@ -124,7 +124,7 @@ const modalOpeners = () => {
 
             window.__modalTimers.push(modalTimer);
         });
-        if (canEdit || isMember) {
+        if (isMember) {
 
             button.addEventListener('dblclick', function (e) {
                 e.stopPropagation();

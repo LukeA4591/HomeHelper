@@ -1,15 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Budget;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,7 +15,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -25,8 +22,6 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
@@ -65,7 +60,7 @@ public class BudgetFeature {
 
     @When("The user views the budget page for the renovation")
     public void theUserViewsTheBudgetPageForTheRenovation() throws Exception {
-        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/"+ renovation.getId() + "/budget")
+        testContext.setResult(mockMvc.perform(MockMvcRequestBuilders.get("/renovation/" + renovation.getId() + "/budget")
                         .session(testContext.getSession())
                         .with(csrf()))
                 .andExpect(status().isOk())

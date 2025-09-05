@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller.auth;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.RenovationController;
-import nz.ac.canterbury.seng302.homehelper.entity.ForgottenPasswordToken;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserUpdatePasswordException;
+import nz.ac.canterbury.seng302.homehelper.entity.user.ForgottenPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserUpdatePasswordException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
-import nz.ac.canterbury.seng302.homehelper.service.ForgottenPasswordService;
+import nz.ac.canterbury.seng302.homehelper.service.auth.ForgottenPasswordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

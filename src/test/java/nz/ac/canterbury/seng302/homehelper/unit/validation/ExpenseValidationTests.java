@@ -1,12 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationValidation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.stream.Stream;
 
@@ -14,6 +13,7 @@ public class ExpenseValidationTests {
 
     /**
      * Empty values for testing
+     *
      * @return a stream of empty values
      */
     static Stream<String> emptyInputs() {
@@ -26,6 +26,7 @@ public class ExpenseValidationTests {
 
     /**
      * A long input of exactly 65 characters
+     *
      * @return a stream of long inputs
      */
     static Stream<String> longInput() {
@@ -36,6 +37,7 @@ public class ExpenseValidationTests {
 
     /**
      * Short inputs, including one with exactly 64 characters
+     *
      * @return a stream of short inputs
      */
     static Stream<String> shortInputs() {
@@ -47,6 +49,7 @@ public class ExpenseValidationTests {
 
     /**
      * Names that are valid for an expense
+     *
      * @return a stream of valid expense names
      */
     static Stream<String> validNameInputs() {
@@ -63,7 +66,8 @@ public class ExpenseValidationTests {
 
     /**
      * Names that are invalid for an expense
-     * @return  a stream of invalid expense names
+     *
+     * @return a stream of invalid expense names
      */
     static Stream<String> invalidNameInputs() {
         return Stream.of(
@@ -75,6 +79,7 @@ public class ExpenseValidationTests {
 
     /**
      * Dates that are invalid for an expense
+     *
      * @return a stream of invalid dates
      */
     static Stream<String> invalidDateInputs() {
@@ -90,6 +95,7 @@ public class ExpenseValidationTests {
 
     /**
      * Dates that are valid for an expense
+     *
      * @return a stream of valid dates
      */
     static Stream<String> validDateInputs() {

@@ -1,12 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -15,12 +16,12 @@ import org.springframework.ui.ModelMap;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static java.util.Objects.requireNonNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
@@ -128,12 +129,12 @@ public class CreateRenovationFeature {
     public void errorMessageIndicatingInvalidCharactersInRenovationRecordNameField() throws Exception {
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
         String errorMessage = (String) model.getAttribute("renovationNameError");
-        assertEquals("Renovation record name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number",errorMessage);
+        assertEquals("Renovation record name must only include letters, numbers, spaces, dots, hyphens, or apostrophes, and must contain at least one letter or number", errorMessage);
     }
 
     @Then("No Renovation record is created")
     public void noRenovationRecordIsCreated() throws Exception {
-        assertEquals(0,testContext.renovationRepository.findAll().size());
+        assertEquals(0, testContext.renovationRepository.findAll().size());
     }
 
     @Then("I should see an error message indicating the renovation record name field cannot be blank")
@@ -144,7 +145,7 @@ public class CreateRenovationFeature {
     }
 
     @Then("I should see an error message indicating the renovation record name is not unique")
-    public void nonUniqueNameError(){
+    public void nonUniqueNameError() {
         ModelMap model = requireNonNull(testContext.getResult().getModelAndView()).getModelMap();
         String errorMessage = (String) model.getAttribute("renovationNameError");
         assertEquals("Renovation record name is not unique", errorMessage);
@@ -152,7 +153,7 @@ public class CreateRenovationFeature {
 
     @Then("No new Renovation record is created")
     public void noNewRenovationRecordIsCreated() throws Exception {
-        assertEquals(1,testContext.renovationRepository.findAll().size());
+        assertEquals(1, testContext.renovationRepository.findAll().size());
     }
 
     @Then("I should see an error message indicating the renovation description is too long")

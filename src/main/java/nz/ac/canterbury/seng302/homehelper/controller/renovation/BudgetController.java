@@ -1,35 +1,28 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Budget;
-import nz.ac.canterbury.seng302.homehelper.entity.ExpenseCategory;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.BudgetException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.model.BudgetDto;
-import nz.ac.canterbury.seng302.homehelper.service.BudgetService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.BudgetException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.BudgetDto;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
-import static java.util.Arrays.stream;
-import static nz.ac.canterbury.seng302.homehelper.validation.RenovationBudgetValidation.validateBudgetField;
+import static nz.ac.canterbury.seng302.homehelper.validation.renovation.RenovationBudgetValidation.validateBudgetField;
 
 @Controller
 public class BudgetController {
@@ -46,8 +39,9 @@ public class BudgetController {
 
     /**
      * Get the edit budget form
-     * @param id the ID of the renovation
-     * @param model the model to pass information to the html page
+     *
+     * @param id      the ID of the renovation
+     * @param model   the model to pass information to the html page
      * @param request the request from the client to get the logged-in user
      * @return the edit budget page
      */
@@ -56,7 +50,7 @@ public class BudgetController {
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-        if(user != renovation.getOwner()){
+        if (user != renovation.getOwner()) {
             return "redirect:/renovation/" + id + "/budget";
         }
         model.addAttribute("id", id);
@@ -68,23 +62,24 @@ public class BudgetController {
 
     /**
      * Post for a budget, checks a budgetDTO is valid then updates a renovations budget
-     * @param id renovations id
+     *
+     * @param id        renovations id
      * @param budgetDto data transfer object of budget information
-     * @param model the model to pass information to the html page
-     * @param request the request from the client to get the logged-in user
+     * @param model     the model to pass information to the html page
+     * @param request   the request from the client to get the logged-in user
      * @return the editBudgetPage on error, or redirect to myRenovations/{id} on success
      */
     @PostMapping("/renovation/{id}/editBudget")
     public String postEditBudget(@PathVariable(name = "id") long id,
                                  @ModelAttribute BudgetDto budgetDto, HttpServletRequest request,
-                                 Model model){
+                                 Model model) {
         logger.info("POST /renovation/{id}/editBudget/");
 
         try {
             User user = UserUtil.getUserFromHttpServletRequest(userService, request);
             Renovation renovation = renovationService.getRenovation(id)
                     .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
-            if(user != renovation.getOwner()){
+            if (user != renovation.getOwner()) {
                 throw new UnauthenticatedException();
             }
             Budget budget = validateBudgetField(budgetDto);

@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;

@@ -37,8 +37,10 @@ document.addEventListener("DOMContentLoaded", () => {
 const init = () => {
     // invalidRenovationRecordDetails, roomName, and roomErrorMessages comes from inline scripts to allow
     // Thymeleaf variables to be accessed in JS
-    for (let i = 1; i < roomNames.length; i++) {
-        addRoomElement(roomNames[i], roomIds[i], "")
+    if (roomNames) {
+        for (let i = 1; i < roomNames.length; i++) {
+            addRoomElement(roomNames[i], roomIds[i], "")
+        }
     }
 }
 

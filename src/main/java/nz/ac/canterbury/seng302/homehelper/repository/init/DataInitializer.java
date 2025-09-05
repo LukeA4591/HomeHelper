@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
@@ -104,6 +105,22 @@ public class DataInitializer implements CommandLineRunner {
         User emptyUserSusan = createDefaultUser("Susan", "Susanson", "susan.susanson@gmail.com", "Abc123!!");
         emptyUserSusan = userRepository.save(emptyUserSusan);
 
+        // This user has no Renovations, and is a member of the Modern Kitchen Remodel renovation
+        User emptyUserSandy = createDefaultUser("Sandy", "Olsson", "sandy.olsson@gmail.com", "Abc123!!");
+        emptyUserSandy = userRepository.save(emptyUserSandy);
+
+        // This user has no Renovations, and is invited to Luxury Bathroom remodel
+        User emptyUserMindy = createDefaultUser("Mindy", "Samson", "mindy.sampson@gmail.com", "Abc123!!");
+        emptyUserMindy = userRepository.save(emptyUserMindy);
+
+        // This user has no Renovations, and is a member of Luxury Bathroom Remodel
+        User emptyUserMike = createDefaultUser("Mike", "Ramsey", "mike.ramsey@gmail.com", "Abc123!!");
+        emptyUserMike = userRepository.save(emptyUserMike);
+
+        // This user has no Renovations, and is invited to Modern Kitchen remodel
+        User emptyUserSadie = createDefaultUser("Sadie", "Miller", "sadie.miller@gmail.com", "Abc123!!");
+        emptyUserSadie = userRepository.save(emptyUserSadie);
+
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
         User emptyUserMichael = createDefaultUser("Michael", "Tanner", "michael.tanner@gmail.com", "Abc123!!");
         emptyUserMichael = userRepository.save(emptyUserMichael);
@@ -116,7 +133,8 @@ public class DataInitializer implements CommandLineRunner {
         User user = createDefaultUser("Jane", "Doe", "jane.doe@gmail.com", "Abc123!!");
         user = userRepository.save(user);
 
-        // All renovations for this user are public
+        // All renovations for this user are public, and they are a member of Modern Kitchen Remodel and
+        // is invited to Luxury Bathroom Remodel.
         User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
 
@@ -129,12 +147,13 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         createKitchenRenovation(user,
-                List.of(emptyUserSam, emptyUserBen, emptyUserJerry),
-                List.of(emptyUserSusan.getEmail(), "hayden.topperwien@gmail.com", emptyUserMichael.getEmail(), emptyUserMary.getEmail()));
+                List.of(emptyUserSam, emptyUserBen, emptyUserJerry, emptyUserSandy),
+                List.of(publicUser.getEmail(), emptyUserSusan.getEmail(), "hayden.topperwien@gmail.com", emptyUserMichael.getEmail(), emptyUserMary.getEmail(), emptyUserSadie.getEmail(),
+                        "sarah.sarahson@gmail.com"));
 
         createBathroomRenovation(user,
-                List.of(emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary),
-                List.of("sophia.copeley@gmail.com"));
+                List.of(publicUser, emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary, emptyUserMike),
+                List.of("sophia.copley@gmail.com", emptyUserMindy.getEmail(), "matilda.wormwood@gmail.com", "samantha.giddens@gmail.com"));
 
     }
 
@@ -335,9 +354,15 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-
-        for (String email : emailsToInvite) {
-            invitationService.createInvite(email, renovation);
+        for (int i = 0; i < emailsToInvite.size(); i++) {
+            String email = emailsToInvite.get(i);
+            Invitation invitation = invitationService.createInvite(email, renovation);
+            if (i % 3 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.DECLINED);
+            } else if (i % 4 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.EXPIRED);
+            }
+            invitationService.saveInvitation(invitation);
         }
 
         Room kitchen = new Room(renovation, "Kitchen");
@@ -404,8 +429,15 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-        for (String email : emailsToInvite) {
-            invitationService.createInvite(email, renovation);
+        for (int i = 0; i < emailsToInvite.size(); i++) {
+            String email = emailsToInvite.get(i);
+            Invitation invitation = invitationService.createInvite(email, renovation);
+            if (i % 3 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.DECLINED);
+            } else if (i % 4 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.EXPIRED);
+            }
+            invitationService.saveInvitation(invitation);
         }
 
 

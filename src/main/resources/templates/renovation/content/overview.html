@@ -83,11 +83,11 @@
                               th:action="@{/myRenovations/{id}(id=${renovation.id})}"
                               method="post">
                             <div class="d-flex gap-2 flex-column">
-                                <div class="d-flex flex-column flex-md-row gap-2">
+                                <div class="d-flex flex-column flex-md-row autocomplete gap-2">
                                     <input id="tagAutocomplete" class="flex-grow-1 tag-input form-control" autocomplete="off"
                                            placeholder="Enter New Tag"
                                            th:value="${tagName}" name="tagName" type="text">
-                                    <button class="button button-primary text-nowrap" type="submit">
+                                    <button class="button button-primary text-nowrap" type="submit" id="add-tag-button">
                                         Add Tag
                                     </button>
                                 </div>
@@ -126,5 +126,5 @@
 
 </th:block>
 <th:block th:fragment="scripts">
-
+    <script th:src="@{/javascript/tagAutocomplete.js}"></script>
 </th:block>

@@ -100,6 +100,18 @@ public class DataInitializer implements CommandLineRunner {
         User emptyUserSusan = createDefaultUser("Susan", "Susanson", "susan.susanson@gmail.com", "Abc123!!");
         emptyUserSusan = userRepository.save(emptyUserSusan);
 
+        User emptyUserSandy = createDefaultUser("Sandy", "Olsson", "sandy.olsson@gmail.com", "Abc123!!");
+        emptyUserSandy = userRepository.save(emptyUserSandy);
+
+        User emptyUserMandy = createDefaultUser("Mindy", "Samson", "mindy.sampson@gmail.com", "Abc123!!");
+        emptyUserMandy = userRepository.save(emptyUserMandy);
+
+        User emptyUserMason = createDefaultUser("Mike", "Ramsey", "mike.ramsey@gmail.com", "Abc123!!");
+        emptyUserMason = userRepository.save(emptyUserMason);
+
+        User emptyUserSadie = createDefaultUser("Sadie", "Miller", "sadie.matheson@gmail.com", "Abc123!!");
+        emptyUserSadie = userRepository.save(emptyUserSadie);
+        
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
         User emptyUserMichael = createDefaultUser("Michael", "Tanner", "michael.tanner@gmail.com", "Abc123!!");
         emptyUserMichael = userRepository.save(emptyUserMichael);
@@ -116,6 +128,7 @@ public class DataInitializer implements CommandLineRunner {
         User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
 
+
         try {
             insertFromCsv(user, "static/data/InitialRenovationData.csv");
             insertFromCsv(publicUser, "static/data/InitialPublicRenovationData.csv");
@@ -125,12 +138,13 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         createKitchenRenovation(user,
-                List.of(emptyUserSam, emptyUserBen, emptyUserJerry),
-                List.of(emptyUserSusan.getEmail(), "hayden.topperwien@gmail.com", emptyUserMichael.getEmail(), emptyUserMary.getEmail()));
+                List.of(emptyUserSam, emptyUserBen, emptyUserJerry, emptyUserSandy),
+                List.of(publicUser.getEmail(), emptyUserSusan.getEmail(), "hayden.topperwien@gmail.com", emptyUserMichael.getEmail(), emptyUserMary.getEmail(), emptyUserSadie.getEmail(),
+                        "sarah.sarahson@gmail.com"));
 
         createBathroomRenovation(user,
-                List.of(emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary),
-                List.of("sophia.copeley@gmail.com"));
+                List.of(publicUser, emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary, emptyUserMason),
+                List.of("sophia.copley@gmail.com", emptyUserMandy.getEmail(), "matilda.wormwood@gmail.com", "samantha.giddens@gmail.com"));
 
     }
 
@@ -324,9 +338,15 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-
-        for (String email: emailsToInvite) {
-            invitationService.createInvite(email, renovation);
+        for (int i = 0; i < emailsToInvite.size(); i++) {
+            String email = emailsToInvite.get(i);
+            Invitation invitation = invitationService.createInvite(email, renovation);
+            if (i % 3 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.DECLINED);
+            } else if (i % 4 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.EXPIRED);
+            }
+            invitationService.saveInvitation(invitation);
         }
 
         Room kitchen = new Room(renovation, "Kitchen");
@@ -392,8 +412,15 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-        for (String email: emailsToInvite) {
-            invitationService.createInvite(email, renovation);
+        for (int i = 0; i < emailsToInvite.size(); i++) {
+            String email = emailsToInvite.get(i);
+            Invitation invitation = invitationService.createInvite(email, renovation);
+            if (i % 3 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.DECLINED);
+            } else if (i % 4 == 0) {
+                invitation.setInvitationStatus(InvitationStatus.EXPIRED);
+            }
+            invitationService.saveInvitation(invitation);
         }
 
 

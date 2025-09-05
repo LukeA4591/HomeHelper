@@ -1,13 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ProfanityService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +17,15 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
 @SpringBootTest
@@ -91,8 +93,8 @@ class TagAutocompleteIntegrationTests {
     @Test
     void userHasMultipleRenovationsWithTags_userSearchesForExactTag_returnCorrespondingTag() throws Exception {
         mockMvc.perform(get("/tagAutoCompleteRenovation").param("term", "Table")
-                .with(csrf())
-                .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$", hasItems("Table")));

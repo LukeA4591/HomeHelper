@@ -6,12 +6,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -19,10 +17,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @Transactional
 public class TaskCalendarFeature {
@@ -39,7 +37,7 @@ public class TaskCalendarFeature {
     @Autowired
     private RenovationService renovationService;
 
-//    private final User testUser;
+    //    private final User testUser;
 //    private final Renovation testRenovation;
     private MvcResult result;
     private Task testTask;
@@ -54,8 +52,8 @@ public class TaskCalendarFeature {
     @When("The user double clicks the date {string} on the task calendar")
     public void the_user_double_clicks_the_date_on_the_task_calendar(String date) throws Exception {
         result = mockMvc.perform(get("/myRenovations/{id}/newTask?taskDueDate={date}", testContext.getRenovation().getId(), date)
-                    .with(csrf())
-                    .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andReturn();
     }
 
@@ -120,16 +118,16 @@ public class TaskCalendarFeature {
     @When("The user clicks the submit button on the edit task form")
     public void the_user_clicks_the_submit_button_on_the_edit_task_form() throws Exception {
         result = mockMvc.perform(
-                    post("/myRenovations/{id}/editTask/{taskId}", testContext.getRenovation().getId(), testTask.getId())
-                    .param("taskName", testTask.getName())
-                    .param("taskDescription", testTask.getDescription())
-                    .param("taskDueDate", testTask.getDueDate().toString())
-                    .param("pageNumber", "1")
-                    .param("dateInvalid", "")
-                    .param("state", testTask.getState().name())
-                            .param("referer", "calendar")
-                    .with(csrf())
-                    .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER"))
+                post("/myRenovations/{id}/editTask/{taskId}", testContext.getRenovation().getId(), testTask.getId())
+                        .param("taskName", testTask.getName())
+                        .param("taskDescription", testTask.getDescription())
+                        .param("taskDueDate", testTask.getDueDate().toString())
+                        .param("pageNumber", "1")
+                        .param("dateInvalid", "")
+                        .param("state", testTask.getState().name())
+                        .param("referer", "calendar")
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER"))
         ).andReturn();
     }
 

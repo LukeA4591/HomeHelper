@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.model;
 
 import org.springframework.data.domain.Page;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 import java.util.function.IntFunction;

@@ -212,6 +212,12 @@ body {
     color: var(--color-text-dark);
 }
 
+@media (max-width: 768px) {
+    .renovation-card, .task-card {
+        flex-direction: column;
+    }
+}
+
 .expense-card {
     display: flex;
     flex-direction: row;
@@ -241,6 +247,7 @@ body {
 .form-check-label {
     color: #6b7280;
     word-break: break-word;
+    font-size: 1.35rem;
 }
 
 .renovation-title, .task-title {
@@ -313,6 +320,13 @@ body {
     display: flex;
     align-items: center;
     gap:8px;
+}
+
+@media (max-width: 768px) {
+    .renovation-actions, .task-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
 }
 
 .breadcrumbs, .breadcrumbs a {
@@ -489,6 +503,8 @@ input.error:focus {
     gap: 8px;
     justify-content: center;
     list-style: none;
+    flex-wrap: wrap;
+    padding-left: 0;
 }
 
 .pagination-item {
@@ -518,6 +534,13 @@ input.error:focus {
     padding: 4px 8px;
     background-color: var(--color-primary);
     color: white;
+}
+
+@media (max-width: 576px) {
+    .pagination-button {
+        padding: 2px 6px;
+        font-size: 0.7rem;
+    }
 }
 
 .pagination-button.disabled {
@@ -850,4 +873,16 @@ form input:placeholder-shown ~ #clearButton {
 .fade-out {
     opacity: 0;
     transition: opacity 1s ease-in-out;
+}
+
+.invite-member-button {
+    color: var(--color-primary);
+}
+
+.invite-member-button:hover {
+    color: var(--color-primary-hover)
+}
+
+.badge {
+    font-size: 0.90rem  !important;
 }

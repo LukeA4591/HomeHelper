@@ -19,7 +19,7 @@ public class MapboxService {
 
     /**
      * Fetches locations that match the query from the MapBox API
-     *
+     * <p>
      * This code is modified from Chat GPT
      *
      * @param query string to query the MapBox API with

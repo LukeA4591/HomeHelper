@@ -1,15 +1,23 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.Calendar;
-import nz.ac.canterbury.seng302.homehelper.entity.calendar.CalendarItem;
-import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TagException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.model.Pagination;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TagException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.Calendar;
+import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,24 +25,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.springframework.web.util.UriComponentsBuilder;
-
 
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.function.BiFunction;
-
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 
 /**
@@ -152,12 +153,12 @@ public class IndividualRenovationController {
     /**
      * Posts a renovation form from editing
      *
-     * @param id                    the id of the renovation that has been edited
-     * @param roomNames             a new list of room names for the renovation
-     * @param roomIds               a list of roomIds with -1 if the room is a new room
-     * @param model                 the model give the html if updating renovation is not successful
-     * @param request               the request sent by the browser to get the authenticated user from
-     * @param redirectedUrl         the url that directed the user to the edit page
+     * @param id            the id of the renovation that has been edited
+     * @param roomNames     a new list of room names for the renovation
+     * @param roomIds       a list of roomIds with -1 if the room is a new room
+     * @param model         the model give the html if updating renovation is not successful
+     * @param request       the request sent by the browser to get the authenticated user from
+     * @param redirectedUrl the url that directed the user to the edit page
      * @return the renovation form with errors shown if unsuccessful, or the renovation that was edited
      */
     @PostMapping("myRenovations/{id}/editRenovation")
@@ -175,29 +176,7 @@ public class IndividualRenovationController {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovationFromDB.setName(renovation.getName().trim());
-            renovationFromDB.setDescription(renovation.getDescription().trim());
-            renovationFromDB.setLocation(location);
-            renovationService.saveRenovation(renovationFromDB, user);
-            List<Room> rooms = renovationFromDB.getRooms();
-            if (roomIds != null) {
-                List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
-                List<Long> roomsToRemove = rooms.stream()
-                        .map(Room::getId)
-                        .filter(roomId -> !roomIdLongs.contains(roomId))
-                        .toList();
-                for (Long roomId : roomsToRemove) {
-                    renovationService.removeRoomFromRenovation(id, roomId);
-                }
-                if (!roomNames.isEmpty()) {
-                    for (int i = 0; i < roomIdLongs.size(); i++) {
-                        if (roomIdLongs.get(i) == -1L) {
-                            String roomName = roomNames.get(i);
-                            renovationService.addRoomToRenovation(id, roomName);
-                        }
-                    }
-                }
-            }
+            renovationService.editRenovation(renovation, renovationFromDB, user, location, roomNames, roomIds);
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);
@@ -219,7 +198,7 @@ public class IndividualRenovationController {
      *
      * @param id                 the ID of the renovation
      * @param tagName            the name of the tag
-     * @param request   HttpServletRequest object
+     * @param request            HttpServletRequest object
      * @param redirectAttributes container for flash attributes used during a redirect
      * @return redirection string to the renovation page
      */
@@ -245,9 +224,9 @@ public class IndividualRenovationController {
     /**
      * Delete a tag from renovation
      *
-     * @param id                 the ID of the renovation
-     * @param tagName            the name of the tag
-     * @param request       HttpServletRequest object
+     * @param id      the ID of the renovation
+     * @param tagName the name of the tag
+     * @param request HttpServletRequest object
      * @return redirection string to the renovation page
      */
     @PostMapping("myRenovations/{id}/deleteTag/")

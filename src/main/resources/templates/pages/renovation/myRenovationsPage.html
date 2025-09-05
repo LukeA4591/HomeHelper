@@ -10,12 +10,12 @@
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="d-flex align-content-center justify-content-between">
+    <div class="d-flex flex-column flex-md-row align-content-md-center justify-content-between gap-2">
         <h3 class="m-0">My Renovations</h3>
 
         <a class="button button-primary" th:href="@{/myRenovations/newRenovation}">Create New Renovation</a>
     </div>
-    <form class="mt-1" method="get" th:action='@{/myRenovations}' id="filterForm">
+    <form class="mt-2" method="get" th:action='@{/myRenovations}' id="filterForm">
         <select class="ownershipDropdown" name="ownershipFilter" onchange="document.getElementById('filterForm').submit()">
             <option  value="ALL" th:selected="${ownershipFilter.name() == 'All'}">All</option>
             <option  value="OWNED_BY_ME" th:selected="${ownershipFilter.name() == 'OWNED_BY_ME'}">Owned by me</option>
@@ -29,7 +29,7 @@
             <p th:if="${ownershipFilter.name() == 'ALL'}" style="font-size: 20px; text-align: center">You don’t own or have access to any renovation projects yet</p>
 
         </div>
-        <div class="d-flex flex-column gap-2 mt-3">
+        <div class="d-flex flex-column gap-2">
             <th:block th:each="renovation : ${pagination.items}" th:insert="~{fragments/renovationFragment :: renovationCard(renovation = ${renovation},
                                                                                                                         myRenovationsPage = ${true})}"/>
         </div>

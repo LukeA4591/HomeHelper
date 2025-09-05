@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +88,7 @@ public class RenovationService {
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
+    @Transactional(rollbackOn = RenovationDetailsException.class)
     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
         validateRenovation(renovation, user);
 
@@ -94,6 +96,50 @@ public class RenovationService {
         // only connect the renovation to the user when we are ready to save
         renovation.setOwner(user);
         return renovationRepository.save(renovation);
+    }
+
+    /**
+     * Edits a renovation then saves it to the database
+     * Performs validation
+     * @param renovation the renovation with edited details
+     * @param renovationFromDB the renovation with details to be changed
+     * @param user the user
+     * @param location the location of the renovation
+     * @param roomNames the names of the rooms submitted
+     * @param roomIds the ids of already existing rooms
+     * @throws RenovationDetailsException errors when renovation validation does not pass
+     */
+    @Transactional(rollbackOn = RenovationDetailsException.class)
+    public void editRenovation(Renovation renovation, Renovation renovationFromDB, User user, Location location, List<String> roomNames, List<String> roomIds) throws RenovationDetailsException {
+        renovation.setLocation(location);
+        validateRenovation(renovation, user);
+
+        renovationFromDB.setName(renovation.getName().trim());
+        renovationFromDB.setDescription(renovation.getDescription().trim());
+        renovationFromDB.setLocation(location);
+
+        List<Room> rooms = renovationFromDB.getRooms();
+        if (roomIds != null) {
+            List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
+            List<Long> roomsToRemove = rooms.stream()
+                    .map(Room::getId)
+                    .filter(roomId -> !roomIdLongs.contains(roomId))
+                    .toList();
+            for (Long roomId : roomsToRemove) {
+                removeRoomFromRenovation(renovationFromDB.getId(), roomId);
+            }
+            if (!roomNames.isEmpty()) {
+                for (int i = 0; i < roomIdLongs.size(); i++) {
+                    if (roomIdLongs.get(i) == -1L) {
+                        String roomName = roomNames.get(i);
+                        addRoomToRenovation(renovationFromDB.getId(), roomName);
+                    }
+                }
+            }
+        }
+
+        renovationFromDB.setOwner(user);
+        renovationRepository.save(renovationFromDB);
     }
 
     /**
@@ -118,9 +164,16 @@ public class RenovationService {
     private void validateRenovation(Renovation renovation, User user) {
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
-        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
-        if (!nameErrors.isEmpty() || !descriptionErrors.isEmpty()) {
-            throw new RenovationDetailsException(nameErrors, descriptionErrors);
+        ArrayList<String> roomErrors = new ArrayList<>();
+        for (Room room: renovation.getRooms()) {
+            String error = validateRoomName(room.getName());
+            if (!error.isBlank()) {
+                roomErrors.add(error);
+            }
+        }
+        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors, roomErrors);
+        if (!nameErrors.isEmpty() || !descriptionErrors.isEmpty() || !roomErrors.isEmpty()) {
+            throw new RenovationDetailsException(nameErrors, descriptionErrors, roomErrors);
         }
     }
 

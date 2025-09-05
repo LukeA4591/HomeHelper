@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.ArrayList;
+
 import static nz.ac.canterbury.seng302.homehelper.validation.LocationValidation.*;
 
 /**
@@ -31,9 +33,9 @@ public class LocationService {
      * @param descriptionErrorMessage Renovation description error
      * @throws RenovationDetailsException Error validating user data; contains relevant error messages
      */
-    public void validateRenovationLocation(Location location, String nameErrorMessage, String descriptionErrorMessage) throws RenovationDetailsException {
+    public void validateRenovationLocation(Location location, String nameErrorMessage, String descriptionErrorMessage, ArrayList<String> roomErrorMessages) throws RenovationDetailsException {
 
-        RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage);
+        RenovationDetailsException locationException = new RenovationDetailsException(nameErrorMessage, descriptionErrorMessage, roomErrorMessages);
         boolean valid = true;
 
         // Check if user actually submitted anything

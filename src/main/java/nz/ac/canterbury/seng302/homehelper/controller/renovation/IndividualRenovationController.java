@@ -176,29 +176,7 @@ public class IndividualRenovationController {
             Principal userPrincipal = request.getUserPrincipal();
             long userId = Long.parseLong(userPrincipal.getName());
             User user = userService.findUserById(userId);
-            renovationFromDB.setName(renovation.getName().trim());
-            renovationFromDB.setDescription(renovation.getDescription().trim());
-            renovationFromDB.setLocation(location);
-            List<Room> rooms = renovationFromDB.getRooms();
-            if (roomIds != null) {
-                List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
-                List<Long> roomsToRemove = rooms.stream()
-                        .map(Room::getId)
-                        .filter(roomId -> !roomIdLongs.contains(roomId))
-                        .toList();
-                for (Long roomId : roomsToRemove) {
-                    renovationService.removeRoomFromRenovation(id, roomId);
-                }
-                if (!roomNames.isEmpty()) {
-                    for (int i = 0; i < roomIdLongs.size(); i++) {
-                        if (roomIdLongs.get(i) == -1L) {
-                            String roomName = roomNames.get(i);
-                            renovationService.addRoomToRenovation(id, roomName);
-                        }
-                    }
-                }
-            }
-            renovationService.saveRenovation(renovationFromDB, user);
+            renovationService.editRenovation(renovation, renovationFromDB, user, location, roomNames, roomIds);
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);

@@ -99,6 +99,50 @@ public class RenovationService {
     }
 
     /**
+     * Edits a renovation then saves it to the database
+     * Performs validation
+     * @param renovation the renovation with edited details
+     * @param renovationFromDB the renovation with details to be changed
+     * @param user the user
+     * @param location the location of the renovation
+     * @param roomNames the names of the rooms submitted
+     * @param roomIds the ids of already existing rooms
+     * @throws RenovationDetailsException errors when renovation validation does not pass
+     */
+    @Transactional(rollbackOn = RenovationDetailsException.class)
+    public void editRenovation(Renovation renovation, Renovation renovationFromDB, User user, Location location, List<String> roomNames, List<String> roomIds) throws RenovationDetailsException {
+        renovation.setLocation(location);
+        validateRenovation(renovation, user);
+
+        renovationFromDB.setName(renovation.getName().trim());
+        renovationFromDB.setDescription(renovation.getDescription().trim());
+        renovationFromDB.setLocation(location);
+
+        List<Room> rooms = renovationFromDB.getRooms();
+        if (roomIds != null) {
+            List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
+            List<Long> roomsToRemove = rooms.stream()
+                    .map(Room::getId)
+                    .filter(roomId -> !roomIdLongs.contains(roomId))
+                    .toList();
+            for (Long roomId : roomsToRemove) {
+                removeRoomFromRenovation(renovationFromDB.getId(), roomId);
+            }
+            if (!roomNames.isEmpty()) {
+                for (int i = 0; i < roomIdLongs.size(); i++) {
+                    if (roomIdLongs.get(i) == -1L) {
+                        String roomName = roomNames.get(i);
+                        addRoomToRenovation(renovationFromDB.getId(), roomName);
+                    }
+                }
+            }
+        }
+
+        renovationFromDB.setOwner(user);
+        renovationRepository.save(renovationFromDB);
+    }
+
+    /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
      *

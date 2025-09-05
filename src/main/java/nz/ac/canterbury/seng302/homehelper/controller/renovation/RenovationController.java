@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -110,6 +111,9 @@ public class RenovationController {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("isNewRenovation", true);
+
+            List<Integer> roomIds = Collections.nCopies(roomNames.size() + 1, -1);
+            model.addAttribute("roomIds", roomIds);
 
             // Add error messages to model:
             renovationService.populateErrors(location, model, e);

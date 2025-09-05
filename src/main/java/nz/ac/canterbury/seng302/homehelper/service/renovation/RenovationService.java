@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +88,7 @@ public class RenovationService {
      * @param user       The user that owns the renovation being added
      * @return the saved renovation.
      */
+    @Transactional(rollbackOn = RenovationDetailsException.class)
     public Renovation saveRenovation(Renovation renovation, User user) throws RenovationDetailsException {
         validateRenovation(renovation, user);
 
@@ -118,9 +120,16 @@ public class RenovationService {
     private void validateRenovation(Renovation renovation, User user) {
         String nameErrors = validateRenovationName(renovationRepository, renovation.getName(), renovation.getId(), user);
         String descriptionErrors = validateRenovationDescription(renovation.getDescription());
-        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors);
-        if (!nameErrors.isEmpty() || !descriptionErrors.isEmpty()) {
-            throw new RenovationDetailsException(nameErrors, descriptionErrors);
+        ArrayList<String> roomErrors = new ArrayList<>();
+        for (Room room: renovation.getRooms()) {
+            String error = validateRoomName(room.getName());
+            if (!error.isBlank()) {
+                roomErrors.add(error);
+            }
+        }
+        locationService.validateRenovationLocation(renovation.getLocation(), nameErrors, descriptionErrors, roomErrors);
+        if (!nameErrors.isEmpty() || !descriptionErrors.isEmpty() || !roomErrors.isEmpty()) {
+            throw new RenovationDetailsException(nameErrors, descriptionErrors, roomErrors);
         }
     }
 

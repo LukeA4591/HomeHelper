@@ -179,7 +179,6 @@ public class IndividualRenovationController {
             renovationFromDB.setName(renovation.getName().trim());
             renovationFromDB.setDescription(renovation.getDescription().trim());
             renovationFromDB.setLocation(location);
-            renovationService.saveRenovation(renovationFromDB, user);
             List<Room> rooms = renovationFromDB.getRooms();
             if (roomIds != null) {
                 List<Long> roomIdLongs = roomIds.stream().map(Long::parseLong).toList();
@@ -199,6 +198,7 @@ public class IndividualRenovationController {
                     }
                 }
             }
+            renovationService.saveRenovation(renovationFromDB, user);
         } catch (RenovationDetailsException e) {
             model.addAttribute("renovation", renovation);
             model.addAttribute("roomNames", roomNames);

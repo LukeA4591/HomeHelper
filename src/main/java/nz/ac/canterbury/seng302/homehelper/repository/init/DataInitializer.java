@@ -100,16 +100,20 @@ public class DataInitializer implements CommandLineRunner {
         User emptyUserSusan = createDefaultUser("Susan", "Susanson", "susan.susanson@gmail.com", "Abc123!!");
         emptyUserSusan = userRepository.save(emptyUserSusan);
 
+        // This user has no Renovations, and is a member of the Modern Kitchen Remodel renovation
         User emptyUserSandy = createDefaultUser("Sandy", "Olsson", "sandy.olsson@gmail.com", "Abc123!!");
         emptyUserSandy = userRepository.save(emptyUserSandy);
 
-        User emptyUserMandy = createDefaultUser("Mindy", "Samson", "mindy.sampson@gmail.com", "Abc123!!");
-        emptyUserMandy = userRepository.save(emptyUserMandy);
+        // This user has no Renovations, and is invited to Luxury Bathroom remodel
+        User emptyUserMindy = createDefaultUser("Mindy", "Samson", "mindy.sampson@gmail.com", "Abc123!!");
+        emptyUserMindy = userRepository.save(emptyUserMindy);
 
-        User emptyUserMason = createDefaultUser("Mike", "Ramsey", "mike.ramsey@gmail.com", "Abc123!!");
-        emptyUserMason = userRepository.save(emptyUserMason);
+        // This user has no Renovations, and is a member of Luxury Bathroom Remodel
+        User emptyUserMike = createDefaultUser("Mike", "Ramsey", "mike.ramsey@gmail.com", "Abc123!!");
+        emptyUserMike = userRepository.save(emptyUserMike);
 
-        User emptyUserSadie = createDefaultUser("Sadie", "Miller", "sadie.matheson@gmail.com", "Abc123!!");
+        // This user has no Renovations, and is invited to Modern Kitchen remodel
+        User emptyUserSadie = createDefaultUser("Sadie", "Miller", "sadie.miller@gmail.com", "Abc123!!");
         emptyUserSadie = userRepository.save(emptyUserSadie);
         
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe and invited to Modern Kitchen Remodel
@@ -124,7 +128,8 @@ public class DataInitializer implements CommandLineRunner {
         User user = createDefaultUser("Jane", "Doe", "jane.doe@gmail.com", "Abc123!!");
         user = userRepository.save(user);
 
-        // All renovations for this user are public
+        // All renovations for this user are public, and they are a member of Modern Kitchen Remodel and
+        // is invited to Luxury Bathroom Remodel.
         User publicUser = createDefaultUser("Bob", "Smith", "bob.smith@gmail.com", "Abc123!!");
         publicUser = userRepository.save(publicUser);
 
@@ -143,8 +148,8 @@ public class DataInitializer implements CommandLineRunner {
                         "sarah.sarahson@gmail.com"));
 
         createBathroomRenovation(user,
-                List.of(publicUser, emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary, emptyUserMason),
-                List.of("sophia.copley@gmail.com", emptyUserMandy.getEmail(), "matilda.wormwood@gmail.com", "samantha.giddens@gmail.com"));
+                List.of(publicUser, emptyUserJohn, emptyUserSusan, emptyUserMichael, emptyUserMary, emptyUserMike),
+                List.of("sophia.copley@gmail.com", emptyUserMindy.getEmail(), "matilda.wormwood@gmail.com", "samantha.giddens@gmail.com"));
 
     }
 

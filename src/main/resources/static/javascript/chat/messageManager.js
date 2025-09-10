@@ -6,11 +6,11 @@ import {formatChatFullDate, formatChatShortDateTime, formatChatTime, isDifferent
 export class MessageManager {
     /**
      * @param {UI} ui - The UI instance used to display messages and register events.
-     * @param {SocketManager} socketManager - The WebSocket manager used to send and receive messages.
+     * @param {ChatHandler} chatHandler - The WebSocket manager used to send and receive messages.
      */
-    constructor(ui, socketManager) {
+    constructor(ui, chatHandler) {
         this.ui = ui;
-        this.socketManager = socketManager;
+        this.chatHandler = chatHandler;
         this.lastMessage = null;
         this.topMessage = null;
         this.isLoadingPreviousMessages = false;
@@ -22,8 +22,8 @@ export class MessageManager {
      */
     init() {
         this.ui.initMessagesUI(this.#handleOutgoingMessage.bind(this), this.#loadPreviousMessages.bind(this));
-        this.socketManager.onMessage(this.#handleIncomingRawMessage.bind(this));
-        this.socketManager.onChannelConnect(this.#loadMessageHistory.bind(this));
+        this.chatHandler.onMessage(this.#handleIncomingRawMessage.bind(this));
+        this.chatHandler.onSubscribedToChannel(this.#loadMessageHistory.bind(this));
     }
 
     /**
@@ -33,7 +33,7 @@ export class MessageManager {
      */
     async #handleOutgoingMessage(message) {
         try {
-            await this.socketManager.sendMessage(message);
+            await this.chatHandler.sendMessage(message);
         } catch (error) {
             console.error("Failed to send message:", error);
         }

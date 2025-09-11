@@ -39,28 +39,7 @@ public record IncomingMessage(String content, Long channelId, Long renovationId,
      * @param channelId the id of the channel
      * @param renovationId the id of the renovation
      */
-    @JsonCreator
     public IncomingMessage(String content, Long channelId, Long renovationId) {
         this(content, channelId, renovationId, List.of());
-    }
-
-    /**
-     * Returns the content of the incoming message.
-     *
-     * @return The message content.
-     */
-    @Override
-    public String content() {
-        return content;
-    }
-
-    @Override
-    public Long channelId() {
-        return channelId;
-    }
-
-    @Override
-    public Long renovationId() {
-        return renovationId;
     }
 }

@@ -89,7 +89,7 @@ export class SocketManager {
     /**
      * Sends a message to the server via the STOMP endpoint.
      *
-     * @param {string} content - The message content to send.
+     * @param {Object} content - The message content to send.
      */
     async sendMessage(content) {
         if (!this.isConnected) {
@@ -99,7 +99,7 @@ export class SocketManager {
 
         //This object is what gets turned into a java IncomingMessage
         const message = JSON.stringify({
-            content,
+            ...content,
             channelId: channelId,
             renovationId: renovationId,
         });

@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovation.BrowseRenovatio
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.service.CalendarService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ public class BrowseRenovationsControllerTests {
     private PaginationService paginationService;
 
     @Mock
-    private MemberService memberService;
+    private RenovationMemberService renovationMemberService;
 
     @Mock
     private CalendarService calendarService;
@@ -41,6 +41,7 @@ public class BrowseRenovationsControllerTests {
 
     @Mock
     private Model model;
+
 
     @Mock
     private HttpServletRequest request;

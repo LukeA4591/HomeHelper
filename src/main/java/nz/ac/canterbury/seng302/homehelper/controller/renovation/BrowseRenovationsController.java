@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -33,17 +33,18 @@ public class BrowseRenovationsController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final PaginationService paginationService;
-    private final MemberService memberService;
+    private final RenovationMemberService renovationMemberService;
     private final AppConfig appConfig;
 
     @Autowired
+
     public BrowseRenovationsController(UserService userService, RenovationService renovationService,
-                                       PaginationService paginationService, AppConfig appConfig, MemberService memberService) {
+                                       PaginationService paginationService, AppConfig appConfig, RenovationMemberService renovationMemberService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.appConfig = appConfig;
-        this.memberService = memberService;
+        this.renovationMemberService = renovationMemberService;
     }
 
     /**

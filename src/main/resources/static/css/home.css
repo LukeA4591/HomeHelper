@@ -6,12 +6,12 @@
 }
 
 .text-box {
-    width: 55%;
+    width: 60%;
     margin-left: 5%;
 }
 
 .button-box {
-    width: 45%;
+    width: 40%;
     margin-right: 5%;
     padding: 5%;
     display: flex;
@@ -22,7 +22,7 @@
     border: 3px solid #193CB8FF;
     border-radius: 10px;
     /*background-color: #193CB8FF;*/
-    min-height: 80%;
+    min-height: 70%;
 }
 
 .heading-mobile {

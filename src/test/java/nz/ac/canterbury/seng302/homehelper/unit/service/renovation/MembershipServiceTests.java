@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +25,7 @@ public class MembershipServiceTests {
     RenovationService renovationService;
 
     @InjectMocks
-    MemberService memberService;
+    RenovationMemberService renovationMemberService;
 
     @Mock
     Renovation renovation;
@@ -52,7 +52,7 @@ public class MembershipServiceTests {
         when(renovationService.getRenovationMembers(renovation))
                 .thenReturn(List.of(m1, m2));
 
-        boolean result = memberService.checkMembership(current, renovation);
+        boolean result = renovationMemberService.checkMembership(current, renovation);
 
         assertTrue(result);
         verify(renovationService, times(1)).getRenovationMembers(renovation);
@@ -68,7 +68,7 @@ public class MembershipServiceTests {
                 .thenReturn(List.of(m1, m2));
 
         assertThrows(NoResourceFoundException.class,
-                () -> memberService.checkMembership(current, renovation));
+                () -> renovationMemberService.checkMembership(current, renovation));
 
         verify(renovationService, times(1)).getRenovationMembers(renovation);
     }

@@ -10,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -42,6 +44,7 @@ public class ChatController {
     private final UserService userService;
     private final ChatMessageService chatMessageService;
     private final ChatChannelService chatChannelService;
+    private final ChatMentionService chatMentionService;
     private final RenovationService renovationService;
 
     /**
@@ -52,15 +55,17 @@ public class ChatController {
      * @param userService        The user service.
      * @param chatMessageService The chat message service.
      * @param chatChannelService The chat channel service.
+     * @param chatMentionService The chat mention service.
      * @param renovationService  The renovation service.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, RenovationService renovationService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, RenovationService renovationService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
         this.chatMessageService = chatMessageService;
         this.chatChannelService = chatChannelService;
+        this.chatMentionService = chatMentionService;
         this.renovationService = renovationService;
     }
 
@@ -92,7 +97,8 @@ public class ChatController {
         try {
             List<ChatMentionDto> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
-            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
+            List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
+            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);

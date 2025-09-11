@@ -1,11 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,14 +31,8 @@ public class MembershipServiceTests {
 
     private User userWithId(long id) {
         User u = mock(User.class);
-        when(u.getId()).thenReturn(id);
+        u.setId(id);
         return u;
-    }
-
-    private RenovationMember rmWithUser(User u) {
-        RenovationMember rm = mock(RenovationMember.class);
-        when(rm.getUser()).thenReturn(u);
-        return rm;
     }
 
     @Test

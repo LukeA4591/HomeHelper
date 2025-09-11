@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -171,9 +172,11 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
-        List<PublicUserDetails> members = channel.getMembers().stream()
+        ArrayList<PublicUserDetails> members = new java.util.ArrayList<>(channel.getMembers().stream()
                 .map(PublicUserDetails::new)
-                .toList();
+                .toList());
+        PublicUserDetails RenoAI = new PublicUserDetails(-1, "RenoAI", "", "", "images/RenoAI.png");
+        members.addFirst(RenoAI);
 
         model.addAttribute("memberSuggestions", members);
         model.addAttribute("channel", channel);

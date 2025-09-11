@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents a message sent within a chat channel.
@@ -28,6 +30,9 @@ public class ChatMessage {
     @ManyToOne
     @JoinColumn(name = "sender_id")
     private User sender;
+
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatMention> mentions = new ArrayList<>();
 
     /**
      * Required no-args constructor for JPA.

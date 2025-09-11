@@ -886,3 +886,11 @@ form input:placeholder-shown ~ #clearButton {
 .badge {
     font-size: 0.90rem  !important;
 }
+
+.dot {
+    height: 10px;
+    width: 10px;
+    background-color: red;
+    border-radius: 50%;
+    display: inline-block;
+}

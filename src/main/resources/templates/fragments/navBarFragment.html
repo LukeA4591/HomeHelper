@@ -78,6 +78,18 @@
                                                 My Renovations
                                             </a>
                                         </li>
+                                        <li class="sidebar-menu-item">
+                                            <a class="sidebar-menu-button"
+                                               th:href="@{/browse}">
+                                                Search
+                                            </a>
+                                        </li>
+                                        <li class="sidebar-menu-item">
+                                            <a class="sidebar-menu-button align-items-center">
+                                                Notifications <span class="dot"></span>
+                                            </a>
+
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -100,10 +112,10 @@
             </a>
         </div>
 
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2">
             <a
                     type="button"
-                    class="search-btn"
+                    class="search-btn d-none d-sm-block"
                     th:href="@{/browse}">
                 <img alt="Search Icon"
                      class="d-inline-block align-top"
@@ -111,11 +123,17 @@
                      th:src="@{/images/searchIcon.png}"
                      width="35"/>
             </a>
+            <div class="dropdown d-none d-sm-block">
+                <a class="d-flex align-items-center">
+                   <!-- <img th:src="@{/images/bellWithDot.svg}" height="25"> -->
+                    <img th:src="@{/images/bell.svg}" height="25">
+                </a>
+            </div>
         </div>
 
 
         <!-- Auth Buttons -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 ms-0 ms-sm-1">
             <th:block th:switch="${isAuthenticated}">
                 <div th:case="false">
                     <div class="collapse navbar-collapse">

@@ -134,6 +134,10 @@ public class ChatChannelService {
         return channelRepository.findByUserAndRenovation(user, renovation);
     }
 
+    public Optional<ChatChannel> getChannelById(long channelId) {
+       return channelRepository.findById(channelId);
+    }
+
     /**
      * Adds a user to a chat channel's member list.
      *

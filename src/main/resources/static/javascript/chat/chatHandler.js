@@ -55,6 +55,7 @@ export class ChatHandler {
             content,
             channelId: channelId,
             renovationId: renovationId,
+            mentions: [1]
         });
 
         try {

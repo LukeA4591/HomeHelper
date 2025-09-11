@@ -8,7 +8,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
+import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -89,9 +92,23 @@ public class ChatController {
         }
 
         try {
+            // Send chats
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
+
+            // Send mention notifications
+            if (!message.mentions().isEmpty()) {
+                Renovation renovation = renovationService.getRenovation(message.renovationId()).orElseThrow();
+                RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
+                PublicUserDetails senderDto = new PublicUserDetails(user);
+                String channelName = chatChannelService.getChannelById(message.channelId()).orElseThrow().getName();
+                OutgoingMention outgoingMention = new OutgoingMention(renovationDto, message.channelId(), channelName, senderDto, message.content());
+                for (Long mentionedId : message.mentions()) {
+                    messagingTemplate.convertAndSend("/topic/mention/" + mentionedId, outgoingMention);
+                    logger.info("Mentioned: " + mentionedId);
+                }
+            }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

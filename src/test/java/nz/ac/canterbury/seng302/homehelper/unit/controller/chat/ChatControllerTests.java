@@ -34,10 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
@@ -189,7 +186,7 @@ public class ChatControllerTests {
         when(savedMessage.getContent()).thenReturn("Hello World");
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
 
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 2L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 2L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         ArgumentCaptor<OutgoingMessage> captor = ArgumentCaptor.forClass(OutgoingMessage.class);
@@ -212,7 +209,7 @@ public class ChatControllerTests {
         SimpMessageHeaderAccessor headerAccessor = mock();
         when(headerAccessor.getSessionAttributes()).thenReturn(null);
 
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verifyNoInteractions(simpMessagingTemplate);
@@ -224,7 +221,7 @@ public class ChatControllerTests {
         SimpMessageHeaderAccessor headerAccessor = mock();
         when(headerAccessor.getSessionAttributes()).thenReturn(Map.of());
 
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verifyNoInteractions(simpMessagingTemplate);
@@ -237,7 +234,7 @@ public class ChatControllerTests {
         when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
         when(userService.findUserById(1L)).thenReturn(null);
 
-        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Hello World", 1L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verifyNoInteractions(simpMessagingTemplate);
@@ -254,7 +251,7 @@ public class ChatControllerTests {
         when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
                 .thenThrow(new ChatChannelUnauthorisedException("User not apart of channel"));
 
-        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verify(chatMessageService).saveMessage(2L, 1L, "Test");
@@ -271,7 +268,7 @@ public class ChatControllerTests {
         when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
                 .thenThrow(new ChatChannelNotFoundException("Channel not found"));
 
-        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verify(chatMessageService).saveMessage(2L, 1L, "Test");
@@ -288,7 +285,7 @@ public class ChatControllerTests {
         when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
                 .thenThrow(new ChatMessageException("Message invalid"));
 
-        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
+        IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L, new ArrayList<>());
         chatController.sendMessage(incomingMessage, headerAccessor);
 
         verify(chatMessageService).saveMessage(2L, 1L, "Test");

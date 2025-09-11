@@ -77,7 +77,6 @@ public class ChatControllerTests {
         long renovationId = 10L;
         long userId = 20L;
         long channelId = 30L;
-        when(appConfig.getWebSocketUrl()).thenReturn("websocketurl");
         when(user.getId()).thenReturn(userId);
         when(chatChannelService.findById(channelId)).thenReturn(Optional.of(chatChannel));
         when(renovation.getId()).thenReturn(renovationId);
@@ -88,7 +87,6 @@ public class ChatControllerTests {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
             String result = getChatController.getChat(channelId, user, renovation, model);
-            verify(model).addAttribute("webSocketUrl", "websocketurl");
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
             verify(model).addAttribute("channel", chatChannel);

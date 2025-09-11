@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,7 @@ import static org.mockito.Mockito.*;
 public class MembershipServiceTests {
 
     @Mock
-    RenovationService renovationService;
+    RenovationMemberRepository renovationMemberRepository;
 
     @InjectMocks
     RenovationMemberService renovationMemberService;
@@ -44,32 +45,30 @@ public class MembershipServiceTests {
 
     @Test
     void checkMembership_userIsMember_returnsTrue() throws NoResourceFoundException {
-        User current = userWithId(1L);
+        User user = userWithId(1L);
 
-        RenovationMember m1 = rmWithUser(userWithId(2L));
-        RenovationMember m2 = rmWithUser(userWithId(1L));
+        when(renovationMemberRepository.checkMembership(user, renovation))
+                .thenReturn(List.of(user));
 
-        when(renovationService.getRenovationMembers(renovation))
-                .thenReturn(List.of(m1, m2));
-
-        boolean result = renovationMemberService.checkMembership(current, renovation);
+        boolean result = renovationMemberService.checkMembership(user, renovation);
 
         assertTrue(result);
-        verify(renovationService, times(1)).getRenovationMembers(renovation);
+        verify(renovationMemberRepository).checkMembership(user, renovation);
     }
+
 
     @Test
-    void checkMembership_userNotMember_throwsNoResourceFoundExc() {
-        User current = userWithId(99L);
-        RenovationMember m1 = rmWithUser(userWithId(1L));
-        RenovationMember m2 = rmWithUser(userWithId(2L));
+    void checkMembership_userNotMember_throwsNoResourceFoundExc() throws NoResourceFoundException {
+        User user = userWithId(1L);
 
-        when(renovationService.getRenovationMembers(renovation))
-                .thenReturn(List.of(m1, m2));
+        when(renovationMemberRepository.checkMembership(user, renovation))
+                .thenReturn(List.of());
+
 
         assertThrows(NoResourceFoundException.class,
-                () -> renovationMemberService.checkMembership(current, renovation));
+                () -> renovationMemberService.checkMembership(user, renovation));
 
-        verify(renovationService, times(1)).getRenovationMembers(renovation);
+        verify(renovationMemberRepository).checkMembership(user, renovation);
     }
+
 }

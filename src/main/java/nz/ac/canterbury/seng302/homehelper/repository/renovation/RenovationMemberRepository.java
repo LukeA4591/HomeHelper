@@ -5,7 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -64,5 +63,5 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
             WHERE user = :user
             AND renovation = :renovation
         """)
-    List<User> checkMemberShip(User user,Renovation renovation);
+    List<User> checkMembership(User user, Renovation renovation);
 }

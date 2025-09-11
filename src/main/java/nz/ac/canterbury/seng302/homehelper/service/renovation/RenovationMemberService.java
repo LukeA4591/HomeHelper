@@ -4,16 +4,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
-import java.util.List;
-
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 @Service
 public class RenovationMemberService {
@@ -38,7 +33,7 @@ public class RenovationMemberService {
      * @throws NoResourceFoundException if the user is not a member
      */
     public boolean checkMembership(User user, Renovation renovation) throws NoResourceFoundException {
-        if (renovationMemberRepository.checkMemberShip(user, renovation).isEmpty()) {
+        if (renovationMemberRepository.checkMembership(user, renovation).isEmpty()) {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
         return true;

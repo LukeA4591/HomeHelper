@@ -91,8 +91,6 @@ public class ChatController {
 
         try {
             List<ChatMentionDto> mentions = message.mentions();
-            mentions.forEach(System.out::println);
-
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);

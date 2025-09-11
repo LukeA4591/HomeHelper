@@ -4,9 +4,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
@@ -73,11 +73,12 @@ public class ChatMessageService {
                 .orElseThrow(UserNotFoundException::new);
         ChatMessage chatMessage = new ChatMessage(content, Instant.now(), chatChannel, sender);
 
-        List<ChatMention> chatMentions = mentions.stream()
+        // add each valid mention to the chat message
+        mentions.stream()
                 .filter(mention ->
                         mention.startPosition() < content.length() &&
                                 content.charAt(mention.startPosition()) == '@')
-                .map(mention -> {
+                .forEach(mention -> {
                     User mentionedUser = userService.findUserById(mention.userId());
                     ChatMention chatMention = new ChatMention(
                             chatMessage,
@@ -85,9 +86,7 @@ public class ChatMessageService {
                             mention.startPosition(),
                             mention.endPosition());
                     chatMessage.getMentions().add(chatMention);
-                    return chatMention;
-                }).toList();
-        chatMentions.forEach(System.out::println);
+                });
 
         return messageRepository.save(chatMessage);
     }

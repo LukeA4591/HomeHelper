@@ -12,6 +12,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Service responsible for parsing ChatMessage content and extracting structured fragments, including plain text
+ * and user mentions for easy frontend processing.
+ */
 @Service
 public class ChatMentionService {
 

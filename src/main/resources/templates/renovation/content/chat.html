@@ -40,7 +40,7 @@
                     <!-- Message Container -->
                     <div id="message-container" class="d-flex flex-column gap-2 mt-2"></div>
                 </div>
-
+                <div id="member-suggestions" class="overlay"></div>
                 <form id="message-form" autocomplete="off" class="mt-3">
                     <div class="d-flex gap-2 align-items-start">
                         <div class="d-flex flex-column flex-grow-1 char-counter-wrapper">
@@ -100,7 +100,9 @@
         const userId = /*[[${userId}]]*/0;
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;
+        const members = /*[[${memberSuggestions}]]*/ [];
     </script>
     <script type="module" th:src="@{/javascript/chat/chat.js}"></script>
+    <script th:src="@{/javascript/chat/memberSuggestion.js}"></script>
     <script th:src="@{/javascript/chat/addMemberModal.js}"></script>
 </th:block>

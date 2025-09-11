@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.MemberSuggestionDto;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -170,6 +171,11 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
+        List<MemberSuggestionDto> members = channel.getMembers().stream()
+                .map(MemberSuggestionDto::new)
+                .toList();
+
+        model.addAttribute("memberSuggestions", members);
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId", renovation.getId());

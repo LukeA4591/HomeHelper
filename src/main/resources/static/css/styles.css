@@ -886,3 +886,17 @@ form input:placeholder-shown ~ #clearButton {
 .badge {
     font-size: 0.90rem  !important;
 }
+
+.overlay {
+    position: absolute; left: 12px; right: 12px; top: calc(100% + 6px);
+    background: #fff; border: 1px solid #ddd; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    max-height: 240px; overflow: auto; z-index: 10;
+}
+
+
+.member-suggestion-item {
+    padding: 10px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center;
+}
+
+.member-suggestion-item:hover, .member-suggestion-item.active { background: #f4f6f8; }

@@ -5,41 +5,22 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
-    <style>
-        .container {
-            margin-top: 5%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .text-box {
-            width: 55%;
-            margin-left: 5%;
-        }
-        .button-box {
-            width: 45%;
-            margin-right: 5%;
-            padding: 5%;
-            text-align: center;
-            border: 3px solid #193CB8FF;
-            border-radius: 10px;
-            background-color: #f8faff;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
 </head>
 <body style="padding-top:70px">
     <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
     <div class="container">
         <div class="text-box">
-            <h1>Welcome to Home Helper</h1>
+            <h1 class="heading-desktop">Welcome to Home Helper</h1>
+            <h2 class="heading-mobile">Welcome to Home Helper</h2>
             <p>Some text about how great Home Helper is.</p>
         </div>
         <div class="button-box">
-            Sign In and Register buttons here.
+            Login and register buttons go here.
         </div>
     </div>
     <div class="container">
-        <div class="d-flex flex-wrap gap-3">
+        <div class="d-flex flex-wrap" style="margin-left: 5%; margin-right: 5%">
             <th:block th:insert="~{fragments/home/featureCardFragment.html :: featureCardFragment(cardTitle='title text 1', cardBody='body text 1')}"></th:block>
         </div>
     </div>

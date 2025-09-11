@@ -1,25 +1,57 @@
+<!--<div th:fragment="featureCardFragment(cardTitle, cardBody)">-->
+<!--    &lt;!&ndash; See: https://getbootstrap.com/docs/5.3/components/card/ &ndash;&gt;-->
+<!--    <div class="card-group">-->
+<!--        <div class="card">-->
+<!--            <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">-->
+<!--            <div class="card-body">-->
+<!--                <h5 class="card-title">Feature 1</h5>-->
+<!--                <p class="card-text">Some information about one of Home Helper's cool features. Don't forget to replace the images with relevant ones to show off how amazing the app is for new users.</p>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--        <div class="card">-->
+<!--            <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">-->
+<!--            <div class="card-body">-->
+<!--                <h5 class="card-title">Feature 2</h5>-->
+<!--                <p class="card-text">Put some more information about features and stuff. The good news is these cards should be automatically responsive I hope.</p>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--        <div class="card">-->
+<!--            <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">-->
+<!--            <div class="card-body">-->
+<!--                <h5 class="card-title">Feature 3</h5>-->
+<!--                <p class="card-text">#Brick</p>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
 <div th:fragment="featureCardFragment(cardTitle, cardBody)">
-    <!-- See: https://getbootstrap.com/docs/5.3/components/card/ -->
-    <div class="card-group">
-        <div class="card">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Card title</h5>
-                <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+    <div class="row g-4">
+        <div class="col-lg-4 col-12">
+            <div class="card h-100">
+                <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">Feature 1</h5>
+                    <p class="card-text">Some information about one of Home Helper's cool features. Don't forget to replace the images with relevant ones to show off how amazing the app is for new users.</p>
+                </div>
             </div>
         </div>
-        <div class="card">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Card title</h5>
-                <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
+        <div class="col-lg-4 col-12">
+            <div class="card h-100">
+                <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">Feature 2</h5>
+                    <p class="card-text">Put some more information about features and stuff. The good news is these cards should be automatically responsive I hope.</p>
+                </div>
             </div>
         </div>
-        <div class="card">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Card title</h5>
-                <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This card has even longer content than the first to show that equal height action.</p>
+        <div class="col-lg-4 col-12">
+            <div class="card h-100">
+                <img th:src="@{/images/PlaceholderHomepageImage.png}" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">Feature 3</h5>
+                    <p class="card-text">#Brick</p>
+                </div>
             </div>
         </div>
     </div>

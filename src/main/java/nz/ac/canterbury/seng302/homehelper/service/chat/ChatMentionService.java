@@ -58,11 +58,11 @@ public class ChatMentionService {
             User mentionedUser = mention.getMentionedUser();
             fragments.add(new ChatMessageFragmentMention(
                     mentionedUser.getId(),
-                    mentionedUser.getFname() + mentionedUser.getLname()
+                    mentionedUser.getFullName()
             ));
 
             // move current index forward to skip mention
-            currentIndex = mention.getEndPosition();
+            currentIndex = mention.getEndPosition() + 1;
         }
 
         // add any remaining text after the last mention

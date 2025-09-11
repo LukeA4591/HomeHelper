@@ -84,9 +84,9 @@
                                                 Search
                                             </a>
                                         </li>
-                                        <li class="sidebar-menu-item">
+                                        <li class="sidebar-menu-item" th:if="${isAuthenticated}">
                                             <a class="sidebar-menu-button align-items-center">
-                                                Notifications <span class="dot"></span>
+                                                Notifications <span class="dot d-none"></span>
                                             </a>
 
                                         </li>
@@ -123,11 +123,36 @@
                      th:src="@{/images/searchIcon.png}"
                      width="35"/>
             </a>
-            <div class="dropdown d-none d-sm-block">
-                <a class="d-flex align-items-center">
-                   <!-- <img th:src="@{/images/bellWithDot.svg}" height="25"> -->
+            <div th:if="${isAuthenticated}" class="dropdown d-none d-sm-block">
+                <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img class="d-none" th:src="@{/images/bellWithDot.svg}" height="25">
                     <img th:src="@{/images/bell.svg}" height="25">
                 </a>
+                <ul class="dropdown-menu dropdown-menu-end p-2 notifications-dropdown" aria-labelledby="notificationsDropdown">
+                    <!-- <span>You have no new notifications</span> -->
+                    <li><a class="dropdown-item">
+                        <div class="d-flex flex-column">
+                            <strong>New mention from Renovation</strong>
+                            <div class="d-flex align-items-start gap-2 mt-1">
+                                <div>
+                                    <img th:src="@{/images/PlaceholderIcon.png}"
+                                         class="rounded-circle" height="35" width="35" alt="User Image"/>
+                                </div>
+                                <div class="d-flex flex-column notification-container">
+                                    <div>
+                                        <span>Susan Susanson</span>
+                                        <span class="chat-channel-name">|</span>
+                                        <span class="chat-channel-name">#chat</span>
+                                    </div>
+                                    <span class="notification-message">
+                                        ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+                                    </span>
+                                    <span class="sent-text">Sent 5m ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a> </li>
+                </ul>
             </div>
         </div>
 

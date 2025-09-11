@@ -894,3 +894,31 @@ form input:placeholder-shown ~ #clearButton {
     border-radius: 50%;
     display: inline-block;
 }
+
+.notifications-dropdown {
+    --bs-dropdown-min-width: 20rem !important;
+}
+
+.chat-channel-name {
+    color: #6B7280;
+}
+
+.notification-message {
+    font-size: 0.95rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.notification-container{
+    width: 20rem;
+}
+
+.sent-text {
+    font-size: 0.8rem;
+    color: #818896;
+}

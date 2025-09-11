@@ -1,4 +1,4 @@
-import { SocketManager } from "./socketManager.js";
+import { socketManager } from "./socketManager.js";
 import { MessageManager } from "./messageManager.js";
 import { UI } from "./chatUI.js";
 
@@ -55,7 +55,7 @@ export class ChatHandler {
             content,
             channelId: channelId,
             renovationId: renovationId,
-            mentions: [1]
+            mentions: [8]
         });
 
         try {
@@ -100,16 +100,14 @@ export class ChatHandler {
  */
 
 const ui = new UI()
-const socketManager = new SocketManager()
 const chatHandler = new ChatHandler(socketManager)
 const messageManager = new MessageManager(ui, chatHandler)
 
 document.addEventListener("DOMContentLoaded",  () => {
     // Register a handler for when the WebSocket connects, then subscribe to renovations channel.
-    console.log("hello")
     socketManager.onConnect(() => chatHandler.subscribeToChannel(renovationId, channelId))
 
     // Initialise the message manager and connect the socket
     messageManager.init();
-    socketManager.connect();
+    // socketManager.connect();
 })

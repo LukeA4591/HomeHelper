@@ -12,15 +12,17 @@ export class SocketManager {
     /**
      * Establishes a connection to the WebSocket broker using STOMP.
      */
-    connect() {
-        this.stompClient = new StompJs.Client({
-            brokerURL: webSocketUrl, // variable passed via thymeleaf
-            onConnect: this.#onSocketConnect,
-            onStompError: this.#onSocketError,
-            onWebSocketClose: this.#onSocketDisconnect,
-            withCredentials: true,
-        });
-        this.stompClient.activate();
+    async connect() {
+        if (!this.isConnected) {
+            this.stompClient = new StompJs.Client({
+                brokerURL: webSocketUrl, // variable passed via thymeleaf
+                onConnect: this.#onSocketConnect,
+                onStompError: this.#onSocketError,
+                onWebSocketClose: this.#onSocketDisconnect,
+                withCredentials: true,
+            });
+            await this.stompClient.activate();
+        }
     }
 
     /**
@@ -68,3 +70,9 @@ export class SocketManager {
     }
 
 }
+
+/**
+ * Global socket manager variable
+ * @type {SocketManager}
+ */
+export const socketManager = new SocketManager()

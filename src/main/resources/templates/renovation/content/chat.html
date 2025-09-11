@@ -28,7 +28,7 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-column flex-grow-1 overflow-hidden renovation-card">
+            <div class="d-flex flex-column flex-grow-1 overflow-hidden renovation-card position-relative">
                 <div id="chat-area-container" class="d-flex flex-column flex-grow-1 overflow-y-auto">
 
                     <!-- Welcome Section -->
@@ -48,6 +48,7 @@
                                    placeholder="Type a message…" required
                                    class="form-control char-counter"
                                    data-char-max="2048"/>
+                            <div id="mirror"></div>
                             <div class="d-flex">
                                 <div id="message-error" class="text-danger small mt-1" style="display: none;"></div>
                                 <p class="char-counter-label ms-auto"></p>

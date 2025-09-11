@@ -18,12 +18,10 @@ import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember
 @Service
 public class RenovationMemberService {
     private final RenovationMemberRepository renovationMemberRepository;
-    private final RenovationService renovationService;
 
     @Autowired
     public RenovationMemberService(RenovationMemberRepository renovationMemberRepository, RenovationService renovationService) {
         this.renovationMemberRepository = renovationMemberRepository;
-        this.renovationService = renovationService;
     }
 
     @Transactional
@@ -40,14 +38,9 @@ public class RenovationMemberService {
      * @throws NoResourceFoundException if the user is not a member
      */
     public boolean checkMembership(User user, Renovation renovation) throws NoResourceFoundException {
-        List<RenovationMember> members = renovationService.getRenovationMembers(renovation);
-
-        boolean member = isMember(members, user);
-
-        if (!member) {
+        if (renovationMemberRepository.checkMemberShip(user, renovation).isEmpty()) {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
-
-        return member;
+        return true;
     }
 }

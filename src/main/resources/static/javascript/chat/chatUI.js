@@ -178,10 +178,10 @@ export class UI {
 		if (contentElement) {
 			message.fragments.forEach((fragment) => {
 				const spanElement = document.createElement("span");
-				if (fragment.type === "TEXT") {
-					spanElement.textContent = fragment.text;
-				} else if (fragment.type === "MENTION") {
-					spanElement.textContent = `@${fragment.mentionedUserName}`;
+				spanElement.textContent = fragment.text;
+
+				// if the fragment is a mention, add a highlight to the span
+				if (fragment.type === "MENTION") {
 					spanElement.classList.add("mention");
 				}
 				contentElement.appendChild(spanElement);

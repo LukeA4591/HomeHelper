@@ -34,12 +34,8 @@ public class ChatMessageFragmentMention implements ChatMessageFragment {
         return mentionedUserId;
     }
 
-    public String getMentionedUserName() {
-        return mentionedUserName;
-    }
-
     @Override
-    public String toString() {
+    public String getText() {
         return "@" + mentionedUserName;
     }
 }

@@ -11,4 +11,11 @@ public interface ChatMessageFragment {
      * @return the fragment type
      */
     ChatMessageFragmentType getType();
+
+    /**
+     * Returns the text of the fragment to display.
+     *
+     * @return the text to display
+     */
+    String getText();
 }

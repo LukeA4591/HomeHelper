@@ -92,6 +92,10 @@ public class ChatMessage {
         return sender;
     }
 
+    public List<ChatMention> getMentions() {
+        return mentions;
+    }
+
     @Override
     public String toString() {
         return "ChatMessage{" +

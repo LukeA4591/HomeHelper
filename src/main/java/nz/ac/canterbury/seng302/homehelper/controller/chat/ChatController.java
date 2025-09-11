@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
@@ -89,7 +90,10 @@ public class ChatController {
         }
 
         try {
-            ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content());
+            List<ChatMentionDto> mentions = message.mentions();
+            mentions.forEach(System.out::println);
+
+            ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {

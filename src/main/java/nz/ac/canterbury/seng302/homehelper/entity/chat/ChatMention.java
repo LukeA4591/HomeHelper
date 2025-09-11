@@ -67,4 +67,15 @@ public class ChatMention {
     public int getEndPosition() {
         return endPosition;
     }
+
+    @Override
+    public String toString() {
+        return "ChatMention{" +
+                "id=" + id +
+                ", message=" + message.toString() +
+                ", mentionedUser=" + mentionedUser.toString() +
+                ", startPosition=" + startPosition +
+                ", endPosition=" + endPosition +
+                '}';
+    }
 }

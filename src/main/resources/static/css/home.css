@@ -1,0 +1,26 @@
+.task-box {
+    width: 90%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding-top: 1rem;
+}
+
+.task-box h3, .task-box h5 {
+    text-align: center;
+}
+
+.scrolling-box {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.unstyled-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.unstyled-link:hover, .unstyled-link:focus, .unstyled-link:active {
+    text-decoration: none;
+    color: inherit;
+}

@@ -3,10 +3,13 @@
 <head>
     <title>Home</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
 </head>
 <body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav><h1 class="welcome-message">Welcome to Home Helper</h1>
+<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
+    <h1 class="welcome-message">Welcome to Home Helper</h1>
+    <th:block th:insert="~{fragments/home/upcomingTasksFragment.html :: upcomingTasksFragment(tasks=${tasks})}"></th:block>
 </body>
 </html>

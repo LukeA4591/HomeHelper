@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -14,7 +16,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(HomeController.class);
+
+    public HomeController(TaskService taskService) {
+        this.taskService = taskService;
+    }
 
     /**
      * Redirects GET default url '/' to '/home'
@@ -22,7 +29,7 @@ public class HomeController {
      * @return redirect to /home
      */
     @GetMapping("/")
-    public String home() {
+    public String home(Model model) {
         logger.info("GET /");
         return "redirect:./home";
     }
@@ -36,6 +43,10 @@ public class HomeController {
     public String getTemplate(Model model) {
         logger.info("GET /home");
         model.addAttribute("activeLink", "Home");
+        User user = (User) model.getAttribute("user");
+        if (user != null) {
+            model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
+        }
         return "pages/homePage";
     }
 }

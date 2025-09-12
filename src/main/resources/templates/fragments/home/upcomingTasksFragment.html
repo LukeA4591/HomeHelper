@@ -1,0 +1,37 @@
+<div th:fragment="upcomingTasksFragment(tasks)">
+  <div th:if="${isAuthenticated}" class="task-box">
+    <h3>Upcoming Tasks</h3>
+    <div class="scrolling-box">
+      <div th:if="${tasks.size > 0}" th:each="task : ${tasks}">
+        <a class="unstyled-link" th:href="@{/renovation/{id}/tasks/{taskId}(id=${task.renovation.id}, taskId=${task.id})}">
+          <div class="card mb-2 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-start">
+                <!-- Left -->
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h5 class="mb-0 task-title"
+                      th:utext="'<strong>' + ${task.renovation.name} + '</strong>: ' + ${task.name}">
+                    Task Name
+                  </h5>
+                </div>
+                <!-- Right -->
+                <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                  <span class="badge"
+                        th:classappend="${task.state.getBadgeClassName()}"
+                        th:text="${task.state.getDisplayName()}"></span>
+                  <span class="badge bg-secondary"
+                        th:if="${task.getDueDate() != null}"
+                        th:text="'Due ' + ${T(nz.ac.canterbury.seng302.homehelper.utility.UserUtil).formatDate(task.getDueDate())}"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <h5 th:if="${tasks.size == 0}" class="text-secondary">
+        You have no upcoming tasks due within the next week.
+      </h5>
+    </div>
+  </div>
+</div>

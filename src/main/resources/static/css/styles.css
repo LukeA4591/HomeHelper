@@ -931,7 +931,7 @@ form input:placeholder-shown ~ #clearButton {
 }
 
 .scroll-box {
-    height: 23rem;
+    max-height: 23rem;
     overflow: auto;
 }
 

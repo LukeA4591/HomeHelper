@@ -26,6 +26,34 @@
     pointer-events: auto;
 }
 
+#notifications-dropdown .dropdown-menu {
+    /* need to know the dropdown border size so we can add it
+       to the margin top in order to get it in the correct position */
+    --dropdown-border-size: 1px;
+
+    background-color: white;
+    border: var(--dropdown-border-size) solid var(--color-card-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    margin-top: calc(0.75rem + var(--dropdown-border-size)) !important;
+    padding: 0.25rem 0;
+
+    /* animation styles */
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    display: block;
+}
+
+#notifications-dropdown .show {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
 #profile-dropdown .dropdown-item {
     padding: 0.5rem 1rem;
     color: var(--color-text-dark);

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
@@ -220,5 +221,28 @@ public class InvitationController {
             return "pages/expiredInvalidInvitationPage";
         }
         return "pages/notFoundPage";
+    }
+
+
+    @PostMapping("/renovation/{renovationId}/removeInvitation")
+    public String removeRenovationMember(@PathVariable String renovationId,
+                                         @RequestParam(name = "invitation") Invitation invitation,
+                                         HttpServletRequest request){
+        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (optionalUser.isEmpty()) {
+            return "pages/notFoundPage";
+        }
+        else {
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            Renovation renovation = invitation.getRenovation();
+            if(!user.getEmail().equals(renovation.getOwner().getEmail())) {
+               return  "pages/notFoundPage";
+            }
+        }
+        invitationService.expireInvitation(invitation);
+        return "redirect:/renovation/" + renovationId + "/members";
+
+
+
     }
 }

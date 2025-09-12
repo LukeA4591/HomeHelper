@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import org.junit.jupiter.api.Test;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class MembershipServiceTests {
+public class RenovationMemberServiceTests {
 
     @Mock
     RenovationMemberRepository renovationMemberRepository;
@@ -61,6 +63,26 @@ public class MembershipServiceTests {
                 () -> renovationMemberService.checkMembership(user, renovation));
 
         verify(renovationMemberRepository).checkMembership(user, renovation);
+    }
+
+    @Test
+    void deleteRenovationMember_roleIsOwner_throwsException() {
+        RenovationMember owner = mock(RenovationMember.class);
+        when(owner.getRole()).thenReturn(RenovationMemberRole.OWNER);
+
+        assertThrows(Exception.class,
+                () -> renovationMemberService.deleteRenovationMember(owner));
+        verify(renovationMemberRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteRenovationMember_roleIsMember_deletesFromRepository() throws Exception {
+        RenovationMember member = mock(RenovationMember.class);
+        when(member.getRole()).thenReturn(RenovationMemberRole.MEMBER);
+
+        renovationMemberService.deleteRenovationMember(member);
+
+        verify(renovationMemberRepository).delete(member);
     }
 
 }

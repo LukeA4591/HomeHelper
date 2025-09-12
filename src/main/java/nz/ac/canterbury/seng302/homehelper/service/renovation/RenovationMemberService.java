@@ -49,4 +49,5 @@ public class RenovationMemberService {
         renovationMemberRepository.delete(renovationMember);
     }
 
+
 }

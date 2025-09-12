@@ -85,6 +85,7 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
+        // Add RenoAI user to the DB so he can be added to all chat channels
         User RenoAI = createDefaultUser("RenoAI", "", "RenoAI@email.com", "");
         RenoAI.setImage("images/RenoAI.png");
         userRepository.save(RenoAI);

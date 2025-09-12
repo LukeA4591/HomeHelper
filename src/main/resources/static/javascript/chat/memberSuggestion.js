@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
     inputField = document.getElementById("message");
     memberSuggestionsDiv = document.getElementById("member-suggestions");
 
+    // On input find the last '@' and the string entered after it, if their is a match between string and members
+    // display member suggestions div with matching members
     inputField.addEventListener('input', () => {
         const caret = inputField.selectionStart;
         const textBeforeCaret = inputField.value.slice(0, caret);
@@ -43,7 +45,10 @@ document.addEventListener('DOMContentLoaded', () => {
     inputField.addEventListener('focusout', closeMemberList);
 });
 
-
+/**
+ * Create a members list in html for the mention div
+ * @param list the list of members who match the query
+ */
 function showMemberList(list) {
     memberSuggestionsDiv.style.display = 'block';
     memberSuggestionsDiv.innerHTML = ''; // clear previous items

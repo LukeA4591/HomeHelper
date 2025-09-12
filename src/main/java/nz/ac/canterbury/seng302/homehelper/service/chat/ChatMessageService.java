@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
@@ -60,7 +60,7 @@ public class ChatMessageService {
      * @throws UserNotFoundException            if the user was not found.
      */
     @Transactional
-    public ChatMessage saveMessage(long channelId, long senderId, String content, List<ChatMentionDto> mentions) {
+    public ChatMessage saveMessage(long channelId, long senderId, String content, List<IncomingMention> mentions) {
         ChatValidation.validateChatMessage(content);
         if (!channelRepository.isUserMemberOfChannel(channelId, senderId)) {
             throw new ChatChannelUnauthorisedException("User with ID " + senderId + " is not authorized to send messages in channel with ID channel " + channelId);

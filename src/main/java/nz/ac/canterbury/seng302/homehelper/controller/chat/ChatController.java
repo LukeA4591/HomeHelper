@@ -8,7 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
-import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -99,7 +99,7 @@ public class ChatController {
         }
 
         try {
-            List<ChatMentionDto> mentions = message.mentions();
+            List<IncomingMention> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);

@@ -92,12 +92,11 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        when(userRepository.findByEmail("RenoAI@email.com")).thenReturn(List.of(new User("RenoAI", "", "", "", "")));
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository, times(2)).save(same(channel));
+        verify(chatChannelRepository).save(same(channel));
     }
 
     @Test
@@ -105,16 +104,15 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        when(userRepository.findByEmail("RenoAI@email.com")).thenReturn(List.of(new User("RenoAI", "", "", "", "")));
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository, times(2)).save(same(channel));
+        verify(chatChannelRepository).save(same(channel));
 
         List<User> members = channel.getMembers();
-        assertEquals(2, members.size());
-        assertEquals(user, members.get(1));
+        assertEquals(1, members.size());
+        assertEquals(user, members.getFirst());
     }
 
     // addMemberToChatChannel

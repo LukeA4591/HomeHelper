@@ -886,3 +886,7 @@ form input:placeholder-shown ~ #clearButton {
 .badge {
     font-size: 0.90rem  !important;
 }
+
+.mention {
+    color: var(--color-primary-light);
+}

@@ -92,6 +92,12 @@ public class User {
         this.email = email;
     }
 
+    public User(long id, String fname, String lname) {
+        this.id = id;
+        this.fname = fname;
+        this.lname = lname;
+    }
+
     /**
      * Grants a user a given authority
      * Copied from Spring Security Handout
@@ -135,6 +141,15 @@ public class User {
      */
     public void setId(Long id) {
         this.id = id;
+    }
+
+    /**
+     * Gets the first and last name of the user
+     *
+     * @return the users first and last name
+     */
+    public String getFullName() {
+        return fname + " " + lname;
     }
 
     /**

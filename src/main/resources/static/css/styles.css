@@ -915,3 +915,7 @@ form input:placeholder-shown ~ #clearButton {
     font: inherit;
     padding: 0 0 0 0;
 }
+
+.mention {
+    color: var(--color-primary-light);
+}

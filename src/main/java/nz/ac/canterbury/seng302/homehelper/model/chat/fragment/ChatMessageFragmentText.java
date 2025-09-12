@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.model.chat.fragment;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * A chat message fragment that represents plain text.
  * This fragment stores a portion of the message that is not a mention.
@@ -13,7 +16,8 @@ public class ChatMessageFragmentText implements ChatMessageFragment {
      *
      * @param text the text content of the fragment
      */
-    public ChatMessageFragmentText(String text) {
+    @JsonCreator
+    public ChatMessageFragmentText(@JsonProperty("text") String text) {
         this.text = text;
     }
 

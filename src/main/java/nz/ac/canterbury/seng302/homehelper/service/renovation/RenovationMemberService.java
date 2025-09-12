@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service.renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvalidPermissionsException;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -36,17 +37,23 @@ public class RenovationMemberService {
      */
     public boolean checkMembership(User user, Renovation renovation) throws NoResourceFoundException {
         if (renovationMemberRepository.checkMembership(user, renovation).isEmpty()) {
-            throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
+            throw new NoResourceFoundException(HttpMethod.GET, "Renovation Member not found");
         }
         return true;
     }
 
     @Transactional
-    public void deleteRenovationMember(RenovationMember renovationMember) throws Exception {
+    public void deleteRenovationMember(RenovationMember renovationMember) throws InvalidPermissionsException {
         if(renovationMember.getRole() == OWNER){
-            throw new Exception("Cannot remove owner");
+            throw new InvalidPermissionsException("Cannot remove owner");
         }
+        Renovation renovation = renovationMember.getRenovation();
+        renovation.removeMember(renovationMember.getUser());
         renovationMemberRepository.delete(renovationMember);
+    }
+
+    public RenovationMember getRenovationMember(User user, Renovation renovation) {
+        return renovationMemberRepository.findByRenovationAndUser(renovation, user);
     }
 
 

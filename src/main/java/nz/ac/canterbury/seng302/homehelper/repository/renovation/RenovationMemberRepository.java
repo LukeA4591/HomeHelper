@@ -64,4 +64,6 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
             AND renovation = :renovation
         """)
     List<User> checkMembership(User user, Renovation renovation);
+
+    RenovationMember findByRenovationAndUser(Renovation renovation, User user);
 }

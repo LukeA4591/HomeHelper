@@ -6,8 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +17,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -26,6 +32,8 @@ public class RemoveMemberAndInvitationsTest {
     private @Autowired UserService userService;
     private @Autowired RenovationService renovationService;
     private @Autowired InvitationService invitationService;
+    private @Autowired RenovationMemberService renovationMemberService;
+
 
     private User renovationOwner;
     private User member;
@@ -47,7 +55,63 @@ public class RemoveMemberAndInvitationsTest {
     public void addMember_removeMember_memberIsRemoved() throws Exception {
         renovation.addMember(member, RenovationMemberRole.MEMBER);
         renovationService.saveRenovation(renovation, renovationOwner);
-        RenovationMember renovationMember = renovation.getMembers().fin
-        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember"));
+        RenovationMember renovationMember = renovationMemberService.getRenovationMember(member,renovation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember")
+                .param("renovationUser", String.valueOf(renovationMember.getUser().getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertFalse(renovation.isMember(member));
+    }
+    @Test
+    public void isNotOwner_removeMember_memberIsNotRemoved() throws Exception {
+        renovation.addMember(member, RenovationMemberRole.MEMBER);
+        renovationService.saveRenovation(renovation, renovationOwner);
+        RenovationMember renovationMember = renovationMemberService.getRenovationMember(member,renovation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(renovationMember.getUser().getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(member.getId())).password(member.getPassword()).roles("USER")))
+                .andExpect(status().is4xxClientError());
+
+        assertTrue(renovation.isMember(member));
+    }
+    @Test
+    public void isOwner_removeOwner_OwnerIsNotRemoved() throws Exception {
+        renovation.addMember(member, RenovationMemberRole.MEMBER);
+        renovationService.saveRenovation(renovation, renovationOwner);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(renovationOwner.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
+                .andExpect(status().is4xxClientError());
+
+        assertTrue(renovation.isMember(renovationOwner));
+    }
+    @Test
+    public void isNotLoggedIn_removeMember_MemberIsNotRemoved() throws Exception {
+        renovation.addMember(member, RenovationMemberRole.MEMBER);
+        renovationService.saveRenovation(renovation, renovationOwner);
+        RenovationMember renovationMember = renovationMemberService.getRenovationMember(member,renovation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(renovationMember.getId()))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        assertTrue(renovation.isMember(renovationOwner));
+    }
+
+    @Test
+    public void isOwner_removeNonMember_errorThrown() throws Exception {
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(member.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
+                .andExpect(status().is4xxClientError());
     }
 }

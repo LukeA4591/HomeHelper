@@ -85,6 +85,10 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
+        User RenoAI = createDefaultUser("RenoAI", "", "RenoAI@email.com", "");
+        RenoAI.setImage("images/RenoAI.png");
+        userRepository.save(RenoAI);
+
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe
         User emptyUserJohn = createDefaultUser("John", "Lee", "john.lee@gmail.com", "Abc123!!");
         emptyUserJohn = userRepository.save(emptyUserJohn);

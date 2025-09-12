@@ -175,8 +175,6 @@ public class NewIndividualRenovationController {
         ArrayList<PublicUserDetails> members = new java.util.ArrayList<>(channel.getMembers().stream()
                 .map(PublicUserDetails::new)
                 .toList());
-        PublicUserDetails RenoAI = new PublicUserDetails(-1, "RenoAI", "", "", "images/RenoAI.png");
-        members.addFirst(RenoAI);
 
         model.addAttribute("memberSuggestions", members);
         model.addAttribute("channel", channel);

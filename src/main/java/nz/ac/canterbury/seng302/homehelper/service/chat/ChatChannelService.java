@@ -73,8 +73,10 @@ public class ChatChannelService {
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
         validateChannel(name, renovation);
+        User RenoAI = userRepository.findByEmail("RenoAI@email.com").getFirst();
 
         ChatChannel chatChannel = new ChatChannel(name, renovation);
+        addMemberToChatChannel(chatChannel, RenoAI);
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 

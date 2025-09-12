@@ -112,4 +112,13 @@ public class TaskService {
         return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);
     }
 
+    /**
+     * Return list of tasks belonging to given user's renovations that are: due within 7 days and not marked 'completed' or 'cancelled'.
+     * @param userId        User ID
+     * @return              Task list
+     */
+    public List<Task> findUpcomingTasks(Long userId) {
+        return taskRepository.findUpcomingTasks(userId);
+    }
+
 }

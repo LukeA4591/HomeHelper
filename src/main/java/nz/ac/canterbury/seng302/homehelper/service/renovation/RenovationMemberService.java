@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import static nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole.OWNER;
+
 @Service
 public class RenovationMemberService {
     private final RenovationMemberRepository renovationMemberRepository;
@@ -38,4 +40,13 @@ public class RenovationMemberService {
         }
         return true;
     }
+
+    @Transactional
+    public void deleteRenovationMember(RenovationMember renovationMember) throws Exception {
+        if(renovationMember.getRole() == OWNER){
+            throw new Exception("Cannot remove owner");
+        }
+        renovationMemberRepository.delete(renovationMember);
+    }
+
 }

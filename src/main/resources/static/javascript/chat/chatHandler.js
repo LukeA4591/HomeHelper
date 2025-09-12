@@ -27,9 +27,9 @@ export class ChatHandler {
 	/**
 	 * Sends a message to the server via the STOMP endpoint.
 	 *
-	 * @param {string} content - The message content to send.
+	 * @param {string} messageContent - The message content to send.
 	 */
-	async sendMessage(content) {
+	async sendMessage(messageContent) {
 		if (!socketManager.isConnected) {
 			console.error("Cannot send message: STOMP client not connected");
 			return;
@@ -37,10 +37,10 @@ export class ChatHandler {
 
 		//This object is what gets turned into a java IncomingMessage
 		const message = JSON.stringify({
-			content,
+			content: messageContent.content,
 			channelId: channelId,
 			renovationId: renovationId,
-			mentions: [8], //TODO Send the id of users who are mentioned in a certain message
+			mentions: messageContent.mentions,
 		});
 
 		try {

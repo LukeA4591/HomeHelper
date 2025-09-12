@@ -7,66 +7,92 @@ document.addEventListener('DOMContentLoaded', () => {
     memberSuggestionsDiv = document.getElementById("member-suggestions");
 
     inputField.addEventListener('input', () => {
-        let char = inputField.value.charAt(inputField.value.length - 1);
-        if (char === '@') {
-            showMemberList();
-        } else {
-            closeMemberList();
-        }
         const caret = inputField.selectionStart;
-        const text = inputField.value.slice(0, caret);
-        const atPos = text.lastIndexOf("@");
+        const textBeforeCaret = inputField.value.slice(0, caret);
+        const atPos = textBeforeCaret.lastIndexOf("@");
 
-        if (atPos !== -1) {
-            const x = getCaretX(inputField, atPos);
-            memberSuggestionsDiv.style.left = (x + 20) + "px";
+        if (atPos === -1) {
+            closeMemberList();
+            return;
         }
+
+        const queryRaw = textBeforeCaret.slice(atPos + 1);
+        const query = queryRaw.toLowerCase();
+
+        const x = getCaretX(inputField, atPos);
+        memberSuggestionsDiv.style.left = (x + 20) + "px";
+
+        if (query.length === 0) {
+            showMemberList(members);
+            return;
+        }
+
+        const filtered = members.filter(m => {
+            const full = (m.firstName + ' ' + m.lastName).toLowerCase();
+            return full.startsWith(query);
+        });
+
+        if (filtered.length === 0) {
+            closeMemberList();
+            return;
+        }
+
+        showMemberList(filtered);
     });
 
-    inputField.addEventListener('focusout', () => {
-        closeMemberList();
-    });
+    inputField.addEventListener('focusout', closeMemberList);
 });
 
 
-function showMemberList() {
+function showMemberList(list) {
     memberSuggestionsDiv.style.display = 'block';
-    members.forEach((m, i) => {
+    memberSuggestionsDiv.innerHTML = ''; // clear previous items
+
+    if (!list || list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'member-suggestion-empty';
+        empty.textContent = 'No matches';
+        memberSuggestionsDiv.appendChild(empty);
+        return;
+    }
+
+    list.forEach((m, i) => {
+        const name = m.firstName + ' ' + m.lastName;
         const element = document.createElement('div');
         element.className = 'member-suggestion-item' + (i === activeIndex ? ' active' : '');
         element.dataset.index = i;
         element.innerHTML = `
-        <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
-        <div>
-          <div>${m.firstName + ' ' + m.lastName}</div>
-          <div style="font-size:12px; color:#667;">${m.email}</div>
-        </div>`;
+          <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
+          <div>
+            <div>${name}</div>
+            <div style="font-size:12px; color:#667;">${m.email}</div>
+          </div>`;
         memberSuggestionsDiv.appendChild(element);
     });
 }
 
 function closeMemberList() {
     memberSuggestionsDiv.style.display = 'none';
-    memberSuggestionsDiv.innerHTML='';
+    memberSuggestionsDiv.innerHTML = '';
 }
 
+/**
+ * ChatGPT helped to create this, calculates the x position of the '@' character using a mirror div
+ * so that the suggestions can appear above the '@'.
+ * @param input the text input in the text field
+ * @param atIndex the index of the @.
+ * @returns {number} the x offset to position the suggestion div at.
+ */
 function getCaretX(input, atIndex) {
     const mirror = document.getElementById("mirror");
-
-    // Copy styles that affect width (important for monospace vs proportional fonts)
     mirror.style.font = window.getComputedStyle(input).font;
     mirror.style.letterSpacing = window.getComputedStyle(input).letterSpacing;
-
-    // Put text up to @
     mirror.textContent = input.value.substring(0, atIndex);
-
-    // Add a span at the caret
     const span = document.createElement("span");
-    span.textContent = "\u200b"; // zero-width space
+    span.textContent = "\u200b";
     mirror.appendChild(span);
-
     const rect = span.getBoundingClientRect();
     const mirrorRect = mirror.getBoundingClientRect();
-
+    mirror.removeChild(span);
     return rect.left - mirrorRect.left;
 }

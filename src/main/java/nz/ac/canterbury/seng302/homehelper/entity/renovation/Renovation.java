@@ -62,6 +62,9 @@ public class Renovation {
     @CreationTimestamp
     private LocalDateTime createdTimestamp;
 
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RecentlyAccessedRenovation> recentlyAccessedRenovations = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */

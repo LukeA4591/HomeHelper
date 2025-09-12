@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -89,5 +90,23 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      */
     @Query("SELECT COUNT(t) FROM Task t WHERE t.renovation.id = :renovationId  AND t.state != :completed AND t.state != :cancelled")
     Long countUncompletedTasksByRenovationId(Long renovationId, TaskState completed, TaskState cancelled);
+
+    /**
+     * Return list of tasks belonging to given user's renovations that are: due within 7 days and not marked 'completed' or 'cancelled'.
+     * @param userId        User ID
+     * @return              Task list
+     */
+    @Query(value = """
+    SELECT * FROM task t
+    WHERE t.due_date BETWEEN DATE_SUB(NOW(), INTERVAL 7 DAY) AND NOW()
+      AND t.renovation_id IN (
+          SELECT m.renovation_id
+          FROM renovation_member m
+          WHERE m.user_id = :userId
+      )
+      AND t.state NOT IN ('COMPLETED', 'CANCELLED')
+    ORDER BY t.due_date
+    """, nativeQuery = true)
+    List<Task> findUpcomingTasks(Long userId);
 
 }

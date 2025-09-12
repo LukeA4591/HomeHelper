@@ -98,7 +98,7 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
      */
     @Query(value = """
     SELECT * FROM task t
-    WHERE t.due_date BETWEEN DATE_SUB(NOW(), INTERVAL 7 DAY) AND NOW()
+    WHERE t.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 7
       AND t.renovation_id IN (
           SELECT m.renovation_id
           FROM renovation_member m

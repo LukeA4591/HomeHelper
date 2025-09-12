@@ -78,6 +78,8 @@ public class ChatMessageService {
                 .filter(mention ->
                         mention.startPosition() < content.length() &&
                                 content.charAt(mention.startPosition()) == '@')
+                // Validate that the mention is authorised
+                .filter( mention -> validateMention(sender, mention.userId(), channelId))
                 .forEach(mention -> {
                     User mentionedUser = userService.findUserById(mention.userId());
                     ChatMention chatMention = new ChatMention(
@@ -135,5 +137,21 @@ public class ChatMessageService {
      */
     public List<ChatMessage> getPreviousMessages(long channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
         return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, limit));
+    }
+
+    /**
+     * Validates that a mention is authorised to be sent
+     * Checks if the receiver is a recognised user within the system and checks
+     * that both the sender and the receiver are part of the channel from which the mention
+     * was sent
+     *
+     * @param sender the user who sent the mention
+     * @param receiverId the user who will receive the mention
+     * @param channelId the channel where the mention was sent
+     */
+    private boolean validateMention(User sender, long receiverId, long channelId) {
+        return userRepository.findUserById(receiverId).stream().findFirst().isPresent() &&
+                channelRepository.isUserMemberOfChannel(channelId, sender.getId()) &&
+                channelRepository.isUserMemberOfChannel(channelId, receiverId);
     }
 }

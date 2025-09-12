@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.chat;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
@@ -105,15 +106,13 @@ public class ChatController {
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
 
             // Send mention notifications
-            if (!message.mentions().isEmpty()) {
-                Renovation renovation = renovationService.getRenovation(message.renovationId()).orElseThrow();
-                RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
-                PublicUserDetails senderDto = new PublicUserDetails(user);
-                String channelName = chatChannelService.getChannelById(message.channelId()).orElseThrow().getName();
-                OutgoingMention outgoingMention = new OutgoingMention(renovationDto, message.channelId(), channelName, senderDto, message.content());
-                for (Long mentionedId : message.mentions()) {
-                    messagingTemplate.convertAndSend("/topic/mention/" + mentionedId, outgoingMention);
-                    logger.info("Mentioned: " + mentionedId);
+            List<ChatMention> validMentions = savedMessage.getMentions();
+            if (!validMentions.isEmpty()) {
+                OutgoingMention outgoingMention = createOutgoingMention(message.renovationId(), message.channelId(), user, message.content());
+                // Publish mentions (removing duplicates so you don't get 2 notifications if you are mentioned twice in the same message
+                for (long mentionId : validMentions.stream().map(mention -> mention.getMentionedUser().getId()).distinct().toList()) {
+                    messagingTemplate.convertAndSend("/topic/mention/" + mentionId, outgoingMention);
+                    logger.info("Mentioned: " + mentionId);
                 }
             }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
@@ -180,6 +179,23 @@ public class ChatController {
         }
 
         return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
+    }
+
+    /**
+     * Create the outgoing mention object
+     *
+     * @param renovationId id of renovation the mention came from
+     * @param channelId id of channel the mention came from
+     * @param sender id of sender who sent the message
+     * @param messageContent content of the message
+     * @return OutgoingMention live outgoing mention object
+     */
+    private OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
+        Renovation renovation = renovationService.getRenovation(renovationId).orElseThrow();
+        RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
+        PublicUserDetails senderDto = new PublicUserDetails(sender);
+        String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
+        return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent);
     }
 
 }

@@ -51,7 +51,7 @@ public class ChatMessageServiceTests {
         when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
         when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of());
         assertEquals(content, result.getContent());
         assertEquals(channel, result.getChannel());
         assertEquals(sender, result.getSender());
@@ -64,7 +64,7 @@ public class ChatMessageServiceTests {
         when(chatChannelRepository.isUserMemberOfChannel(1L, 2L)).thenReturn(false);
 
         assertThrows(ChatChannelUnauthorisedException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
         verify(chatChannelRepository, never()).findById(anyLong());
         verify(chatChannelRepository, never()).save(any());
     }
@@ -75,7 +75,7 @@ public class ChatMessageServiceTests {
         when(chatChannelRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(ChatChannelNotFoundException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
     }
 
     @Test
@@ -86,7 +86,7 @@ public class ChatMessageServiceTests {
         when(userRepository.findUserById(2L)).thenReturn(List.of());
 
         assertThrows(UserNotFoundException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
     }
 
     @ParameterizedTest
@@ -100,7 +100,7 @@ public class ChatMessageServiceTests {
         long channelId = 1L;
         long senderId = 2L;
         assertThrows(ChatMessageException.class,
-                () -> chatMessageService.saveMessage(channelId, senderId, content));
+                () -> chatMessageService.saveMessage(channelId, senderId, content, List.of()));
     }
 
     @Test
@@ -109,7 +109,7 @@ public class ChatMessageServiceTests {
         long senderId = 2L;
         String content = "a".repeat(2049);
         assertThrows(ChatMessageException.class,
-                () -> chatMessageService.saveMessage(channelId, senderId, content));
+                () -> chatMessageService.saveMessage(channelId, senderId, content, List.of()));
     }
 
     // getPreviousMessages

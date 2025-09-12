@@ -72,7 +72,7 @@ public class ChatHistoryRestControllerTests {
     @Test
     public void testChatHistoryBlueSky() throws Exception {
         String messageBody = "Test Message";
-        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody);
+        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody, List.of());
 
         MvcResult result = mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())
@@ -128,7 +128,7 @@ public class ChatHistoryRestControllerTests {
         chatChannelRepository.save(chatChannel);
 
         String messageBody = "Test Message";
-        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody);
+        chatMessageService.saveMessage(chatChannel.getId(), user.getId(), messageBody, List.of());
 
         MvcResult result = mockMvc.perform(get("/chat/" + chatChannel.getId() + "/history")
                         .with(csrf())

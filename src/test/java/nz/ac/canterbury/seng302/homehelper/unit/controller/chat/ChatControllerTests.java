@@ -184,7 +184,7 @@ public class ChatControllerTests {
         when(user.getLname()).thenReturn("Bradshaw");
         when(user.getImage()).thenReturn("little-caleb-cooper.png");
         when(userService.findUserById(1L)).thenReturn(user);
-        when(chatMessageService.saveMessage(2L, 1L, "Hello World")).thenReturn(savedMessage);
+        when(chatMessageService.saveMessage(2L, 1L, "Hello World", List.of())).thenReturn(savedMessage);
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getContent()).thenReturn("Hello World");
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
@@ -197,7 +197,7 @@ public class ChatControllerTests {
                 eq("/topic/renovation/1/channel/2"),
                 captor.capture()
         );
-        verify(chatMessageService).saveMessage(2L, 1L, "Hello World");
+        verify(chatMessageService).saveMessage(2L, 1L, "Hello World", List.of());
 
         OutgoingMessage outgoingMessage = captor.getValue();
         assertEquals("Hello World", outgoingMessage.content());
@@ -251,13 +251,13 @@ public class ChatControllerTests {
         when(user.getId()).thenReturn(1L);
         when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
         when(userService.findUserById(1L)).thenReturn(user);
-        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString(), anyList()))
                 .thenThrow(new ChatChannelUnauthorisedException("User not apart of channel"));
 
         IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verify(chatMessageService).saveMessage(2L, 1L, "Test", List.of());
         verifyNoInteractions(simpMessagingTemplate);
     }
 
@@ -268,13 +268,13 @@ public class ChatControllerTests {
         when(user.getId()).thenReturn(1L);
         when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
         when(userService.findUserById(1L)).thenReturn(user);
-        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString(), anyList()))
                 .thenThrow(new ChatChannelNotFoundException("Channel not found"));
 
         IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verify(chatMessageService).saveMessage(2L, 1L, "Test", List.of());
         verifyNoInteractions(simpMessagingTemplate);
     }
 
@@ -285,13 +285,13 @@ public class ChatControllerTests {
         when(user.getId()).thenReturn(1L);
         when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
         when(userService.findUserById(1L)).thenReturn(user);
-        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString()))
+        when(chatMessageService.saveMessage(anyLong(), anyLong(), anyString(), anyList()))
                 .thenThrow(new ChatMessageException("Message invalid"));
 
         IncomingMessage incomingMessage = new IncomingMessage("Test", 2L, 1L);
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        verify(chatMessageService).saveMessage(2L, 1L, "Test");
+        verify(chatMessageService).saveMessage(2L, 1L, "Test", List.of());
         verifyNoInteractions(simpMessagingTemplate);
     }
 

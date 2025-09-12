@@ -33,7 +33,17 @@ export class MessageManager {
      */
     async #handleOutgoingMessage(message) {
         try {
-            await this.socketManager.sendMessage(message);
+            const msg = {
+                content: "Hi @Corey Hines!",
+                mentions: [
+                    {
+                        userId: 1,
+                        startPosition: 3,
+                        endPosition: 14,
+                    }
+                ]
+            }
+            await this.socketManager.sendMessage(msg);
         } catch (error) {
             console.error("Failed to send message:", error);
         }

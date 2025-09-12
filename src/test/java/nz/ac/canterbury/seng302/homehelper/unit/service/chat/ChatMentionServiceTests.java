@@ -188,7 +188,8 @@ public class ChatMentionServiceTests {
                 instanceOf(ChatMessageFragmentMention.class),
                 hasProperty("type", is(ChatMessageFragmentType.MENTION)),
                 hasProperty("mentionedUserId", is(user.getId())),
-                hasProperty("mentionedUserName", is(user.getFullName()))
+                hasProperty("mentionedUserName", is(user.getFullName())),
+                hasProperty("text", is("@" + user.getFullName()))
         );
     }
 }

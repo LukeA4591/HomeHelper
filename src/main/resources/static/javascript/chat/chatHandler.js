@@ -60,7 +60,7 @@ export class ChatHandler {
 	 *
 	 * @param {Function} handler - Function that takes the parsed message as argument.
 	 */
-	onMessage(handler) {
+	registerMessageHandler(handler) {
 		if (typeof handler !== "function") {
 			throw new Error("Message handler must be a function");
 		}
@@ -72,7 +72,7 @@ export class ChatHandler {
 	 *
 	 * @param {Function} handler - Function to run on successful connection.
 	 */
-	onSubscribedToChannel(handler) {
+	registerSubscribedToChannelHandler(handler) {
 		if (typeof handler !== "function") {
 			throw new Error("Channel connect handler must be a function");
 		}

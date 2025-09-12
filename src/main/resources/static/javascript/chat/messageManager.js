@@ -30,8 +30,8 @@ export class MessageManager {
 			this.#handleOutgoingMessage.bind(this),
 			this.#loadPreviousMessages.bind(this)
 		);
-		this.chatHandler.onMessage(this.#handleIncomingRawMessage.bind(this));
-		this.chatHandler.onSubscribedToChannel(
+		this.chatHandler.registerMessageHandler(this.#handleIncomingRawMessage.bind(this));
+		this.chatHandler.registerSubscribedToChannelHandler(
 			this.#loadMessageHistory.bind(this)
 		);
 	}

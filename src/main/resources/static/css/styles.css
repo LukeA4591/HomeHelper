@@ -918,7 +918,42 @@ form input:placeholder-shown ~ #clearButton {
     width: 20rem;
 }
 
+@media (max-width: 768px) {
+    .notification-container {
+        width: 17rem;
+    }
+
+}
+
 .sent-text {
     font-size: 0.8rem;
     color: #818896;
+}
+
+.scroll-box {
+    height: 23rem;
+    overflow: auto;
+}
+
+.notification-item{
+    border-radius: 8px;
+    background-color: white;
+    padding: 5px;
+    color: inherit;
+}
+
+.notification-item:hover{
+    background-color: #e0e0e0;
+    cursor: pointer;
+}
+
+.navbar-dot {
+    position: absolute;
+    height: 15px;
+    width: 15px;
+    background-color: red;
+    border-radius: 50%;
+    display: inline-block;
+    top: -5px;
+    right: -5px;
 }

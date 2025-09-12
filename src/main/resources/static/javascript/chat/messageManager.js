@@ -1,9 +1,4 @@
-import {
-	formatChatShortDateTime,
-	formatChatTime,
-	isDifferentDate,
-	isToday,
-} from "./chatUtils.js";
+import {formatChatFullDate, formatChatShortDateTime, formatChatTime, isDifferentDate, isToday} from "./chatUtils.js";
 
 /**
  * Handles the coordination between the chat UI and the WebSocket socket manager.
@@ -36,18 +31,28 @@ export class MessageManager {
 		);
 	}
 
-	/**
-	 * Handles messages sent from the UI and forwards them through the socket.
-	 * @param {string} message - The message content to send.
-	 * @private
-	 */
-	async #handleOutgoingMessage(message) {
-		try {
-			await this.chatHandler.sendMessage(message);
-		} catch (error) {
-			console.error("Failed to send message:", error);
-		}
-	}
+    /**
+     * Handles messages sent from the UI and forwards them through the socket.
+     * @param {string} message - The message content to send.
+     * @private
+     */
+    async #handleOutgoingMessage(message) {
+        try {
+            const msg = {
+                content: "Hi @Corey Hines!",
+                mentions: [
+                    {
+                        userId: 1,
+                        startPosition: 3,
+                        endPosition: 14,
+                    }
+                ]
+            }
+            await this.chatHandler.sendMessage(msg);
+        } catch (error) {
+            console.error("Failed to send message:", error);
+        }
+    }
 
 	/**
 	 * Parses the raw incoming message's dates.

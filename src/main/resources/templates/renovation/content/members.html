@@ -25,10 +25,11 @@
                         <div class="d-flex flex-column gap-2">
                             <th:block th:each="member : ${renovation.getSortedMembers()}"
                                       th:with="user=${member.user}">
-                                <div class="bg-light" th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user.fname + ' ' + user.lname},
+                                <div class="bg-light" th:replace="~{renovation/fragment/renovationMemberFragment :: member(type='user',
+                                                                                                  id=${member.user.id},
+                                                                                                  name=${user.fname + ' ' + user.lname},
                                                                                                   image=${user.image},
                                                                                                   role=${member.role.displayName})}">
-
                                 </div>
                             </th:block>
                         </div>
@@ -45,9 +46,11 @@
                             <th:block th:each="invitation : ${renovation.getInvitations()}"
                                       th:if="${invitation.invitationStatus.name() != 'ACCEPTED'}"
                                       th:with="user=${invitation.user}">
-                                <div th:replace="~{renovation/fragment/renovationMemberFragment :: member(name=${user != null ? user.fname + ' ' + user.lname : invitation.email},
+                                <div th:replace="~{renovation/fragment/renovationMemberFragment :: member(type='invite',
+                                                                                                  id=${invitation.id},
+                                                                                                  name=${user != null ? user.fname + ' ' + user.lname : invitation.email},
                                                                                                   image=${user != null ? user.image : null},
-                                                                                                   role=${
+                                                                                                  role=${
                                       invitation.invitationStatus.name() == 'PENDING'  ? 'Pending Invitation'  :
                                      (invitation.invitationStatus.name() == 'EXPIRED' ? 'Expired Invitation'  :
                                      (invitation.invitationStatus.name() == 'DECLINED' ? 'Declined Invitation' : null))

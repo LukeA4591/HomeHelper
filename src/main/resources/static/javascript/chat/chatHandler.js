@@ -1,4 +1,4 @@
-import { MessageManager } from "./messageManager.js";
+import { ChatController } from "./chatController.js";
 import { UI } from "./chatUI.js";
 import { socketManager } from "./socketManager.js";
 
@@ -19,7 +19,7 @@ export class ChatHandler {
 		const destination = `/topic/renovation/${renovationId}/channel/${channelId}`;
 		socketManager.subscribe(
 			destination,
-			() => {},
+			() => this.channelConnectedHandlers.forEach((handler) => handler()),
 			(body) => this.messageHandlers.forEach((handler) => handler(body))
 		);
 	}
@@ -40,7 +40,7 @@ export class ChatHandler {
 			content,
 			channelId: channelId,
 			renovationId: renovationId,
-			mentions: [8],
+			mentions: [8], //TODO Send the id of users who are mentioned in a certain message
 		});
 
 		try {
@@ -85,7 +85,7 @@ export class ChatHandler {
  */
 const ui = new UI();
 const chatHandler = new ChatHandler(socketManager);
-const messageManager = new MessageManager(ui, chatHandler);
+const chatController = new ChatController(ui, chatHandler);
 
 // Register a handler for when the WebSocket connects, then subscribe to renovations channel.
 socketManager.onConnect(() =>
@@ -93,4 +93,4 @@ socketManager.onConnect(() =>
 );
 
 // Initialise the message manager
-messageManager.init();
+chatController.init();

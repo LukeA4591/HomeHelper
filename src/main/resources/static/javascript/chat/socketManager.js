@@ -46,7 +46,6 @@ export class SocketManager {
 			destination,
 			(message) => {
 				try {
-					console.log(message);
 					const parsedBody = JSON.parse(message.body);
 					onMessage(parsedBody);
 				} catch (err) {

@@ -19,9 +19,23 @@ export class MentionHandler {
 			() => {},
 			(body) => {
 				this.mentionHandlers.forEach((handler) => handler(body));
+				console.log("Mention received")
 			}
 		);
 	}
+
+	/**
+	 * Registers a handler to be called when a mention is received. To be called by a
+	 *
+	 * @param {Function} handler - Function that takes the parsed mention as argument.
+	 */
+	registerMentionHandler(handler) {
+		if (typeof handler !== "function") {
+			throw new Error("Mention handler must be a function");
+		}
+		this.mentionHandlers.push(handler);
+	}
+
 }
 
 /**

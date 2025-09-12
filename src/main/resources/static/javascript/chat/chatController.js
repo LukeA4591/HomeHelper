@@ -1,12 +1,12 @@
-import {formatChatFullDate, formatChatShortDateTime, formatChatTime, isDifferentDate, isToday} from "./chatUtils.js";
+import {formatChatShortDateTime, formatChatTime, isDifferentDate, isToday} from "./chatUtils.js";
 
 /**
- * Handles the coordination between the chat UI and the WebSocket socket manager.
+ * Handles the coordination between the chat UI and the chat handler (that interfaces with the websockets).
  */
-export class MessageManager {
+export class ChatController {
 	/**
 	 * @param {UI} ui - The UI instance used to display messages and register events.
-	 * @param {ChatHandler} chatHandler - The WebSocket manager used to send and receive messages.
+	 * @param {ChatHandler} chatHandler - handles sending and receiving messages through the websockets.
 	 */
 	constructor(ui, chatHandler) {
 		this.ui = ui;
@@ -18,7 +18,7 @@ export class MessageManager {
 	}
 
 	/**
-	 * Initializes the message manager by setting up UI listeners and WebSocket message handlers.
+	 * Initializes the chat controller by setting up UI listeners and WebSocket message handlers.
 	 */
 	init() {
 		this.ui.initMessagesUI(
@@ -42,7 +42,7 @@ export class MessageManager {
                 content: "Hi @Corey Hines!",
                 mentions: [
                     {
-                        userId: 1,
+                        userId: 8,
                         startPosition: 3,
                         endPosition: 14,
                     }

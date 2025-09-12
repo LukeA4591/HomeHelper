@@ -2,41 +2,44 @@ package nz.ac.canterbury.seng302.homehelper.model.chat;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
+
+import java.util.List;
 
 /**
  * Represents a message that is received from a client in a chat channel.
  */
-public record IncomingMessage(String content, Long channelId, Long renovationId) {
+public record IncomingMessage(String content, Long channelId, Long renovationId, List<ChatMentionDto> mentions) {
+
+     /**
+     * Constructs an IncomingMessage with the specified content and a list of mentions.
+     *
+     * @param content The content of the incoming message.
+     * @param channelId the id of the channel
+     * @param renovationId the id of the renovation
+     * @param mentions the list of mentions inside the chat message
+     */
+    @JsonCreator
+    public IncomingMessage(
+            @JsonProperty("content") String content,
+            @JsonProperty("channelId") Long channelId,
+            @JsonProperty("renovationId") Long renovationId,
+            @JsonProperty("mentions") List<ChatMentionDto> mentions
+    ) {
+        this.content = content;
+        this.channelId = channelId;
+        this.renovationId = renovationId;
+        this.mentions = mentions;
+    }
 
     /**
      * Constructs an IncomingMessage with the specified content.
      *
      * @param content The content of the incoming message.
+     * @param channelId the id of the channel
+     * @param renovationId the id of the renovation
      */
-    @JsonCreator
-    public IncomingMessage(@JsonProperty("content") String content, @JsonProperty("channelId") Long channelId, @JsonProperty("renovationId") Long renovationId) {
-        this.content = content;
-        this.channelId = channelId;
-        this.renovationId = renovationId;
-    }
-
-    /**
-     * Returns the content of the incoming message.
-     *
-     * @return The message content.
-     */
-    @Override
-    public String content() {
-        return content;
-    }
-
-    @Override
-    public Long channelId() {
-        return channelId;
-    }
-
-    @Override
-    public Long renovationId() {
-        return renovationId;
+    public IncomingMessage(String content, Long channelId, Long renovationId) {
+        this(content, channelId, renovationId, List.of());
     }
 }

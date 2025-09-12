@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.controller.chat;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -23,12 +25,14 @@ public class ChatHistoryRestController {
 
     private final ChatChannelService chatChannelService;
     private final ChatMessageService chatMessageService;
+    private final ChatMentionService chatMentionService;
     private final UserService userService;
 
     @Autowired
-    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, UserService userService) {
+    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, ChatMentionService chatMentionService, UserService userService) {
         this.chatChannelService = chatChannelService;
         this.chatMessageService = chatMessageService;
+        this.chatMentionService = chatMentionService;
         this.userService = userService;
     }
 
@@ -49,7 +53,10 @@ public class ChatHistoryRestController {
 
         return chatMessageService.getLatestMessage(channelId)
                 .stream()
-                .map(OutgoingMessage::new)
+                .map(message -> {
+                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    return new OutgoingMessage(message, fragments);
+                })
                 .toList();
     }
 
@@ -76,7 +83,10 @@ public class ChatHistoryRestController {
 
         return chatMessageService.getPreviousMessages(channelId, lastMessageTimestamp, lastMessageId)
                 .stream()
-                .map(OutgoingMessage::new)
+                .map(message -> {
+                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    return new OutgoingMessage(message, fragments);
+                })
                 .toList();
     }
 }

@@ -957,3 +957,7 @@ form input:placeholder-shown ~ #clearButton {
     top: -5px;
     right: -5px;
 }
+
+.mention {
+    color: var(--color-primary-light);
+}

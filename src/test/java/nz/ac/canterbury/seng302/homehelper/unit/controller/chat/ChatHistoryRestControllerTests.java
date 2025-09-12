@@ -5,6 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatHistoryRestContro
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -28,6 +32,7 @@ public class ChatHistoryRestControllerTests {
 
     private @Mock ChatChannelService chatChannelService;
     private @Mock ChatMessageService chatMessageService;
+    private @Mock ChatMentionService chatMentionService;
     private @Mock UserService userService;
     private @Mock User user;
 
@@ -62,6 +67,8 @@ public class ChatHistoryRestControllerTests {
         when(user.getId()).thenReturn(userId);
         when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
         when(chatMessageService.getLatestMessage(channelId)).thenReturn(List.of(message));
+        when(chatMentionService.extractFragmentsFromMessage(message))
+                .thenReturn(List.of(new ChatMessageFragmentText("Hello")));
 
         try (MockedStatic<UserUtil> mockedStatic = mockStatic(UserUtil.class)) {
             mockedStatic.when(() -> UserUtil.getUserFromHttpServletRequest(userService, request))
@@ -71,7 +78,10 @@ public class ChatHistoryRestControllerTests {
             assertEquals(1, chatHistory.size());
 
             OutgoingMessage outgoingMessage = chatHistory.getFirst();
-            assertEquals(outgoingMessage.content(), message.getContent());
+            List<ChatMessageFragment> fragments = outgoingMessage.fragments();
+            assertEquals(1, fragments.size());
+            assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
+            assertEquals(message.getContent(), fragments.getFirst().getText());
             assertEquals(outgoingMessage.date(), message.getTimestamp());
             assertEquals("Joe", outgoingMessage.user().firstName());
             assertEquals("Bob", outgoingMessage.user().lastName());

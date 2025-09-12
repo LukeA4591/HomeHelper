@@ -32,16 +32,21 @@ export class MessageManager {
      * @private
      */
     async #handleOutgoingMessage(message) {
+        // TODO need to get user id of mentioned user from the autocomplete.
+        let mentionList = [];
+        for (let i = 0; i < message.length; i++) {
+            if (message[i] === '@') {
+                mentionList.push({
+                    userId: 1,
+                    startPosition: i,
+                    endPosition: i + 8, // TODO instead of +8, make it + username.length
+                });
+            }
+        }
         try {
             const msg = {
-                content: "Hi @Corey Hines!",
-                mentions: [
-                    {
-                        userId: 1,
-                        startPosition: 3,
-                        endPosition: 14,
-                    }
-                ]
+                content: message,
+                mentions: mentionList
             }
             await this.socketManager.sendMessage(msg);
         } catch (error) {

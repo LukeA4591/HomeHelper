@@ -232,16 +232,13 @@ public class InvitationController {
         if (optionalUser.isEmpty()) {
             return "pages/notFoundPage";
         }
-        else {
-            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
-            Renovation renovation = invitation.getRenovation();
-            if(!user.getEmail().equals(renovation.getOwner().getEmail())) {
-               return  "pages/notFoundPage";
-            }
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = invitation.getRenovation();
+        if(!user.getEmail().equals(renovation.getOwner().getEmail())) {
+            return  "pages/notFoundPage";
         }
-        invitationService.expireInvitation(invitation);
+        if(!invitation.isResolved()) { invitationService.expireInvitation(invitation);}
         return "redirect:/renovation/" + renovationId + "/members";
-
 
 
     }

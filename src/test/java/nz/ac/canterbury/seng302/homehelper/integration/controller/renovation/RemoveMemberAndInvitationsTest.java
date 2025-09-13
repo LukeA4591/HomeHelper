@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
@@ -17,8 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -113,5 +114,46 @@ public class RemoveMemberAndInvitationsTest {
                         .with(csrf())
                         .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
                 .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    public void sentInvite_removeInvite_inviteIsSetToExpired() throws Exception {
+        Invitation invitation = invitationService.createInvite(member.getEmail(),renovation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeInvitation")
+                        .param("invitation", String.valueOf(invitation.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertSame(invitation.getInvitationStatus(), InvitationStatus.EXPIRED);
+
+    }
+
+    @Test
+    public void acceptedInvite_removedInvite_inviteStatusIsNotChanged() throws Exception {
+        Invitation invitation = invitationService.createInvite(member.getEmail(),renovation);
+        invitationService.acceptInvitation(invitation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeInvitation")
+                        .param("invitation", String.valueOf(invitation.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(renovationOwner.getId())).password(renovationOwner.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertSame(invitation.getInvitationStatus(), InvitationStatus.ACCEPTED);
+    }
+
+    @Test
+    public void sentInvite_memberRemovesInvite_inviteStatusIsNotChanged() throws Exception {
+        Invitation invitation = invitationService.createInvite(member.getEmail(),renovation);
+
+        mockMvc.perform(post("/renovation/" + renovation.getId() + "/removeInvitation")
+                        .param("invitation", String.valueOf(invitation.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(member.getId())).password(member.getPassword()).roles("USER")))
+                .andExpect(status().is4xxClientError());
+
+        assertSame(invitation.getInvitationStatus(), InvitationStatus.PENDING);
     }
 }

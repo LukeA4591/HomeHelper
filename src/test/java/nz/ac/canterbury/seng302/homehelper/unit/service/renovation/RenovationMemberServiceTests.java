@@ -79,6 +79,7 @@ public class RenovationMemberServiceTests {
     void deleteRenovationMember_roleIsMember_deletesFromRepository() throws Exception {
         RenovationMember member = mock(RenovationMember.class);
         when(member.getRole()).thenReturn(RenovationMemberRole.MEMBER);
+        when(member.getRenovation()).thenReturn(renovation);
 
         renovationMemberService.deleteRenovationMember(member);
 

@@ -66,12 +66,21 @@ function showMemberList(list) {
         const element = document.createElement('div');
         element.className = 'member-suggestion-item' + (i === activeIndex ? ' active' : '');
         element.dataset.index = i;
-        element.innerHTML = `
-          <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
-          <div>
-            <div>${name}</div>
-            <div style="font-size:12px; color:#667;">${m.email}</div>
-          </div>`;
+        if (m.firstName === 'RenoAI') {
+            element.innerHTML = `
+              <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
+              <div>
+                <div>${name}</div>
+              </div>`;
+        } else {
+            element.innerHTML = `
+              <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
+              <div>
+                <div>${name}</div>
+                <div style="font-size:12px; color:#667;">${m.email}</div>
+              </div>`;
+        }
+
         memberSuggestionsDiv.appendChild(element);
     });
 }

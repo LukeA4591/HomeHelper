@@ -13,6 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepos
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
@@ -49,6 +50,7 @@ public class DataInitializer implements CommandLineRunner {
     private final InvitationRepository invitationRepository;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
+    private final RenoAiService renoAiService;
 
     /**
      * DataInitializer constructor.
@@ -62,7 +64,8 @@ public class DataInitializer implements CommandLineRunner {
     public DataInitializer(RenovationRepository renovationRepository, UserRepository userRepository,
                            RoomRepository roomRepository, PasswordEncoder passwordEncoder,
                            InvitationRepository invitationRepository, RenovationService renovationService,
-                           InvitationService invitationService, ChatChannelService chatChannelService) {
+                           InvitationService invitationService, ChatChannelService chatChannelService,
+                           RenoAiService renoAiService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
@@ -71,6 +74,7 @@ public class DataInitializer implements CommandLineRunner {
         this.renovationService = renovationService;
         this.invitationService = invitationService;
         this.chatChannelService = chatChannelService;
+        this.renoAiService = renoAiService;
     }
 
 
@@ -85,10 +89,8 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
-        // Add RenoAI user to the DB so he can be added to all chat channels
-        User RenoAI = createDefaultUser("RenoAI", "", "RenoAI@email.com", "");
-        RenoAI.setImage("images/RenoAI.png");
-        userRepository.save(RenoAI);
+        // Add RenoAI user to the DB so he can be added to all chat channel
+        renoAiService.createAiUser();
 
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe
         User emptyUserJohn = createDefaultUser("John", "Lee", "john.lee@gmail.com", "Abc123!!");

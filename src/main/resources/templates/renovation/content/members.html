@@ -43,7 +43,7 @@
                     <div class="d-flex flex-column flex-grow-1">
                         <h5>Invitations</h5>
                         <div class="d-flex flex-column gap-2">
-                            <th:block th:each="invitation : ${renovation.getInvitations()}"
+                            <th:block th:each="invitation : ${renovation.getSortedInvitations()}"
                                       th:if="${invitation.invitationStatus.name() != 'ACCEPTED'}"
                                       th:with="user=${invitation.user}">
                                 <div th:replace="~{renovation/fragment/renovationMemberFragment :: member(type='invite',

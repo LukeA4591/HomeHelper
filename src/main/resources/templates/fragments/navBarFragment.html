@@ -87,7 +87,7 @@
                                                 Search
                                             </a>
                                         </li>
-                                        <li class="sidebar-menu-item" th:if="${isAuthenticated}">
+                                        <li class="sidebar-menu-item d-block d-sm-none" th:if="${isAuthenticated}">
                                             <button class="sidebar-menu-button align-items-center" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas" aria-controls="notificationsOffcanvas">
                                                 Notifications <span class="dot d-none"></span> <!-- Remove d-none when there are notifications -->
                                             </button>
@@ -150,9 +150,31 @@
                 <ul class="dropdown-menu dropdown-menu-end p-1 notifications-dropdown" aria-labelledby="notificationsDropdown">
                     <div class="d-flex flex-column scroll-box">
                         <!-- Add d-none here when there are notifications -->
-                        <div class="d-flex flex-grow-1 justify-content-center align-items-center">
+                        <div class="d-flex flex-grow-1 justify-content-center align-items-center d-none">
                             <strong>You have no new notifications</strong>
                         </div>
+                        <li><a class="dropdown-item">
+                            <div class="d-flex flex-column notification-item">
+                                <strong>New mention from Renovation</strong>
+                                <div class="d-flex align-items-start gap-2 mt-1">
+                                    <div>
+                                        <img th:src="@{/images/PlaceholderIcon.png}"
+                                             class="rounded-circle" height="35" width="35" alt="User Image"/>
+                                    </div>
+                                    <div class="d-flex flex-column notification-container">
+                                        <div>
+                                            <span>Susan Susanson</span>
+                                            <span class="chat-channel-name">|</span>
+                                            <span class="chat-channel-name">#chat</span>
+                                        </div>
+                                        <span class="notification-message">
+                                        ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+                                    </span>
+                                        <span class="sent-text">Sent 5m ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a> </li>
                     </div>
                 </ul>
             </div>

@@ -2,11 +2,21 @@
     <link th:href="@{/css/renovation/members.css}" rel="stylesheet"/>
 </th:block>
 <th:block th:fragment="content">
-    <div th:if="${showToast == true}" class="toast align-items-center border-0 position-absolute show" role="alert" aria-live="assertive" aria-atomic="true" id="invitationsSentToast"
+    <div th:if="${showToast == true}" class="toast align-items-center border-0 position-absolute show confirmationToast" role="alert" aria-live="assertive" aria-atomic="true" id="invitationsSentToast"
          style="background-color: #38c172; color: white;">
         <div class="d-flex">
             <div class="toast-body">
                 Invitations successfully sent!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div th:if="${showRemoveConfirmationToast == true}" class="toast align-items-center border-0 position-absolute show confirmationToast" role="alert" aria-live="assertive" aria-atomic="true"
+         style="background-color: #38c172; color: white;">
+        <div class="d-flex">
+            <div class="toast-body"
+                 th:text="'You have removed ' + ${removee} + ' from the renovation'">
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>

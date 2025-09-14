@@ -227,7 +227,7 @@ public class InvitationController {
     @PostMapping("/renovation/{renovationId}/removeInvitation")
     public String removeRenovationMember(@PathVariable String renovationId,
                                          @RequestParam(name = "invitation") Invitation invitation,
-                                         HttpServletRequest request){
+                                         HttpServletRequest request, RedirectAttributes redirectAttributes){
         Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
         if (optionalUser.isEmpty()) {
             return "pages/notFoundPage";
@@ -237,7 +237,15 @@ public class InvitationController {
         if(!user.getEmail().equals(renovation.getOwner().getEmail())) {
             return  "pages/notFoundPage";
         }
-        if(!invitation.isResolved()) { invitationService.expireInvitation(invitation);}
+        if(!invitation.isResolved()) {
+            invitationService.expireInvitation(invitation);
+            redirectAttributes.addFlashAttribute("showRemoveConfirmationToast", true);
+            if(invitation.getUser() == null) {
+                redirectAttributes.addFlashAttribute("removee", invitation.getEmail());
+            } else {
+                redirectAttributes.addFlashAttribute("removee", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+            }
+        }
         return "redirect:/renovation/" + renovationId + "/members";
 
 

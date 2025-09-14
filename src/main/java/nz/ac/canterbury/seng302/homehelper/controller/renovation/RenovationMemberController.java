@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Objects;
@@ -36,7 +37,7 @@ public class RenovationMemberController {
     @PostMapping("/renovation/{renovationId}/removeMember")
     public String removeRenovationMember(@PathVariable String renovationId,
                                          @RequestParam(name = "renovationUser") User renovationUser,
-                                         HttpServletRequest request) throws Exception{
+                                         HttpServletRequest request, RedirectAttributes redirectAttributes) throws Exception{
         try {
             Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
             if (optionalUser.isEmpty()) { //Case: User is not logged in
@@ -51,6 +52,8 @@ public class RenovationMemberController {
             renovationMemberService.checkMembership(renovationUser, renovation);
             RenovationMember renovationMember = renovationMemberService.getRenovationMember(renovationUser, renovation);
             renovationMemberService.deleteRenovationMember(renovationMember);
+            redirectAttributes.addFlashAttribute("showRemoveConfirmationToast", true);
+            redirectAttributes.addFlashAttribute("removee", renovationMember.getUser().getFname() + " " + renovationMember.getUser().getLname());
             return "redirect:/renovation/" + renovationId + "/members";
         } catch(UnauthenticatedException | InvalidPermissionsException |NoResourceFoundException e) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Error Removing Renovation member");

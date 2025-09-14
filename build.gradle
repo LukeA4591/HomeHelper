@@ -220,6 +220,10 @@ dependencies {
     // Web Socket Stuff
     implementation 'org.webjars.npm:stomp__stompjs:7.1.1'
 
+    // AI spike
+    // https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-openai-spring-boot-starter
+    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter'
+
     // Cucumber dependencies
     testImplementation 'io.cucumber:cucumber-java:7.15.0'
     testImplementation 'io.cucumber:cucumber-spring:7.15.0'

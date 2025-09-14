@@ -45,6 +45,7 @@ public class ChatController {
     private final ChatMessageService chatMessageService;
     private final ChatChannelService chatChannelService;
     private final ChatMentionService chatMentionService;
+    private final ChatAiService chatAiService;
     private final RenovationService renovationService;
 
     /**
@@ -59,13 +60,14 @@ public class ChatController {
      * @param renovationService  The renovation service.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, RenovationService renovationService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, ChatAiService chatAiService, RenovationService renovationService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
         this.chatMessageService = chatMessageService;
         this.chatChannelService = chatChannelService;
         this.chatMentionService = chatMentionService;
+        this.chatAiService = chatAiService;
         this.renovationService = renovationService;
     }
 
@@ -100,6 +102,11 @@ public class ChatController {
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
+
+            // todo - check if the reno ai user was mentioned using proper mentions
+            Renovation renovation = savedMessage.getChannel().getRenovation();
+            String response = chatAiService.chat("What is the name of the renovation?", renovation);
+            logger.info("Received AI response: {}", response);
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

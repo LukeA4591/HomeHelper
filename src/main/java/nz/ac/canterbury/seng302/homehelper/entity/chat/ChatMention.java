@@ -27,6 +27,9 @@ public class ChatMention {
     @Column
     private int endPosition;
 
+    @Column
+    private boolean seen = false;
+
     /**
      * Required no-args constructor for JPA.
      */
@@ -67,6 +70,10 @@ public class ChatMention {
     public int getEndPosition() {
         return endPosition;
     }
+
+    public boolean isSeen() { return seen; }
+
+    public void setSeen(boolean seen) { this.seen = seen; }
 
     @Override
     public String toString() {

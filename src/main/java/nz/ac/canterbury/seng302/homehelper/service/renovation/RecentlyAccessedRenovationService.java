@@ -38,4 +38,12 @@ public class RecentlyAccessedRenovationService {
         }
         recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
     }
+
+    /**
+     * Calls the method to delete the non-members from recently accessed renovation
+     * @param renovationId the renovation to delete the non-members from
+     */
+    public void deleteNonMemberAccessesFromPrivateRenovation(long renovationId) {
+        recentlyAccessedRenovationRepository.deleteNonMembersFromPrivateRenovation(renovationId);
+    }
 }

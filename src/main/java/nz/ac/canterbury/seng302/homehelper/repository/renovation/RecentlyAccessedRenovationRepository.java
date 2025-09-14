@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -22,4 +24,19 @@ public interface RecentlyAccessedRenovationRepository extends CrudRepository<Rec
      */
     @Query("SELECT r FROM RecentlyAccessedRenovation r WHERE r.renovation = :renovation AND r.user = :user")
     Optional<RecentlyAccessedRenovation>findByRenovationAndUser(Renovation renovation, User user);
+
+    /**
+     * Removes all accesses of a renovation from non-members
+     *
+     * @param renovationId the id of the renovation that has been set to private
+     */
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM RecentlyAccessedRenovation  r " +
+            "WHERE r.renovation.id = :renovationId " +
+            "AND NOT EXISTS (" +
+            "SELECT 1 FROM RenovationMember m " +
+            "WHERE m.renovation.id = r.renovation.id " +
+            "AND m.user.id = r.user.id)")
+    void deleteNonMembersFromPrivateRenovation(long renovationId);
 }

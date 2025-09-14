@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -170,6 +172,11 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
+        ArrayList<PublicUserDetails> members = new java.util.ArrayList<>(channel.getMembers().stream()
+                .map(PublicUserDetails::new)
+                .toList());
+
+        model.addAttribute("memberSuggestions", members);
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId", renovation.getId());

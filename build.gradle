@@ -221,8 +221,10 @@ dependencies {
     implementation 'org.webjars.npm:stomp__stompjs:7.1.1'
 
     // AI spike
-    // https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-openai-spring-boot-starter
-    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter'
+// https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-openai-spring-boot-starter
+    implementation("org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M6")
+// https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-bom
+    implementation("org.springframework.ai:spring-ai-bom:1.1.0-M1")
 
     // Cucumber dependencies
     testImplementation 'io.cucumber:cucumber-java:7.15.0'

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import org.slf4j.Logger;
@@ -16,10 +17,12 @@ import java.security.Principal;
 public class UserAdvice {
     private final UserService userService;
     Logger logger = LoggerFactory.getLogger(UserAdvice.class);
+    private final AppConfig appConfig;
 
     @Autowired
-    public UserAdvice(UserService userService) {
+    public UserAdvice(UserService userService, AppConfig appConfig) {
         this.userService = userService;
+        this.appConfig = appConfig;
     }
 
     /**
@@ -39,6 +42,7 @@ public class UserAdvice {
                 // Add user to model
                 model.addAttribute("user", user);
                 model.addAttribute("isAuthenticated", true);
+                model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
             }
         } else {
             // User is not logged in

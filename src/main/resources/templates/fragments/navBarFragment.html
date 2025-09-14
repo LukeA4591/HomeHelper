@@ -195,4 +195,14 @@
         </div>
     </div>
     <div id="app-data" th:data-base-url="@{/}" style="display:none"></div>
+
+    <th:block th:if="${isAuthenticated}">
+        <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>
+        <script type="module" th:src="@{/javascript/chat/socketManager.js}"></script>
+        <script type="module" th:src="@{/javascript/chat/mentionHandler.js}"></script>
+        <script th:inline="javascript">
+            let mentionedUserId = /*[[${user.id}]]*/ null;
+            const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
+        </script>
+    </th:block>
 </nav>

@@ -11,13 +11,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param startPosition the starting index of the mention in the message text which should be the '@' character
  * @param endPosition   the end index of the mention in the message text
  */
-public record ChatMentionDto(
+public record IncomingMention(
         @JsonProperty("userId") long userId,
         @JsonProperty("startPosition") int startPosition,
         @JsonProperty("endPosition") int endPosition
 ) {
 
     @JsonCreator
-    public ChatMentionDto {
+    public IncomingMention {
     }
 }

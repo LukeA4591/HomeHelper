@@ -34,14 +34,8 @@ export class MessageManager {
     async #handleOutgoingMessage(message) {
         try {
             const msg = {
-                content: "Hi @Corey Hines!",
-                mentions: [
-                    {
-                        userId: 1,
-                        startPosition: 3,
-                        endPosition: 14,
-                    }
-                ]
+                content: message,
+                mentions: []
             }
             await this.socketManager.sendMessage(msg);
         } catch (error) {

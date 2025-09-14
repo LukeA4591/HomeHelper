@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -101,12 +102,20 @@ public class ChatController {
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
-            messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
+            String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
+            messagingTemplate.convertAndSend(destination, outgoingMessage);
 
             // todo - check if the reno ai user was mentioned using proper mentions
-            Renovation renovation = savedMessage.getChannel().getRenovation();
-            String response = chatAiService.chat("What is the name of the renovation?", renovation);
-            logger.info("Received AI response: {}", response);
+            if (message.content().toLowerCase().contains("@renoai")) {
+                Renovation renovation = savedMessage.getChannel().getRenovation();
+                String response = "RenoAI says: " + chatAiService.chat(message.content(), renovation);
+                ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), response, List.of());
+                OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
+                        savedAiMessage,
+                        List.of(new ChatMessageFragmentText(response))
+                );
+                messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
+            }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

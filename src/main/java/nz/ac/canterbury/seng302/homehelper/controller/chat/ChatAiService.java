@@ -18,7 +18,8 @@ public class ChatAiService {
     private final ChatClient chatClient;
 
     private final SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("""
-            You are a renovation assistant AI. Your job is to help the user with renovation-related tasks.
+            You are a renovation assistant AI named RenoAI. You are sent a chat upon the message containing @RenoAI.
+            Your job is to help the user with renovation-related tasks.
             
             Current renovation context:
             {renovationContext}

@@ -224,6 +224,18 @@ public class InvitationController {
     }
 
 
+
+    /**
+     * Handles POST requests to remove a pending invitation from a renovation.
+     * Only the owner of the renovation can remove (expire) an invitation. If the user is not
+     * logged in or does not own the renovation, the user is redirected to a "not found" page.
+     *
+     * @param renovationId        The ID of the renovation where the invitation is being removed.
+     * @param invitation          The {@link Invitation} object to be removed/expired.
+     * @param request             The HTTP request used to get the current logged-in user.
+     * @param redirectAttributes  Flash attributes used to show confirmation toasts upon redirection.
+     * @return A redirect string to the renovation members page, or a not found page if unauthorized.
+     */
     @PostMapping("/renovation/{renovationId}/removeInvitation")
     public String removeRenovationMember(@PathVariable String renovationId,
                                          @RequestParam(name = "invitation") Invitation invitation,

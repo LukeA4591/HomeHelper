@@ -22,6 +22,10 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Controller for handling requests related to renovation members.
+ * Provides functionality for removing a member from a renovation.
+ */
 @Controller
 public class RenovationMemberController {
     private final RenovationMemberService renovationMemberService;
@@ -34,6 +38,16 @@ public class RenovationMemberController {
         this.renovationService = renovationService1;
     }
 
+    /**
+     * Handles POST requests for removing a user from a renovation.
+     *
+     * @param renovationId       The ID of the renovation to remove the user from.
+     * @param renovationUser     The user to be removed from the renovation.
+     * @param request            The HTTP request object, used to identify the current session/user.
+     * @param redirectAttributes Attributes used for passing flash attributes on redirect.
+     * @return A redirect string to the renovation members page.
+     * @throws Exception If the user is unauthenticated, lacks permission, or the renovation/member is not found.
+     */
     @PostMapping("/renovation/{renovationId}/removeMember")
     public String removeRenovationMember(@PathVariable String renovationId,
                                          @RequestParam(name = "renovationUser") User renovationUser,

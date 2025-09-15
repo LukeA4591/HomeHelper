@@ -42,6 +42,13 @@ public class RenovationMemberService {
         return true;
     }
 
+    /**
+     * Deletes a renovation member from a renovation.
+     * This method ensures the renovation owner cannot be removed.
+     *
+     * @param renovationMember The renovation member to be removed.
+     * @throws InvalidPermissionsException If the renovation member has the OWNER role.
+     */
     @Transactional
     public void deleteRenovationMember(RenovationMember renovationMember) throws InvalidPermissionsException {
         if(renovationMember.getRole() == OWNER){
@@ -52,6 +59,13 @@ public class RenovationMemberService {
         renovationMemberRepository.delete(renovationMember);
     }
 
+    /**
+     * Gets the RenovationMember Entity
+     *
+     * @param user user to be found
+     * @param renovation renovation the user should be part of
+     * @return RenovationMember Entity else an empty object
+     */
     public RenovationMember getRenovationMember(User user, Renovation renovation) {
         return renovationMemberRepository.findByRenovationAndUser(renovation, user);
     }

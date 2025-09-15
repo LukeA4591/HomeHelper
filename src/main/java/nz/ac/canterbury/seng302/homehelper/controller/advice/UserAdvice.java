@@ -43,6 +43,7 @@ public class UserAdvice {
                 model.addAttribute("user", user);
                 model.addAttribute("isAuthenticated", true);
                 model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
+                model.addAttribute("baseUrl", appConfig.getFullBaseUrl());
             }
         } else {
             // User is not logged in

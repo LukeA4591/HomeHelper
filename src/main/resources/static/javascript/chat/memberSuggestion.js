@@ -6,7 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
     inputField = document.getElementById("message");
     memberSuggestionsDiv = document.getElementById("member-suggestions");
 
-    // On input find the last '@' and the string entered after it, if their is a match between string and members
+    memberSuggestionsDiv.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+    });
+
+    // On input find the last '@' and the string entered after it, if there is a match between string and members
     // display member suggestions div with matching members
     inputField.addEventListener('input', () => {
         const caret = inputField.selectionStart;
@@ -42,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showMemberList(filtered);
     });
 
-    inputField.addEventListener('focusout', closeMemberList);
+    inputField.addEventListener('blur', closeMemberList);
 });
 
 /**
@@ -81,8 +85,28 @@ function showMemberList(list) {
               </div>`;
         }
 
+        element.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const caret = inputField.selectionStart;
+            const textBeforeCaret = inputField.value.slice(0, caret);
+            const atPos = textBeforeCaret.lastIndexOf("@");
+            const beforeAtSign = inputField.value.slice(0, atPos);
+            const afterCaret = inputField.value.slice(caret);
+
+            inputField.value = beforeAtSign + '@' + name + ' ' + afterCaret;
+
+            inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
+
+            window.selectedMemberId = m.id;
+            console.log(`Selected member: ${name} (id: ${m.id})`);
+
+            closeMemberList();
+        });
+
         memberSuggestionsDiv.appendChild(element);
     });
+
+
 }
 
 function closeMemberList() {

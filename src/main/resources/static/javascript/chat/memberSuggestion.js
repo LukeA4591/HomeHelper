@@ -86,21 +86,7 @@ function showMemberList(list) {
         }
 
         element.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            const caret = inputField.selectionStart;
-            const textBeforeCaret = inputField.value.slice(0, caret);
-            const atPos = textBeforeCaret.lastIndexOf("@");
-            const beforeAtSign = inputField.value.slice(0, atPos);
-            const afterCaret = inputField.value.slice(caret);
-
-            inputField.value = beforeAtSign + '@' + name + ' ' + afterCaret;
-
-            inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
-
-            window.selectedMemberId = m.id;
-            console.log(`Selected member: ${name} (id: ${m.id})`);
-
-            closeMemberList();
+            onClickMemberElement(e, name, m);
         });
 
         memberSuggestionsDiv.appendChild(element);
@@ -112,6 +98,25 @@ function showMemberList(list) {
 function closeMemberList() {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
+}
+
+function onClickMemberElement(e, name, member) {
+    e.preventDefault();
+    const caret = inputField.selectionStart;
+    const textBeforeCaret = inputField.value.slice(0, caret);
+    const atSignPos = textBeforeCaret.lastIndexOf("@");
+    const beforeAtSign = inputField.value.slice(0, atSignPos);
+    const afterCaret = inputField.value.slice(caret);
+
+    inputField.value = beforeAtSign + '@' + name + ' ' + afterCaret;
+
+    inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
+
+    window.selectedMemberId = member.id;
+    window.mentionStartPosition = atSignPos;
+    window.selectedMemberName = name;
+
+    closeMemberList();
 }
 
 /**

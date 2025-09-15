@@ -34,12 +34,12 @@ export class MessageManager {
     async #handleOutgoingMessage(message) {
         // TODO need to get user id of mentioned user from the autocomplete.
         let mentionList = [];
-        for (let i = 0; i < message.length; i++) {
-            if (message[i] === '@') {
+        for (const element of message) {
+            if (element === '@') {
                 mentionList.push({
-                    userId: 1,
-                    startPosition: i,
-                    endPosition: i + 8, // TODO instead of +8, make it + username.length
+                    userId: selectedMemberId,
+                    startPosition: mentionStartPosition,
+                    endPosition: mentionStartPosition + selectedMemberName.length
                 });
             }
         }

@@ -11,13 +11,94 @@
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
 
 <div class="mx-auto container-fluid px-6 py-4" style="max-width: 64rem;">
-    <div class="d-flex flex-column">
-        <h3 class="m-0">Dashboard</h3>
-        <small>Welcome Back! Here's what's happening with your renovations.</small>
-    </div>
+    <div class="d-flex flex-column gap-4">
+        <div>
+            <h3 class="m-0">Dashboard</h3>
+            <small>Welcome Back! Here's what's happening with your renovations.</small>
 
-    <div>
+            <div class="dashboard-stat-cards-container">
+                <div class="renovation-card">
+                    <div class="stat-content">
+                        <div class="stat-text">
+                            <p class="stat-label">Projects</p>
+                            <p class="stat-value">3</p>
+                        </div>
+                        <div class="stat-icon color-primary">
+                            <!-- https://lucide.dev/icons/trending-up -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M16 7h6v6"/>
+                                <path d="m22 7-8.5 8.5-5-5L2 17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="renovation-card">
+                    <div class="stat-content">
+                        <div class="stat-text">
+                            <p class="stat-label">Tasks Due Soon</p>
+                            <p class="stat-value">7</p>
+                        </div>
+                        <div class="stat-icon text-danger">
+                            <!-- https://lucide.dev/icons/calendar -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M8 2v4"/>
+                                <path d="M16 2v4"/>
+                                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                                <path d="M3 10h18"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="renovation-card">
+                    <div class="stat-content">
+                        <div class="stat-text">
+                            <p class="stat-label">Completed Tasks</p>
+                            <p class="stat-value">10</p>
+                        </div>
+                        <div class="stat-icon text-success">
+                            <!-- https://lucide.dev/icons/circle-check -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+
+        <div>
+            <h6 class="m-0">Recently Accessed Renovations</h6>
+
+            <div>
+                <div class="renovation-card">
+
+                </div>
+                <div class="renovation-card">
+
+                </div>
+                <div class="renovation-card">
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-4">
+            <div class="renovation-card" style="width: 33%">
+                <h6 class="m-0">Upcoming Tasks</h6>
+            </div>
+
+            <div class="renovation-card" style="width: 66%">
+                <h6 class="m-0">Activity Feed</h6>
+            </div>
+        </div>
     </div>
 </div>
 </body>

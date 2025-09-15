@@ -5,6 +5,7 @@
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
@@ -13,6 +14,10 @@
     <div class="d-flex flex-column">
         <h3 class="m-0">Dashboard</h3>
         <small>Welcome Back! Here's what's happening with your renovations.</small>
+    </div>
+
+    <div>
+
     </div>
 </div>
 </body>

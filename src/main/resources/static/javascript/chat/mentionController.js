@@ -11,7 +11,7 @@ import {
  */
 export class MentionController {
     /**
-     * @param {UI} ui - The UI instance used to display mention notifications
+     * @param {MentionUI} ui - The UI instance used to display mention notifications
      * @param {MentionHandler} mentionHandler - handles sending and receiving mentions through the websockets
      */
     constructor(ui, mentionHandler) {
@@ -38,7 +38,7 @@ export class MentionController {
      * @private
      */
     #handleIncomingMention(mention) {
-        //TODO call UI method that will display the notif in the drop down and/or notification
+        this.ui.addNotificationDot();
     }
 
 

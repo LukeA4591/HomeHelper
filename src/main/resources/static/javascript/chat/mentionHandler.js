@@ -1,4 +1,6 @@
 import { socketManager } from "./socketManager.js";
+import {MentionController} from "./mentionController.js";
+import {MentionUI} from "./mentionUI.js";
 
 export class MentionHandler {
 	constructor() {
@@ -42,7 +44,11 @@ export class MentionHandler {
  * Main entry point for the mention system.
  */
 const mentionHandler = new MentionHandler();
+const mentionUI = new MentionUI();
+const mentionController = new MentionController(mentionUI, mentionHandler)
 
 socketManager.onConnect(() =>
 	mentionHandler.subscribeToChannel(mentionedUserId)
 );
+
+mentionController.init()

@@ -74,10 +74,10 @@
         </div>
 
 
-        <div>
+        <div class="renovation-card flex-column gap-2">
             <h6 class="m-0">Recently Accessed Renovations</h6>
 
-            <th:block>
+            <div class="d-flex flex-column gap-2">
                 <th:block th:each="i : ${#numbers.sequence(1,3)}">
                     <div class="renovation-card px-4 py-4">
                         <div class="dashboard-recent-reno-content">
@@ -87,7 +87,8 @@
                                     <div class="dashboard-recent-reno-stat">
                                         <!-- https://lucide.dev/icons/calendar -->
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round"
                                              stroke-linejoin="round">
                                             <path d="M8 2v4"/>
                                             <path d="M16 2v4"/>
@@ -99,7 +100,8 @@
                                     <div class="dashboard-recent-reno-stat">
                                         <!-- https://lucide.dev/icons/users -->
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round"
                                              stroke-linejoin="round">
                                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                             <path d="M16 3.128a4 4 0 0 1 0 7.744"/>
@@ -114,15 +116,42 @@
                         </div>
                     </div>
                 </th:block>
-            </th:block>
+            </div>
         </div>
 
         <div class="d-flex gap-4">
-            <div class="renovation-card" style="width: 33%">
+            <div class="renovation-card flex-column gap-2 w-50">
                 <h6 class="m-0">Upcoming Tasks</h6>
+
+                <div class="d-flex flex-column gap-2">
+                    <th:block th:each="i : ${#numbers.sequence(1,3)}">
+                        <div class="renovation-card px-4 py-4">
+                            <div class="dashboard-recent-reno-content">
+                                <div class="dashboard-recent-reno-label">
+                                    <p class="m-0">Remove old bathtub and install a freestanding tub</p>
+                                    <div class="dashboard-recent-reno-stats-container">
+                                        <div class="dashboard-recent-reno-stat">
+                                            <!-- https://lucide.dev/icons/house -->
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                 stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+                                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            </svg>
+                                            <span>Luxury Bathroom Remodel</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ms-2">
+                                    <span class="badge bg-danger">Today</span>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
             </div>
 
-            <div class="renovation-card" style="width: 66%">
+            <div class="renovation-card w-50">
                 <h6 class="m-0">Activity Feed</h6>
             </div>
         </div>

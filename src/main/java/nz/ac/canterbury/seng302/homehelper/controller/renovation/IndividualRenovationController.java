@@ -14,7 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -50,19 +50,19 @@ public class IndividualRenovationController {
     private final RenovationRepository renovationRepository;
     private final TagService tagService;
     private final PaginationService paginationService;
-    private final MemberService memberService;
+    private final RenovationMemberService renovationMemberService;
 
     @Autowired
     public IndividualRenovationController(UserService userService, RenovationService renovationService,
                                           CalendarService calendarService, RenovationRepository renovationRepository,
-                                          TagService tagService, PaginationService paginationService, MemberService memberService) {
+                                          TagService tagService, PaginationService paginationService, RenovationMemberService renovationMemberService) {
         this.userService = userService;
         this.renovationService = renovationService;
         this.calendarService = calendarService;
         this.renovationRepository = renovationRepository;
         this.tagService = tagService;
         this.paginationService = paginationService;
-        this.memberService = memberService;
+        this.renovationMemberService = renovationMemberService;
     }
 
     /**

@@ -32,16 +32,6 @@ export class MessageManager {
      * @private
      */
     async #handleOutgoingMessage(message) {
-        /*let mentionList = [];
-        for (const element of message) {
-            if (element === '@') {
-                mentionList.push({
-                    userId: selectedMemberId,
-                    startPosition: mentionStartPosition,
-                    endPosition: mentionStartPosition + selectedMemberName.length
-                });
-            }
-        }*/
 
         try {
             const mentionList = window.mentions || [];
@@ -50,7 +40,7 @@ export class MessageManager {
                 mentions: mentionList
             }
             await this.socketManager.sendMessage(msg);
-            window.mentions = mentionList;
+            window.mentions = [];
         } catch (error) {
             console.error("Failed to send message:", error);
         }

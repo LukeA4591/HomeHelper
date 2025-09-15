@@ -15,6 +15,10 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -57,6 +61,9 @@ public class ChatControllerTests {
 
     @Mock
     private ChatChannelService chatChannelService;
+
+    @Mock
+    private ChatMentionService chatMentionService;
 
     @Mock
     private RenovationService renovationService;
@@ -185,8 +192,9 @@ public class ChatControllerTests {
         when(user.getImage()).thenReturn("little-caleb-cooper.png");
         when(userService.findUserById(1L)).thenReturn(user);
         when(chatMessageService.saveMessage(2L, 1L, "Hello World", List.of())).thenReturn(savedMessage);
+        when(chatMentionService.extractFragmentsFromMessage(savedMessage))
+                .thenReturn(List.of(new ChatMessageFragmentText("Hello World")));
         when(savedMessage.getSender()).thenReturn(user);
-        when(savedMessage.getContent()).thenReturn("Hello World");
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello World", 2L, 1L);
@@ -200,7 +208,10 @@ public class ChatControllerTests {
         verify(chatMessageService).saveMessage(2L, 1L, "Hello World", List.of());
 
         OutgoingMessage outgoingMessage = captor.getValue();
-        assertEquals("Hello World", outgoingMessage.content());
+        List<ChatMessageFragment> fragments = outgoingMessage.fragments();
+        assertEquals(1, fragments.size());
+        assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
+        assertEquals("Hello World", fragments.getFirst().getText());
         assertEquals("Caleb", outgoingMessage.user().firstName());
         assertEquals("Bradshaw", outgoingMessage.user().lastName());
         assertEquals("little-caleb-cooper.png", outgoingMessage.user().image());

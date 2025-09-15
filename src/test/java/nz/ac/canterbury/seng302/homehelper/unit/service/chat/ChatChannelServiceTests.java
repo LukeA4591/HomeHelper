@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMember
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +32,8 @@ public class ChatChannelServiceTests {
     private @Mock UserRepository userRepository;
     private @Mock Renovation renovation;
     private @Mock User user;
+    private @Mock User renoAi;
+    private @Mock RenoAiService renoAiService;
 
     private @InjectMocks ChatChannelService channelService;
 
@@ -92,11 +95,12 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(renoAiService.getAiUser()).thenReturn(renoAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository).save(same(channel));
+        verify(chatChannelRepository, times(2)).save(same(channel));
     }
 
     @Test
@@ -104,15 +108,16 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(renoAiService.getAiUser()).thenReturn(renoAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository).save(same(channel));
+        verify(chatChannelRepository, times(2)).save(same(channel));
 
         List<User> members = channel.getMembers();
-        assertEquals(1, members.size());
-        assertEquals(user, members.getFirst());
+        assertEquals(2, members.size());
+        assertEquals(user, members.get(1));
     }
 
     // addMemberToChatChannel

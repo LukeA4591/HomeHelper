@@ -5,7 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovation.TaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,10 +30,11 @@ class TaskControllerTests {
     private RenovationService renovationService;
 
     @Mock
-    private MemberService memberService;
+    private RenovationMemberService renovationMemberService;
 
     @Mock
     private Renovation renovation;
+
 
     @Mock
     private Task task;
@@ -56,7 +57,7 @@ class TaskControllerTests {
     @Test
     void userCameFromTaskTab_userClicksSubmitOnEditTaskPage_returnsToTaskTab() throws NoResourceFoundException {
         User user = mock(User.class);
-        when(memberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
+        when(renovationMemberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), any()))
@@ -74,7 +75,7 @@ class TaskControllerTests {
     @Test
     void userCameFromCalendarTab_userClicksSubmitOnEditTaskPage_returnsToCalendarTab() throws NoResourceFoundException {
         User user = mock(User.class);
-        when(memberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
+        when(renovationMemberService.checkMembership(any(User.class), any(Renovation.class))).thenReturn(true);
 
         try (MockedStatic<UserUtil> userUtil = Mockito.mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), any()))

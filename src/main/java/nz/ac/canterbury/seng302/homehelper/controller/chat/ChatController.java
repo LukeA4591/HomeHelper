@@ -106,16 +106,17 @@ public class ChatController {
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
             // todo - check if the reno ai user was mentioned using proper mentions
-            if (message.content().toLowerCase().contains("@renoai")) {
-                Renovation renovation = savedMessage.getChannel().getRenovation();
-                String response = "RenoAI says: " + chatAiService.chat(message.content(), renovation);
-                ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), response, List.of());
-                OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
-                        savedAiMessage,
-                        List.of(new ChatMessageFragmentText(response))
-                );
-                messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
-            }
+        if (message.content().toLowerCase().contains("@renoai")) {
+            ChatChannel channel = savedMessage.getChannel();
+            Renovation renovation = channel.getRenovation();
+            String response = "RenoAI says: " + chatAiService.chat(message.content(), renovation, channel);
+            ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), response, List.of());
+            OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
+                    savedAiMessage,
+                    List.of(new ChatMessageFragmentText(response))
+            );
+            messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
+        }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

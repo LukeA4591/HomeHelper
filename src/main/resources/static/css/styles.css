@@ -940,11 +940,11 @@ form input:placeholder-shown ~ #clearButton {
     background-color: white;
     padding: 5px;
     color: inherit;
+    transition: background-color 0.3s, color 0.3s;
 }
 
-.notification-item:hover{
-    background-color: #e0e0e0;
-    cursor: pointer;
+.notification-item:hover {
+    background-color: var(--color-gray-disabled);
 }
 
 .navbar-dot {

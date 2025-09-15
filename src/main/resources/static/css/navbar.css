@@ -65,7 +65,20 @@
     background-color: var(--color-gray-disabled);
 }
 
+#notifications-dropdown .dropdown-item:hover,
+#notifications-dropdown .dropdown-item:focus,
+#notifications-dropdown .dropdown-item:active {
+    background-color: transparent !important;
+    color: inherit !important;
+    cursor: default;
+}
+
 #profile-dropdown .dropdown-item:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem var(--color-primary-translucent);
+}
+
+#notifications-dropdown .dropdown-item:focus {
     outline: 0;
     box-shadow: 0 0 0 0.25rem var(--color-primary-translucent);
 }
@@ -76,6 +89,11 @@
 }
 
 #profile-dropdown .dropdown-toggle::after {
+    margin-left: 0.5rem;
+    vertical-align: 0.15em;
+}
+
+#notifications-dropdown .dropdown-toggle::after {
     margin-left: 0.5rem;
     vertical-align: 0.15em;
 }

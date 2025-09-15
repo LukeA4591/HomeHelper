@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragme
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMentionRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,10 @@ public class ChatMentionServiceTests {
     @Mock
     private ChatMessage chatMessage;
 
-    private final ChatMentionService chatMentionService = new ChatMentionService();
+    @Mock
+    private ChatMentionRepository chatMentionRepository;
+
+    private final ChatMentionService chatMentionService = new ChatMentionService(chatMentionRepository);
 
     @Test
     void testExtractFragmentsFromMessage_WhenMentionsListIsEmpty_ThenReturnsFullTextFragment() {

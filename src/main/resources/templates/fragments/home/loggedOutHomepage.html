@@ -1,0 +1,17 @@
+<div th:fragment="loggedOutHomepage">
+  <div class="container">
+    <div class="text-box">
+      <h1 class="heading-desktop">Welcome to Home Helper</h1>
+      <h2 class="heading-mobile">Welcome to Home Helper</h2>
+      <p>Some text about how great Home Helper is.</p>
+    </div>
+    <div class="button-box">
+      Login and register buttons go here.
+    </div>
+  </div>
+  <div class="container">
+    <div class="d-flex flex-wrap" style="margin-left: 5%; margin-right: 5%">
+      <th:block th:insert="~{fragments/home/featureCardFragment.html :: featureCardFragment}"></th:block>
+    </div>
+  </div>
+</div>

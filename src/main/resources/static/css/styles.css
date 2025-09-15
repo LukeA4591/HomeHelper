@@ -940,11 +940,11 @@ form input:placeholder-shown ~ #clearButton {
     background-color: white;
     padding: 5px;
     color: inherit;
+    transition: background-color 0.3s, color 0.3s;
 }
 
-.notification-item:hover{
-    background-color: #e0e0e0;
-    cursor: pointer;
+.notification-item:hover {
+    background-color: var(--color-gray-disabled);
 }
 
 .navbar-dot {
@@ -956,6 +956,35 @@ form input:placeholder-shown ~ #clearButton {
     display: inline-block;
     top: -5px;
     right: -5px;
+}
+
+.overlay {
+    position: absolute; bottom: 110px;
+    background: #fff; border: 1px solid #ddd; border-radius: 10px;
+    width: max-content;
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    max-height: 240px; overflow: auto; z-index: 10; display: none;
+}
+
+
+.member-suggestion-item {
+    padding: 10px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center;
+}
+
+.member-suggestion-item:hover, .member-suggestion-item.active { background: #f4f6f8; }
+
+.suggestion-pfp {
+    width: 30px; height: 30px; border-radius: 999px; margin-right: 10px;
+}
+
+#mirror {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    white-space: pre;
+    font: inherit;
+    padding: 0 0 0 0;
 }
 
 .mention {

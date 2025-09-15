@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service.chat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +23,7 @@ public class ChatAiService {
         this.apiKey = apiKey;
     }
 
-    public boolean chat(String message) {
+    public String chat(String message) {
         try {
             ObjectNode bodyNode = objectMapper.createObjectNode()
                     .set("contents", objectMapper.createArrayNode()
@@ -48,9 +47,18 @@ public class ChatAiService {
 
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200) {
-
+                    ObjectNode responseJson = (ObjectNode) objectMapper.readTree(response.body());
+                    return responseJson
+                            .path("candidates")
+                            .path(0)
+                            .path("content")
+                            .path("parts")
+                            .path(0)
+                            .path("text")
+                            .asText();
+                } else {
+                    throw new RuntimeException("API call failed with status: " + response.statusCode());
                 }
-                return false;
             }
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);

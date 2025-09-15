@@ -197,5 +197,4 @@ public class ChatController {
         String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
         return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent);
     }
-
 }

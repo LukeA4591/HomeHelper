@@ -12,11 +12,12 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
-import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,7 @@ public class ChatController {
     private final ChatMentionService chatMentionService;
     private final ChatAiService chatAiService;
     private final RenovationService renovationService;
+    private final RenoAiService renoAiService;
 
     /**
      * Constructs a new ChatController.
@@ -61,7 +63,7 @@ public class ChatController {
      * @param renovationService  The renovation service.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, ChatAiService chatAiService, RenovationService renovationService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, ChatAiService chatAiService, RenovationService renovationService, RenoAiService renoAiService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
@@ -70,6 +72,7 @@ public class ChatController {
         this.chatMentionService = chatMentionService;
         this.chatAiService = chatAiService;
         this.renovationService = renovationService;
+        this.renoAiService = renoAiService;
     }
 
 
@@ -106,17 +109,19 @@ public class ChatController {
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
             // todo - check if the reno ai user was mentioned using proper mentions
-        if (message.content().toLowerCase().contains("@renoai")) {
-            ChatChannel channel = savedMessage.getChannel();
-            Renovation renovation = channel.getRenovation();
-            String response = "RenoAI says: " + chatAiService.chat(message.content(), renovation, channel);
-            ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), response, List.of());
-            OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
-                    savedAiMessage,
-                    List.of(new ChatMessageFragmentText(response))
-            );
-            messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
-        }
+            if (message.content().toLowerCase().contains("@renoai")) {
+                ChatChannel channel = savedMessage.getChannel();
+                Renovation renovation = channel.getRenovation();
+                String response = chatAiService.chat(message.content(), renovation, channel);
+
+                User aiUser = renoAiService.getAiUser();
+                ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), aiUser.getId(), response, List.of());
+                OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
+                        savedAiMessage,
+                        List.of(new ChatMessageFragmentText(response))
+                );
+                messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
+            }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

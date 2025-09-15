@@ -32,8 +32,7 @@ export class MessageManager {
      * @private
      */
     async #handleOutgoingMessage(message) {
-        // TODO need to get user id of mentioned user from the autocomplete.
-        let mentionList = [];
+        /*let mentionList = [];
         for (const element of message) {
             if (element === '@') {
                 mentionList.push({
@@ -42,13 +41,16 @@ export class MessageManager {
                     endPosition: mentionStartPosition + selectedMemberName.length
                 });
             }
-        }
+        }*/
+
         try {
+            const mentionList = window.mentions || [];
             const msg = {
                 content: message,
                 mentions: mentionList
             }
             await this.socketManager.sendMessage(msg);
+            window.mentions = mentionList;
         } catch (error) {
             console.error("Failed to send message:", error);
         }

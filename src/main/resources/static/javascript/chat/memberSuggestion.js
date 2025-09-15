@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function showMemberList(list) {
     memberSuggestionsDiv.style.display = 'block';
     memberSuggestionsDiv.innerHTML = ''; // clear previous items
+    window.mentionsList = []
 
     if (!list || list.length === 0) {
         const empty = document.createElement('div');
@@ -85,6 +86,8 @@ function showMemberList(list) {
               </div>`;
         }
 
+
+
         element.addEventListener('mousedown', (e) => {
             onClickMemberElement(e, name, m);
         });
@@ -100,6 +103,14 @@ function closeMemberList() {
     memberSuggestionsDiv.innerHTML = '';
 }
 
+/**
+ * When clicking a given member in the suggestions, autofill the name of the member into the input field
+ * and push the mention to the global mentions list
+ *
+ * @param e       The element of the selected member in the suggestions div
+ * @param name    The full name of the selected member
+ * @param member  The selected member object
+ */
 function onClickMemberElement(e, name, member) {
     e.preventDefault();
     const caret = inputField.selectionStart;
@@ -112,9 +123,15 @@ function onClickMemberElement(e, name, member) {
 
     inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
 
-    window.selectedMemberId = member.id;
-    window.mentionStartPosition = atSignPos;
-    window.selectedMemberName = name;
+    // window.selectedMemberId = member.id;
+    // window.mentionStartPosition = atSignPos;
+    // window.selectedMemberName = name;
+
+    window.mentions.push({
+        userId: member.id,
+        startPosition: atSignPos,
+        endPosition: atSignPos + name.length
+    });
 
     closeMemberList();
 }

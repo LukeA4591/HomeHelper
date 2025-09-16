@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
@@ -13,11 +14,16 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundEx
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
+import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -73,6 +79,10 @@ public class ChatControllerTests {
 
     @InjectMocks
     private ChatController chatController;
+
+    // mention sent successfully
+    // receiver not in channel, mention bypassed
+
 
     @Test
     void getChat_GivenUserIsMemberOfChannelAndChannelBelongsToRenovation_ThenReturnsChatPageView() throws NoResourceFoundException {
@@ -175,6 +185,67 @@ public class ChatControllerTests {
         }
     }
 
+    // Only testing for functioning mentions here
+    @Test
+    void sendMessage_validMention_MentionIsSavedAndSent() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        User mentionedUser = mock();
+        ChatMessage savedMessage = mock();
+        Renovation renovation = mock(Renovation.class);
+        ChatChannel chatChannel = mock();
+        Long renovationId = 3L;
+        long channelId = 2L;
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(user.getId()).thenReturn(1L);
+        when(user.getFname()).thenReturn("Caleb");
+        when(user.getLname()).thenReturn("Bradshaw");
+        when(user.getImage()).thenReturn("little-caleb-cooper.png");
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(mentionedUser.getId()).thenReturn(2L);
+        IncomingMention incomingMention = new IncomingMention(2L, 3, 12);
+        when(chatMessageService.saveMessage(channelId, 1L, "Hello @Sam Smith", List.of(incomingMention))).thenReturn(savedMessage);
+
+        when(chatMentionService.extractFragmentsFromMessage(savedMessage))
+                .thenReturn(List.of(new ChatMessageFragmentText("Hello "), new ChatMessageFragmentMention(2L, "Sam Smith")));
+
+        when(savedMessage.getSender()).thenReturn(user);
+        when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
+        when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser, 3, 12)));
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(renovation.getId()).thenReturn(renovationId);
+        when(renovation.getName()).thenReturn("New Renovation");
+        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(chatChannel.getName()).thenReturn("general");
+
+
+
+        IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith", channelId, renovationId, List.of(incomingMention));
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        //verify mention saved??
+
+        ArgumentCaptor<OutgoingMessage> messageCaptor = ArgumentCaptor.forClass(OutgoingMessage.class);
+        ArgumentCaptor<OutgoingMention> mentionCaptor = ArgumentCaptor.forClass(OutgoingMention.class);
+        simpMessagingTemplate.convertAndSend(
+                eq("/topic/renovation/3/channel/2"),
+                messageCaptor.capture());
+        verify(simpMessagingTemplate).convertAndSend(
+                eq("/topic/mention/2"),
+                mentionCaptor.capture()
+        );
+        verify(chatMessageService).saveMessage(2L, 1L, "Hello @Sam Smith", List.of(incomingMention));
+
+//        OutgoingMessage outgoingMessage = captor.getValue();
+//        List<ChatMessageFragment> fragments = outgoingMessage.fragments();
+//        assertEquals(2, fragments.size());
+//        assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
+//        assertEquals(ChatMessageFragmentType.MENTION, fragments.getLast().getType());
+//        assertEquals("Hello ", fragments.getFirst().getText());
+//        assertEquals("Sam Smith", fragments.getLast().getText());
+    }
+
     @Test
     void sendMessage_GivenValidUserAndSessionAttributes_ThenSavesAndSendsOutgoingMessage() {
         SimpMessageHeaderAccessor headerAccessor = mock();
@@ -212,6 +283,8 @@ public class ChatControllerTests {
         assertEquals("little-caleb-cooper.png", outgoingMessage.user().image());
         assertEquals(Instant.parse("2023-01-01T12:00:00Z"), outgoingMessage.date());
     }
+
+
 
     @Test
     void sendMessage_GivenNullSessionAttributes_ThenDoesNotSendMessage() {

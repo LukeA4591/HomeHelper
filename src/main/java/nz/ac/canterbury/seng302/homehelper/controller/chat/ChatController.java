@@ -190,7 +190,7 @@ public class ChatController {
      * @param messageContent content of the message
      * @return OutgoingMention live outgoing mention object
      */
-    private OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
+    public OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
         Renovation renovation = renovationService.getRenovation(renovationId).orElseThrow();
         RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
         PublicUserDetails senderDto = new PublicUserDetails(sender);

@@ -10,7 +10,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <!-- Remove d-none when there is a notification -->
-                <span class="navbar-dot d-none"></span>
+                <span class="navbar-dot d-none d-md-none d-lg-none" id="navbar-dot"></span>
             </div>
             <div class="collapse navbar-collapse justify-content">
                 <ul class="navbar-nav">
@@ -89,7 +89,7 @@
                                         </li>
                                         <li class="sidebar-menu-item d-block d-sm-none" th:if="${isAuthenticated}">
                                             <button class="sidebar-menu-button align-items-center" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas" aria-controls="notificationsOffcanvas">
-                                                Notifications <span class="dot d-none"></span> <!-- Remove d-none when there are notifications -->
+                                                Notifications <span class="dot d-none" id="sidebar-dot"></span> <!-- Remove d-none when there are notifications -->
                                             </button>
 
                                         </li>
@@ -114,8 +114,8 @@
                         aria-label="Close"></button>
             </div>
             <div class="offcanvas-body">
-                <!-- when there are no notifications add d-none -->
-                <div class="d-flex flex-grow-1 justify-content-center align-items-center">
+                <!-- when there are new notifications add d-none -->
+                <div class="d-flex flex-grow-1 justify-content-center align-items-center" id="no-notifs-message-menu">
                     <strong>You have no new notifications</strong>
                 </div>
             </div>
@@ -143,14 +143,14 @@
             <div th:if="${isAuthenticated}" id="notifications-dropdown"  class="dropdown d-none d-sm-block">
                 <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                     <!-- Remove d-none here when there are notifications -->
-                    <img class="" th:src="@{/images/bellWithDot.svg}" height="25">
+                    <img class="d-none" id="bell-with-dot" th:src="@{/images/bellWithDot.svg}" height="25">
                     <!-- Add d-none here when there are notifications -->
-                    <img class="d-none" th:src="@{/images/bell.svg}" height="25">
+                    <img class="" id="bell-no-dot" th:src="@{/images/bell.svg}" height="25">
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end p-1 notifications-dropdown" aria-labelledby="notificationsDropdown">
                     <div class="d-flex flex-column scroll-box">
                         <!-- Add d-none here when there are notifications -->
-                        <div class="d-flex flex-grow-1 justify-content-center align-items-center d-none">
+                        <div class="d-flex flex-grow-1 justify-content-center align-items-center" id="no-notifs-message-dropdown">
                             <strong>You have no new notifications</strong>
                         </div>
                         <div th:insert="~{fragments/largeScreenNotificationTemplate}"></div>

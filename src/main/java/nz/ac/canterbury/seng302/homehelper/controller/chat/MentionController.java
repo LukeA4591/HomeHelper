@@ -34,6 +34,6 @@ public class MentionController {
         User user = optionalUser.get();
         List<ChatMention> mentions = chatMentionService.getUnseenMentions(user.getId());
         System.out.println(mentions);
-        return "fuck off";
+        return mentions.toString();
     }
 }

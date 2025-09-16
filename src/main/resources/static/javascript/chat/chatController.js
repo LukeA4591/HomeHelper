@@ -42,7 +42,7 @@ export class ChatController {
                 content: "Hi @Corey Hines!",
                 mentions: [
                     {
-                        userId: 5,
+                        userId: 13,
                         startPosition: 3,
                         endPosition: 14,
                     }

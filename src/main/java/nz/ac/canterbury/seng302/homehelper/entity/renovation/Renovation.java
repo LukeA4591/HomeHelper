@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -297,6 +298,19 @@ public class Renovation {
      */
     public List<Invitation> getInvitations() {
         return invitations;
+    }
+
+    /**
+     * Gets all invitations, sorted so that PENDING invitations come first.
+     *
+     * @return sorted invitations
+     */
+    public List<Invitation> getSortedInvitations() {
+        return invitations.stream()
+                .sorted(Comparator.comparing(
+                        (Invitation inv) -> inv.getInvitationStatus() != InvitationStatus.PENDING
+                ))
+                .toList();
     }
 
     /**

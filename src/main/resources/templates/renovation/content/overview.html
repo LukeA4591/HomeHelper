@@ -111,7 +111,7 @@
                th:href="@{/renovation/{id}/expenses(id=${renovation.id})}">
                 <div class="vstack gap-1 budget-box renovation-card" th:classappend="${budgetSum - expenseSum < 0 ? 'spent-over' : 'still'}">
                     <span class="fs text-break" th:text="${'$' + expenseSum}"></span>
-                    <h4 class="text-muted">Total Expenses</h4>
+                    <h4 class="text-muted" th:text="'Spent Across ' + ${noOfExpenses} + ' Expense Items'"></h4>
                 </div>
             </a>
             <a class="w-100 text-decoration-none"

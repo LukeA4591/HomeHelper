@@ -2,6 +2,13 @@ let memberSuggestionsDiv;
 let inputField;
 let activeIndex = 0;
 
+window.mentions = window.mentions || [];
+
+// ChatGPT wrote this regex
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     inputField = document.getElementById("message");
     memberSuggestionsDiv = document.getElementById("member-suggestions");
@@ -47,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     inputField.addEventListener('blur', closeMemberList);
+
+    attachGlobalMentionRecompute();
 });
 
 /**
@@ -86,8 +95,6 @@ function showMemberList(list) {
               </div>`;
         }
 
-
-
         element.addEventListener('mousedown', (e) => {
             onClickMemberElement(e, name, m);
         });
@@ -123,17 +130,54 @@ function onClickMemberElement(e, name, member) {
 
     inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
 
-    // window.selectedMemberId = member.id;
-    // window.mentionStartPosition = atSignPos;
-    // window.selectedMemberName = name;
-
-    window.mentions.push({
-        userId: member.id,
-        startPosition: atSignPos,
-        endPosition: atSignPos + name.length
-    });
+    window.mentions = recomputeMentionsFromText(inputField.value, members);
 
     closeMemberList();
+}
+
+function recomputeMentionsFromText(text, members) {
+    if (!members || members.length === 0) {
+        return [];
+    }
+
+    const names = members.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}` }))
+
+    const pattern = names.map((n) => escapeRegex(n.name)).join("|");
+    if (!pattern) {
+        return [];
+    }
+
+    // Regex for @Name followed by end, whitespace, or punctuation. ChatGPT wrote this regex
+    const mentionRegex = new RegExp(`@(${pattern})(?=$|\\s|[.,;:!?()\\[\\]{}<>])`, "gu");
+
+    const mentions = [];
+    for (const match of text.matchAll(mentionRegex)) {
+        const fullName = match[1];
+        const atIndex = match.index;
+        const member = names.find((n) => n.name === fullName);
+        if (!member) {
+            continue;
+        }
+
+        mentions.push({
+            userId: member.id,
+            startPosition: atIndex,
+            endPosition: atIndex + fullName.length
+        });
+    }
+    return mentions;
+}
+
+
+function attachGlobalMentionRecompute() {
+    const recompute = () => {
+        window.mentions = recomputeMentionsFromText(inputField.value, members);
+    };
+
+    inputField.addEventListener("input", recompute);
+    ["paste", "cut"].forEach((evt) => {
+        inputField.addEventListener(evt, () => setTimeout(recompute, 0));
+    });
 }
 
 /**
@@ -156,3 +200,6 @@ function getCaretX(input, atIndex) {
     mirror.removeChild(span);
     return rect.left - mirrorRect.left;
 }
+
+// Update the recompute to stay in sync
+window.recomputeMentionsFromText = recomputeMentionsFromText;

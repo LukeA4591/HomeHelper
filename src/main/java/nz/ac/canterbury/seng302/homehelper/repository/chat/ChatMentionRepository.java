@@ -14,5 +14,6 @@ public interface ChatMentionRepository extends JpaRepository<ChatMention, Long> 
      * @param userId the ID of the mentioned user
      * @return list of unseen ChatMention entities
      */
+//    SELECT * FROM CHAT_MENTION join chat_message on chat_mention.message_id = chat_message.id join chat_channel on chat_message.channel_id = chat_channel.id
     List<ChatMention> findByMentionedUserIdAndSeenFalse(Long userId);
 }

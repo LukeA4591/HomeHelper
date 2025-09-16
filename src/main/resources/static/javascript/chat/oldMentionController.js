@@ -1,12 +1,9 @@
-export class oldMentionController {
-    constructor() {
-        this.mentions = fetch(baseUrl + "/getMentions");
-        this.mentions.then(() => {
-            console.log(this.mentions);
-        })
-    }
+
+async function getMentions() {
+    return fetch(baseUrl + '/getMentions');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    new oldMentionController();
+document.addEventListener('DOMContentLoaded', async () => {
+    let mentions = await getMentions();
+    console.log(mentions);
 });

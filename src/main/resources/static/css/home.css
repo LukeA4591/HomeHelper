@@ -1,6 +1,6 @@
 .task-box {
     width: 90%;
-    max-width: 600px;
+    max-width: 480px;
     margin: 0 auto;
     padding-top: 1rem;
 }
@@ -10,7 +10,7 @@
 }
 
 .scrolling-box {
-    max-height: 400px;
+    max-height: 460px;
     overflow-y: auto;
 }
 
@@ -20,7 +20,29 @@
     color: inherit;
 }
 
-.unstyled-link:hover, .unstyled-link:focus, .unstyled-link:active {
+.unstyled-link:hover,
+.unstyled-link:focus,
+.unstyled-link:active {
     text-decoration: none;
     color: inherit;
+}
+
+
+
+.reno-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: break-word;
+    gap: 0.25rem;
+    color: var(--color-gray);
+}
+
+.reno-name span {
+    font-size: 0.75rem;
+}
+
+.reno-name svg {
+    height: 1rem;
+    width: 1rem;
 }

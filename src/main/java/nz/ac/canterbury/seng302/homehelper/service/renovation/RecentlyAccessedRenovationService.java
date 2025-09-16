@@ -54,4 +54,13 @@ public class RecentlyAccessedRenovationService {
     public void deleteAllRenovationAccessEntriesForRenovation(long renovationId) {
         recentlyAccessedRenovationRepository.deleteAllRenovationAccessEntriesForRenovation(renovationId);
     }
+
+    /**
+     * Calls the method to delete a users recently accessed entry from a private renovation
+     * @param renovationId the id of the renovation to delete from
+     * @param userId       the id of the user
+     */
+    public void deleteUserRenovationAccessEntryForPrivateRenovation(long renovationId, long userId) {
+        recentlyAccessedRenovationRepository.deleteUserRenovationAccessEntryForPrivateRenovation(renovationId, userId);
+    }
 }

@@ -50,4 +50,17 @@ public interface RecentlyAccessedRenovationRepository extends CrudRepository<Rec
     @Query("DELETE FROM RecentlyAccessedRenovation  r " +
             "WHERE r.renovation.id = :renovationId ")
     void deleteAllRenovationAccessEntriesForRenovation(long renovationId);
+
+    /**
+     * Removes a recently accessed renovation entry for a user from a private renovation
+     * @param renovationId the ID of the renovation
+     * @param userId       the ID of the user
+     */
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM RecentlyAccessedRenovation r " +
+            "WHERE r.renovation.id = :renovationId " +
+            "AND r.user.id = :userId " +
+            "AND r.renovation.isPublic != true")
+    void deleteUserRenovationAccessEntryForPrivateRenovation(long renovationId, long userId);
 }

@@ -220,6 +220,17 @@ dependencies {
     // Web Socket Stuff
     implementation 'org.webjars.npm:stomp__stompjs:7.1.1'
 
+    // AI spike
+    // https://github.com/spring-projects/spring-ai/blob/main/spring-ai-spring-boot-starters/spring-ai-starter-model-openai/pom.xml
+    // spring ai starter has not been updated to 1.1.0-M1 so manually defining all the dependencies with latest version
+    var springAiVersion = "1.1.0-M1"
+    implementation("org.springframework.ai:spring-ai-bom:$springAiVersion")
+    implementation("org.springframework.ai:spring-ai-model:$springAiVersion")
+    implementation("org.springframework.ai:spring-ai-autoconfigure-model-openai:$springAiVersion")
+    implementation("org.springframework.ai:spring-ai-openai:$springAiVersion")
+    implementation("org.springframework.ai:spring-ai-autoconfigure-model-chat-client:$springAiVersion")
+    implementation("org.springframework.ai:spring-ai-model-chat-memory-repository-jdbc:$springAiVersion")
+
     // Cucumber dependencies
     testImplementation 'io.cucumber:cucumber-java:7.15.0'
     testImplementation 'io.cucumber:cucumber-spring:7.15.0'

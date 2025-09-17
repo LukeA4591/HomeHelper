@@ -32,7 +32,6 @@ export class MessageManager {
      * @private
      */
     async #handleOutgoingMessage(message) {
-
         try {
             const mentionList = window.mentions || [];
             const msg = {

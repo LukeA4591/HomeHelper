@@ -15,10 +15,17 @@
             <small class="text-muted text-break" th:text="${role}"></small>
         </div>
 
-        <button th:if="${isOwner} and ${role != 'Owner'}" class="button button-outline-danger ms-auto"
-                data-bs-toggle="modal" th:data-bs-target="'#deleteModal' + ${id}" type="button">
+        <button th:if="${isOwner and ((type == 'user' and role != 'Owner')
+                              or (type == 'invite' and role == 'Pending Invitation'))}"
+                class="button button-outline-danger ms-auto"
+                data-bs-toggle="modal"
+                th:data-bs-target="'#deleteModal' + ${id}"
+                type="button">
             Remove
         </button>
+
+
+
     </div>
     <div th:replace="~{fragments/modals/removeMemberModal :: removeMemberModal(type=${type}, name=${name}, memberId=${id}, modalId='deleteModal' + ${id})}"></div>
 </div>

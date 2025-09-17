@@ -1,7 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -11,10 +17,13 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Service class responsible for handling AI-driven renovation chats using a ChatClient.
@@ -24,6 +33,8 @@ public class ChatAiService {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
+    private final RenoAiService renoAiService;
+    private final ChatMessageService chatMessageService;
 
     /**
      * The system prompt template to be sent upon every message to the AI.
@@ -38,8 +49,36 @@ public class ChatAiService {
     );
 
     @Autowired
-    public ChatAiService(ChatClient chatClient) {
+    public ChatAiService(ChatClient chatClient, RenoAiService renoAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
+        this.renoAiService = renoAiService;
+        this.chatMessageService = chatMessageService;
+    }
+
+    @Async
+    public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
+        // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
+        String content = userMessage.getContent();
+        if (!content.toLowerCase().contains("@renoai")) {
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+
+        ChatChannel channel = userMessage.getChannel();
+        String response = chat(content, channel);
+
+        User aiUser = renoAiService.getAiUser();
+        ChatMessage savedAiMessage = chatMessageService.saveMessage(
+                channel.getId(),
+                aiUser.getId(),
+                response,
+                List.of()
+        );
+
+        // AI response will never contain mentions, so just return the whole response as a single text fragment
+        return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
+                savedAiMessage,
+                List.of(new ChatMessageFragmentText(response))
+        )));
     }
 
     /**
@@ -47,11 +86,11 @@ public class ChatAiService {
      * user message, then sends it to the AI model. Chat history is tracked using the ChatChannel's ID.
      *
      * @param message the user's input message.
-     * @param renovation the renovation to be included in the system prompt.
      * @param channel the chat channel representing the chat channel.
      * @return the AI's response text.
      */
-    public String chat(String message, Renovation renovation, ChatChannel channel) {
+    public String chat(String message, ChatChannel channel) {
+        Renovation renovation = channel.getRenovation();
         Message systemMessage = systemPromptTemplate.createMessage(Map.of("renovationContext", renovation.toString()));
         Message userMessage = new UserMessage(message);
         Prompt prompt = new Prompt(List.of(systemMessage, userMessage));

@@ -11,7 +11,6 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
-import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -108,20 +107,10 @@ public class ChatController {
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
-            // todo - check if the reno ai user was mentioned using proper mentions
-            if (message.content().toLowerCase().contains("@renoai")) {
-                ChatChannel channel = savedMessage.getChannel();
-                Renovation renovation = channel.getRenovation();
-                String response = chatAiService.chat(message.content(), renovation, channel);
-
-                User aiUser = renoAiService.getAiUser();
-                ChatMessage savedAiMessage = chatMessageService.saveMessage(message.channelId(), aiUser.getId(), response, List.of());
-                OutgoingMessage aiOutgoingMessage = new OutgoingMessage(
-                        savedAiMessage,
-                        List.of(new ChatMessageFragmentText(response))
-                );
-                messagingTemplate.convertAndSend(destination, aiOutgoingMessage);
-            }
+            chatAiService.handleAiResponse(savedMessage)
+                    .thenAccept(optional -> optional.ifPresent(aiMessage ->
+                            messagingTemplate.convertAndSend(destination, aiMessage)
+                    ));
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

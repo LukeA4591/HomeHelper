@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,10 +13,12 @@ public class RenoAiService {
 
     public static final String RENO_AI_USER_EMAIL = "renoai@renoaimail.com";
     private final UserRepository userRepository;
+    private final ChatChannelRepository chatChannelRepository;
 
     @Autowired
-    public RenoAiService(UserRepository userRepository) {
+    public RenoAiService(UserRepository userRepository, ChatChannelRepository chatChannelRepository) {
         this.userRepository = userRepository;
+        this.chatChannelRepository = chatChannelRepository;
     }
 
     // use with data initializer
@@ -32,6 +37,24 @@ public class RenoAiService {
 
     public boolean isAiUser(User user) {
         return user.getEmail().equals(RENO_AI_USER_EMAIL);
+    }
+
+    /**
+     * Create a new private chat channel on the given renovation between the given user and BrickAI.
+     * Does not perform channel name validation, so we can have multiple AI channels with the same name.
+     * @param renovation        Renovation object
+     * @param user              User object
+     * @return                  New ChatChannel
+     */
+    public ChatChannel createAiChannel(Renovation renovation, User user) {
+        ChatChannel chatChannel = new ChatChannel("brickAI", renovation);
+        try {
+            User renoAi = getAiUser();
+            chatChannel.getMembers().add(renoAi);
+        } catch (IllegalStateException ignored) {}
+
+        chatChannel.getMembers().add(user);
+        return chatChannelRepository.save(chatChannel);
     }
 }
 

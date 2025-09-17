@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.chat.ChatChannelValidation.validateChannelName;
@@ -151,6 +152,9 @@ public class ChatChannelService {
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     private ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
+        if (Objects.equals(channel.getName(), "brickAI")) {
+            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already a member of an AI chat channel");
+        }
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }

@@ -81,7 +81,7 @@ public class ChatMessageService {
                 // Validate that the mention is authorised
                 .filter( mention -> validateMention(sender, mention.userId(), channelId))
                 .forEach(mention -> {
-                    User mentionedUser = userService.findUserById(mention.userId());
+                    User mentionedUser = userRepository.findUserById(mention.userId()).getFirst();
                     ChatMention chatMention = new ChatMention(
                             chatMessage,
                             mentionedUser,

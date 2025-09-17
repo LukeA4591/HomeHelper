@@ -57,4 +57,13 @@ public interface RenovationMemberRepository extends JpaRepository<RenovationMemb
             """)
     List<User> findCollaboratorsInRenovations(User user, String query);
 
+    @Query("""
+        SELECT distinct user
+            FROM RenovationMember
+            WHERE user = :user
+            AND renovation = :renovation
+        """)
+    List<User> checkMembership(User user, Renovation renovation);
+
+    RenovationMember findByRenovationAndUser(Renovation renovation, User user);
 }

@@ -20,11 +20,6 @@ public class InvitationTests {
     private @Mock Renovation renovation;
     private @Mock User owner;
 
-    @BeforeEach
-    void setup() {
-
-    }
-
     @Test
     void acceptInvitation_WhenInvitationPending_InvitationStateAccepted() throws Exception {
         Invitation invitation = new Invitation(owner, renovation);

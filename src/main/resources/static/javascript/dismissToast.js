@@ -1,13 +1,13 @@
-// Add a fade out animation from the toast on loading the members tab
 document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () {
-        document.getElementById("invitationsSentToast").classList.add('fade-out');
-    }, 3000);
-});
+    setTimeout(() => {
+        document.querySelectorAll(".confirmationToast").forEach(toast => {
+            toast.classList.add('fade-out');
+        });
+    }, 4500);
 
-// Remove show from the toast on loading the members tab
-document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () {
-        document.getElementById("invitationsSentToast").classList.remove('show');
-    }, 4000);
+    setTimeout(() => {
+        document.querySelectorAll(".confirmationToast").forEach(toast => {
+            toast.classList.remove('show');
+        });
+    }, 5500);
 });

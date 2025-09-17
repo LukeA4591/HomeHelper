@@ -31,6 +31,8 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class ChatAiService {
 
+    public static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
+
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
     private final RenoAiService renoAiService;
@@ -71,7 +73,6 @@ public class ChatAiService {
 
         ChatChannel channel = userMessage.getChannel();
         String response = chat(content, channel);
-
         User aiUser = renoAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
@@ -107,13 +108,16 @@ public class ChatAiService {
             logger.debug(" - [{}] {}", m.getMessageType(), m.getText());
         });
 
-
-        String response = chatClient
-                .prompt(prompt)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
-                .call()
-                .content();
-        logger.debug("Response from AI: {}", response);
-        return response;
+        try {
+            String response = chatClient
+                    .prompt(prompt)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
+                    .call()
+                    .content();
+            logger.debug("Response from AI: {}", response);
+            return response;
+        } catch (Exception e) {
+            return RESPONSE_FAILURE_MESSAGE;
+        }
     }
 }

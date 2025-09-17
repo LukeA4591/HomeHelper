@@ -205,7 +205,6 @@ public class ChatControllerTests {
         when(mentionedUser.getId()).thenReturn(2L);
         IncomingMention incomingMention = new IncomingMention(2L, 3, 12);
         when(chatMessageService.saveMessage(channelId, 1L, "Hello @Sam Smith", List.of(incomingMention))).thenReturn(savedMessage);
-
         when(chatMentionService.extractFragmentsFromMessage(savedMessage))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello "), new ChatMessageFragmentMention(2L, "Sam Smith")));
 
@@ -219,16 +218,12 @@ public class ChatControllerTests {
         when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
         when(chatChannel.getName()).thenReturn("general");
 
-
-
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith", channelId, renovationId, List.of(incomingMention));
         chatController.sendMessage(incomingMessage, headerAccessor);
 
-        //verify mention saved??
-
         ArgumentCaptor<OutgoingMessage> messageCaptor = ArgumentCaptor.forClass(OutgoingMessage.class);
         ArgumentCaptor<OutgoingMention> mentionCaptor = ArgumentCaptor.forClass(OutgoingMention.class);
-        simpMessagingTemplate.convertAndSend(
+        verify(simpMessagingTemplate).convertAndSend(
                 eq("/topic/renovation/3/channel/2"),
                 messageCaptor.capture());
         verify(simpMessagingTemplate).convertAndSend(
@@ -237,13 +232,94 @@ public class ChatControllerTests {
         );
         verify(chatMessageService).saveMessage(2L, 1L, "Hello @Sam Smith", List.of(incomingMention));
 
-//        OutgoingMessage outgoingMessage = captor.getValue();
-//        List<ChatMessageFragment> fragments = outgoingMessage.fragments();
-//        assertEquals(2, fragments.size());
-//        assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
-//        assertEquals(ChatMessageFragmentType.MENTION, fragments.getLast().getType());
-//        assertEquals("Hello ", fragments.getFirst().getText());
-//        assertEquals("Sam Smith", fragments.getLast().getText());
+        OutgoingMention outgoingMention = mentionCaptor.getValue();
+        OutgoingMessage outgoingMessage = messageCaptor.getValue();
+        List<ChatMessageFragment> fragments = outgoingMessage.fragments();
+        assertEquals(2, fragments.size());
+        assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
+        assertEquals(ChatMessageFragmentType.MENTION, fragments.getLast().getType());
+        assertEquals("Hello ", fragments.getFirst().getText());
+        assertEquals("@Sam Smith", fragments.getLast().getText());
+        assertEquals(renovationId, outgoingMention.renovationId());
+        assertEquals(channelId, outgoingMention.channelId());
+        assertEquals(user.getId(), outgoingMention.sender().getId());
+    }
+
+    @Test
+    void sendMessage_multipleValidMentions_MentionsSent() {
+        SimpMessageHeaderAccessor headerAccessor = mock();
+        User user = mock();
+        User mentionedUser1 = mock();
+        User mentionedUser2 = mock();
+        ChatMessage savedMessage = mock();
+        Renovation renovation = mock(Renovation.class);
+        ChatChannel chatChannel = mock();
+        Long renovationId = 3L;
+        long channelId = 2L;
+        when(headerAccessor.getSessionAttributes()).thenReturn(Map.of("userId", 1L));
+        when(user.getId()).thenReturn(1L);
+        when(user.getFname()).thenReturn("Caleb");
+        when(user.getLname()).thenReturn("Bradshaw");
+        when(user.getImage()).thenReturn("little-caleb-cooper.png");
+        when(userService.findUserById(1L)).thenReturn(user);
+        when(mentionedUser1.getId()).thenReturn(2L);
+        when(mentionedUser2.getId()).thenReturn(4L);
+        IncomingMention incomingMention1 = new IncomingMention(2L, 3, 12);
+        IncomingMention incomingMention2 = new IncomingMention(4L, 14,23);
+        when(chatMessageService.saveMessage(channelId, 1L, "Hello @Sam Smith @Bob Smith", List.of(incomingMention1, incomingMention2))).thenReturn(savedMessage);
+        when(chatMentionService.extractFragmentsFromMessage(savedMessage))
+                .thenReturn(List.of(new ChatMessageFragmentText("Hello "),
+                        new ChatMessageFragmentMention(2L, "Sam Smith"),
+                        new ChatMessageFragmentText(" "),
+                        new ChatMessageFragmentMention(4L, "Bob Smith")));
+
+        when(savedMessage.getSender()).thenReturn(user);
+        when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
+        when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser1, 3, 12),
+                new ChatMention(savedMessage, mentionedUser2, 14, 23)));
+
+        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
+        when(renovation.getId()).thenReturn(renovationId);
+        when(renovation.getName()).thenReturn("New Renovation");
+        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
+        when(chatChannel.getName()).thenReturn("general");
+
+        IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith @Bob Smith", channelId, renovationId, List.of(incomingMention1, incomingMention2));
+        chatController.sendMessage(incomingMessage, headerAccessor);
+
+        ArgumentCaptor<OutgoingMessage> messageCaptor = ArgumentCaptor.forClass(OutgoingMessage.class);
+        ArgumentCaptor<OutgoingMention> mention1Captor = ArgumentCaptor.forClass(OutgoingMention.class);
+        ArgumentCaptor<OutgoingMention> mention2Captor = ArgumentCaptor.forClass(OutgoingMention.class);
+        verify(simpMessagingTemplate).convertAndSend(
+                eq("/topic/renovation/3/channel/2"),
+                messageCaptor.capture());
+        verify(simpMessagingTemplate).convertAndSend(
+                eq("/topic/mention/2"),
+                mention1Captor.capture()
+        );
+        verify(simpMessagingTemplate).convertAndSend(
+                eq("/topic/mention/4"),
+                mention2Captor.capture()
+        );
+        verify(chatMessageService).saveMessage(2L, 1L, "Hello @Sam Smith @Bob Smith", List.of(incomingMention1, incomingMention2));
+
+        OutgoingMention outgoingMention1 = mention1Captor.getValue();
+        OutgoingMention outgoingMention2 = mention2Captor.getValue();
+        OutgoingMessage outgoingMessage = messageCaptor.getValue();
+        List<ChatMessageFragment> fragments = outgoingMessage.fragments();
+        assertEquals(4, fragments.size());
+        assertEquals(ChatMessageFragmentType.TEXT, fragments.getFirst().getType());
+        assertEquals(ChatMessageFragmentType.MENTION, fragments.get(1).getType());
+        assertEquals("Hello ", fragments.getFirst().getText());
+        assertEquals("@Sam Smith", fragments.get(1).getText());
+        assertEquals(" ", fragments.get(2).getText());
+        assertEquals("@Bob Smith", fragments.get(3).getText());
+        assertEquals(renovationId, outgoingMention1.renovationId());
+        assertEquals(renovationId, outgoingMention2.renovationId());
+        assertEquals(channelId, outgoingMention1.channelId());
+        assertEquals(channelId, outgoingMention2.channelId());
+        assertEquals(user.getId(), outgoingMention1.sender().getId());
+        assertEquals(user.getId(), outgoingMention2.sender().getId());
     }
 
     @Test

@@ -25,13 +25,19 @@ public class RenoAiService {
         this.chatChannelRepository = chatChannelRepository;
     }
 
-    // use with data initializer
+    /**
+     * Creates the AI user account. For use with DataInitializer and test scenarios only.
+     */
     public void createAiUser() {
         User renoAi = new User("RenoAI", "", RENO_AI_USER_EMAIL, "", "");
         renoAi.setImage("images/RenoAI.png");
         userRepository.save(renoAi);
     }
 
+    /**
+     * Gets the AI user account.
+     * @return      AI User object
+     */
     public User getAiUser() {
         return userRepository.findByEmail(RENO_AI_USER_EMAIL)
                 .stream()
@@ -39,6 +45,11 @@ public class RenoAiService {
                 .orElseThrow(() -> new IllegalStateException("Ai user not found"));
     }
 
+    /**
+     * Checks if the given User is the AI User.
+     * @param user      User object
+     * @return          Boolean result
+     */
     public boolean isAiUser(User user) {
         return user.getEmail().equals(RENO_AI_USER_EMAIL);
     }
@@ -51,18 +62,19 @@ public class RenoAiService {
      * @return                  New ChatChannel
      */
     public ChatChannel createAiChannel(Renovation renovation, User user) throws ChatChannelDetailsException {
-        if (getAiChannel(renovation, user).isEmpty()) {
-            ChatChannel chatChannel = new ChatChannel("brickAI", renovation);
-            try {
-                User renoAi = getAiUser();
-                chatChannel.getMembers().add(renoAi);
-            } catch (IllegalStateException ignored) {}
-
-            chatChannel.getMembers().add(user);
-            return chatChannelRepository.save(chatChannel);
-        } else {
-            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already a member of an AI chat channel for renovation ID " + renovation.getId());
+        if (renovation.getMembers().stream().noneMatch(member -> member.getUser().equals(user))) {
+            throw new ChatChannelDetailsException("User with ID " + user.getId() + " is not a member of renovation ID " + renovation.getId());
         }
+        if (getAiChannel(renovation, user).isPresent()) {
+            throw new ChatChannelDetailsException("User with ID " + user.getId() + " already has an AI chat channel for renovation ID " + renovation.getId());
+        }
+        ChatChannel chatChannel = new ChatChannel("brickAI", renovation);
+        try {
+            User renoAi = getAiUser();
+            chatChannel.getMembers().add(renoAi);
+        } catch (IllegalStateException ignored) {}
+        chatChannel.getMembers().add(user);
+        return chatChannelRepository.save(chatChannel);
     }
 
     /**

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -299,6 +300,7 @@ public class InvitationService {
      *
      * @param invitation invitation to accept and resolve
      */
+    @Transactional
     public void acceptInvitation(Invitation invitation) {
         try {
             User realUser = userService.findUserByEmail(invitation.getEmail());

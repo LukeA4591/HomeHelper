@@ -4,7 +4,12 @@ let activeIndex = 0;
 
 window.mentions = window.mentions || [];
 
-// ChatGPT wrote this regex
+
+/**
+ * Adds backslashes to any special characters to ensure a different regex doesn't make them "disasppear"
+ * @param str   the string being checked over
+ * @returns {*} the checked string
+ */
 function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -96,7 +101,7 @@ function showMemberList(list) {
         }
 
         element.addEventListener('mousedown', (e) => {
-            onClickMemberElement(e, name, m);
+            onClickMemberElement(e, name);
         });
 
         memberSuggestionsDiv.appendChild(element);
@@ -116,9 +121,8 @@ function closeMemberList() {
  *
  * @param e       The element of the selected member in the suggestions div
  * @param name    The full name of the selected member
- * @param member  The selected member object
  */
-function onClickMemberElement(e, name, member) {
+function onClickMemberElement(e, name) {
     e.preventDefault();
     const caret = inputField.selectionStart;
     const textBeforeCaret = inputField.value.slice(0, caret);
@@ -135,6 +139,12 @@ function onClickMemberElement(e, name, member) {
     closeMemberList();
 }
 
+/**
+ * Scans the text for all valid @mentions that match a member's name and returns a list of mentions
+ * @param text      The text being scanned over
+ * @param members   The members of the chat channel
+ * @returns {*[]}   The list of mentions
+ */
 function recomputeMentionsFromText(text, members) {
     if (!members || members.length === 0) {
         return [];
@@ -168,13 +178,16 @@ function recomputeMentionsFromText(text, members) {
     return mentions;
 }
 
-
+/**
+ * Attach event listeners to the input field to automatically recompute mentions
+ */
 function attachGlobalMentionRecompute() {
     const recompute = () => {
         window.mentions = recomputeMentionsFromText(inputField.value, members);
     };
 
     inputField.addEventListener("input", recompute);
+    // GPT helped me figure out how to deal with pasting/cutting
     ["paste", "cut"].forEach((evt) => {
         inputField.addEventListener(evt, () => setTimeout(recompute, 0));
     });

@@ -42,17 +42,19 @@ public class InvitationService {
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
+    private final RenoAiService renoAiService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository,
-                             RenovationService renovationService, ChatChannelService chatChannelService) {
+                             RenovationService renovationService, ChatChannelService chatChannelService, RenoAiService renoAiService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
         this.chatChannelService = chatChannelService;
+        this.renoAiService = renoAiService;
     }
 
     /**
@@ -291,8 +293,9 @@ public class InvitationService {
     }
 
     /**
-     * Accepts an invitation
-     * Updates the renovation with the new member and marks the invitation as resolved
+     * Accepts an invitation.
+     * Updates the renovation with the new member and marks the invitation as resolved.
+     * Also adds member to renovation general chat and creates a private AI chat channel for them.
      *
      * @param invitation invitation to accept and resolve
      */
@@ -307,6 +310,7 @@ public class InvitationService {
                 ChatChannel channel = optChannel.get();
                 chatChannelService.addMemberToChatChannel(channel.getId(), realUser.getId());
             }
+            renoAiService.createAiChannel(renovation, realUser);
             invitation.acceptInvitation();
             saveInvitation(invitation);
         } catch (Exception e) {

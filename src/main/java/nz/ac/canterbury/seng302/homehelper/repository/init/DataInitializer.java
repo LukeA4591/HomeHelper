@@ -358,6 +358,7 @@ public class DataInitializer implements CommandLineRunner {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
+                renoAiService.createAiChannel(renovation, userToAdd);
             }
         }
 
@@ -433,6 +434,7 @@ public class DataInitializer implements CommandLineRunner {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
+                renoAiService.createAiChannel(renovation, userToAdd);
             }
         }
 

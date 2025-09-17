@@ -153,7 +153,7 @@ public class ChatChannelService {
      */
     private ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
         if (Objects.equals(channel.getName(), "brickAI")) {
-            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already a member of an AI chat channel");
+            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already a member of an AI chat channel for renovation ID " + channel.getRenovation().getId());
         }
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());

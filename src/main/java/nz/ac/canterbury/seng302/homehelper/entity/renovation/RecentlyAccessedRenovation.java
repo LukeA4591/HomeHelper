@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.key.RecentlyAccessedRenovationKey;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -48,10 +49,19 @@ public class RecentlyAccessedRenovation {
         this.timeAccessed = LocalDateTime.now();
     }
 
+    /**
+     * Updates the time for a RecentlyAccessedRenovation to now
+     */
     public void updateTimeAccessed() {
         this.timeAccessed = LocalDateTime.now();
     }
 
+    public LocalDateTime getTimeAccessed() {
+        return timeAccessed;
+    }
 
+    public void setTimeAccessed(LocalDateTime time) {
+        this.timeAccessed = time;
+    }
 
 }

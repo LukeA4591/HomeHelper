@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inputField = document.getElementById("message");
     memberSuggestionsDiv = document.getElementById("member-suggestions");
 
+    // Mousedown instead of click to make sure that the unfocusing of the suggestions menu happens later
     memberSuggestionsDiv.addEventListener('mousedown', (e) => {
         e.preventDefault();
     });

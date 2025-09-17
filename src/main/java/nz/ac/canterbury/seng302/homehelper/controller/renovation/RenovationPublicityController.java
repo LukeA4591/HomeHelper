@@ -53,9 +53,8 @@ public class RenovationPublicityController {
         if (isPublic != null) {
             renovation.setPublic(isPublic);
             renovationService.saveRenovation(renovation, user);
-            if (!isPublic) {
-                recentlyAccessedRenovationService.deleteNonMemberAccessesFromPrivateRenovation(renovationId);
-            }
+            recentlyAccessedRenovationService.deleteNonMemberAccessesFromPrivateRenovation(renovationId, isPublic);
+
         }
         return "redirect:/renovation/" + renovationId;
     }

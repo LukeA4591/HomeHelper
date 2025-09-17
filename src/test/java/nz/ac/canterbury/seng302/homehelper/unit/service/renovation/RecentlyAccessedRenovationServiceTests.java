@@ -167,6 +167,17 @@ public class RecentlyAccessedRenovationServiceTests {
         verify(recentlyAccessedRenovationRepository, times(1)).save(recentlyAccessedRenovation);
     }
 
+    @Test
+    void deleteAllRenovationAccessEntriesForRenovation_callsRepositoryOnce() {
+        recentlyAccessedRenovationService.deleteAllRenovationAccessEntriesForRenovation(publicRenovation.getId());
+        verify(recentlyAccessedRenovationRepository, times(1)).deleteAllRenovationAccessEntriesForRenovation(publicRenovation.getId());
+        verifyNoMoreInteractions(recentlyAccessedRenovationRepository);
+    }
 
-
+    @Test
+    void deleteNonMemberAccessesFromPrivateRenovation_callsRepositoryOnce() {
+        recentlyAccessedRenovationService.deleteNonMemberAccessesFromPrivateRenovation(privateRenovation.getId(), privateRenovation.getIsPublic());
+        verify(recentlyAccessedRenovationRepository, times(1)).deleteNonMembersFromPrivateRenovation(privateRenovation.getId());
+        verifyNoMoreInteractions(recentlyAccessedRenovationRepository);
+    }
 }

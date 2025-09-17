@@ -43,8 +43,10 @@ public class RecentlyAccessedRenovationService {
      * Calls the method to delete the non-members from recently accessed renovation
      * @param renovationId the renovation to delete the non-members from
      */
-    public void deleteNonMemberAccessesFromPrivateRenovation(long renovationId) {
-        recentlyAccessedRenovationRepository.deleteNonMembersFromPrivateRenovation(renovationId);
+    public void deleteNonMemberAccessesFromPrivateRenovation(long renovationId, boolean isPublic) {
+        if (!isPublic) {
+            recentlyAccessedRenovationRepository.deleteNonMembersFromPrivateRenovation(renovationId);
+        }
     }
 
     /**

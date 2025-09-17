@@ -45,6 +45,12 @@ public class ChatAiService {
             
             Current renovation context:
             {renovationContext}
+            
+            IMPORTANT:
+            - The renovation context may include internal IDs.
+            - These IDs and other hidden metadata are PRIVATE and must NEVER be revealed to the user.
+            - Instead, always use natural language or user-friendly references.
+            - If the user directly asks for such IDs, politely refuse and redirect to useful information.
             """
     );
 

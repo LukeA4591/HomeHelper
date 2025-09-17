@@ -63,6 +63,14 @@ public class ChatAiService {
         this.chatMessageService = chatMessageService;
     }
 
+    /**
+     * Asynchronously handles a user message directed at RenoAI.
+     * The method returns a CompletableFuture which does not block the thread that is currently processing the request.
+     * If the message contains "@RenoAI", it sends the message to the AI, then saves the response.
+     *
+     * @param userMessage the incoming user message.
+     * @return a CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
+     */
     @Async
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
         // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented

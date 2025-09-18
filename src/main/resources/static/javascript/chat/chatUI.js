@@ -59,6 +59,10 @@ export class UI {
 					return;
 				}
 
+				if (window.recomputeMentionsFromText) {
+					window.mentions = window.recomputeMentionsFromText(message, members);
+				}
+
 				onSendMessageCallback(message);
 				event.target.reset();
 				disableSendButton();

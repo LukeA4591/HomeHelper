@@ -6,7 +6,7 @@ window.mentions = window.mentions || [];
 
 
 /**
- * Adds backslashes to any special characters to ensure a different regex doesn't make them "disasppear"
+ * Adds backslashes to any special characters to ensure a different regex doesn't make them "disappear"
  * @param str   the string being checked over
  * @returns {*} the checked string
  */
@@ -41,6 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = getCaretX(inputField, atPos);
         memberSuggestionsDiv.style.left = (x + 20) + "px";
 
+        activeIndex = 0;
+
         if (query.length === 0) {
             showMemberList(members);
             return;
@@ -59,10 +61,42 @@ document.addEventListener('DOMContentLoaded', () => {
         showMemberList(filtered);
     });
 
-    inputField.addEventListener('blur', closeMemberList);
+    // Conditional timeout to prevent menu closing when keyboard navigating
+    inputField.addEventListener('blur', () => {
+        setTimeout(() => {
+            const focusElement = document.activeElement;
+            if (focusElement !== inputField && !memberSuggestionsDiv.contains(focusElement)) {
+                closeMemberList();
+            }
+        }, 0);
+    });
 
+
+    inputField.addEventListener('keydown', (e) => {
+        const items = Array.from(memberSuggestionsDiv.querySelectorAll('.member-suggestion-item'));
+        if (items.length === 0 || memberSuggestionsDiv.style.display !== 'block') {
+            return;
+        }
+
+        activeIndex = autocompleteKeyBehaviour(e, items, activeIndex, () => {
+            if (items.length > 0) {
+                items[0].click();
+            }
+        });
+    });
+
+    // Keep the global mentions store in sync with the text content
     attachGlobalMentionRecompute();
+
+    // (Optional) Click outside to close
+    document.addEventListener('mousedown', (e) => {
+        if (e.target !== inputField &&
+            !memberSuggestionsDiv.contains(e.target)) {
+            closeMemberList();
+        }
+    });
 });
+
 
 /**
  * Create a members list in html for the mention div
@@ -101,7 +135,7 @@ function showMemberList(list) {
               </div>`;
         }
 
-        element.addEventListener('mousedown', (e) => {
+        element.addEventListener('click', (e) => {
             onClickMemberElement(e, name);
         });
 

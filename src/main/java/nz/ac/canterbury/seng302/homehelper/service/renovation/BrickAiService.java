@@ -29,7 +29,7 @@ public class BrickAiService {
      */
     public void createAiUser() {
         User brickAi = new User("BrickAI", "", BRICK_AI_USER_EMAIL, "", "");
-        brickAi.setImage("images/RenoAI.png");
+        brickAi.setImage("images/BrickAI.png");
         userRepository.save(brickAi);
     }
 

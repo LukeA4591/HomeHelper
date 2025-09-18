@@ -9,10 +9,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface RecentlyAccessedRenovationRepository extends CrudRepository<RecentlyAccessedRenovation, Long> {
+
+    /**
+     * Finds all recently accessed renovation objects by renovation id
+     * @param renovationId the id of the renovation
+     * @return a list of all recently accessed renovations for a renovation
+     */
+    List<RecentlyAccessedRenovation>findAllRecentlyAccessedRenovationsByRenovationId(Long renovationId);
 
     /**
      * Check if a user has accessed a given renovation before

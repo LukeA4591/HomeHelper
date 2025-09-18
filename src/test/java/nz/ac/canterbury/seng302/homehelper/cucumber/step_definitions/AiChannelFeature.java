@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
@@ -11,18 +12,26 @@ import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.io.UnsupportedEncodingException;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class AiChannelFeature {
 
     private final TestContext testContext;
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
     private RenoAiService renoAiService;
@@ -35,7 +44,6 @@ public class AiChannelFeature {
     public void iCanSeeAChatChannelNamedBrickAI() throws UnsupportedEncodingException {
         String content = testContext.getResult().getResponse().getContentAsString();
         Pattern pattern = Pattern.compile(".*brickAI.*", Pattern.CASE_INSENSITIVE);
-        System.out.println(content);
         assertTrue(pattern.matcher(content).find());
     }
 
@@ -50,5 +58,27 @@ public class AiChannelFeature {
     @And("An account for BrickAI exists")
     public void anAccountForBrickAIExists() {
         renoAiService.createAiUser();
+    }
+
+    @When("I click on the brickAI chat channel")
+    public void iClickOnTheBrickAIChatChannel() throws Exception {
+        Renovation renovation = testContext.getRenovation();
+        User user = testContext.getUser();
+        testContext.setResult(mockMvc.perform(get("/renovation/" + renovation.getId() + "/chat/" + renoAiService.getAiChannel(renovation, user).get().getId())
+                        .with(csrf())
+                        .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
+                .andExpect(status().isOk())
+                .andReturn());
+    }
+
+    @Then("The channel member list shows only myself and BrickAI")
+    public void theChannelMemberListShowsOnlyMyselfAndBrickAI() throws UnsupportedEncodingException {
+        String content = testContext.getResult().getResponse().getContentAsString();
+        Pattern pattern = Pattern.compile(".*<div class=\"team-member-name\">RenoAI </div>.*", Pattern.CASE_INSENSITIVE);
+        Pattern pattern2 = Pattern.compile(".*<div class=\"team-member-name\">Test user</div>.*", Pattern.CASE_INSENSITIVE);
+        Pattern pattern3 = Pattern.compile(".*class=\"fs-6\">2.*", Pattern.CASE_INSENSITIVE);
+        assertTrue(pattern.matcher(content).find());
+        assertTrue(pattern2.matcher(content).find());
+        assertTrue(pattern3.matcher(content).find());
     }
 }

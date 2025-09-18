@@ -42,6 +42,7 @@ public class MapboxControllerTest {
                 .thenReturn(Map.of("status", "success", "lat", -43.5321, "lon", 172.6362));
 
         when(mapboxService.autocomplete(eq(query), anyDouble(), anyDouble())) .thenReturn(mockResponse);
+        // Comparing exact doubles introduces floating point precisions errors
 
         mockMvc.perform(get("/autocomplete")
                         .param("query", query)

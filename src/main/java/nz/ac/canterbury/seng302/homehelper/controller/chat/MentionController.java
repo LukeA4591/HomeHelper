@@ -46,7 +46,7 @@ public class MentionController {
             Renovation renovation = mention.getChatMessage().getChannel().getRenovation();
             ChatChannel channel = mention.getChatMessage().getChannel();
             User sender = mention.getChatMessage().getSender();
-            return chatMentionService.createOutgoingMention(renovation.getId(), channel.getId(), sender, mention.getMessage().getContent());
+            return chatMentionService.createOutgoingMention(renovation.getId(), channel.getId(), sender, mention.getMessage().getContent(), mention.getMessage().getTimestamp());
             }).toList();
         return new ResponseEntity<>(outgoingMentions, HttpStatus.OK);
     }

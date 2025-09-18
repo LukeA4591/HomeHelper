@@ -16,8 +16,10 @@ import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -111,11 +113,11 @@ public class ChatMentionService {
      * @param messageContent content of the message
      * @return OutgoingMention live outgoing mention object
      */
-    public OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
+    public OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent, Instant timestamp) {
         Renovation renovation = renovationService.getRenovation(renovationId).orElseThrow();
         RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
         PublicUserDetails senderDto = new PublicUserDetails(sender);
         String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
-        return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent);
+        return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent, timestamp);
     }
 }

@@ -33,6 +33,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -110,7 +112,7 @@ public class ChatController {
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {
-                OutgoingMention outgoingMention = chatMentionService.createOutgoingMention(message.renovationId(), message.channelId(), user, message.content());
+                OutgoingMention outgoingMention = chatMentionService.createOutgoingMention(message.renovationId(), message.channelId(), user, message.content(), Instant.now());
                 // Publish mentions (removing duplicates so you don't get 2 notifications if you are mentioned twice in the same message
                 for (long mentionId : validMentions.stream().map(mention -> mention.getMentionedUser().getId()).distinct().toList()) {
                     messagingTemplate.convertAndSend("/topic/mention/" + mentionId, outgoingMention);

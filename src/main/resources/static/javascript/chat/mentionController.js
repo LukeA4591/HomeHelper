@@ -24,11 +24,9 @@ export class MentionController {
      * Initializes the mention controller by setting up UI listeners and WebSocket mention handlers.
      */
     init() {
-        //TODO Initialise mentions UI with handler to load previous mentions (see below)
-
-        // this.ui.initMentionsUI(
-        //     this.#loadPreviousMentions.bind(this)
-        // );
+        this.ui.initMentionsUI(
+            this.#loadPreviousMentions.bind(this)
+        );
         this.mentionHandler.registerMentionHandler(this.#handleIncomingMention.bind(this));
     }
 
@@ -48,7 +46,8 @@ export class MentionController {
      * @returns {Promise<void>} Resolves when all unseen mentions have been fetched and processed
      */
     async #loadPreviousMentions() {
-        //TODO load unseen mention history in the drop down
+        const res = await fetch(baseUrl + '/getMentions');
+        return res.json();
     }
 
 }

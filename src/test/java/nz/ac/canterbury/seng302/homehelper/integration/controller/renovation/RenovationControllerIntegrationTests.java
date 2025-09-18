@@ -1,14 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.renovation;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RecentlyAccessedRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
@@ -22,6 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -30,6 +29,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -37,11 +37,14 @@ import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
 
 @Transactional
 @SpringBootTest
@@ -56,6 +59,19 @@ public class RenovationControllerIntegrationTests {
 
     @Autowired
     private UserRepository userRepository;
+
+    @SpyBean
+    private RecentlyAccessedRenovationRepository recentlyAccessedRenovationRepository;
+
+    private Renovation privateRenovation;
+
+    private Renovation publicRenovation;
+
+    private User ownerUser;
+
+    private User memberUser;
+
+    private User nonMemberUser;
 
     private Renovation renovation;
 
@@ -110,6 +126,8 @@ public class RenovationControllerIntegrationTests {
     @BeforeEach
     void setUpDatabase() {
         renovationRepository.deleteAll();
+        recentlyAccessedRenovationRepository.deleteAll();
+        userRepository.deleteAll();
         User user = new User("Test", "user", "user@test.com", "Password123!", "Password123!");
         userRepository.save(user);
         renovation = new Renovation("TestRenovationName", "TestRenovationDescription");
@@ -117,6 +135,29 @@ public class RenovationControllerIntegrationTests {
         renovationRepository.save(renovation);
         User secondUser = new User("Another", "user", "anotherUser@test.com", "Password123!", "Password123!");
         userRepository.save(secondUser);
+
+        ownerUser = new User("Steve","Minecraft","steve.minecraft@gmail.com", "Abc123!!", "Abc123!!");
+        ownerUser.setActivated(true);
+        userRepository.save(ownerUser);
+
+        memberUser = new User("Alex", "Minecraft", "alex.minecraft@gmail.com", "Abc123!!", "Abc123!!");
+        memberUser.setActivated(true);
+        userRepository.save(memberUser);
+
+        nonMemberUser = new User("Villager", "Minecraft", "villager@gmail.com", "Abc123!!", "Abc123!!");
+        nonMemberUser.setActivated(true);
+        userRepository.save(nonMemberUser);
+
+        privateRenovation = new Renovation("Minecraft Dirt Hut", "3x4x3 dirt shack, first night");
+        privateRenovation.setOwner(ownerUser);
+        privateRenovation.addMember(memberUser, RenovationMemberRole.MEMBER);
+        renovationRepository.save(privateRenovation);
+
+        publicRenovation = new Renovation("Woodland Mansion", "x=3400, y=70, z=-10023");
+        publicRenovation.setOwner(ownerUser);
+        publicRenovation.setPublic(true);
+        publicRenovation.addMember(memberUser, RenovationMemberRole.MEMBER);
+        renovationRepository.save(publicRenovation);
     }
 
     @Test
@@ -1575,5 +1616,319 @@ public class RenovationControllerIntegrationTests {
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pagination", hasProperty("items", hasSize(0))));
+    }
+
+    @Test
+    void ownerUser_accessOwnPrivateRenovationTheyHaventBefore_logsNewRarEntry() throws Exception {
+        assertEquals(Optional.empty(), recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, ownerUser));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + privateRenovation.getId())
+                    .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void ownerUser_accessOwnPublicRenovationTheyHaventBefore_logsNewRarEntry() throws Exception {
+        assertEquals(Optional.empty(), recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, ownerUser));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void ownerUser_accessOwnPrivateRenovationTheyHaveBefore_logsNewRarEntry() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovation = new RecentlyAccessedRenovation(ownerUser, privateRenovation);
+        recentlyAccessedRenovation.setTimeAccessed(LocalDateTime.of(2025, 9, 17, 15, 30, 0));
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertTrue(rar.getTimeAccessed().isBefore(LocalDateTime.now()));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + privateRenovation.getId())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+
+        rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void ownerUser_accessOwnPublicRenovationTheyHaveBefore_logsNewRarEntry() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovation = new RecentlyAccessedRenovation(ownerUser, publicRenovation);
+        recentlyAccessedRenovation.setTimeAccessed(LocalDateTime.of(2025, 9, 17, 15, 30, 0));
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertTrue(rar.getTimeAccessed().isBefore(LocalDateTime.now()));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, ownerUser);
+        assertTrue(rarOpt.isPresent());
+
+        rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void memberUser_accessPrivateRenovationTheyHaventBefore_logsNewRarEntry() throws Exception {
+        assertEquals(Optional.empty(), recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + privateRenovation.getId())
+                        .with(user(String.valueOf(memberUser.getId())).password(memberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void memberUser_accessPublicRenovationTheyHaventBefore_logsNewRarEntry() throws Exception {
+        assertEquals(Optional.empty(), recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(memberUser.getId())).password(memberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void memberUser_accessPrivateRenovationTheyHaveBefore_logsNewRarEntry() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovation = new RecentlyAccessedRenovation(memberUser, privateRenovation);
+        recentlyAccessedRenovation.setTimeAccessed(LocalDateTime.of(2025, 9, 17, 15, 30, 0));
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertTrue(rar.getTimeAccessed().isBefore(LocalDateTime.now()));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + privateRenovation.getId())
+                        .with(user(String.valueOf(memberUser.getId())).password(memberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+
+        rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void memberUser_accessPublicRenovationTheyHaveBefore_logsNewRarEntry() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovation = new RecentlyAccessedRenovation(memberUser, publicRenovation);
+        recentlyAccessedRenovation.setTimeAccessed(LocalDateTime.of(2025, 9, 17, 15, 30, 0));
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertTrue(rar.getTimeAccessed().isBefore(LocalDateTime.now()));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(memberUser.getId())).password(memberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser);
+        assertTrue(rarOpt.isPresent());
+
+        rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void nonMemberUser_accessPublicRenovationTheyHaventBefore_logsNewRarEntry() throws Exception {
+        assertEquals(Optional.empty(), recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, nonMemberUser));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(nonMemberUser.getId())).password(nonMemberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, nonMemberUser);
+        assertTrue(rarOpt.isPresent());
+
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void nonMemberUser_accessPublicRenovationTheyHaveBefore_logsNewRarEntry() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovation = new RecentlyAccessedRenovation(nonMemberUser, publicRenovation);
+        recentlyAccessedRenovation.setTimeAccessed(LocalDateTime.of(2025, 9, 17, 15, 30, 0));
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovation);
+        Optional<RecentlyAccessedRenovation> rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, nonMemberUser);
+        assertTrue(rarOpt.isPresent());
+        RecentlyAccessedRenovation rar = rarOpt.get();
+        assertTrue(rar.getTimeAccessed().isBefore(LocalDateTime.now()));
+        LocalDateTime beforeTime = LocalDateTime.now();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId())
+                        .with(user(String.valueOf(nonMemberUser.getId())).password(nonMemberUser.getPassword()).roles("USER")))
+                .andExpect(status().isOk());
+
+        LocalDateTime afterTime = LocalDateTime.now();
+        rarOpt = recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, nonMemberUser);
+        assertTrue(rarOpt.isPresent());
+
+        rar = rarOpt.get();
+        assertFalse(rar.getTimeAccessed().isBefore(beforeTime));
+        assertFalse(rar.getTimeAccessed().isAfter(afterTime));
+    }
+
+    @Test
+    void notLoggedIn_accessPublicRenovation_noLogForRarEntry() throws Exception {
+        int numAccesses = recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size();
+
+        mockMvc.perform(get("/renovation/" + publicRenovation.getId()))
+                .andExpect(status().isOk());
+
+        assertEquals(numAccesses, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size());
+        verify(recentlyAccessedRenovationRepository, times(0)).save(any());
+    }
+
+    @Test
+    void privateRenovationAccessedByAll_renovationDeleted_allRarsForRenovationDeleted() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovationOwner = new RecentlyAccessedRenovation(ownerUser, privateRenovation);
+        RecentlyAccessedRenovation recentlyAccessedRenovationMember = new RecentlyAccessedRenovation(memberUser, privateRenovation);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationOwner);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationMember);
+        assertEquals(2, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(privateRenovation.getId()).size());
+
+        mockMvc.perform(post("/delete")
+                        .param("renovationInstance", "" + privateRenovation.getId())
+                        .param("previousUrl", "")
+                        .header("referer", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(0, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(privateRenovation.getId()).size());
+    }
+
+    @Test
+    void publicRenovationAccessedByAll_renovationDeleted_allRarsForRenovationDeleted() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovationOwner = new RecentlyAccessedRenovation(ownerUser, publicRenovation);
+        RecentlyAccessedRenovation recentlyAccessedRenovationMember = new RecentlyAccessedRenovation(memberUser, publicRenovation);
+        RecentlyAccessedRenovation recentlyAccessedRenovationNonMember = new RecentlyAccessedRenovation(nonMemberUser, publicRenovation);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationOwner);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationMember);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationNonMember);
+        assertEquals(3, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size());
+
+        mockMvc.perform(post("/delete")
+                        .param("renovationInstance", "" + publicRenovation.getId())
+                        .param("previousUrl", "")
+                        .header("referer", "")
+                        .with(csrf())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(0, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size());
+    }
+
+    @Test
+    void publicRenovationAccessedByAll_renovationSetToPrivate_NonMemberRarDeleted() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovationOwner = new RecentlyAccessedRenovation(ownerUser, publicRenovation);
+        RecentlyAccessedRenovation recentlyAccessedRenovationMember = new RecentlyAccessedRenovation(memberUser, publicRenovation);
+        RecentlyAccessedRenovation recentlyAccessedRenovationNonMember = new RecentlyAccessedRenovation(nonMemberUser, publicRenovation);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationOwner);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationMember);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationNonMember);
+        assertEquals(3, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size());
+
+        mockMvc.perform(post("/renovation/{id}/setVisibility", publicRenovation.getId())
+                        .param("isPublic", "false")
+                        .with(csrf())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + publicRenovation.getId()));
+
+        assertEquals(2, recentlyAccessedRenovationRepository.findAllRecentlyAccessedRenovationsByRenovationId(publicRenovation.getId()).size());
+        assertTrue(recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, ownerUser).isPresent());
+        assertTrue(recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser).isPresent());
+        assertFalse(recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, nonMemberUser).isPresent());
+    }
+
+    @Test
+    void publicRenovationMemberAccessed_memberDeleted_memberRarNotDeleted() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovationMember = new RecentlyAccessedRenovation(memberUser, publicRenovation);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationMember);
+        assertTrue(recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser).isPresent());
+
+        mockMvc.perform(post("/renovation/" + publicRenovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(memberUser.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertTrue(recentlyAccessedRenovationRepository.findByRenovationAndUser(publicRenovation, memberUser).isPresent());
+    }
+
+    @Test
+    void privateRenovationMemberAccessed_memberDeleted_memberRarDeleted() throws Exception {
+        RecentlyAccessedRenovation recentlyAccessedRenovationMember = new RecentlyAccessedRenovation(memberUser, privateRenovation);
+        recentlyAccessedRenovationRepository.save(recentlyAccessedRenovationMember);
+        assertTrue(recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser).isPresent());
+
+        mockMvc.perform(post("/renovation/" + privateRenovation.getId() + "/removeMember")
+                        .param("renovationUser", String.valueOf(memberUser.getId()))
+                        .with(csrf())
+                        .with(user(String.valueOf(ownerUser.getId())).password(ownerUser.getPassword()).roles("USER")))
+                .andExpect(status().is3xxRedirection());
+
+        assertFalse(recentlyAccessedRenovationRepository.findByRenovationAndUser(privateRenovation, memberUser).isPresent());
     }
 }

@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedExcept
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -60,6 +61,9 @@ class NewIndividualRenovationControllerTests {
     @Mock
     private TaskService taskService;
 
+    @Mock
+    private RecentlyAccessedRenovationService recentlyAccessedRenovationService;
+
     private NewIndividualRenovationController controller;
 
     private RenovationPublicityController publicityController;
@@ -69,7 +73,7 @@ class NewIndividualRenovationControllerTests {
         controller = new NewIndividualRenovationController(
                 appConfig, paginationService, renovationService, userService, budgetService, taskService, chatChannelService
         );
-        publicityController = new RenovationPublicityController(renovationService, userService);
+        publicityController = new RenovationPublicityController(renovationService, userService, recentlyAccessedRenovationService);
         SecurityContextHolder.clearContext();
     }
 

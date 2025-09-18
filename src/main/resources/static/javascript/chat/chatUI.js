@@ -59,6 +59,10 @@ export class UI {
 					return;
 				}
 
+				if (window.recomputeMentionsFromText) {
+					window.mentions = window.recomputeMentionsFromText(message, members);
+				}
+
 				onSendMessageCallback(message);
 				event.target.reset();
 				disableSendButton();
@@ -176,16 +180,26 @@ export class UI {
 		const dateElement = clone.querySelector(".date");
 
 		if (contentElement) {
-			message.fragments.forEach((fragment) => {
-				const spanElement = document.createElement("span");
-				spanElement.textContent = fragment.text;
+            message.fragments.forEach((fragment) => {
+                if (fragment.type === "TEXT") {
+                    const parts = fragment.text.split("\n");
+                    parts.forEach((part, index) => {
+                        const spanElement = document.createElement("span");
+                        spanElement.textContent = part;
+                        contentElement.appendChild(spanElement);
 
-				// if the fragment is a mention, add a highlight to the span
-				if (fragment.type === "MENTION") {
-					spanElement.classList.add("mention");
-				}
-				contentElement.appendChild(spanElement);
-			});
+                        // insert line breaks where needed
+                        if (index < parts.length - 1) {
+                            contentElement.appendChild(document.createElement("br"));
+                        }
+                    });
+                } else if (fragment.type === "MENTION") {
+                    const spanElement = document.createElement("span");
+                    spanElement.textContent = fragment.text;
+                    spanElement.classList.add("mention");
+                    contentElement.appendChild(spanElement);
+                }
+            });
 		}
 
 		// if (contentElement) contentElement.textContent = message.content;

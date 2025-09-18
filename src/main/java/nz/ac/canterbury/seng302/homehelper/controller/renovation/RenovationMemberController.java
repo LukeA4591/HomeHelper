@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvalidPermissionsException;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -31,11 +32,13 @@ public class RenovationMemberController {
     private final RenovationMemberService renovationMemberService;
     private final UserService userService;
     private final RenovationService renovationService;
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
-    public RenovationMemberController(RenovationMemberService renovationMemberService, RenovationService renovationService, UserService userService, RenovationService renovationService1) {
+    public RenovationMemberController(RenovationMemberService renovationMemberService, RenovationService renovationService, UserService userService, RenovationService renovationService1, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.renovationMemberService = renovationMemberService;
         this.userService = userService;
         this.renovationService = renovationService1;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
     }
 
     /**
@@ -66,6 +69,7 @@ public class RenovationMemberController {
             renovationMemberService.checkMembership(renovationUser, renovation);
             RenovationMember renovationMember = renovationMemberService.getRenovationMember(renovationUser, renovation);
             renovationMemberService.deleteRenovationMember(renovationMember);
+            recentlyAccessedRenovationService.deleteUserRenovationAccessEntryForPrivateRenovation(renovation.getId(), renovationUser.getId());
             redirectAttributes.addFlashAttribute("showRemoveConfirmationToast", true);
             redirectAttributes.addFlashAttribute("removee", renovationMember.getUser().getFname() + " " + renovationMember.getUser().getLname());
             return "redirect:/renovation/" + renovationId + "/members";

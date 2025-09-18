@@ -87,14 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Keep the global mentions store in sync with the text content
     attachGlobalMentionRecompute();
-
-    // (Optional) Click outside to close
-    document.addEventListener('mousedown', (e) => {
-        if (e.target !== inputField &&
-            !memberSuggestionsDiv.contains(e.target)) {
-            closeMemberList();
-        }
-    });
 });
 
 

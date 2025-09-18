@@ -108,9 +108,13 @@ public class ChatController {
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
             chatAiService.handleAiResponse(savedMessage)
-                    .thenAccept(optional -> optional.ifPresent(aiMessage ->
-                            messagingTemplate.convertAndSend(destination, aiMessage)
-                    ));
+                    .thenAccept(optional ->
+                            optional.ifPresent(aiMessage ->
+                                    messagingTemplate.convertAndSend(destination, aiMessage)))
+                    .exceptionally(ex -> {
+                        logger.error("Error in AI response", ex);
+                        return null;
+                    });
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }

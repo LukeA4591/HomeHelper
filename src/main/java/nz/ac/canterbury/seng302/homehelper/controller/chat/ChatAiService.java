@@ -76,9 +76,11 @@ public class ChatAiService {
         // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
         String content = userMessage.getContent();
         if (!content.toLowerCase().contains("@renoai")) {
+            logger.debug("Received message does not contain @RenoAI");
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
+        logger.debug("Received message contains @RenoAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
         String response = chat(content, channel);
         User aiUser = renoAiService.getAiUser();
@@ -125,6 +127,7 @@ public class ChatAiService {
             logger.debug("Response from AI: {}", response);
             return response;
         } catch (Exception e) {
+            logger.error("Failed to get response from AI", e);
             return RESPONSE_FAILURE_MESSAGE;
         }
     }

@@ -125,6 +125,7 @@ public class ChatAiService {
             logger.debug("Response from AI: {}", response);
             return response;
         } catch (Exception e) {
+            logger.error("Failed to get response from AI", e);
             return RESPONSE_FAILURE_MESSAGE;
         }
     }

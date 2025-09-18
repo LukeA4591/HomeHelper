@@ -99,7 +99,7 @@ public class ChatMentionService {
     }
 
     public List<ChatMention> getUnseenMentions(Long userId) {
-        return chatMentionRepository.findByMentionedUserIdAndSeenFalse(userId);
+        return chatMentionRepository.findUnseenMentionsWithMessageAndChannel(userId);
     }
 
     /**

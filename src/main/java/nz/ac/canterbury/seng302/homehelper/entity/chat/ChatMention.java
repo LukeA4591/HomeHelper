@@ -71,6 +71,8 @@ public class ChatMention {
         return endPosition;
     }
 
+    public ChatMessage getChatMessage() { return message; }
+
     public boolean isSeen() { return seen; }
 
     public void setSeen(boolean seen) { this.seen = seen; }

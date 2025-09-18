@@ -123,7 +123,7 @@ function showMemberList(list) {
               <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
               <div>
                 <div>${name}</div>
-                <div style="font-size:12px; color:#667;">${m.email}</div>
+                <div style="font-size:12px;">${m.email}</div>
               </div>`;
         }
 

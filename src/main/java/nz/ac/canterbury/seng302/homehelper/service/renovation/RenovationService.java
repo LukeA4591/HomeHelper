@@ -43,9 +43,9 @@ public class RenovationService {
     private final LocationService locationService;
     private final ExpenseRepository expenseRepository;
     private final ChatChannelService chatChannelService;
-    private final RenoAiService renoAiService;
+    private final BrickAiService brickAiService;
 
-    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService, RenoAiService renoAiService) {
+    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService, BrickAiService brickAiService) {
         this.renovationRepository = renovationRepository;
         this.renovationMemberRepository = renovationMemberRepository;
         this.roomRepository = roomRepository;
@@ -53,7 +53,7 @@ public class RenovationService {
         this.locationService = locationService;
         this.expenseRepository = expenseRepository;
         this.chatChannelService = chatChannelService;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
     }
 
 
@@ -161,7 +161,7 @@ public class RenovationService {
         renovation.getRooms().addAll(rooms);
         Renovation savedRenovation = saveRenovation(renovation, user);
         chatChannelService.createChannel(savedRenovation, "general");
-        renoAiService.createAiChannel(renovation, user);
+        brickAiService.createAiChannel(renovation, user);
         return savedRenovation;
     }
 

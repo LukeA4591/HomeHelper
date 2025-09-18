@@ -9,7 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepos
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -36,7 +36,7 @@ public class InvitationServiceTests {
     private @Mock RenovationMemberRepository renovationMemberRepository;
     private @Mock RenovationService renovationService;
     private @Mock ChatChannelService chatChannelService;
-    private @Mock RenoAiService renoAiService;
+    private @Mock BrickAiService brickAiService;
     private @InjectMocks InvitationService invitationService;
 
     private @Mock Renovation renovation;

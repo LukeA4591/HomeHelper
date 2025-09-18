@@ -12,14 +12,14 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 @Service
-public class RenoAiService {
+public class BrickAiService {
 
-    public static final String RENO_AI_USER_EMAIL = "renoai@renoaimail.com";
+    public static final String BRICK_AI_USER_EMAIL = "brickai@brickaimail.com";
     private final UserRepository userRepository;
     private final ChatChannelRepository chatChannelRepository;
 
     @Autowired
-    public RenoAiService(UserRepository userRepository, ChatChannelRepository chatChannelRepository) {
+    public BrickAiService(UserRepository userRepository, ChatChannelRepository chatChannelRepository) {
         this.userRepository = userRepository;
         this.chatChannelRepository = chatChannelRepository;
     }
@@ -28,9 +28,9 @@ public class RenoAiService {
      * Creates the AI user account. For use with DataInitializer and test scenarios only.
      */
     public void createAiUser() {
-        User renoAi = new User("RenoAI", "", RENO_AI_USER_EMAIL, "", "");
-        renoAi.setImage("images/RenoAI.png");
-        userRepository.save(renoAi);
+        User brickAi = new User("BrickAI", "", BRICK_AI_USER_EMAIL, "", "");
+        brickAi.setImage("images/RenoAI.png");
+        userRepository.save(brickAi);
     }
 
     /**
@@ -38,7 +38,7 @@ public class RenoAiService {
      * @return      AI User object
      */
     public User getAiUser() {
-        return userRepository.findByEmail(RENO_AI_USER_EMAIL)
+        return userRepository.findByEmail(BRICK_AI_USER_EMAIL)
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Ai user not found"));
@@ -50,7 +50,7 @@ public class RenoAiService {
      * @return          Boolean result
      */
     public boolean isAiUser(User user) {
-        return user.getEmail().equals(RENO_AI_USER_EMAIL);
+        return user.getEmail().equals(BRICK_AI_USER_EMAIL);
     }
 
     /**
@@ -69,8 +69,8 @@ public class RenoAiService {
         }
         ChatChannel chatChannel = new ChatChannel("brickAI", renovation);
         try {
-            User renoAi = getAiUser();
-            chatChannel.getMembers().add(renoAi);
+            User brickAi = getAiUser();
+            chatChannel.getMembers().add(brickAi);
             chatChannel.getMembers().add(user);
         } catch (IllegalStateException ignored) {}
         return chatChannelRepository.save(chatChannel);

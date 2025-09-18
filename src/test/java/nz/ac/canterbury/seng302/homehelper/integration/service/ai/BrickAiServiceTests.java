@@ -11,11 +11,10 @@ import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,13 +27,13 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 @SpringBootTest
 @AutoConfigureMockMvc
-public class RenoAiServiceTests {
+public class BrickAiServiceTests {
 
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
-    private RenoAiService renoAiService;
+    private BrickAiService brickAiService;
 
     @Autowired
     private RenovationService renovationService;
@@ -50,7 +49,7 @@ public class RenoAiServiceTests {
 
     @BeforeEach
     void setUp() {
-        renoAiService.createAiUser();
+        brickAiService.createAiUser();
         user = new User("Testy", "Testerson", "testy@test.com", "Abc123!!", "Abc123!!");
         userRepository.save(user);
         user2 = new User("Some", "Guy", "someguy@test.com", "Abc123!!", "Abc123!!");
@@ -62,21 +61,21 @@ public class RenoAiServiceTests {
 
     @Test
     void findAiChannel_OwnersReno_ChannelExists() {
-        assertTrue(renoAiService.getAiChannel(renovation, user).isPresent());
+        assertTrue(brickAiService.getAiChannel(renovation, user).isPresent());
     }
 
     @Test
     void findAiChannel_OwnersReno_ChannelHasCorrectDetails() throws RuntimeException {
-        ChatChannel channel = renoAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("Channel not found"));
+        ChatChannel channel = brickAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("Channel not found"));
         assertEquals(renovation, channel.getRenovation());
         assertTrue(channel.getMembers().contains(user));
-        assertTrue(channel.getMembers().contains(renoAiService.getAiUser()));
+        assertTrue(channel.getMembers().contains(brickAiService.getAiUser()));
         assertEquals(2, channel.getMembers().size());
     }
 
     @Test
     void findAiChannel_UserNotAMemberOfRenovation_ChannelNotFound() {
-        Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
+        Optional<ChatChannel> channel = brickAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isEmpty());
     }
 
@@ -85,7 +84,7 @@ public class RenoAiServiceTests {
         Invitation invite = invitationService.createInvite(user2.getEmail(), renovation);
         invitationService.acceptInvitation(invite);
 
-        Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
+        Optional<ChatChannel> channel = brickAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isPresent());
     }
 
@@ -94,10 +93,10 @@ public class RenoAiServiceTests {
         Invitation invite = invitationService.createInvite(user2.getEmail(), renovation);
         invitationService.acceptInvitation(invite);
 
-        ChatChannel channel = renoAiService.getAiChannel(renovation, user2).orElseThrow(() -> new RuntimeException("Channel not found"));
+        ChatChannel channel = brickAiService.getAiChannel(renovation, user2).orElseThrow(() -> new RuntimeException("Channel not found"));
         assertEquals(renovation, channel.getRenovation());
         assertTrue(channel.getMembers().contains(user2));
-        assertTrue(channel.getMembers().contains(renoAiService.getAiUser()));
+        assertTrue(channel.getMembers().contains(brickAiService.getAiUser()));
         assertEquals(2, channel.getMembers().size());
     }
 
@@ -106,23 +105,23 @@ public class RenoAiServiceTests {
         // Adding a member directly like this doesn't (currently) create a channel automatically
         // Usually channels are created when the user accepts their invite to the renovation
         renovation.addMember(user2, RenovationMemberRole.MEMBER);
-        Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
+        Optional<ChatChannel> channel = brickAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isEmpty());
 
         // So we can create a channel manually and confirm it exists
-        assertDoesNotThrow(() -> renoAiService.createAiChannel(renovation, user2));
-        assertTrue(renoAiService.getAiChannel(renovation, user2).isPresent());
+        assertDoesNotThrow(() -> brickAiService.createAiChannel(renovation, user2));
+        assertTrue(brickAiService.getAiChannel(renovation, user2).isPresent());
     }
 
     @Test
     void createAiChannel_ChannelAlreadyExists_ChannelNotCreated() {
-        assertThrows(ChatChannelDetailsException.class, () -> renoAiService.createAiChannel(renovation, user));
+        assertThrows(ChatChannelDetailsException.class, () -> brickAiService.createAiChannel(renovation, user));
     }
 
     @Test
     void createAiChannel_UserNotMemberOfRenovation_ChannelNotCreated() {
-        assertThrows(ChatChannelDetailsException.class, () -> renoAiService.createAiChannel(renovation, user2));
-        Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
+        assertThrows(ChatChannelDetailsException.class, () -> brickAiService.createAiChannel(renovation, user2));
+        Optional<ChatChannel> channel = brickAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isEmpty());
     }
 
@@ -131,13 +130,13 @@ public class RenoAiServiceTests {
         Invitation invite = invitationService.createInvite(user2.getEmail(), renovation);
         invitationService.declineInvitation(invite);
 
-        Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
+        Optional<ChatChannel> channel = brickAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isEmpty());
     }
 
     @Test
     void addUserToAiChannel_UserAlreadyAMemberOfChannel_NotAdded() {
-        ChatChannel channel = renoAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("Channel not found"));
+        ChatChannel channel = brickAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("Channel not found"));
         assertThrows(ChatUserAlreadyMemberException.class, () -> chatChannelService.addMemberToChatChannel(channel.getId(), user.getId()));
         assertEquals(2, channel.getMembers().size());
     }

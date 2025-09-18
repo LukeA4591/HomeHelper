@@ -43,19 +43,19 @@ public class InvitationService {
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
-    private final RenoAiService renoAiService;
+    private final BrickAiService brickAiService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository,
-                             RenovationService renovationService, ChatChannelService chatChannelService, RenoAiService renoAiService) {
+                             RenovationService renovationService, ChatChannelService chatChannelService, BrickAiService brickAiService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
         this.chatChannelService = chatChannelService;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
     }
 
     /**
@@ -312,7 +312,7 @@ public class InvitationService {
                 ChatChannel channel = optChannel.get();
                 chatChannelService.addMemberToChatChannel(channel.getId(), realUser.getId());
             }
-            renoAiService.createAiChannel(renovation, realUser);
+            brickAiService.createAiChannel(renovation, realUser);
             invitation.acceptInvitation();
             saveInvitation(invitation);
         } catch (Exception e) {

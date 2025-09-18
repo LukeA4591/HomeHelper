@@ -8,9 +8,8 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsExc
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +28,7 @@ public class ChatChannelService {
 
     private final ChatChannelRepository channelRepository;
     private final UserRepository userRepository;
-    private final RenoAiService renoAiService;
+    private final BrickAiService brickAiService;
 
     /**
      * Constructs the ChatChannelService with the required repositories for managing channels.
@@ -38,10 +37,10 @@ public class ChatChannelService {
      * @param userRepository    Repository for users
      */
     @Autowired
-    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository,  RenoAiService renoAiService) {
+    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository,  BrickAiService brickAiService) {
         this.channelRepository = channelRepository;
         this.userRepository = userRepository;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
     }
 
     /**
@@ -80,8 +79,8 @@ public class ChatChannelService {
         validateChannel(name, renovation);
         ChatChannel chatChannel = new ChatChannel(name, renovation);
         try {
-            User renoAi = renoAiService.getAiUser();
-            addMemberToChatChannel(chatChannel, renoAi);
+            User brickAi = brickAiService.getAiUser();
+            addMemberToChatChannel(chatChannel, brickAi);
         } catch (IllegalStateException ignored) {}
 
         return addMemberToChatChannel(chatChannel, renovation.getOwner());

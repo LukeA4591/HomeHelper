@@ -66,7 +66,7 @@ function showMemberList(list) {
         const element = document.createElement('div');
         element.className = 'member-suggestion-item' + (i === activeIndex ? ' active' : '');
         element.dataset.index = i;
-        if (m.firstName === 'RenoAI') {
+        if (m.firstName === 'BrickAI') {
             element.innerHTML = `
               <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
               <div>

@@ -8,3 +8,4 @@ Feature: U90018 - As Susan, I would like to have an AI assistant so that I can a
     And I click the Create button
     When A new renovation record is created with name 'RenovationName' and description 'RenovationDescription'
     Then A chat named brickAI is created where "user@test.com" and brickAI are the only members
+#    And I can see a chat channel named brickAI

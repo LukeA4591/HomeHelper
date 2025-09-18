@@ -23,17 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AiChannelFeature {
 
     private final TestContext testContext;
-    private final Renovation renovation;
-    private final User user;
-    private MockHttpSession authenticationSession;
 
     @Autowired
     private RenoAiService renoAiService;
 
     public AiChannelFeature(TestContext testContext) {
         this.testContext = testContext;
-        renovation = testContext.getRenovation();
-        user = testContext.getUser();
     }
 
     @Then("I can see a chat channel named brickAI")
@@ -46,8 +41,8 @@ public class AiChannelFeature {
 
     @Then("A chat named brickAI is created where {string} and brickAI are the only members")
     public void aChatNamedBrickAIIsCreatedWhereAndBrickAIAreTheOnlyMembers(String email) {
-        ChatChannel channel = renoAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("No channel found"));
-        assertTrue(channel.getMembers().contains(user));
+        ChatChannel channel = renoAiService.getAiChannel(testContext.getRenovation(), testContext.getUser()).orElseThrow(() -> new RuntimeException("No channel found"));
+        assertTrue(channel.getMembers().contains(testContext.getUser()));
         assertTrue(channel.getMembers().contains(renoAiService.getAiUser()));
         assertEquals(2, channel.getMembers().size());
     }

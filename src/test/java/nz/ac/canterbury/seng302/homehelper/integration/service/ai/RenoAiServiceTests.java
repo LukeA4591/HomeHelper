@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsExc
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
@@ -44,6 +45,8 @@ public class RenoAiServiceTests {
     private Renovation renovation;
     private User user;
     private User user2;
+    @Autowired
+    private ChatChannelService chatChannelService;
 
     @BeforeEach
     void setUp() {
@@ -130,6 +133,13 @@ public class RenoAiServiceTests {
 
         Optional<ChatChannel> channel = renoAiService.getAiChannel(renovation, user2);
         assertTrue(channel.isEmpty());
+    }
+
+    @Test
+    void addUserToAiChannel_UserAlreadyAMemberOfChannel_NotAdded() {
+        ChatChannel channel = renoAiService.getAiChannel(renovation, user).orElseThrow(() -> new RuntimeException("Channel not found"));
+        assertThrows(ChatUserAlreadyMemberException.class, () -> chatChannelService.addMemberToChatChannel(channel.getId(), user.getId()));
+        assertEquals(2, channel.getMembers().size());
     }
 
 }

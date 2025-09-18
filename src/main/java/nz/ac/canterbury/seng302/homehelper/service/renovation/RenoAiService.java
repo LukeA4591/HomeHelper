@@ -4,7 +4,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
-import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,8 +71,8 @@ public class RenoAiService {
         try {
             User renoAi = getAiUser();
             chatChannel.getMembers().add(renoAi);
+            chatChannel.getMembers().add(user);
         } catch (IllegalStateException ignored) {}
-        chatChannel.getMembers().add(user);
         return chatChannelRepository.save(chatChannel);
     }
 

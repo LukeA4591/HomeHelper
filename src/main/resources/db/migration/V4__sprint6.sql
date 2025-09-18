@@ -9,3 +9,13 @@ CREATE TABLE IF NOT EXISTS SPRING_AI_CHAT_MEMORY (
 
 INSERT INTO renovation_user (id, fname, lname, email, password, image, activated)
 VALUES (NEXTVAL(renovation_user_seq), 'RenoAI', '', 'renoai@renoaimail.com', '', 'images/RenoAI.png', 1);
+
+INSERT INTO chat_channel_member (channel_id, member_id)
+SELECT c.id AS channel_id, u.id AS member_id
+FROM chat_channel c
+         JOIN renovation_user u ON u.email = 'renoai@renoaimail.com'
+WHERE c.id NOT IN (
+    SELECT channel_id
+    FROM chat_channel_member
+    WHERE member_id = u.id
+);

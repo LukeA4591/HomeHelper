@@ -11,7 +11,7 @@
                             <span class="navbar-toggler-icon"></span>
                         </button>
                         <!-- Remove d-none when there is a notification -->
-                        <span class="navbar-dot d-none"></span>
+                        <span id="navbar-dot" class="navbar-dot d-none"></span>
                     </div>
                     <div class="collapse navbar-collapse justify-content">
                         <ul class="navbar-nav">
@@ -98,7 +98,7 @@
                                                             data-bs-toggle="offcanvas"
                                                             data-bs-target="#notificationOffcanvas"
                                                             aria-controls="notificationsOffcanvas">
-                                                        Notifications <span class="dot d-none"></span>
+                                                        Notifications <span id="sidebar-dot" class="dot d-none"></span>
                                                         <!-- Remove d-none when there are notifications -->
                                                     </button>
 
@@ -126,7 +126,7 @@
                     </div>
                     <div class="offcanvas-body">
                         <!-- when there are no notifications add d-none -->
-                        <div class="d-flex flex-grow-1 justify-content-center align-items-center">
+                        <div id="no-notifs-message-menu" class="d-flex flex-grow-1 justify-content-center align-items-center">
                             <strong>You have no new notifications</strong>
                         </div>
                     </div>
@@ -157,15 +157,15 @@
                         <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown"
                            data-bs-toggle="dropdown" aria-expanded="false">
                             <!-- Remove d-none here when there are notifications -->
-                            <img class="d-none" th:src="@{/images/bellWithDot.svg}" height="25">
+                            <img id="bell-no-dot" class="d-none" th:src="@{/images/bellWithDot.svg}" height="25">
                             <!-- Add d-none here when there are notifications -->
-                            <img class="" th:src="@{/images/bell.svg}" height="25">
+                            <img id="bell-with-dot" class="" th:src="@{/images/bell.svg}" height="25">
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end p-1 notifications-dropdown"
                             aria-labelledby="notificationsDropdown">
                             <div class="d-flex flex-column scroll-box">
                                 <!-- Add d-none here when there are notifications -->
-                                <div class="d-flex flex-grow-1 justify-content-center align-items-center">
+                                <div id="no-notifs-message-dropdown" class="d-flex flex-grow-1 justify-content-center align-items-center">
                                     <strong>You have no new notifications</strong>
                                 </div>
                             </div>

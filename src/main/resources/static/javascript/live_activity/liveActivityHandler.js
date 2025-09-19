@@ -9,13 +9,18 @@ export class LiveActivityHandler {
         this.liveActivityHandlers = [];
     }
 
+    /**
+     * Subscribes to a user specific channel based on the user id
+     * The client that subscribes to this channel with the user associated with this id, and they will receive
+     * notifications of when there has been an activity on a renovation they are a member of
+     *
+     * @param {number} userId - the id of the user logged in
+     */
     async subscribeToChannel(userId) {
         const destination = `/topic/feed/${userId}`
-        console.log(destination)
         socketManager.subscribe(
             destination,
             () => {
-                console.log("Activity socket connected")
             },
             (body) => {
                 this.liveActivityHandlers.forEach((handler) => handler(body));
@@ -24,6 +29,10 @@ export class LiveActivityHandler {
         )
     }
 
+    /**
+     * Registers a handler to be called when an activity is received.
+     * @param {Function} handler - Function that takes the parsed mention as argument.
+     */
     registerLiveActivityHandler(handler) {
         if (typeof handler !== "function") {
             throw new Error("Live activity handler must be a function")
@@ -33,6 +42,9 @@ export class LiveActivityHandler {
 
 }
 
+/**
+ * Main entry point for the activity system
+ */
 const liveActivityHandler = new LiveActivityHandler()
 const liveActivityUI = new LiveActivityUI()
 const liveActivityController = new LiveActivityController(liveActivityUI, liveActivityHandler)

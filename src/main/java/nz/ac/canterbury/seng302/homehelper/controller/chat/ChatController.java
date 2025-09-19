@@ -120,8 +120,6 @@ public class ChatController {
                         return null;
                     });
             messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
-            logger.debug("AH!");
-            messagingTemplate.convertAndSend("/topic/feed/13", outgoingMessage);
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {

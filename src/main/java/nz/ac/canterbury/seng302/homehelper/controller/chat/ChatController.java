@@ -119,7 +119,7 @@ public class ChatController {
                         logger.error("Error in AI response", ex);
                         return null;
                     });
-            messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
+
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {

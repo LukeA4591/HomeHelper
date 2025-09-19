@@ -226,6 +226,7 @@ public class ChatControllerTests {
         when(renovation.getName()).thenReturn("New Renovation");
         when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
         when(chatChannel.getName()).thenReturn("general");
+        when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith", channelId, renovationId, List.of(incomingMention));
         chatController.sendMessage(incomingMessage, headerAccessor);
@@ -292,6 +293,7 @@ public class ChatControllerTests {
         when(renovation.getName()).thenReturn("New Renovation");
         when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
         when(chatChannel.getName()).thenReturn("general");
+        when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith @Bob Smith", channelId, renovationId, List.of(incomingMention1, incomingMention2));
         chatController.sendMessage(incomingMessage, headerAccessor);

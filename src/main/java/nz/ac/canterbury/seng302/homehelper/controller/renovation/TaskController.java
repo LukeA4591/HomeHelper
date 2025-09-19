@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
@@ -15,6 +17,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMembe
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -49,13 +52,14 @@ public class TaskController {
     private final CalendarService calendarService;
     private final ExpenseRepository expenseRepository;
     private final TaskService taskService;
+    private final ActivityService activityService;
 
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
     public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
                           TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
-                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService) {
+                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService, ActivityService activityService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
@@ -65,6 +69,7 @@ public class TaskController {
         this.expenseRepository = expenseRepository;
         this.taskService = taskService;
         this.renovationMemberService = renovationMemberService;
+        this.activityService = activityService;
     }
 
     /**
@@ -455,6 +460,14 @@ public class TaskController {
                 Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
 
                 taskService.saveExpense(expenseToAdd);
+
+                // Testing:
+                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.EXPENSE_ADDED, expenseToAdd);
+                try {
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
             } catch (Exception e) {
                 return ResponseEntity.badRequest().body("Expense not added");
             }

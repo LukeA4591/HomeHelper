@@ -14,6 +14,7 @@ export class LiveActivityController {
 
     #handleIncomingActivity(activity) {
         // TODO implement updating live activity feed container
+        console.log("Activity received")
     }
 
     async #loadPreviousActivity() {

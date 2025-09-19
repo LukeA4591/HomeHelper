@@ -1,4 +1,7 @@
 import { socketManager } from "../chat/socketManager.js";
+import { LiveActivityController } from "./liveActivityController.js";
+import {LiveActivityUI} from "./liveActivityUI.js";
+
 
 export class LiveActivityHandler {
 
@@ -8,9 +11,12 @@ export class LiveActivityHandler {
 
     async subscribeToChannel(userId) {
         const destination = `/topic/feed/${userId}`
+        console.log(destination)
         socketManager.subscribe(
             destination,
-            () => {},
+            () => {
+                console.log("Activity socket connected")
+            },
             (body) => {
                 this.liveActivityHandlers.forEach((handler) => handler(body));
                 console.log("Activity received")
@@ -28,8 +34,12 @@ export class LiveActivityHandler {
 }
 
 const liveActivityHandler = new LiveActivityHandler()
+const liveActivityUI = new LiveActivityUI()
+const liveActivityController = new LiveActivityController(liveActivityUI, liveActivityHandler)
 
 socketManager.onConnect(() =>
     liveActivityHandler.subscribeToChannel(userId)
 )
+
+liveActivityController.init()
 

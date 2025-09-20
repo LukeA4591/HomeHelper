@@ -33,17 +33,13 @@ export class MessageManager {
      */
     async #handleOutgoingMessage(message) {
         try {
+            const mentionList = window.mentions || [];
             const msg = {
-                content: "Hi @Corey Hines!",
-                mentions: [
-                    {
-                        userId: 1,
-                        startPosition: 3,
-                        endPosition: 14,
-                    }
-                ]
+                content: message,
+                mentions: mentionList
             }
             await this.socketManager.sendMessage(msg);
+            window.mentions = [];
         } catch (error) {
             console.error("Failed to send message:", error);
         }

@@ -1,0 +1,179 @@
+package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
+
+import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatAiService;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.prompt.Prompt;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class ChatAiServiceTests {
+
+    private @Mock ChatClient chatClient;
+    private @Mock RenoAiService renoAiService;
+    private @Mock ChatMessageService chatMessageService;
+    private @InjectMocks ChatAiService chatAiService;
+
+    // chat client prompt builder
+    private @Mock ChatClient.ChatClientRequestSpec chatClientRequestSpec;
+    private @Mock ChatClient.CallResponseSpec chatClientResponseSpec;
+
+    private User user;
+    private User aiUser;
+    private Renovation renovation;
+    private ChatChannel channel;
+    private @Mock ChatMessage userMessage;
+    private @Mock ChatMessage aiMessage;
+
+    @BeforeEach
+    void setup() {
+        this.user = new User("Jane", "Doe", "jane@doe.nz");
+        this.user.setId(1L);
+        this.aiUser = new User("RenoAI", "", "renoai@homehelper.nz");
+        this.aiUser.setId(2L);
+        this.renovation = new Renovation("Luxury Bathroom Remodel", "Make a sick asf bathroom");
+        this.renovation.setId(10L);
+        this.channel = new ChatChannel(100L, "General", this.renovation, List.of(user, aiUser), List.of());
+    }
+
+    // todo - will need to be changed when mentions are added
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Hi",
+            "Hi RenoAI",
+            "Hi RenoAI@",
+            "@reno ai",
+            "renoai"
+    })
+    void testHandleAiResponse_GivenMessageWithoutRenoAiMention_ThenReturnsEmpty() {
+        when(userMessage.getContent()).thenReturn("Hi");
+
+        Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
+        assertTrue(optionalAiMessage.isEmpty());
+    }
+
+    @Test
+    void testHandleAiResponse_GivenMessageWithRenoAiMention_ThenAddsChannelIdAsAdvisor() {
+        String userMessageContent = "Hey @RenoAI, please help with my renovation";
+        String aiMessageContent = "Sure Jane Doe!";
+        ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        when(aiMessage.getId()).thenReturn(100L);
+        when(aiMessage.getSender()).thenReturn(aiUser);
+        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.call()).thenReturn(chatClientResponseSpec);
+        when(chatClientResponseSpec.content()).thenReturn(aiMessageContent);
+
+        chatAiService.handleAiResponse(userMessage).join();
+
+        ArgumentCaptor<Consumer<ChatClient.AdvisorSpec>> advisorCaptor = ArgumentCaptor.forClass(Consumer.class);
+        verify(chatClientRequestSpec, times(1)).advisors(advisorCaptor.capture());
+
+        ChatClient.AdvisorSpec mockSpec = mock(ChatClient.AdvisorSpec.class);
+        advisorCaptor.getValue().accept(mockSpec);
+        verify(mockSpec).param(ChatMemory.CONVERSATION_ID, channel.getId());
+    }
+
+    @Test
+    void testHandleAiResponse_GivenMessageWithRenoAiMention_ThenSavesCorrectAiResponseFromAi() {
+        String userMessageContent = "Hey @RenoAI, please help with my renovation";
+        String aiMessageContent = "Hey @RenoAI, please help with my renovation";
+        ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        when(aiMessage.getId()).thenReturn(100L);
+        when(aiMessage.getSender()).thenReturn(aiUser);
+        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.call()).thenReturn(chatClientResponseSpec);
+        when(chatClientResponseSpec.content()).thenReturn(aiMessageContent);
+
+        Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
+        assertTrue(optionalAiMessage.isPresent());
+        verify(chatMessageService, times(1))
+                .saveMessage(
+                        eq(channel.getId()),
+                        eq(aiUser.getId()),
+                        eq(aiMessageContent),
+                        eq(List.of())
+                );
+
+    }
+
+    @Test
+    void testHandleAiResponse_WhenChatClientThrowsError_ThenSavesCorrectAiFallbackMessage() {
+        String userMessageContent = "Hey @RenoAI, please help with my renovation";
+        String aiMessageContent = ChatAiService.RESPONSE_FAILURE_MESSAGE;
+        ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        when(aiMessage.getId()).thenReturn(100L);
+        when(aiMessage.getSender()).thenReturn(aiUser);
+        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+
+        Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
+        assertTrue(optionalAiMessage.isPresent());
+        verify(chatMessageService, times(1))
+                .saveMessage(
+                        eq(channel.getId()),
+                        eq(aiUser.getId()),
+                        eq(aiMessageContent),
+                        eq(List.of())
+                );
+    }
+
+    @Test
+    void testChat_ThenConstructsPromptCorrectly() {
+        String message = "Hello @RenoAI";
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.call()).thenReturn(chatClientResponseSpec);
+        when(chatClientResponseSpec.content()).thenReturn("AI response");
+
+        String response = chatAiService.chat(message, channel);
+
+        ArgumentCaptor<Prompt> promptCaptor = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatClient).prompt(promptCaptor.capture());
+        Prompt prompt = promptCaptor.getValue();
+
+        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains("RenoAI")));
+        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(message)));
+        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(renovation.getName())));
+        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(renovation.getDescription())));
+        assertEquals("AI response", response);
+    }
+
+    @Test
+    void testChat_WhenChatClientThrowsError_ThenReturnsFallbackErrorMessage() {
+        when(chatClient.prompt(any(Prompt.class))).thenThrow(new RuntimeException("ERROR"));
+
+        String response = chatAiService.chat("Hello @RenoAI", channel);
+        assertEquals(ChatAiService.RESPONSE_FAILURE_MESSAGE, response);
+    }
+}

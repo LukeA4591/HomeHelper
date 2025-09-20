@@ -35,19 +35,8 @@ public class HomeController {
      * @return redirect to /home
      */
     @GetMapping("/")
-    public String home() {
+    public String home(Model model, HttpServletRequest request) {
         logger.info("GET /");
-        return "redirect:./home";
-    }
-
-    /**
-     * Gets the thymeleaf page representing the /home page (a basic welcome screen with a navbar)
-     *
-     * @return thymeleaf home
-     */
-    @GetMapping("/home")
-    public String getTemplate(Model model, HttpServletRequest request) {
-        logger.info("GET /home");
         model.addAttribute("activeLink", "Home");
 
         Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);

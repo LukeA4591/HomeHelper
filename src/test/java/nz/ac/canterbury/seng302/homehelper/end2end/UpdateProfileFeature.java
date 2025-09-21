@@ -20,7 +20,7 @@ public class UpdateProfileFeature {
         tempPage.fill("input[name=password]", password);
 
         tempPage.click("button[type=submit]");
-        tempPage.waitForURL("**/home");
+        tempPage.waitForURL("**/");
 
     }
 

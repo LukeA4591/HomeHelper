@@ -29,7 +29,13 @@
               <circle cx="9" cy="7" r="4"/>
             </svg>
             <span th:text="${recentRenovation.getRenovation().getMembers().size()}"></span>
+
           </div>
+          <div th:if="${user != recentRenovation.getRenovation().getOwner()}" class="dashboard-recent-reno-stat">
+            <span>|</span>
+            <span th:text="|Owned by ${recentRenovation.getRenovation().getOwner().getFname()} ${recentRenovation.getRenovation().getOwner().getLname()}|"></span>
+          </div>
+
         </div>
       </div>
       <div class="button button-outline-primary">View</div>

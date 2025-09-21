@@ -18,7 +18,6 @@ function initializeActivityFeed() {
 function createActivityItem(activityItem) {
     const template = document.getElementById('activity-feed-item-template');
     const clone = template.content.cloneNode(true);
-    const activityMessage = getActivityItemMessage(activityItem);
     clone.querySelector('.activity-icon').innerHTML = getIcon(activityItem);
     clone.querySelector('.activity-sender-name').textContent = activityItem.sender;
     clone.querySelector('.activity-timestamp').textContent = formatRelativeTime(activityItem.timestamp);

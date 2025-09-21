@@ -62,6 +62,7 @@ public class HomeController {
             User user = optionalUser.get();
             List<RecentlyAccessedRenovation> recentlyAccessedRenovations = recentlyAccessedRenovationService.getRecentlyAccessedRenovationsForUser(user);
             model.addAttribute("recentlyAccessedRenovations", recentlyAccessedRenovations);
+            model.addAttribute("user", user);
             return "pages/dashboard";
         }
         return "pages/homePage";

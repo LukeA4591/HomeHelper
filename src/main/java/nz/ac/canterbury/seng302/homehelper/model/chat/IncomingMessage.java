@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.model.chat;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 
 import java.util.List;
 
 /**
  * Represents a message that is received from a client in a chat channel.
  */
-public record IncomingMessage(String content, Long channelId, Long renovationId, List<ChatMentionDto> mentions) {
+public record IncomingMessage(String content, Long channelId, Long renovationId, List<IncomingMention> mentions) {
 
      /**
      * Constructs an IncomingMessage with the specified content and a list of mentions.
@@ -24,7 +23,7 @@ public record IncomingMessage(String content, Long channelId, Long renovationId,
             @JsonProperty("content") String content,
             @JsonProperty("channelId") Long channelId,
             @JsonProperty("renovationId") Long renovationId,
-            @JsonProperty("mentions") List<ChatMentionDto> mentions
+            @JsonProperty("mentions") List<IncomingMention> mentions
     ) {
         this.content = content;
         this.channelId = channelId;

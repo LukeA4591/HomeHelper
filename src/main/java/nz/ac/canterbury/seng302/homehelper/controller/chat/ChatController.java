@@ -3,16 +3,20 @@ package nz.ac.canterbury.seng302.homehelper.controller.chat;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.*;
-import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
+import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
@@ -100,7 +104,7 @@ public class ChatController {
         }
 
         try {
-            List<ChatMentionDto> mentions = message.mentions();
+            List<IncomingMention> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
@@ -115,6 +119,16 @@ public class ChatController {
                         logger.error("Error in AI response", ex);
                         return null;
                     });
+            // Send mention notifications
+            List<ChatMention> validMentions = savedMessage.getMentions();
+            if (!validMentions.isEmpty()) {
+                OutgoingMention outgoingMention = createOutgoingMention(message.renovationId(), message.channelId(), user, message.content());
+                // Publish mentions (removing duplicates so you don't get 2 notifications if you are mentioned twice in the same message
+                for (long mentionId : validMentions.stream().map(mention -> mention.getMentionedUser().getId()).distinct().toList()) {
+                    messagingTemplate.convertAndSend("/topic/mention/" + mentionId, outgoingMention);
+                    logger.info("Mentioned: " + mentionId);
+                }
+            }
         } catch (ChatMessageException | ChatChannelUnauthorisedException | ChatChannelNotFoundException e) {
             logger.warn("Failed to send chat message", e);
         }
@@ -179,6 +193,23 @@ public class ChatController {
         }
 
         return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
+    }
+
+    /**
+     * Create the outgoing mention object
+     *
+     * @param renovationId id of renovation the mention came from
+     * @param channelId id of channel the mention came from
+     * @param sender id of sender who sent the message
+     * @param messageContent content of the message
+     * @return OutgoingMention live outgoing mention object
+     */
+    public OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
+        Renovation renovation = renovationService.getRenovation(renovationId).orElseThrow();
+        RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
+        PublicUserDetails senderDto = new PublicUserDetails(sender);
+        String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
+        return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent);
     }
 
 }

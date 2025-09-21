@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.repository.chat;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -20,4 +22,19 @@ public interface ChatMentionRepository extends JpaRepository<ChatMention, Long> 
         order by m.timestamp desc
     """)
     List<ChatMention> findUnseenMentionsWithMessageAndChannel(Long userId);
+
+    /**
+     * Marks all mentions as seen for a specific user in a specific channel
+     *
+     * @param userId    the ID of the mentioned user
+     * @param channelId the ID of the channel
+     */
+    @Modifying
+    @Transactional
+    @Query("UPDATE ChatMention cm " +
+            "SET cm.seen = true " +
+            "WHERE cm.mentionedUser.id = :userId " +
+            "AND cm.message.channel.id = :channelId " +
+            "AND cm.seen = false")
+    void markMentionsAsSeenForUserInChannel(Long userId, Long channelId);
 }

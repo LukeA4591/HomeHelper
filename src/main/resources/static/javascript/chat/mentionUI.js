@@ -15,13 +15,13 @@ export class MentionUI {
     }
 
     async initMentionsUI(prevMessages) {
+        const websocket = false
         let res = await prevMessages();
-        console.log(res)
         if (res.length === 0) {
             this.removeNotificationDot()
         } else {
             this.addNotificationDot()
-            this.addNotifications(res)
+            this.addNotifications(res, websocket)
 
         }
     }
@@ -76,10 +76,12 @@ export class MentionUI {
         }
     }
 
-    addNotifications(mentions) {
+    addNotifications(mentions, websocketConnection) {
         const notificationTemplate = document.getElementById("large-screen-notification-template")
-
+        console.log(mentions)
         mentions.forEach((mention) => {
+            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`
+
             const template = notificationTemplate.content.cloneNode(true)
 
             const notiName = template.querySelector(".notification-title")
@@ -87,7 +89,10 @@ export class MentionUI {
             const notiSender = template.querySelector(".notification-sender")
             const notiChannel = template.querySelector(".notification-channel")
             const notiMessage = template.querySelector(".notification-message")
-            const notiTime = template.querySelector('.notification-channel');
+            const notiTime = template.querySelector('.notification-time');
+
+            const link = template.querySelector('.dropdown-item');
+            link.href = redirectUrl;
 
             notiName.textContent = `New mention from ${mention.renovationDetails.name}`
             notiImage.src = baseUrl + "/" + mention.sender.image;
@@ -96,7 +101,11 @@ export class MentionUI {
             notiMessage.textContent = `${mention.messageContent}`
             notiTime.textContent = this.formatRelativeTime(mention.timestamp)
 
-            this.notifsMessageDropdown.appendChild(template);
+            if (websocketConnection) {
+                this.notifsMessageDropdown.prepend(template)
+            } else {
+                this.notifsMessageDropdown.appendChild(template);
+            }
         })
 
     }

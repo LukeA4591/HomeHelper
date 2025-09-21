@@ -104,6 +104,10 @@ public class ChatMentionService {
         return chatMentionRepository.findUnseenMentionsWithMessageAndChannel(userId);
     }
 
+    public void markMentionsAsSeen(Long userId, Long channelId) {
+        chatMentionRepository.markMentionsAsSeenForUserInChannel(userId, channelId);
+    }
+
     /**
      * Create the outgoing mention object
      *

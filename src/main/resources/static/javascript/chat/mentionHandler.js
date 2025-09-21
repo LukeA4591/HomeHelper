@@ -21,7 +21,6 @@ export class MentionHandler {
 			() => {},
 			(body) => {
 				this.mentionHandlers.forEach((handler) => handler(body));
-				console.log("Mention received")
 			}
 		);
 	}

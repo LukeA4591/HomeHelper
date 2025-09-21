@@ -95,13 +95,12 @@
 <th:block th:fragment="scripts">
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:inline="javascript">
-        const baseUrl = /*[[${fullBaseUrl}]]*/ "";
-        const userId = /*[[${userId}]]*/0;
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;
-        const members = /*[[${memberSuggestions}]]*/ [];
+        const members = /*[[${memberList}]]*/ [];
     </script>
     <script type="module" th:src="@{/javascript/chat/chatHandler.js}"></script>
     <script th:src="@{/javascript/chat/memberSuggestion.js}"></script>
     <script th:src="@{/javascript/chat/addMemberModal.js}"></script>
+    <script th:src="@{/javascript/chat/mentionSeen.js}"></script>
 </th:block>

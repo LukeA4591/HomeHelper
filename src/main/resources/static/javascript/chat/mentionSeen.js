@@ -1,0 +1,12 @@
+
+document.addEventListener("DOMContentLoaded", () => {
+    csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+    fetch(`${baseUrl}/mark-seen/${channelId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            [csrfHeader]: csrfToken
+        }
+    }).then()
+});

@@ -11,9 +11,13 @@ import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
@@ -24,6 +28,7 @@ import java.util.Optional;
 @RestController
 public class MentionController {
 
+    private final Logger logger = LoggerFactory.getLogger(getClass());
     private final RenovationService renovationService;
     private final ChatMentionService chatMentionService;
     private final UserService userService;
@@ -49,5 +54,24 @@ public class MentionController {
             return chatMentionService.createOutgoingMention(renovation.getId(), channel.getId(), sender, mention.getMessage().getContent(), mention.getMessage().getTimestamp());
             }).toList();
         return new ResponseEntity<>(outgoingMentions, HttpStatus.OK);
+    }
+
+    @PostMapping("/mark-seen/{channelId}")
+    public ResponseEntity<HttpStatus> markSeen(@PathVariable Long channelId,
+                                      HttpServletRequest request) {
+        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (optionalUser.isEmpty()) {
+            throw new UnauthenticatedException();
+        }
+        User user = optionalUser.get();
+        logger.info("Marking seen mentions for {}, user {}", channelId, user.getId());
+
+        try {
+            chatMentionService.markMentionsAsSeen(user.getId(), channelId);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (Exception e) {
+            logger.error("Error while marking seen mentions for {}", channelId, e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

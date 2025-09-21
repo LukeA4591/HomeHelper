@@ -36,7 +36,9 @@ export class MentionController {
      * @private
      */
     #handleIncomingMention(mention) {
+        const websocket = true
         this.ui.addNotificationDot();
+        this.ui.addNotifications([mention], websocket);
     }
 
 

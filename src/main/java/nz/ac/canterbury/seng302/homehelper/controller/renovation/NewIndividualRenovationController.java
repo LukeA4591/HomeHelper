@@ -178,7 +178,7 @@ public class NewIndividualRenovationController {
                 .map(PublicUserDetails::new)
                 .toList());
 
-        model.addAttribute("memberSuggestions", members);
+        model.addAttribute("memberList", members);
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId", renovation.getId());

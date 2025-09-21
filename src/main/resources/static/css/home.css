@@ -49,3 +49,21 @@
         display: block;
     }
 }
+
+img.bounce-hover {
+    display: inline-block; /* ensures transform works */
+    transition: transform 0.2s ease;
+}
+
+img.bounce-hover:hover {
+    animation: bounce 0.6s;
+}
+
+/* Keyframes for a small bounce */
+@keyframes bounce {
+    0%   { transform: translateY(0); }
+    25%  { transform: translateY(-12px); }
+    50%  { transform: translateY(0); }
+    75%  { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+}

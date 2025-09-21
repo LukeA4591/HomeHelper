@@ -61,7 +61,7 @@ public class LogoutFeature {
                         .param("password", password)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/home"))
                 .andReturn();
 
         session = (MockHttpSession) result.getRequest().getSession(false);
@@ -71,7 +71,7 @@ public class LogoutFeature {
         assertFalse(session.isInvalid());
         // ChatGPT helped figure out how to actually get the page content after redirect
         MvcResult redirected = mockMvc.perform(
-                        get("/")
+                        get("/home")
                                 .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -103,7 +103,7 @@ public class LogoutFeature {
     @Then("The user is logged out of their account")
     public void the_user_is_logged_out_of_their_account() throws Exception {
         MvcResult redirected = mockMvc.perform(
-                        get("/")
+                        get("/home")
                                 .session(session))
                 .andExpect(status().isOk())
                 .andReturn();

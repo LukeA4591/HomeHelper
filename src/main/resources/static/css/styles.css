@@ -899,7 +899,7 @@ form input:placeholder-shown ~ #clearButton {
     --bs-dropdown-min-width: 20rem !important;
 }
 
-.chat-channel-name-notification {
+.chat-channel-name {
     color: #6B7280;
 }
 

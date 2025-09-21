@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
-import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ChatMentionDto;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
@@ -60,7 +60,7 @@ public class ChatMessageService {
      * @throws UserNotFoundException            if the user was not found.
      */
     @Transactional
-    public ChatMessage saveMessage(long channelId, long senderId, String content, List<IncomingMention> mentions) {
+    public ChatMessage saveMessage(long channelId, long senderId, String content, List<ChatMentionDto> mentions) {
         ChatValidation.validateChatMessage(content);
         if (!channelRepository.isUserMemberOfChannel(channelId, senderId)) {
             throw new ChatChannelUnauthorisedException("User with ID " + senderId + " is not authorized to send messages in channel with ID channel " + channelId);
@@ -78,10 +78,8 @@ public class ChatMessageService {
                 .filter(mention ->
                         mention.startPosition() < content.length() &&
                                 content.charAt(mention.startPosition()) == '@')
-                // Validate that the mention is authorised
-                .filter( mention -> validateMention(sender, mention.userId(), channelId))
                 .forEach(mention -> {
-                    User mentionedUser = userRepository.findUserById(mention.userId()).getFirst();
+                    User mentionedUser = userService.findUserById(mention.userId());
                     ChatMention chatMention = new ChatMention(
                             chatMessage,
                             mentionedUser,
@@ -137,21 +135,5 @@ public class ChatMessageService {
      */
     public List<ChatMessage> getPreviousMessages(long channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
         return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, limit));
-    }
-
-    /**
-     * Validates that a mention is authorised to be sent
-     * Checks if the receiver is a recognised user within the system and checks
-     * that both the sender and the receiver are part of the channel from which the mention
-     * was sent
-     *
-     * @param sender the user who sent the mention
-     * @param receiverId the user who will receive the mention
-     * @param channelId the channel where the mention was sent
-     */
-    private boolean validateMention(User sender, long receiverId, long channelId) {
-        return userRepository.findUserById(receiverId).stream().findFirst().isPresent() &&
-                channelRepository.isUserMemberOfChannel(channelId, sender.getId()) &&
-                channelRepository.isUserMemberOfChannel(channelId, receiverId);
     }
 }

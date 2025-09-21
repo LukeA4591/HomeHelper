@@ -111,6 +111,8 @@ class NewIndividualRenovationControllerTests {
         when(channel.getMembers()).thenReturn(List.of(user));
 
         when(chatChannelService.findById(99L)).thenReturn(Optional.of(channel));
+        when(appConfig.getWebSocketUrl()).thenReturn("ws://test/ws");
+
         String view = controller.getChat(99L, user, reno, model);
 
         assertThat(view).isEqualTo("renovation/layout");
@@ -118,6 +120,7 @@ class NewIndividualRenovationControllerTests {
         assertThat(model.getAttribute("channel")).isSameAs(channel);
         assertThat(model.getAttribute("userId")).isEqualTo(7L);
         assertThat(model.getAttribute("renovationId")).isEqualTo(55L);
+        assertThat(model.getAttribute("webSocketUrl")).isEqualTo("ws://test/ws");
     }
 
     @Test

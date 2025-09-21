@@ -92,7 +92,7 @@ public class CreateSubchannelsFeature {
         page.fill("input[name=email]", email);
         page.fill("input[name=password]", password);
         page.click("button[type=submit]");
-        page.waitForURL("**/");
+        page.waitForURL("**/home");
     }
 
     @Given("They own a renovation called {string}")

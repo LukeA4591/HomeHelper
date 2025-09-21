@@ -143,17 +143,6 @@ public class ChatChannelService {
     }
 
     /**
-     * Find a chat channel by id
-     *
-     * @param channelId id of the channel
-     * @return A chat channel with the provided id
-     */
-    public Optional<ChatChannel> getChannelById(long channelId) {
-       return channelRepository.findById(channelId);
-    }
-
-
-    /**
      * Adds a user to a chat channel's member list.
      *
      * @param channel the chat channel

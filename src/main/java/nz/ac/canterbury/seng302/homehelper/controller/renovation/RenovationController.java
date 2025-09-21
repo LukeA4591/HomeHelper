@@ -143,7 +143,6 @@ public class RenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         if (renovation.getOwner().equals(user)) {
-            recentlyAccessedRenovationService.deleteAllRenovationAccessEntriesForRenovation(renovation.getId());
             renovationService.removeRenovation(renovation);
             logger.info("POST /delete");
         } else {

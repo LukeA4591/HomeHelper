@@ -14,9 +14,9 @@ export class MentionUI {
         this.sideBarDot = this.#getElement("sidebar-dot")
     }
 
-    async initMentionsUI(prevMessages) {
+    initMentionsUI(prevMessages) {
         const websocket = false
-        let res = await prevMessages();
+        let res = prevMessages();
         if (res.length === 0) {
             this.removeNotificationDot()
         } else {
@@ -78,7 +78,6 @@ export class MentionUI {
 
     addNotifications(mentions, websocketConnection) {
         const notificationTemplate = document.getElementById("large-screen-notification-template")
-        console.log(mentions)
         mentions.forEach((mention) => {
             const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`
 
@@ -122,5 +121,22 @@ export class MentionUI {
             console.error(`Element with ID ${id} not found`);
         }
         return element;
+    }
+
+    removeMentionsForChannel(channelId) {
+        console.log("remove being called");
+
+        const notifications = this.notifsMessageDropdown.querySelectorAll(`a[href*="/chat/${channelId}"]`);
+
+        notifications.forEach(notification => {
+            // Remove the parent element if the link is wrapped
+            const elementToRemove = notification.closest('.dropdown-item') || notification.parentElement || notification;
+            elementToRemove.remove();
+        });
+
+        const remainingItems = this.notifsMessageDropdown.querySelectorAll('a[href*="/chat/"]');
+        if (remainingItems.length === 0) {
+            this.removeNotificationDot();
+        }
     }
 }

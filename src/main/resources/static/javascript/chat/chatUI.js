@@ -204,6 +204,7 @@ export class UI {
 
 		// if (contentElement) contentElement.textContent = message.content;
 		if (nameElement)
+		if (nameElement)
 			nameElement.textContent =
 				message.user.firstName + " " + message.user.lastName;
 		if (imageElement) imageElement.src = baseUrl + "/" + message.user.image;

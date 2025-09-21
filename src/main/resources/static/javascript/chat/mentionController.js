@@ -28,6 +28,11 @@ export class MentionController {
             this.#loadPreviousMentions.bind(this)
         );
         this.mentionHandler.registerMentionHandler(this.#handleIncomingMention.bind(this));
+
+        document.addEventListener('mentionsMarkedSeen', (event) => {
+            const { channelId } = event.detail;
+            this.ui.removeMentionsForChannel(channelId);
+        })
     }
 
     /**
@@ -37,19 +42,30 @@ export class MentionController {
      */
     #handleIncomingMention(mention) {
         const websocket = true
-        this.ui.addNotificationDot();
-        this.ui.addNotifications([mention], websocket);
+        const fullUrl = window.location.href;
+        if (fullUrl === `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`) {
+            fetch(`${baseUrl}/mark-seen/${channelId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
+                }
+            })
+        } else {
+            this.ui.addNotificationDot();
+            this.ui.addNotifications([mention], websocket);
+        }
     }
 
 
     /**
      * Loads the all unseen mentions
      *
-     * @returns {Promise<void>} Resolves when all unseen mentions have been fetched and processed
+     * @returns {[]} Resolves when all unseen mentions have been fetched and processed
      */
-    async #loadPreviousMentions() {
-        const res = await fetch(baseUrl + '/getMentions');
-        return res.json();
+    #loadPreviousMentions() {
+        console.log(chatMentions);
+        return chatMentions;
     }
 
 }

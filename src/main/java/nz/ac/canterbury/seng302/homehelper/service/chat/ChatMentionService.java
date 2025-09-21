@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service.chat;
 
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -123,5 +124,16 @@ public class ChatMentionService {
         PublicUserDetails senderDto = new PublicUserDetails(sender);
         String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
         return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent, timestamp);
+    }
+
+    public List<OutgoingMention> getOutgoingMentions(Long userId) {
+        List<ChatMention> mentions = getUnseenMentions(userId);
+
+        return mentions.stream().map(mention -> {
+            Renovation renovation = mention.getChatMessage().getChannel().getRenovation();
+            ChatChannel channel = mention.getChatMessage().getChannel();
+            User sender = mention.getChatMessage().getSender();
+            return createOutgoingMention(renovation.getId(), channel.getId(), sender, mention.getMessage().getContent(), mention.getMessage().getTimestamp());
+        }).toList();
     }
 }

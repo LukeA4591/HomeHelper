@@ -180,6 +180,7 @@
                             </div>
                         </div>
                         <div id="profile-dropdown" class="dropdown" th:case="true">
+                            <div th:insert="~{fragments/largeScreenNotificationTemplate}"></div>
                             <!-- Displays when user is logged in -->
                             <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                                href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -206,7 +207,6 @@
         </div>
     </div>
     <div id="app-data" th:data-base-url="@{/}" style="display:none"></div>
-    <div th:insert="~{fragments/largeScreenNotificationTemplate}"></div>
 
     <th:block th:if="${isAuthenticated}">
         <script th:src="@{/webjars/stomp__stompjs/7.1.1/bundles/stomp.umd.min.js}"></script>

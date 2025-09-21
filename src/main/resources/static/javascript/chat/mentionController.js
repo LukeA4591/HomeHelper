@@ -24,11 +24,6 @@ export class MentionController {
      * Initializes the mention controller by setting up UI listeners and WebSocket mention handlers.
      */
     init() {
-        //TODO Initialise mentions UI with handler to load previous mentions (see below)
-
-        // this.ui.initMentionsUI(
-        //     this.#loadPreviousMentions.bind(this)
-        // );
         this.mentionHandler.registerMentionHandler(this.#handleIncomingMention.bind(this));
     }
 

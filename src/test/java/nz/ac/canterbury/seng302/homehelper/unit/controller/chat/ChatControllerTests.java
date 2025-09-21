@@ -45,12 +45,12 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
+import java.util.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
@@ -88,10 +88,6 @@ public class ChatControllerTests {
 
     @InjectMocks
     private ChatController chatController;
-
-    // mention sent successfully
-    // receiver not in channel, mention bypassed
-
 
     @Test
     void getChat_GivenUserIsMemberOfChannelAndChannelBelongsToRenovation_ThenReturnsChatPageView() throws NoResourceFoundException {

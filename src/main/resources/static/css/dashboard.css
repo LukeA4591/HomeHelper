@@ -73,6 +73,33 @@
     width: 1rem;
 }
 
+.upcoming-tasks-activity-feed-wrapper {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.upcoming-tasks-container {
+    width: 100%;
+}
+
+.activity-feed-container {
+    width: 100%;
+}
+
+@media (min-width: 1200px) {
+    .upcoming-tasks-container {
+        width: 50%;
+    }
+
+    .activity-feed-container {
+        width: 50%;
+    }
+
+    .upcoming-tasks-activity-feed-wrapper {
+        flex-direction: row;
+    }
+}
+
 @media (min-width: 900px) {
     .dashboard-stat-cards-container {
         grid-template-columns: repeat(3, 1fr);

@@ -208,7 +208,6 @@ dependencies {
     implementation 'org.webjars:bootstrap:5.3.3'
     // Chart.js Spike
     implementation 'org.webjars.npm:chart.js:4.5.0'
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

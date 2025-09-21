@@ -2,10 +2,16 @@
 
 import {formatRelativeTime} from "./chatUtils.js";
 
+/**
+ * Initialise the activity feed content when the dashboard is loaded
+ */
 document.addEventListener("DOMContentLoaded", () => {
     initializeActivityFeed()
 })
 
+/**
+ * Initialising activity feed passing notifications from time leaf to create each activity item
+ */
 function initializeActivityFeed() {
     const activityFeedContainer = document.getElementById('activity-feed-container');
 
@@ -15,6 +21,12 @@ function initializeActivityFeed() {
     });
 }
 
+/**
+ * Creates an activity feed item using information from the activityItem object by
+ * using the activityFeedItemTemplate
+ * @param activityItem activity item object passed from java
+ * @returns {Node | ActiveX.IXMLDOMNode} returns the html object
+ */
 function createActivityItem(activityItem) {
     const template = document.getElementById('activity-feed-item-template');
     const clone = template.content.cloneNode(true);
@@ -28,6 +40,11 @@ function createActivityItem(activityItem) {
     return clone
 }
 
+/**
+ * Create task state badge to be used in activity item message
+ * @param taskState the task state
+ * @returns {string} string containing the html for the task state badge
+ */
 function createTaskStateBadge(taskState) {
     switch (taskState) {
         case "Not Started":
@@ -64,7 +81,9 @@ function getActivityItemMessage(activityItem) {
         '';
 }
 
-
+/**
+ * Icons for activity items based on the type of activity item
+ */
 const svgIcons = {
     taskCreated: `<div class="stat-icon text-warning">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-plus2-icon lucide-file-plus-2">
@@ -119,7 +138,11 @@ const svgIcons = {
 </div>`,
 };
 
-
+/**
+ * Gets the icon given the activity item type
+ * @param activityItem the activity item
+ * @returns {*} returns the svg html for icon
+ */
 function getIcon(activityItem) {
     return svgIcons[activityItem.type] || svgIcons.default;
 }

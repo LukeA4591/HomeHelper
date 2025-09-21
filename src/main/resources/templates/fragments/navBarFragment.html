@@ -150,7 +150,7 @@
                              th:src="@{/images/searchIcon.png}"
                              width="35"/>
                     </a>
-                    <div th:if="${isAuthenticated}" id="notifications-dropdown" class="dropdown d-none d-sm-block pe-2">
+                    <div th:if="${isAuthenticated}" id="notifications-dropdown" class="dropdown d-none d-md-block pe-2">
                         <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown"
                            data-bs-toggle="dropdown" aria-expanded="false">
                             <!-- Remove d-none here when there are notifications -->
@@ -213,7 +213,7 @@
         <script type="module" th:src="@{/javascript/chat/socketManager.js}"></script>
         <script type="module" th:src="@{/javascript/chat/mentionHandler.js}"></script>
         <script th:inline="javascript">
-            let mentionedUserId = /*[[${user.id}]]*/ null;
+            let userId = /*[[${user.id}]]*/ null;
             const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
         </script>
     </th:block>

@@ -48,7 +48,7 @@ const mentionUI = new MentionUI();
 const mentionController = new MentionController(mentionUI, mentionHandler)
 
 socketManager.onConnect(() =>
-	mentionHandler.subscribeToChannel(mentionedUserId)
+	mentionHandler.subscribeToChannel(userId)
 );
 
 mentionController.init()

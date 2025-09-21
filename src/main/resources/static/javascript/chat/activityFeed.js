@@ -1,5 +1,7 @@
 // TODO ideally add this to live activity UI once it exists
 
+import {formatRelativeTime} from "./chatUtils.js";
+
 document.addEventListener("DOMContentLoaded", () => {
     initializeActivityFeed()
 })
@@ -19,8 +21,7 @@ function createActivityItem(activityItem) {
     const activityMessage = getActivityItemMessage(activityItem);
     clone.querySelector('.activity-icon').innerHTML = getIcon(activityItem);
     clone.querySelector('.activity-sender-name').textContent = activityItem.sender;
-    // clone.querySelector('.activity-timestamp').textContent = activityItem.timestamp;
-    clone.querySelector('.activity-timestamp').textContent = "1 minute ago";
+    clone.querySelector('.activity-timestamp').textContent = formatRelativeTime(activityItem.timestamp);
     clone.querySelector('.activity-message').innerHTML = getActivityItemMessage(activityItem);
 
     //TODO add on click which will take user to the idea location, based on activity type.

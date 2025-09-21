@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetai
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.OwnershipFilter;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -40,12 +41,14 @@ public class RenovationController {
     private final RenovationService renovationService;
     private final PaginationService paginationService;
     private final UserService userService;
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
     @Autowired
-    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService) {
+    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
     }
 
     /**
@@ -140,6 +143,7 @@ public class RenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         if (renovation.getOwner().equals(user)) {
+            recentlyAccessedRenovationService.deleteAllRenovationAccessEntriesForRenovation(renovation.getId());
             renovationService.removeRenovation(renovation);
             logger.info("POST /delete");
         } else {

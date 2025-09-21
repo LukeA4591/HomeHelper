@@ -182,7 +182,6 @@ public class NewIndividualRenovationController {
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId", renovation.getId());
-        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
         return getRenovationPageContent(model, "chat");
     }
 

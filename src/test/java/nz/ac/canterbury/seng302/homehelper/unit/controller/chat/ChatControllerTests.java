@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller.chat;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatAiService;
 import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
@@ -42,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
@@ -64,6 +66,9 @@ public class ChatControllerTests {
 
     @Mock
     private ChatMentionService chatMentionService;
+
+    @Mock
+    private ChatAiService chatAiService;
 
     @Mock
     private RenovationService renovationService;
@@ -194,6 +199,7 @@ public class ChatControllerTests {
         when(chatMessageService.saveMessage(2L, 1L, "Hello World", List.of())).thenReturn(savedMessage);
         when(chatMentionService.extractFragmentsFromMessage(savedMessage))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello World")));
+        when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
 

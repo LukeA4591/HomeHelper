@@ -6,13 +6,35 @@
  * @param manualInputFunction the function to be invoked when the add/confirm button is pressed
  */
 function autocompleteKeyBehaviour(e, items, currentFocusIndex, manualInputFunction) {
+
+    // When using keyboard navigation, this will autoscroll the suggestions to keep the highlight visible
+    function ensureElementInView(container, item) {
+        if (!container || !item) {
+            return;
+        }
+        const itemTop = item.offsetTop;
+        const itemBottom = itemTop + item.offsetHeight;
+
+        const viewTop = container.scrollTop;
+        const viewBottom = viewTop + container.clientHeight;
+
+        if (itemTop < viewTop) {
+            container.scrollTop = itemTop;
+        } else if (itemBottom > viewBottom) {
+            container.scrollTop = itemBottom - container.clientHeight;
+        }
+    }
+
     // ChatGPT assisted in creating the tabbing and entering functionality
 
     function updateHighlight(items) {
-        items[currentFocusIndex].focus()
+        const element = items[currentFocusIndex]
+        element.focus();
         items.forEach((item, index) => {
             item.classList.toggle("autocomplete-active", index === currentFocusIndex);
         });
+
+        ensureElementInView(memberSuggestionsDiv, element);
     }
 
     if (e.key === "ArrowDown" || e.key === "Tab") {

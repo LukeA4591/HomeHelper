@@ -13,9 +13,12 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
 import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -51,7 +54,9 @@ public class ChatController {
     private final ChatMessageService chatMessageService;
     private final ChatChannelService chatChannelService;
     private final ChatMentionService chatMentionService;
+    private final ChatAiService chatAiService;
     private final RenovationService renovationService;
+    private final RenoAiService renoAiService;
 
     /**
      * Constructs a new ChatController.
@@ -67,14 +72,17 @@ public class ChatController {
     @Autowired
     public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService,
                           ChatMessageService chatMessageService, ChatChannelService chatChannelService,
-                          ChatMentionService chatMentionService, RenovationService renovationService) {
+                          ChatMentionService chatMentionService, RenovationService renovationService,
+                          ChatAiService chatAiService, RenoAiService renoAiService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
         this.chatMessageService = chatMessageService;
         this.chatChannelService = chatChannelService;
         this.chatMentionService = chatMentionService;
+        this.chatAiService = chatAiService;
         this.renovationService = renovationService;
+        this.renoAiService = renoAiService;
     }
 
 
@@ -107,8 +115,17 @@ public class ChatController {
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
-            messagingTemplate.convertAndSend("/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId(), outgoingMessage);
+            String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
+            messagingTemplate.convertAndSend(destination, outgoingMessage);
 
+            chatAiService.handleAiResponse(savedMessage)
+                    .thenAccept(optional ->
+                            optional.ifPresent(aiMessage ->
+                                    messagingTemplate.convertAndSend(destination, aiMessage)))
+                    .exceptionally(ex -> {
+                        logger.error("Error in AI response", ex);
+                        return null;
+                    });
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {

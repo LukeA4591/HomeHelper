@@ -39,14 +39,8 @@ export class ChatController {
     async #handleOutgoingMessage(message) {
         try {
             const msg = {
-                content: "Hi @Corey Hines!",
-                mentions: [
-                    {
-                        userId: 13,
-                        startPosition: 3,
-                        endPosition: 14,
-                    }
-                ]
+                content: message,
+                mentions: window.mentions
             }
             await this.chatHandler.sendMessage(msg);
         } catch (error) {

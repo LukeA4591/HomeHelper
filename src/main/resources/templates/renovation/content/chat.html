@@ -34,7 +34,7 @@
                     <!-- Welcome Section -->
                     <div class="welcome-section d-flex flex-column justify-content-center align-items-center py-5">
                         <h4 th:text="${'Welcome to #' + channel.name}"></h4>
-                        <img class="mb-2" th:src="@{/images/favicon.png}" alt="Logo" style="width: 100px; height: 100px">
+                        <img class="mb-2" th:src="@{/images/newlogo.svg}" alt="Logo" style="width: 100px; height: 100px">
                     </div>
 
                     <!-- Message Container -->
@@ -95,6 +95,7 @@
 <th:block th:fragment="scripts">
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:inline="javascript">
+        const baseUrl = /*[[${fullBaseUrl}]]*/ "";
         const userId = /*[[${userId}]]*/0;
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;

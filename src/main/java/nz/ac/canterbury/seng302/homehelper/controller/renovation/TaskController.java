@@ -11,13 +11,11 @@ import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.MemberService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
@@ -46,7 +44,7 @@ public class TaskController {
     private final UserService userService;
     private final TaskRepository taskRepository;
     private final TagService tagService;
-    private final MemberService memberService;
+    private final RenovationMemberService renovationMemberService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
     private final ExpenseRepository expenseRepository;
@@ -57,16 +55,16 @@ public class TaskController {
     @Autowired
     public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
                           TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
-                          ExpenseRepository expenseRepository, TaskService taskService, MemberService memberService) {
+                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
-        this.memberService = memberService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
         this.expenseRepository = expenseRepository;
         this.taskService = taskService;
+        this.renovationMemberService = renovationMemberService;
     }
 
     /**
@@ -93,7 +91,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
@@ -140,7 +138,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
@@ -206,7 +204,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         model.addAttribute("renovation", renovation);
         Task task = renovationService.getTask(taskId);
@@ -277,7 +275,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = renovationService.getTask(taskId);
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
@@ -371,7 +369,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         model.addAttribute("renovation", renovation);
 
@@ -407,7 +405,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
@@ -442,7 +440,7 @@ public class TaskController {
                         "Renovation not found"));
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));

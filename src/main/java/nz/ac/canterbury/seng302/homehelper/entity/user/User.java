@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.user;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import org.springframework.security.core.GrantedAuthority;
@@ -59,6 +60,8 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private final Set<RenovationMember> memberships = new HashSet<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RecentlyAccessedRenovation> recentlyAccessedRenovations = new ArrayList<>();
 
     /**
      * Empty constructor for JPA

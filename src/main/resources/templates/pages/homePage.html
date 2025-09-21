@@ -2,11 +2,17 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Home</title>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="icon" th:href="@{/images/newlogo.svg}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
 </head>
 <body style="padding-top:70px">
-<nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav><h1 class="welcome-message">Welcome to Home Helper</h1>
+    <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
+    <div class="container" th:if="${isAuthenticated}">
+        <h1>Welcome to Home Helper</h1>
+        <!-- Logged-in homepage goes here -->
+    </div>
+    <th:block th:if="!${isAuthenticated}" th:insert="~{fragments/home/loggedOutHomepage.html :: loggedOutHomepage}"></th:block>
 </body>
 </html>

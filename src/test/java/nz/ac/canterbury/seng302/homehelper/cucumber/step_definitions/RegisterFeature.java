@@ -56,7 +56,7 @@ public class RegisterFeature {
 
     @Given("I want to register and I am on the system's main URL")
     public void i_want_to_register_and_i_am_on_the_system_s_main_url() throws Exception {
-        result = mockMvc.perform(get("/home"))
+        result = mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/homePage"))
                 .andReturn();

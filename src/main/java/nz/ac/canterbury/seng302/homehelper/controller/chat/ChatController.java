@@ -119,7 +119,6 @@ public class ChatController {
                         logger.error("Error in AI response", ex);
                         return null;
                     });
-
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {

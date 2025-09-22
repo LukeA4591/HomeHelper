@@ -2,9 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
 
 import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatAiService;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
@@ -61,7 +63,6 @@ public class ChatAiServiceTests {
         this.channel = new ChatChannel(100L, "General", this.renovation, List.of(user, aiUser), List.of());
     }
 
-    // todo - will need to be changed when mentions are added
     @ParameterizedTest
     @ValueSource(strings = {
             "Hi",
@@ -71,8 +72,6 @@ public class ChatAiServiceTests {
             "brickai"
     })
     void testHandleAiResponse_GivenMessageWithoutBrickAiMention_ThenReturnsEmpty() {
-        when(userMessage.getContent()).thenReturn("Hi");
-
         Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
         assertTrue(optionalAiMessage.isEmpty());
     }
@@ -82,9 +81,13 @@ public class ChatAiServiceTests {
         String userMessageContent = "Hey @BrickAI, please help with my renovation";
         String aiMessageContent = "Sure Jane Doe!";
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        ChatMention aiMention = new ChatMention(userMessage, aiUser, 4, 11);
+        userMessage.getMentions().add(aiMention);
+
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
         when(brickAiService.getAiUser()).thenReturn(aiUser);
+        when(brickAiService.isAiUser(aiUser)).thenReturn(true);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
@@ -104,11 +107,15 @@ public class ChatAiServiceTests {
     @Test
     void testHandleAiResponse_GivenMessageWithBrickAiMention_ThenSavesCorrectAiResponseFromAi() {
         String userMessageContent = "Hey @BrickAI, please help with my renovation";
-        String aiMessageContent = "Hey @BrickAI, please help with my renovation";
+        String aiMessageContent = "I sure can!";
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        ChatMention aiMention = new ChatMention(userMessage, aiUser, 4, 11);
+        userMessage.getMentions().add(aiMention);
+
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
         when(brickAiService.getAiUser()).thenReturn(aiUser);
+        when(brickAiService.isAiUser(aiUser)).thenReturn(true);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
@@ -132,11 +139,14 @@ public class ChatAiServiceTests {
         String userMessageContent = "Hey @BrickAI, please help with my renovation";
         String aiMessageContent = ChatAiService.RESPONSE_FAILURE_MESSAGE;
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
+        ChatMention aiMention = new ChatMention(userMessage, aiUser, 4, 11);
+        userMessage.getMentions().add(aiMention);
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
+        when(brickAiService.isAiUser(aiUser)).thenReturn(true);
         when(brickAiService.getAiUser()).thenReturn(aiUser);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
-        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+        when(chatClient.prompt(any(Prompt.class))).thenThrow(new RuntimeException("ERROR"));
 
         Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
         assertTrue(optionalAiMessage.isPresent());

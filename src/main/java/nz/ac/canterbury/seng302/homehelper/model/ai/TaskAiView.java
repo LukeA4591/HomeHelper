@@ -5,6 +5,16 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 
 import java.util.List;
 
+/**
+ * A lightweight DTO representing a renovation task, formatted for AI context generation.
+ *
+ * @param name        The name of the task.
+ * @param description A textual description of the task.
+ * @param state       The current state of the task.
+ * @param dueDate     The due date of the task, if present.
+ * @param rooms       A list of room names linked to the task.
+ * @param expenses    A list of expenses associated with the task.
+ */
 public record TaskAiView(
         String name,
         String description,

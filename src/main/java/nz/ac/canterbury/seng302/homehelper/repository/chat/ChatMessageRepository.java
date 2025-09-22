@@ -59,4 +59,37 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             @Param("messageId") long messageId,
             Pageable pageable
     );
+
+    /**
+     * Retrieves up to 10 chat messages in the given channel that were sent at or before
+     * the specified timestamp, ordered from newest to oldest (descending).
+     * This method is used to fetch context messages leading up to a point
+     * in the conversation.
+     *
+     * @param channelId the ID of the chat channel
+     * @param timestamp the reference timestamp
+     * @return a list of up to 50 {@link ChatMessage} objects from the channel, before or at the given timestamp,
+     *         ordered by timestamp descending
+     */
+    List<ChatMessage> findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
+            long channelId,
+            Instant timestamp
+    );
+
+    /**
+     * Retrieves up to 10 chat messages in the given channel that were after
+     * the specified timestamp, ordered from oldest to newest (ascending).
+     * This method is used to fetch context messages following a point
+     * in the conversation.
+     *
+     * @param channelId the ID of the chat channel
+     * @param timestamp the reference timestamp
+     * @return a list of up to 50 {@link ChatMessage} objects from the channel, after or at the given timestamp,
+     *         ordered by timestamp ascending
+     */
+    List<ChatMessage> findTop10ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(
+            long channelId,
+            Instant timestamp
+    );
+
 }

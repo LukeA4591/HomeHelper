@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
@@ -88,5 +89,17 @@ public class ChatHistoryRestController {
                     return new OutgoingMessage(message, fragments);
                 })
                 .toList();
+    }
+
+
+    // DELETE THIS LATER JUST FOR TESTING
+    @GetMapping("/chat/{channelId}/testing")
+    public void test(            @PathVariable long channelId){
+        System.out.println("test");
+        Instant NOW = Instant.parse("2025-09-22T11:57:21.522193Z");
+        List< ChatMessage> test = chatMessageService.getMessagesAroundTimeStamp(channelId, NOW);
+         for (ChatMessage message : test) {
+             System.out.println(message);
+         }
     }
 }

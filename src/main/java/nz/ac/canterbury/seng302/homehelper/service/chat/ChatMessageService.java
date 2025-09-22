@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -137,6 +138,25 @@ public class ChatMessageService {
      */
     public List<ChatMessage> getPreviousMessages(long channelId, Instant lastMessageTimestamp, long lastMessageId, int limit) {
         return messageRepository.findPreviousMessages(channelId, lastMessageTimestamp, lastMessageId, PageRequest.of(0, limit));
+    }
+
+    /**
+     * Retrieves a window of chat messages around a given timestamp within a specific channel.
+     * This method fetches the 10 most recent messages before the provided timestamp,
+     * as well as the 10 earliest messages after (and including) the timestamp. The two sets are then
+     * merged into a single list and returned.
+     *
+     * @param channelId         the ID of the chat channel to fetch messages from
+     * @param messageTimeStamp  the timestamp around which to fetch messages
+     * @return a list of chat messages surrounding the given timestamp within the specified channel
+     */
+    public List<ChatMessage> getMessagesAroundTimeStamp(long channelId, Instant messageTimeStamp) {
+        List<ChatMessage> messages = new ArrayList<>();
+        List<ChatMessage> messagesBeforeAndEqualTime = messageRepository.findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, messageTimeStamp);
+        List<ChatMessage> messagesAfterTime = messageRepository.findTop10ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, messageTimeStamp);
+        messages.addAll( messagesAfterTime.reversed());
+        messages.addAll(messagesBeforeAndEqualTime);
+        return messages;
     }
 
     /**

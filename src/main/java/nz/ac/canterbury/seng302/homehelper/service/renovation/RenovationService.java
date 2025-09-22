@@ -83,6 +83,21 @@ public class RenovationService {
     }
 
     /**
+     * Toggles whether BrickAI is allowed to access the given renovation's details,
+     * then persists the updated entity.
+     *
+     * <p>This flips the current {@code allowBrickAI} value (true → false, false → true)
+     * and invokes {@link RenovationRepository#save(Object)} to store the change.</p>
+     *
+     * @param renovation the renovation to update; must not be {@code null}
+     * @throws NullPointerException if {@code renovation} is {@code null}
+     */
+    public void toggleAllowBrickAI(Renovation renovation) {
+        renovation.setAllowBrickAI(!renovation.isAllowBrickAI());
+        renovationRepository.save(renovation);
+    }
+
+    /**
      * Saves a renovation to the database.
      * Performs a data validation check on submitted renovation.
      *

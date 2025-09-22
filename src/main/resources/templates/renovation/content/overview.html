@@ -1,5 +1,6 @@
 <th:block th:fragment="head">
-
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </th:block>
 <th:block th:fragment="content">
     <div class="flex flex-column w-100">
@@ -126,5 +127,8 @@
 
 </th:block>
 <th:block th:fragment="scripts">
+    <script th:inline="javascript">
+        const renovationId = /*[[${renovation.id}]]*/ 0;
+    </script>
     <script th:src="@{/javascript/tagAutocomplete.js}"></script>
 </th:block>

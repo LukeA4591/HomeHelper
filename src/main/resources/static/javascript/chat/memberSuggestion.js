@@ -177,7 +177,7 @@ function recomputeMentionsFromText(text, members) {
         return [];
     }
 
-    const names = members.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}` }))
+    const names = members.map((m) => ({ id: m.id, name: [m.firstName, m.lastName].filter(Boolean).join(' ') }))
 
     const pattern = names.map((n) => escapeRegex(n.name)).join("|");
     if (!pattern) {
@@ -185,7 +185,7 @@ function recomputeMentionsFromText(text, members) {
     }
 
     // Regex for @Name followed by end, whitespace, or punctuation. ChatGPT wrote this regex
-    const mentionRegex = new RegExp(`@(${pattern})(?=$|\\s|[.,;:!?()\\[\\]{}<>])`, "gu");
+    const mentionRegex = new RegExp(`@(${pattern})(?=$|\\s|[.,;:!?()\\[\\]{}<>@])`, "gu");
 
     const mentions = [];
     for (const match of text.matchAll(mentionRegex)) {

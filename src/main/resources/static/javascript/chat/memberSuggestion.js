@@ -1,6 +1,6 @@
 let memberSuggestionsDiv;
 let inputField;
-let activeIndex = 0;
+let activeIndex = -1;
 
 window.mentions = window.mentions || [];
 
@@ -79,9 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         activeIndex = autocompleteKeyBehaviour(e, items, activeIndex, () => {
-            if (items.length > 0) {
-                items[0].click();
-            }
         });
     });
 

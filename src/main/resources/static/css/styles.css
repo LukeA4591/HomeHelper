@@ -963,7 +963,9 @@ form input:placeholder-shown ~ #clearButton {
     background: #fff; border: 1px solid #ddd; border-radius: 10px;
     width: max-content;
     box-shadow: 0 8px 24px rgba(0,0,0,.08);
-    max-height: 240px; overflow: auto; z-index: 10; display: none;
+    max-height: 240px; z-index: 10; display: none;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 

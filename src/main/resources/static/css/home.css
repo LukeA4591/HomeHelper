@@ -48,6 +48,11 @@
     .heading-mobile {
         display: block;
     }
+
+    .task-badges {
+        flex-direction: row;
+        align-items: flex-end;
+    }
 }
 
 /* ChatGPT did the bounce thing cause its not that serious */
@@ -83,7 +88,6 @@ img.bounce-hover:hover {
 
 .task-box {
     width: 90%;
-    max-width: 480px;
     margin: 0 auto;
     padding-top: 1rem;
 }

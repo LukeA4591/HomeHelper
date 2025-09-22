@@ -40,7 +40,6 @@ public class ChatAiService {
     private final ChatClient chatClient;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
-    private final RenovationService renovationService;
 
     /**
      * The system prompt template to be sent upon every message to the AI.
@@ -57,11 +56,10 @@ public class ChatAiService {
     );
 
     @Autowired
-    public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService, RenovationService renovationService) {
+    public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
         this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
-        this.renovationService = renovationService;
     }
 
     /**

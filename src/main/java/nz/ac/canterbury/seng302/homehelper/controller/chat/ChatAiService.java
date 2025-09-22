@@ -72,16 +72,17 @@ public class ChatAiService {
      */
     @Async
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
-        // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
-        String content = userMessage.getContent();
-        if (!content.toLowerCase().contains("@brickai")) {
-            logger.debug("Received message does not contain @BrickAI");
+        boolean containsAiMention = userMessage.getMentions()
+                .stream()
+                .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
+        if (!containsAiMention) {
+            logger.debug("Received message does not mention @BrickAI");
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
-        logger.debug("Received message contains @BrickAI, handling AI request");
+        logger.debug("Received message mentions @BrickAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
-        String response = chat(content, channel);
+        String response = chat(userMessage.getContent(), channel);
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),

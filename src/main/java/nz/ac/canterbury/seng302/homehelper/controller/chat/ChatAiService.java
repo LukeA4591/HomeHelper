@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -35,14 +35,14 @@ public class ChatAiService {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
-    private final RenoAiService renoAiService;
+    private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
 
     /**
      * The system prompt template to be sent upon every message to the AI.
      */
     private final SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("""
-            You are a renovation assistant AI named RenoAI. You are sent a chat upon the message containing @RenoAI.
+            You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
             Your job is to help the user with renovation-related tasks.
             
             Current renovation context:
@@ -57,16 +57,16 @@ public class ChatAiService {
     );
 
     @Autowired
-    public ChatAiService(ChatClient chatClient, RenoAiService renoAiService, ChatMessageService chatMessageService) {
+    public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
     }
 
     /**
-     * Asynchronously handles a user message directed at RenoAI.
+     * Asynchronously handles a user message directed at BrickAI.
      * The method returns a CompletableFuture which does not block the thread that is currently processing the request.
-     * If the message contains "@RenoAI", it sends the message to the AI, then saves the response.
+     * If the message contains "@BrickAI", it sends the message to the AI, then saves the response.
      *
      * @param userMessage the incoming user message.
      * @return a CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
@@ -75,15 +75,15 @@ public class ChatAiService {
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
         // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
         String content = userMessage.getContent();
-        if (!content.toLowerCase().contains("@renoai")) {
-            logger.debug("Received message does not contain @RenoAI");
+        if (!content.toLowerCase().contains("@brickai")) {
+            logger.debug("Received message does not contain @BrickAI");
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
-        logger.debug("Received message contains @RenoAI, handling AI request");
+        logger.debug("Received message contains @BrickAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
         String response = chat(content, channel);
-        User aiUser = renoAiService.getAiUser();
+        User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
                 aiUser.getId(),

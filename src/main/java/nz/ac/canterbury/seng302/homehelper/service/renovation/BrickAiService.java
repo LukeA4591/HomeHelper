@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+/**
+ * Contains service methods for the BrickAI user account and chat channels.
+ * Each user has a private channel on each of their renovations containing only them and the BrickAI account.
+ */
 @Service
 public class BrickAiService {
 

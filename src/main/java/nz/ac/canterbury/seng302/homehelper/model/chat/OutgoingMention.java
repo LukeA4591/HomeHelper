@@ -13,6 +13,7 @@ import java.time.Instant;
  * @param channelName name of the chat channel where the chat with the mention was sent
  * @param sender user details of the person who sent the chat with the mention
  * @param messageContent string containing the message content
+ * @param timestamp time that the message was sent
  */
 public record OutgoingMention(RenovationDto renovationDetails, long channelId, String channelName, PublicUserDetails sender, String messageContent, Instant timestamp) {
 

@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
@@ -38,6 +39,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType.*;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
 
 @Controller
@@ -53,13 +55,14 @@ public class TaskController {
     private final ExpenseRepository expenseRepository;
     private final TaskService taskService;
     private final ActivityService activityService;
+    private final ActivityRepository activityRepository;
 
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
     public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
                           TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
-                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService, ActivityService activityService) {
+                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService, ActivityService activityService, ActivityRepository activityRepository) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
@@ -70,6 +73,7 @@ public class TaskController {
         this.taskService = taskService;
         this.renovationMemberService = renovationMemberService;
         this.activityService = activityService;
+        this.activityRepository = activityRepository;
     }
 
     /**
@@ -161,6 +165,16 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
+
+            // Save and send LiveUpdate:
+            LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_ADDED, task);
+            try {
+                activityService.saveLiveUpdate(update);
+                activityService.sendUpdate(update);
+            } catch (Exception e) {
+                logger.error("Failed to send live update", e);
+            }
+
             // Changes the URL to return to based on if the user came from the task or calendar tab
             String redirectUrl = "redirect:/renovation/" + id;
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
@@ -283,11 +297,12 @@ public class TaskController {
         renovationMemberService.checkMembership(user, renovation);
 
         Task task = renovationService.getTask(taskId);
-        TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
+        TaskState oldState = task.getState();
+        TaskState newState = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
             task.setName(name);
             task.setDescription(description);
-            task.setState(state);
+            task.setState(newState);
             if (roomIds != null) {
                 task.setRooms(null);
                 for (long roomId : roomIds) {
@@ -298,10 +313,34 @@ public class TaskController {
             } else {
                 task.setRooms(null);
             }
-            if (!dateInvalid.isEmpty()) {
-                renovationService.saveTask(id, task, dateInvalid);
-            } else {
-                renovationService.saveTask(id, task, dueDate);
+
+            // Save and send LiveUpdate:
+            // TODO check if anything other than state was changed (if not, don't send this update)
+            LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
+            try {
+                activityService.saveLiveUpdate(update);
+                activityService.sendUpdate(update);
+            } catch (Exception e) {
+                logger.error("Failed to send live update", e);
+            }
+
+            // If state was changed, send update:
+            if (oldState != newState) {
+
+                LiveUpdate taskUpdate = switch (oldState) {
+                    case NOT_STARTED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_NOT_STARTED, task);
+                    case IN_PROGRESS -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_IN_PROGRESS, task);
+                    case COMPLETED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_COMPLETED, task);
+                    case CANCELLED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_CANCELLED, task);
+                    case BLOCKED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_BLOCKED, task);
+                };
+
+                try {
+                    activityService.saveLiveUpdate(taskUpdate);
+                    activityService.sendUpdate(taskUpdate);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
@@ -327,7 +366,7 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
-            model.addAttribute("taskState", state);
+            model.addAttribute("taskState", newState);
             model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
@@ -461,9 +500,10 @@ public class TaskController {
 
                 taskService.saveExpense(expenseToAdd);
 
-                // Testing:
+                // Save and send LiveUpdate:
                 LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.EXPENSE_ADDED, expenseToAdd);
                 try {
+                    activityService.saveLiveUpdate(update);
                     activityService.sendUpdate(update);
                 } catch (Exception e) {
                     logger.error("Failed to send live update", e);

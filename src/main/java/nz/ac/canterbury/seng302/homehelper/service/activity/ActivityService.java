@@ -4,6 +4,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.activity.LiveUpdateDTO;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,12 @@ import org.springframework.stereotype.Service;
 public class ActivityService {
 
     private final SimpMessagingTemplate messagingTemplate;
+    private final ActivityRepository activityRepository;
 
     @Autowired
-    public ActivityService(SimpMessagingTemplate messagingTemplate) {
+    public ActivityService(SimpMessagingTemplate messagingTemplate, ActivityRepository activityRepository) {
         this.messagingTemplate = messagingTemplate;
+        this.activityRepository = activityRepository;
     }
 
     /**
@@ -45,13 +49,43 @@ public class ActivityService {
 
         if (liveUpdate.getTask() != null) {
             dto.setTaskId(liveUpdate.getTask().getId());
+            dto.setNewState(liveUpdate.getTask().getState());
         }
 
         if (liveUpdate.getExpense() != null) {
             dto.setExpenseId(liveUpdate.getExpense().getId());
         }
 
+        switch (liveUpdate.getActivityType()) {
+            case TASK_CHANGED_FROM_NOT_STARTED:
+                dto.setOldState(TaskState.NOT_STARTED);
+                break;
+            case TASK_CHANGED_FROM_IN_PROGRESS:
+                dto.setOldState(TaskState.IN_PROGRESS);
+                break;
+            case TASK_CHANGED_FROM_COMPLETED:
+                dto.setOldState(TaskState.COMPLETED);
+                break;
+            case TASK_CHANGED_FROM_CANCELLED:
+                dto.setOldState(TaskState.CANCELLED);
+                break;
+            case TASK_CHANGED_FROM_BLOCKED:
+                dto.setOldState(TaskState.BLOCKED);
+                break;
+            default:
+                break;
+        }
+
         return dto;
+    }
+
+    /**
+     * Save a new LiveUpdate.
+     * @param liveUpdate        LiveUpdate object
+     * @return                  Saved LiveUpdate
+     */
+    public LiveUpdate saveLiveUpdate(LiveUpdate liveUpdate) {
+        return activityRepository.save(liveUpdate);
     }
 
 

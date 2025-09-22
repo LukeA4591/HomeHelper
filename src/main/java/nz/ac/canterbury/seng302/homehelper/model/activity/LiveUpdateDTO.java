@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.model.activity;
 
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -13,6 +15,8 @@ public class LiveUpdateDTO {
 
     private long taskId;
     private long expenseId;
+    private TaskState oldState;
+    private TaskState newState;
 
     public LiveUpdateDTO(long userId, long renovationId, ActivityType activityType, Instant timestamp) {
         this.userId = userId;
@@ -42,6 +46,22 @@ public class LiveUpdateDTO {
 
     public Long getExpenseId() { return expenseId; }
     public void setExpenseId(Long expenseId) { this.expenseId = expenseId; }
+
+    public TaskState getOldState() {
+        return oldState;
+    }
+
+    public void setOldState(TaskState oldState) {
+        this.oldState = oldState;
+    }
+
+    public TaskState getNewState() {
+        return newState;
+    }
+
+    public void setNewState(TaskState newState) {
+        this.newState = newState;
+    }
 }
 
 

@@ -412,6 +412,7 @@ public class Renovation implements AiSerializable {
                 ", owner='" + owner.getFullName() + "'" +
                 ", tags=[" + tags.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
                 ", rooms=[" + rooms.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
+                ", tasks=[" + tasks.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
                 ")";
     }
 }

@@ -40,7 +40,7 @@ public class Task implements CalendarItem, AiSerializable {
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
 
-    @ManyToMany
+    @ManyToMany(fetch =  FetchType.EAGER)
     @JoinTable(
             name = "task_room",
             joinColumns = @JoinColumn(name = "task_id"),

@@ -1,6 +1,8 @@
 let memberSuggestionsDiv;
 let inputField;
-let activeIndex = 0;
+let activeIndex = -1;
+
+
 
 window.mentions = window.mentions || [];
 
@@ -77,8 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (items.length === 0 || memberSuggestionsDiv.style.display !== 'block') {
             return;
         }
-
-        activeIndex = autocompleteKeyBehaviour(e, items, activeIndex, () => {
+        activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
         });
     });
 
@@ -125,7 +126,7 @@ function showMemberList(list) {
         }
         element.setAttribute("tabindex", "-1"); //Make div focusable
         element.addEventListener("keydown",             (e) => {
-            activeIndex = autocompleteKeyBehaviour(e, list, activeIndex, () => {
+            activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
             }) });
 
         element.addEventListener('click', (e) => {
@@ -141,6 +142,7 @@ function showMemberList(list) {
 function closeMemberList() {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
+    inputField.focus()
 }
 
 /**

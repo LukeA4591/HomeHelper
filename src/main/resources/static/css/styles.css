@@ -990,3 +990,11 @@ form input:placeholder-shown ~ #clearButton {
 .mention {
     color: var(--color-primary-light);
 }
+
+.ai-badge {
+    background-color: oklch(0.424 0.199 265.638);
+    font-weight: bold;
+    color: white;
+    padding: 0.25em 0.6em;
+    border-radius: 0.25rem;
+}

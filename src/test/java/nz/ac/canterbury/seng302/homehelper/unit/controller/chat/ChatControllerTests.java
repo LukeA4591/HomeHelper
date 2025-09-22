@@ -108,7 +108,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            String result = getChatController.getChat(channelId, user, renovation, model);
+            String result = getChatController.getChat(channelId, user, renovation, model, null);
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
             verify(model).addAttribute("channel", chatChannel);
@@ -129,7 +129,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -147,7 +147,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -167,7 +167,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model, null));
         }
     }
 
@@ -186,7 +186,7 @@ public class ChatControllerTests {
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 

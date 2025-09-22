@@ -92,14 +92,26 @@ public class ChatHistoryRestController {
     }
 
 
-    // DELETE THIS LATER JUST FOR TESTING
     @GetMapping("/chat/{channelId}/testing")
-    public void test(            @PathVariable long channelId){
+    public List<OutgoingMessage> getMessagesAtTime(@PathVariable long channelId, HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
         System.out.println("test");
         Instant NOW = Instant.parse("2025-09-22T11:57:21.522193Z");
         List< ChatMessage> test = chatMessageService.getMessagesAroundTimeStamp(channelId, NOW);
          for (ChatMessage message : test) {
              System.out.println(message);
          }
+
+         return test.stream()
+                 .map(message -> {
+                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                     return new OutgoingMessage(message, fragments);
+                 })
+                 .toList();
+
     }
 }

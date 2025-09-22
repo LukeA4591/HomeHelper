@@ -122,6 +122,8 @@ export class UI {
 		}
 	}
 
+
+
 	/**
 	 * Appends a new message to the messages container in the DOM.
 	 *
@@ -212,6 +214,29 @@ export class UI {
 
 		return clone;
 	}
+
+	/**
+	 * Scrolls the chat area so that the given message element is approximately in the middle.
+	 *
+	 */
+	scrollToMiddle(messageElement) {
+		if (!messageElement || !this.chatAreaContainer) return;
+
+		const container = this.chatAreaContainer;
+
+		const containerHeight = container.clientHeight;
+		const messageOffset = messageElement.offsetTop;
+		const messageHeight = messageElement.offsetHeight;
+
+		const scrollTop = messageOffset - (containerHeight / 2) + (messageHeight / 2);
+
+		container.scrollTo({
+			top: scrollTop,
+			behavior: "smooth" // makes the scroll animated
+		});
+		console.log("Attemped to scroll to middle")
+	}
+
 
 	/**
 	 * Creates a DOM element representing a date separator in the chat.

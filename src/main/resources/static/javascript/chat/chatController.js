@@ -26,9 +26,17 @@ export class ChatController {
 			this.#loadPreviousMessages.bind(this)
 		);
 		this.chatHandler.registerMessageHandler(this.#handleIncomingRawMessage.bind(this));
-		this.chatHandler.registerSubscribedToChannelHandler(
-			this.#loadMessageHistory.bind(this)
-		);
+		if (mentionTime) {
+			this.chatHandler.registerSubscribedToChannelHandler(this.#pullUpMention().bind(this))
+			console.log(mentionTime)
+			console.log('Getting a mention')
+		} else {
+			this.chatHandler.registerSubscribedToChannelHandler(this.#loadMessageHistory.bind(this))
+			console.log('Normal ')
+			console.log(mentionTime)
+		}
+
+
 	}
 
     /**
@@ -140,6 +148,38 @@ export class ChatController {
 	 */
 	#isDateChangedSinceLastMessage(date) {
 		return isDifferentDate(date, this.lastMessage.date);
+	}
+
+	/**
+	 * Loads the message history at mention's time stamp.
+	 *
+	 * @returns {Promise<void>} Resolves when all messages have been fetched and processed
+	 */
+	async #pullUpMention() {
+		try {
+			const response = await fetch(
+				baseUrl + "/chat/" + channelId + "/testing"
+			);
+			let messages = await response.json();
+			messages = messages.map((message) => this.#parseMessage(message));
+			messages.reverse();
+
+			this.ui.clearAllMessages();
+			this.lastMessage = null;
+
+			messages.forEach((message) => {
+				this.#handleIncomingMessage(message);
+			});
+			const middleIndex = Math.floor(messages.length / 2);
+			const middleMessageElement = this.ui.messagesContainer.children[middleIndex];
+			this.ui.scrollToMiddle(middleMessageElement);
+
+			if (messages.length > 0) {
+				this.topMessage = messages[0];
+			}
+		} catch (error) {
+			console.error(error);
+		}
 	}
 
 	/**

@@ -30,6 +30,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -164,8 +165,8 @@ public class NewIndividualRenovationController {
             @PathVariable long channelId,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation,
-            Model model
-    ) throws NoResourceFoundException {
+            Model model,
+            @RequestParam(name = "mentionTime", required = false) String mentionTime) throws NoResourceFoundException {
 
         ChatChannel channel = chatChannelService.findById(channelId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
@@ -177,7 +178,7 @@ public class NewIndividualRenovationController {
         ArrayList<PublicUserDetails> members = new java.util.ArrayList<>(channel.getMembers().stream()
                 .map(PublicUserDetails::new)
                 .toList());
-
+        model.addAttribute("mentionTime", mentionTime);
         model.addAttribute("memberList", members);
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());

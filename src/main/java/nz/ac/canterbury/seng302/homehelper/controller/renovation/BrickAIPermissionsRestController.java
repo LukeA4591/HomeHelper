@@ -21,12 +21,28 @@ public class BrickAIPermissionsRestController {
     private final RenovationService renovationService;
     private final UserService userService;
 
+    /**
+     * REST controller for managing BrickAI access permissions on renovations.
+     *
+     * Provides an endpoint to toggle whether BrickAI is allowed to read a specific
+     * renovation's details. The current user is resolved from the {@link HttpServletRequest}
+     * and must be the owner of the target renovation.
+     */
     @Autowired
     public BrickAIPermissionsRestController(RenovationService renovationService, UserService userService) {
         this.renovationService = renovationService;
         this.userService = userService;
     }
 
+    /**
+     * Toggles the {@code allowBrickAI} flag for the given renovation.
+     *
+     *
+     * @param renovationId the ID of the renovation to update
+     * @param request      the incoming HTTP request, used to resolve the caller
+     * @return {@link ResponseEntity} with status {@code 200} on success or {@code 500} otherwise
+     * @throws NoResourceFoundException if the renovation does not exist or the user is not the owner
+     */
     @PostMapping("/renovation/{renovationId}/allowBrickAI")
     public ResponseEntity<Void> setBrickAIPermissions(@PathVariable(name = "renovationId") long renovationId,
                                                       HttpServletRequest request) throws NoResourceFoundException {

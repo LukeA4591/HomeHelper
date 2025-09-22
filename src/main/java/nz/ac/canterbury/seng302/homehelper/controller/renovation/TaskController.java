@@ -313,8 +313,13 @@ public class TaskController {
             } else {
                 task.setRooms(null);
             }
+            if (!dateInvalid.isEmpty()) {
+                renovationService.saveTask(id, task, dateInvalid);
+            } else {
+                renovationService.saveTask(id, task, dueDate);
+            }
 
-            // Save and send LiveUpdate:
+                // Save and send LiveUpdate:
             // TODO check if anything other than state was changed (if not, don't send this update)
             LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
             try {

@@ -57,6 +57,7 @@ public class ChatAiServiceTests {
         this.aiUser.setId(2L);
         this.renovation = new Renovation("Luxury Bathroom Remodel", "Make a sick asf bathroom");
         this.renovation.setId(10L);
+        this.renovation.setOwner(user);
         this.channel = new ChatChannel(100L, "General", this.renovation, List.of(user, aiUser), List.of());
     }
 

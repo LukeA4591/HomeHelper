@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -42,17 +43,19 @@ public class InvitationService {
     private final RenovationMemberRepository renovationMemberRepository;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
+    private final BrickAiService brickAiService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository,
-                             RenovationService renovationService, ChatChannelService chatChannelService) {
+                             RenovationService renovationService, ChatChannelService chatChannelService, BrickAiService brickAiService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
         this.invitationRepository = invitationRepository;
         this.renovationService = renovationService;
         this.chatChannelService = chatChannelService;
+        this.brickAiService = brickAiService;
     }
 
     /**
@@ -291,11 +294,13 @@ public class InvitationService {
     }
 
     /**
-     * Accepts an invitation
-     * Updates the renovation with the new member and marks the invitation as resolved
+     * Accepts an invitation.
+     * Updates the renovation with the new member and marks the invitation as resolved.
+     * Also adds member to renovation general chat and creates a private AI chat channel for them.
      *
      * @param invitation invitation to accept and resolve
      */
+    @Transactional
     public void acceptInvitation(Invitation invitation) {
         try {
             User realUser = userService.findUserByEmail(invitation.getEmail());
@@ -307,6 +312,7 @@ public class InvitationService {
                 ChatChannel channel = optChannel.get();
                 chatChannelService.addMemberToChatChannel(channel.getId(), realUser.getId());
             }
+            brickAiService.createAiChannel(renovation, realUser);
             invitation.acceptInvitation();
             saveInvitation(invitation);
         } catch (Exception e) {

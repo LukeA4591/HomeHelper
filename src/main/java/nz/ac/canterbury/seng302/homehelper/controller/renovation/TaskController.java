@@ -38,6 +38,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 import static nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType.*;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
@@ -297,6 +298,7 @@ public class TaskController {
         renovationMemberService.checkMembership(user, renovation);
 
         Task task = renovationService.getTask(taskId);
+        Task oldTask = renovationService.getTask(taskId);
         TaskState oldState = task.getState();
         TaskState newState = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
@@ -319,14 +321,18 @@ public class TaskController {
                 renovationService.saveTask(id, task, dueDate);
             }
 
-                // Save and send LiveUpdate:
-            // TODO check if anything other than state was changed (if not, don't send this update)
-            LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
-            try {
-                activityService.saveLiveUpdate(update);
-                activityService.sendUpdate(update);
-            } catch (Exception e) {
-                logger.error("Failed to send live update", e);
+            // Save and send LiveUpdate:
+            if (!Objects.equals(task.getName(), oldTask.getName()) &&
+                    !Objects.equals(task.getDescription(), oldTask.getDescription()) &&
+                    task.getState() != oldTask.getState() &&
+                    task.getRooms() != oldTask.getRooms()) {
+                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
             }
 
             // If state was changed, send update:

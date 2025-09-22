@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovation.TaskController;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
@@ -35,7 +36,6 @@ class TaskControllerTests {
     @Mock
     private Renovation renovation;
 
-
     @Mock
     private Task task;
 
@@ -52,6 +52,7 @@ class TaskControllerTests {
     void setUp() {
         when(renovationService.getRenovation(1L)).thenReturn(Optional.of(renovation));
         when(renovationService.getTask(1L)).thenReturn(task);
+        when(task.getState()).thenReturn(TaskState.COMPLETED);
     }
 
     @Test

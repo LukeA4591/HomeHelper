@@ -27,7 +27,7 @@ public class LiveUpdate {
     @Column(nullable = false)
     private Instant timestamp;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id")
     private Task task;
 

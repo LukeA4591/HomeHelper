@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragme
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -33,6 +34,7 @@ public class ChatHistoryRestControllerTests {
     private @Mock ChatChannelService chatChannelService;
     private @Mock ChatMessageService chatMessageService;
     private @Mock ChatMentionService chatMentionService;
+    private @Mock BrickAiService brickAiService;
     private @Mock UserService userService;
     private @Mock User user;
 
@@ -69,6 +71,7 @@ public class ChatHistoryRestControllerTests {
         when(chatMessageService.getLatestMessage(channelId)).thenReturn(List.of(message));
         when(chatMentionService.extractFragmentsFromMessage(message))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello")));
+        when(brickAiService.isAiUser(user)).thenReturn(false);
 
         try (MockedStatic<UserUtil> mockedStatic = mockStatic(UserUtil.class)) {
             mockedStatic.when(() -> UserUtil.getUserFromHttpServletRequest(userService, request))

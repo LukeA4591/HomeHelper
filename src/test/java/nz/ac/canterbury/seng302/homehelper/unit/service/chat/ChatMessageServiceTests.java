@@ -2,13 +2,16 @@ package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelUnauthorisedException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatMessageException;
+import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMention;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.junit.jupiter.api.Test;
@@ -35,6 +38,7 @@ public class ChatMessageServiceTests {
     private @Mock ChatMessageRepository chatMessageRepository;
     private @Mock UserRepository userRepository;
 
+
     private @InjectMocks ChatMessageService chatMessageService;
 
     // saveMessage
@@ -51,7 +55,7 @@ public class ChatMessageServiceTests {
         when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
         when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of());
         assertEquals(content, result.getContent());
         assertEquals(channel, result.getChannel());
         assertEquals(sender, result.getSender());
@@ -64,7 +68,7 @@ public class ChatMessageServiceTests {
         when(chatChannelRepository.isUserMemberOfChannel(1L, 2L)).thenReturn(false);
 
         assertThrows(ChatChannelUnauthorisedException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
         verify(chatChannelRepository, never()).findById(anyLong());
         verify(chatChannelRepository, never()).save(any());
     }
@@ -75,7 +79,7 @@ public class ChatMessageServiceTests {
         when(chatChannelRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(ChatChannelNotFoundException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
     }
 
     @Test
@@ -86,8 +90,164 @@ public class ChatMessageServiceTests {
         when(userRepository.findUserById(2L)).thenReturn(List.of());
 
         assertThrows(UserNotFoundException.class,
-                () -> chatMessageService.saveMessage(1L, 2L, "test"));
+                () -> chatMessageService.saveMessage(1L, 2L, "test", List.of()));
     }
+
+    @Test
+    void testSaveMessage_OneMentionValidMention_MentionSaved() {
+        long channelId = 1L;
+        long senderId = 2L;
+        long mentionedUserId = 6L;
+        String content = "Hi @Sam Smith";
+        User sender = mock(User.class);
+        User mentionedUser = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+
+        when(sender.getId()).thenReturn(senderId);
+        when(mentionedUser.getId()).thenReturn(mentionedUserId);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, senderId)).thenReturn(true);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId)).thenReturn(true);
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
+        when(userRepository.findUserById(mentionedUserId)).thenReturn(List.of(mentionedUser));
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        IncomingMention incomingMention = new IncomingMention(mentionedUserId, 3, 12);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of(incomingMention));
+        assertEquals(content, result.getContent());
+        assertEquals(channel, result.getChannel());
+        assertEquals(sender, result.getSender());
+        assertNotNull(result.getTimestamp());
+        assertEquals(1, result.getMentions().size());
+        assertEquals(6L, result.getMentions().getFirst().getMentionedUser().getId());
+        verify(chatMessageRepository).save(any(ChatMessage.class));
+    }
+    @Test
+    void testSaveMessage_MultipleValidMentions_MentionsSaved() {
+        long channelId = 1L;
+        long senderId = 2L;
+        long mentionedUserId1 = 6L;
+        long mentionedUserId2 = 7L;
+        String content = "Hi @Sam Smith @Bpb Smith";
+        User sender = mock(User.class);
+        User mentionedUser1 = mock(User.class);
+        User mentionedUser2 = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+
+        when(sender.getId()).thenReturn(senderId);
+        when(mentionedUser1.getId()).thenReturn(mentionedUserId1);
+        when(mentionedUser2.getId()).thenReturn(mentionedUserId2);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, senderId)).thenReturn(true);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId1)).thenReturn(true);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId2)).thenReturn(true);
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
+        when(userRepository.findUserById(mentionedUserId1)).thenReturn(List.of(mentionedUser1));
+        when(userRepository.findUserById(mentionedUserId2)).thenReturn(List.of(mentionedUser2));
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        IncomingMention incomingMention1 = new IncomingMention(mentionedUserId1, 3, 12);
+        IncomingMention incomingMention2 = new IncomingMention(mentionedUserId2, 14, 23);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of(incomingMention1, incomingMention2));
+        assertEquals(content, result.getContent());
+        assertEquals(channel, result.getChannel());
+        assertEquals(sender, result.getSender());
+        assertNotNull(result.getTimestamp());
+        assertEquals(2, result.getMentions().size());
+        assertEquals(6L, result.getMentions().getFirst().getMentionedUser().getId());
+        assertEquals(7L, result.getMentions().getLast().getMentionedUser().getId());
+        verify(chatMessageRepository).save(any(ChatMessage.class));
+    }
+
+    @Test
+    void testSaveMessage_MentionedUserDoesNotExist_MentionBypassed() {
+        long channelId = 1L;
+        long senderId = 2L;
+        long mentionedUserId = 6L;
+        String content = "Hi @Sam Smith";
+        User sender = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, senderId)).thenReturn(true);
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
+        when(userRepository.findUserById(mentionedUserId)).thenReturn(List.of());
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        IncomingMention incomingMention = new IncomingMention(mentionedUserId, 3, 12);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of(incomingMention));
+        assertEquals(content, result.getContent());
+        assertEquals(channel, result.getChannel());
+        assertEquals(sender, result.getSender());
+        assertNotNull(result.getTimestamp());
+        assertEquals(0, result.getMentions().size());
+        verify(chatMessageRepository).save(any(ChatMessage.class));
+    }
+
+    @Test
+    void testSaveMessage_MentionedUserNotInChannel_MentionBypassed() {
+        long channelId = 1L;
+        long senderId = 2L;
+        long mentionedUserId = 6L;
+        String content = "Hi @Sam Smith";
+        User sender = mock(User.class);
+        User mentionedUser = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+
+        when(sender.getId()).thenReturn(senderId);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, senderId)).thenReturn(true);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId)).thenReturn(false);
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
+        when(userRepository.findUserById(mentionedUserId)).thenReturn(List.of(mentionedUser));
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        IncomingMention incomingMention = new IncomingMention(mentionedUserId, 3, 12);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of(incomingMention));
+        assertEquals(content, result.getContent());
+        assertEquals(channel, result.getChannel());
+        assertEquals(sender, result.getSender());
+        assertNotNull(result.getTimestamp());
+        assertEquals(0, result.getMentions().size());
+        verify(chatMessageRepository).save(any(ChatMessage.class));
+    }
+
+    @Test
+    void testSaveMessage_OneValidOneInvalidMention_InvalidMentionBypassed() {
+        long channelId = 1L;
+        long senderId = 2L;
+        long mentionedUserId1 = 6L;
+        long mentionedUserId2 = 7L;
+        String content = "Hi @Sam Smith @Bob Smith";
+        User sender = mock(User.class);
+        User mentionedUser1 = mock(User.class);
+        User mentionedUser2 = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+
+        when(sender.getId()).thenReturn(senderId);
+        when(mentionedUser2.getId()).thenReturn(mentionedUserId2);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, senderId)).thenReturn(true);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId1)).thenReturn(false);
+        when(chatChannelRepository.isUserMemberOfChannel(channelId, mentionedUserId2)).thenReturn(true);
+        when(chatChannelRepository.findById(channelId)).thenReturn(Optional.of(channel));
+        when(userRepository.findUserById(senderId)).thenReturn(List.of(sender));
+        when(userRepository.findUserById(mentionedUserId1)).thenReturn(List.of(mentionedUser1));
+        when(userRepository.findUserById(mentionedUserId2)).thenReturn(List.of(mentionedUser2));
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        IncomingMention incomingMention1 = new IncomingMention(mentionedUserId1, 3, 12);
+        IncomingMention incomingMention2 = new IncomingMention(mentionedUserId2, 14, 23);
+        ChatMessage result = chatMessageService.saveMessage(channelId, senderId, content, List.of(incomingMention1, incomingMention2));
+        assertEquals(content, result.getContent());
+        assertEquals(channel, result.getChannel());
+        assertEquals(sender, result.getSender());
+        assertNotNull(result.getTimestamp());
+        assertEquals(1, result.getMentions().size());
+        assertEquals(7L, result.getMentions().getFirst().getMentionedUser().getId());
+        verify(chatMessageRepository).save(any(ChatMessage.class));
+    }
+
+
 
     @ParameterizedTest
     @ValueSource(strings = {
@@ -100,7 +260,7 @@ public class ChatMessageServiceTests {
         long channelId = 1L;
         long senderId = 2L;
         assertThrows(ChatMessageException.class,
-                () -> chatMessageService.saveMessage(channelId, senderId, content));
+                () -> chatMessageService.saveMessage(channelId, senderId, content, List.of()));
     }
 
     @Test
@@ -109,7 +269,7 @@ public class ChatMessageServiceTests {
         long senderId = 2L;
         String content = "a".repeat(2049);
         assertThrows(ChatMessageException.class,
-                () -> chatMessageService.saveMessage(channelId, senderId, content));
+                () -> chatMessageService.saveMessage(channelId, senderId, content, List.of()));
     }
 
     // getPreviousMessages

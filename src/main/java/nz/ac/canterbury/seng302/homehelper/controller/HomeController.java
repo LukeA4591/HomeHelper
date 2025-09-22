@@ -2,11 +2,18 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
+import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.Optional;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -16,10 +23,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
+    private final Logger logger = LoggerFactory.getLogger(HomeController.class);
+    private final UserService userService;
     private final TaskService taskService;
-    Logger logger = LoggerFactory.getLogger(HomeController.class);
 
-    public HomeController(TaskService taskService) {
+    @Autowired
+    public HomeController(UserService userService, TaskService taskService) {
+        this.userService = userService;
         this.taskService = taskService;
     }
 
@@ -29,23 +39,17 @@ public class HomeController {
      * @return redirect to /home
      */
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(Model model, HttpServletRequest request) {
         logger.info("GET /");
-        return "redirect:./home";
-    }
-
-    /**
-     * Gets the thymeleaf page representing the /home page (a basic welcome screen with a navbar)
-     *
-     * @return thymeleaf home
-     */
-    @GetMapping("/home")
-    public String getTemplate(Model model) {
-        logger.info("GET /home");
         model.addAttribute("activeLink", "Home");
-        User user = (User) model.getAttribute("user");
-        if (user != null) {
-            model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
+
+        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (optionalUser.isPresent()) {
+            User user = (User) model.getAttribute("user");
+            if (user != null) {
+                model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
+            }
+            return "pages/dashboard";
         }
         return "pages/homePage";
     }

@@ -1,0 +1,24 @@
+<th:block th:fragment="smallScreenNotificationTemplate">
+  <template id="small-screen-notification-template">
+      <a class="d-flex flex-column notification-item text-decoration-none">
+        <strong>New mention from Renovation</strong>
+        <div class="d-flex align-items-start gap-2 mt-1">
+          <div>
+            <img th:src="@{/images/PlaceholderIcon.png}"
+                 class="rounded-circle" height="35" width="35" alt="User Image"/>
+          </div>
+          <div class="d-flex flex-column notification-container">
+            <div>
+              <span>Susan Susanson</span>
+              <span class="chat-channel-name-notification">|</span>
+              <span class="chat-channel-name-notification">#chat</span>
+            </div>
+            <span class="notification-message">
+                                        ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+                                    </span>
+            <span class="sent-text">Sent 5m ago</span>
+          </div>
+        </div>
+      </a>
+  </template>
+</th:block>

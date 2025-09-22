@@ -262,4 +262,10 @@ public class Invitation {
         this.invitationStatus = invitationStatus;
     }
 
+    /**
+     * @return True if invitation has been resolved (e.g Accepted, Rejected or Expired)
+     */
+    public boolean isResolved(){
+        return invitationStatus != InvitationStatus.PENDING;
+    }
 }

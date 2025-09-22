@@ -9,10 +9,12 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundEx
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.chat.ChatChannelValidation.validateChannelName;
@@ -26,6 +28,7 @@ public class ChatChannelService {
 
     private final ChatChannelRepository channelRepository;
     private final UserRepository userRepository;
+    private final BrickAiService brickAiService;
 
     /**
      * Constructs the ChatChannelService with the required repositories for managing channels.
@@ -34,9 +37,10 @@ public class ChatChannelService {
      * @param userRepository    Repository for users
      */
     @Autowired
-    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository) {
+    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository,  BrickAiService brickAiService) {
         this.channelRepository = channelRepository;
         this.userRepository = userRepository;
+        this.brickAiService = brickAiService;
     }
 
     /**
@@ -73,8 +77,12 @@ public class ChatChannelService {
      */
     public ChatChannel createChannel(Renovation renovation, String name) {
         validateChannel(name, renovation);
-
         ChatChannel chatChannel = new ChatChannel(name, renovation);
+        try {
+            User brickAi = brickAiService.getAiUser();
+            addMemberToChatChannel(chatChannel, brickAi);
+        } catch (IllegalStateException ignored) {}
+
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
 
@@ -135,6 +143,17 @@ public class ChatChannelService {
     }
 
     /**
+     * Find a chat channel by id
+     *
+     * @param channelId id of the channel
+     * @return A chat channel with the provided id
+     */
+    public Optional<ChatChannel> getChannelById(long channelId) {
+       return channelRepository.findById(channelId);
+    }
+
+
+    /**
      * Adds a user to a chat channel's member list.
      *
      * @param channel the chat channel
@@ -143,6 +162,9 @@ public class ChatChannelService {
      * @throws ChatUserAlreadyMemberException if the user is already a member
      */
     private ChatChannel addMemberToChatChannel(ChatChannel channel, User user) {
+        if (Objects.equals(channel.getName(), "brickAI")) {
+            throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already a member of an AI chat channel for renovation ID " + channel.getRenovation().getId());
+        }
         if (channel.getMembers().contains(user)) {
             throw new ChatUserAlreadyMemberException("User with ID " + user.getId() + " is already member of channel with ID " + channel.getId());
         }

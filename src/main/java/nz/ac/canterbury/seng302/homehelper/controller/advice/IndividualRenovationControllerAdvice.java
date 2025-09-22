@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RecentlyAccessedRenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -30,13 +32,15 @@ public class IndividualRenovationControllerAdvice {
     private final UserService userService;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
     @Autowired
-    public IndividualRenovationControllerAdvice(AppConfig appConfig, UserService userService, RenovationService renovationService, ChatChannelService chatChannelService) {
+    public IndividualRenovationControllerAdvice(AppConfig appConfig, UserService userService, RenovationService renovationService, ChatChannelService chatChannelService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.appConfig = appConfig;
         this.userService = userService;
         this.renovationService = renovationService;
         this.chatChannelService = chatChannelService;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
     }
 
     /**
@@ -100,7 +104,9 @@ public class IndividualRenovationControllerAdvice {
         if (renovation == null) {
             throw new NoResourceFoundException(HttpMethod.GET, "Renovation not found");
         }
-
+        if (user != null) {
+            recentlyAccessedRenovationService.createOrUpdateRecentlyAccessedRenovation(renovation, user);
+        }
         List<ChatChannel> channels = chatChannelService.getChannelByRenovationAndUser(user, renovation);
         model.addAttribute("channels", channels);
         model.addAttribute("channelNames", channels.stream().map(ChatChannel::getName).toList());

@@ -1,4 +1,4 @@
-<div th:fragment="member(name, image, role)" class="d-flex align-items-md-center p-3 renovation-card">
+<div th:fragment="member(type, id, name, image, role)" class="d-flex align-items-md-center p-3 renovation-card">
     <div class="d-flex align-items-center w-100">
         <img th:if="${image != null}"
              th:src="@{${'/'} + ${image}}"
@@ -15,9 +15,17 @@
             <small class="text-muted text-break" th:text="${role}"></small>
         </div>
 
-        <button th:if="${isOwner} and ${role != 'Owner'}" class="button button-outline-danger ms-auto"
-                data-bs-toggle="modal" type="button">
+        <button th:if="${isOwner and ((type == 'user' and role != 'Owner')
+                              or (type == 'invite' and role == 'Pending Invitation'))}"
+                class="button button-outline-danger ms-auto"
+                data-bs-toggle="modal"
+                th:data-bs-target="'#deleteModal' + ${id}"
+                type="button">
             Remove
         </button>
+
+
+
     </div>
+    <div th:replace="~{fragments/modals/removeMemberModal :: removeMemberModal(type=${type}, name=${name}, memberId=${id}, modalId='deleteModal' + ${id})}"></div>
 </div>

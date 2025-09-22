@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller.advice;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.controller.advice.IndividualRenovationControllerAdvice;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
+import nz.ac.canterbury.seng302.homehelper.entity.key.RecentlyAccessedRenovationKey;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -36,6 +38,7 @@ public class IndividualRenovationControllerAdviceTests {
     private @Mock UserService userService;
     private @Mock RenovationService renovationService;
     private @Mock ChatChannelService chatChannelService;
+    private @Mock RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
     private @InjectMocks IndividualRenovationControllerAdvice controllerAdvice;
 

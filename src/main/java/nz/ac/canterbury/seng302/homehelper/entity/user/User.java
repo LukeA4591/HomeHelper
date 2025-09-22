@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.user;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import org.springframework.security.core.GrantedAuthority;
@@ -59,6 +60,8 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private final Set<RenovationMember> memberships = new HashSet<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RecentlyAccessedRenovation> recentlyAccessedRenovations = new ArrayList<>();
 
     /**
      * Empty constructor for JPA
@@ -90,6 +93,12 @@ public class User {
         this.fname = fname;
         this.lname = lname;
         this.email = email;
+    }
+
+    public User(long id, String fname, String lname) {
+        this.id = id;
+        this.fname = fname;
+        this.lname = lname;
     }
 
     /**
@@ -135,6 +144,15 @@ public class User {
      */
     public void setId(Long id) {
         this.id = id;
+    }
+
+    /**
+     * Gets the first and last name of the user
+     *
+     * @return the users first and last name
+     */
+    public String getFullName() {
+        return fname + " " + lname;
     }
 
     /**

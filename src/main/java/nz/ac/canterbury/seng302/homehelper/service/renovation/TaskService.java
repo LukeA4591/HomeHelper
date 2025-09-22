@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
@@ -119,6 +120,15 @@ public class TaskService {
      */
     public List<Task> findUpcomingTasks(Long userId) {
         return taskRepository.findUpcomingTasks(userId);
+    }
+
+    /**
+     * Count the total number of completed tasks for a user's renovations.
+     * @param user          User
+     * @return              Integer
+     */
+    public int sumCompletedTasksByUser(User user) {
+        return taskRepository.sumCompletedTasksByUser(user, TaskState.COMPLETED);
     }
 
 }

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -108,5 +109,27 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     ORDER BY t.due_date
     """, nativeQuery = true)
     List<Task> findUpcomingTasks(Long userId);
+
+    /**
+     * Count the total number of completed tasks for a user's renovations.
+     * @param user          User
+     * @param state         Task State
+     * @return              Integer
+     */
+    @Query("""
+        SELECT COUNT(t) FROM Task t
+            WHERE t.state = :state
+            AND t.renovation IN (
+            SELECT r FROM Renovation r
+            WHERE r.owner = :user
+            OR EXISTS (
+                SELECT 1 FROM RenovationMember rm
+                WHERE rm MEMBER OF r.members
+                AND rm.user = :user
+            )
+        )
+    """)
+    int sumCompletedTasksByUser(User user, TaskState state);
+
 
 }

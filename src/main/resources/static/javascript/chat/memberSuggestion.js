@@ -79,9 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         activeIndex = autocompleteKeyBehaviour(e, items, activeIndex, () => {
-            if (items.length > 0) {
-                items[0].click();
-            }
         });
     });
 
@@ -126,6 +123,10 @@ function showMemberList(list) {
                 <div style="font-size:12px;">${m.email}</div>
               </div>`;
         }
+        element.setAttribute("tabindex", "-1"); //Make div focusable
+        element.addEventListener("keydown",             (e) => {
+            activeIndex = autocompleteKeyBehaviour(e, list, activeIndex, () => {
+            }) });
 
         element.addEventListener('click', (e) => {
             onClickMemberElement(e, name);

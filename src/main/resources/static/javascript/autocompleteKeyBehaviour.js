@@ -34,7 +34,7 @@ function autocompleteKeyBehaviour(e, items, currentFocusIndex, manualInputFuncti
             item.classList.toggle("autocomplete-active", index === currentFocusIndex);
         });
 
-        ensureElementInView(memberSuggestionsDiv, element);
+        //ensureElementInView(memberSuggestionsDiv, element);
     }
 
     if (e.key === "ArrowDown" || e.key === "Tab") {

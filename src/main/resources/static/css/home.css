@@ -50,6 +50,8 @@
     }
 }
 
+/* ChatGPT did the bounce thing cause its not that serious */
+
 img.bounce-hover {
     display: inline-block; /* ensures transform works */
     transition: transform 0.2s ease;
@@ -66,4 +68,15 @@ img.bounce-hover:hover {
     50%  { transform: translateY(0); }
     75%  { transform: translateY(-6px); }
     100% { transform: translateY(0); }
+}
+
+.homepage-graphic {
+    width: 65%;
+    height: auto;
+}
+
+@media (max-width: 1000px) {
+    .homepage-graphic {
+        width: 100%;
+    }
 }

@@ -2,7 +2,9 @@ import { socketManager } from "../chat/socketManager.js";
 import { LiveActivityController } from "./liveActivityController.js";
 import {LiveActivityUI} from "./liveActivityUI.js";
 
-
+/**
+ * Handles subscribing users and creating handlers for live activity feed websockets.
+ */
 export class LiveActivityHandler {
 
     constructor() {

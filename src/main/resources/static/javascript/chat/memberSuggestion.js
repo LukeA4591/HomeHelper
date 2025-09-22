@@ -108,11 +108,16 @@ function showMemberList(list) {
     }
 
     list.forEach((m, i) => {
-        const name = m.firstName + ' ' + m.lastName;
+        let name;
+        if (m.lastName) {
+            name =  m.firstName + ' ' + m.lastName;
+        } else {
+            name = m.firstName
+        }
         const element = document.createElement('div');
         element.className = 'member-suggestion-item' + (i === activeIndex ? ' active' : '');
         element.dataset.index = i;
-        if (m.firstName === 'RenoAI') {
+        if (m.firstName === 'BrickAI') {
             element.innerHTML = `
               <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
               <div>
@@ -156,7 +161,6 @@ function onClickMemberElement(e, name) {
     const atSignPos = textBeforeCaret.lastIndexOf("@");
     const beforeAtSign = inputField.value.slice(0, atSignPos);
     const afterCaret = inputField.value.slice(caret);
-
     inputField.value = beforeAtSign + '@' + name + ' ' + afterCaret;
 
     inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);

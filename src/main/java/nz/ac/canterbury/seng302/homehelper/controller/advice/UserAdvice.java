@@ -41,6 +41,7 @@ public class UserAdvice {
             if (user != null) {
                 // Add user to model
                 model.addAttribute("user", user);
+                model.addAttribute("userId", id);
                 model.addAttribute("isAuthenticated", true);
                 model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
             }

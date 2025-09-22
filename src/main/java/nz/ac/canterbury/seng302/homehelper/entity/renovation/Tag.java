@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
-import nz.ac.canterbury.seng302.homehelper.model.chat.AiSerializable;
 
 import java.util.Objects;
 
@@ -11,7 +10,7 @@ import java.util.Objects;
  */
 @Entity
 @IdClass(TagKey.class)
-public class Tag implements AiSerializable {
+public class Tag {
 
     @Id
     private String tag;
@@ -84,10 +83,5 @@ public class Tag implements AiSerializable {
         if (o == null || getClass() != o.getClass()) return false;
         Tag tag1 = (Tag) o;
         return Objects.equals(tag, tag1.tag) && Objects.equals(renovation, tag1.renovation);
-    }
-
-    @Override
-    public String toAiString() {
-        return "'" + tag + "'";
     }
 }

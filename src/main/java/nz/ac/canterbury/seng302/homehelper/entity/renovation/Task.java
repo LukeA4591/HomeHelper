@@ -2,18 +2,20 @@ package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
+import nz.ac.canterbury.seng302.homehelper.model.chat.AiSerializable;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Entity class representing a task object.
  */
 @Entity
-public class Task implements CalendarItem {
+public class Task implements CalendarItem, AiSerializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -322,5 +324,17 @@ public class Task implements CalendarItem {
                 ", renovation=" + renovation +
                 ", rooms=" + rooms +
                 '}';
+    }
+
+    @Override
+    public String toAiString() {
+        return "Task(" +
+                "name='" + name + "'" +
+                ", description='" + name + "'" +
+                ", dueDate='" + dueDate + "'" +
+                ", state='" + state + "'" +
+                ", rooms=[" + rooms.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
+                ", expenses=[" + expenses.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
+                ")";
     }
 }

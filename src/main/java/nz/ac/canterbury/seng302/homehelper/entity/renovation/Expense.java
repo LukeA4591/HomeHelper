@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.model.chat.AiSerializable;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 
 import java.math.BigDecimal;
@@ -10,7 +11,7 @@ import java.time.LocalDate;
  * Entity class representing an expense object
  */
 @Entity
-public class Expense {
+public class Expense implements AiSerializable {
 
     @Id
     @GeneratedValue
@@ -162,5 +163,14 @@ public class Expense {
         this.expenseDate = expenseDate;
     }
 
+    @Override
+    public String toAiString() {
+        return "Expense(" +
+                "category='" + expenseCategory.getDisplayName() + "'" +
+                ", name='" + expenseName + "'" +
+                ", date='" + expenseDate + "'" +
+                ", cost='" + expenseCost + "'" +
+                ")";
+    }
 }
 

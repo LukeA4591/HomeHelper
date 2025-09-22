@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
+import io.micrometer.observation.Observation;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.chat.AiSerializable;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import org.hibernate.annotations.CreationTimestamp;
@@ -11,13 +13,14 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * Entity class representing a renovation project.
  */
 @Entity
-public class Renovation {
+public class Renovation implements AiSerializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -399,5 +402,16 @@ public class Renovation {
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
+    }
+
+    @Override
+    public String toAiString() {
+        return "Renovation(" +
+                "name='" + name + "'" +
+                ", description='" + description + "'" +
+                ", owner='" + owner.getFullName() + "'" +
+                ", tags=[" + tags.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
+                ", rooms=[" + rooms.stream().map(AiSerializable::toAiString).collect(Collectors.joining(", ")) + "]" +
+                ")";
     }
 }

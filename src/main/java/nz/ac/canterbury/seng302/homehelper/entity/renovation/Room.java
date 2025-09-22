@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.model.chat.AiSerializable;
 
 import java.util.List;
 
@@ -8,7 +9,7 @@ import java.util.List;
  * Entity class representing a room object.
  */
 @Entity
-public class Room {
+public class Room implements AiSerializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -108,5 +109,10 @@ public class Room {
                 ", name='" + name + '\'' +
                 ", renovation=" + renovation.getId() +
                 '}';
+    }
+
+    @Override
+    public String toAiString() {
+        return "'" + name + "'";
     }
 }

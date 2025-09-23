@@ -62,7 +62,15 @@ public class BrickAIPermissionsRestController {
         }
     }
 
-    @PostMapping("/renovation/allowBrickAI")
+    /**
+     * Handles POST requests to toggle the BrickAI access permissions for the currently
+     * authenticated user.
+     *
+     * @param request the {@link HttpServletRequest} containing the authenticated user's session
+     * @return a {@link ResponseEntity} with status 200 if successful, or 500 if an error occurs
+     * @throws NoResourceFoundException if the user cannot be found from the request
+     */
+    @PostMapping("/userPage/allowBrickAI")
     public ResponseEntity<Void> setUserBrickAIPermissions(HttpServletRequest request) throws NoResourceFoundException {
         try {
             System.out.println("im being called");

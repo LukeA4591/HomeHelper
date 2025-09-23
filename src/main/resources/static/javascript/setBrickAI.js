@@ -34,7 +34,7 @@ function setBrickAI() {
  * to reload, which was very slow
  */
 function setUserBrickAI() {
-    fetch(`${baseUrl}/renovation/allowBrickAI`, {
+    fetch(`${baseUrl}/userPage/allowBrickAI`, {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',

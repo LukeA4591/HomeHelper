@@ -90,9 +90,11 @@ img.bounce-hover:hover {
     text-align: center;
 }
 
-.scrolling-box {
-    max-height: 1150px;
-    overflow-y: auto;
+@media (min-width: 1200px) {
+    .scrolling-box {
+        max-height: 1150px;
+        overflow-y: auto;
+    }
 }
 
 .unstyled-link {

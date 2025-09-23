@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Represents a message that is being sent from the server to a client in a chat channel.
  */
-public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Instant date, ChatUserDetails user) {
+public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Instant date, ChatUserDetails user, boolean ai) {
 
     /**
      * Constructs an OutgoingMessage with the given content.
@@ -20,10 +20,11 @@ public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Inst
     public OutgoingMessage {
     }
 
-    public OutgoingMessage(ChatMessage chatMessage, List<ChatMessageFragment> fragments) {
+    public OutgoingMessage(ChatMessage chatMessage, List<ChatMessageFragment> fragments, boolean ai) {
         this(chatMessage.getId(),
                 fragments,
                 chatMessage.getTimestamp(),
-                new ChatUserDetails(chatMessage.getSender()));
+                new ChatUserDetails(chatMessage.getSender()),
+                ai);
     }
 }

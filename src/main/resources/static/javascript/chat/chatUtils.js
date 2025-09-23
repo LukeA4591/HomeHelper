@@ -96,3 +96,28 @@ export const formatChatFullDate = (date) => {
         day: "numeric",
     }).format(date);
 };
+
+/**
+ * Formats a timestamp into a relative time string
+ * @param {string} timestamp - ISO timestamp string
+ * @returns {string} Formatted relative time (e.g., "now", "5 mins ago", "2 hours ago", "3 days ago")
+ */
+export const formatRelativeTime = (timestamp) => {
+    const now = new Date();
+    const mentionTime = new Date(timestamp);
+    const diffMs = now - mentionTime;
+    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    const diffHours = Math.floor(diffMinutes / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMinutes < 1) {
+        return "now";
+    } else if (diffMinutes < 60) {
+        return diffMinutes === 1 ? "1 min ago" : `${diffMinutes} mins ago`;
+    } else if (diffHours < 24) {
+        return diffHours === 1 ? "1 hour ago" : `${diffHours} hours ago`;
+    } else {
+        return diffDays === 1 ? "1 day ago" : `${diffDays} days ago`;
+    }
+}

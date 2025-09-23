@@ -161,6 +161,5 @@ public class Expense {
     public void setExpenseDate(LocalDate expenseDate) {
         this.expenseDate = expenseDate;
     }
-
 }
 

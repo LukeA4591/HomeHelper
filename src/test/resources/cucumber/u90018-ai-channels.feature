@@ -6,7 +6,6 @@ Feature: U90018 - As Susan, I would like to have an AI assistant so that I can a
     And I input 'RenovationName' into the renovation record 'name' field
     And I input 'RenovationDescription' into the renovation record 'description' field
     When I click the Create button
-    And I click on the renovation
     Then A chat named brickAI is created where "user@test.com" and brickAI are the only members
     And I can see a chat channel named brickAI
 
@@ -17,6 +16,5 @@ Feature: U90018 - As Susan, I would like to have an AI assistant so that I can a
     And I input 'RenovationDescription' into the renovation record 'description' field
     And I click the Create button
     And A new renovation record is created with name 'RenovationName' and description 'RenovationDescription'
-    And I click on the renovation
     When I click on the brickAI chat channel
     Then The channel member list shows only myself and BrickAI

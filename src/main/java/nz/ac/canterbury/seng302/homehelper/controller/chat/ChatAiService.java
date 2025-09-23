@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
+import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
@@ -20,13 +20,11 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,66 +40,14 @@ public class ChatAiService {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
+    private final AiPromptConfig aiPromptConfig;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
 
-    /**
-     * Base system prompt used in all AI interactions.
-     */
-    private final String baseSystemPromptMessage = """
-            You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
-            Your job is to help the user with renovation-related tasks.
-            Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
-            You exist inside a chat channel.
-            
-            - The output must be valid JSON.
-            - Do not format the output as a code block.
-            """;
-
-    /**
-     * Prompt template used for initial AI requests.
-     * Includes renovation context and instructs AI to request chat history if needed.
-     */
-    private final SystemPromptTemplate systemPromptTemplateInitial = new SystemPromptTemplate(baseSystemPromptMessage + """
-            
-            If the user's message is a request to recall messages, summarize the conversation, or otherwise requires information from a past conversation, you must respond with the following JSON object to request users chatting history, without any additional text:
-            {{
-                "type": "REQUIRE_CHAT_CONTEXT"
-            }}
-            
-            If you are providing a general response to the user, respond in the following JSON format:
-            {{
-                "type": "MESSAGE",
-                "content": "The message to show to the user"
-            }}
-            
-            Current renovation:
-            {renovation}
-            """
-    );
-
-    /**
-     * Prompt template used when chat history is available.
-     * Instructs AI to answer without requesting further input.
-     */
-    private final SystemPromptTemplate systemPromptTemplateWithChatContext = new SystemPromptTemplate(baseSystemPromptMessage + """
-            
-            You are not allowed to ask for additional information from the user for any reason.
-            If you are unable to answer the message with the provided context, notify the user NOW that you could not find any information related to their question.
-            
-            You must respond in the following JSON format:
-            {{
-                "type": "MESSAGE", // do not change the type
-                "content": "The message to show to the user" // put in the users message here in the content
-            }}
-            
-            Here is the chat context:
-            {chatHistory}
-            """);
-
     @Autowired
-    public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService) {
+    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
+        this.aiPromptConfig = aiPromptConfig;
         this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
     }
@@ -158,23 +104,16 @@ public class ChatAiService {
     /**
      * Sends a prompt to the AI with the given content and context.
      *
-     * @param content              The user's message content.
-     * @param systemPromptTemplate The system prompt template to use.
-     * @param model                The model context.
-     * @param channel              The chat channel.
+     * @param content       The user's message content.
+     * @param systemMessage The system prompt to use.
+     * @param channel       The chat channel.
      * @return The AI's structured response.
      */
     private AiResponse sendAiRequest(
             String content,
-            SystemPromptTemplate systemPromptTemplate,
-            Map<String, Object> model,
+            Message systemMessage,
             ChatChannel channel
     ) {
-        Renovation renovation = channel.getRenovation();
-        RenovationAiView renovationAiView = new RenovationAiView(renovation);
-        model.put("renovation", renovationAiView);
-
-        Message systemMessage = systemPromptTemplate.createMessage(model);
         Message userMessage = new UserMessage(content);
         Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
 
@@ -199,11 +138,10 @@ public class ChatAiService {
     private String handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
         RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
-
+        Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
         AiResponse response = sendAiRequest(
                 userMessage.getContent(),
-                systemPromptTemplateInitial,
-                Map.of("renovation", renovationAiView),
+                systemPrompt,
                 channel
         );
 
@@ -229,16 +167,21 @@ public class ChatAiService {
                     .stream()
                     .map(ChatMessageAiView::new)
                     .toList();
+            Message systemPrompt = aiPromptConfig.getSystemPromptTemplateWithChatContext(messages);
             AiResponse contextResponse = sendAiRequest(
                     CHAT_CONTEXT_FOLLOWUP,
-                    systemPromptTemplateWithChatContext,
-                    Map.of("chatHistory", messages),
+                    systemPrompt,
                     channel
             );
 
-            return contextResponse.getType() == AiResponseType.MESSAGE
-                    ? ((AiResponseMessage) contextResponse).getContent()
-                    : NO_INFO_FOUND_MESSAGE;
+            // sometimes the AI bugs out and asks for chat context again
+            // to fail gracefully, return a message when this happens
+            if (contextResponse.getType() == AiResponseType.MESSAGE) {
+                return ((AiResponseMessage) contextResponse).getContent();
+            }
+
+            logger.warn("AI was unable to produce a message response after given chat context");
+            return NO_INFO_FOUND_MESSAGE;
         } catch (Exception e) {
             logger.error("Error processing chat context request", e);
             return NO_INFO_FOUND_MESSAGE;

@@ -25,7 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,14 +36,19 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class ChatAiService {
 
-    public static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
+    private static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
+    private static final String NO_INFO_FOUND_MESSAGE = "I am sorry, I couldn't find that information.";
+    private static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
 
-    private final String systemPromptMessage = """
+    /**
+     * Base system prompt used in all AI interactions.
+     */
+    private final String baseSystemPromptMessage = """
             You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
             Your job is to help the user with renovation-related tasks.
             Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
@@ -54,25 +58,11 @@ public class ChatAiService {
             - Do not format the output as a code block.
             """;
 
-    private final SystemPromptTemplate systemPromptTemplateWithChatContext = new SystemPromptTemplate(systemPromptMessage + """
-            
-            You are not allowed to ask for additional information from the user for any reason.
-            If you are unable to answer the message with the provided context, notify the user NOW that you could not find any information related to their question.
-            
-            You must respond in the following JSON format:
-            {{
-                "type": "MESSAGE", // do not change the type
-                "content": "The message to show to the user" // put in the users message here in the content
-            }}
-            
-            Here is the chat context:
-            {chatHistory}
-            """);
-
     /**
-     * The system prompt template to be sent upon every message to the AI.
+     * Prompt template used for initial AI requests.
+     * Includes renovation context and instructs AI to request chat history if needed.
      */
-    private final SystemPromptTemplate systemPromptTemplateInitial = new SystemPromptTemplate(systemPromptMessage + """
+    private final SystemPromptTemplate systemPromptTemplateInitial = new SystemPromptTemplate(baseSystemPromptMessage + """
             
             If the user's message is a request to recall messages, summarize the conversation, or otherwise requires information from a past conversation, you must respond with the following JSON object to request users chatting history, without any additional text:
             {{
@@ -90,6 +80,25 @@ public class ChatAiService {
             """
     );
 
+    /**
+     * Prompt template used when chat history is available.
+     * Instructs AI to answer without requesting further input.
+     */
+    private final SystemPromptTemplate systemPromptTemplateWithChatContext = new SystemPromptTemplate(baseSystemPromptMessage + """
+            
+            You are not allowed to ask for additional information from the user for any reason.
+            If you are unable to answer the message with the provided context, notify the user NOW that you could not find any information related to their question.
+            
+            You must respond in the following JSON format:
+            {{
+                "type": "MESSAGE", // do not change the type
+                "content": "The message to show to the user" // put in the users message here in the content
+            }}
+            
+            Here is the chat context:
+            {chatHistory}
+            """);
+
     @Autowired
     public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
@@ -99,76 +108,63 @@ public class ChatAiService {
 
     /**
      * Asynchronously handles a user message directed at BrickAI.
-     * The method returns a CompletableFuture which does not block the thread that is currently processing the request.
-     * If the message contains "@BrickAI", it sends the message to the AI, then saves the response.
+     * If the message mentions BrickAI, it sends the message to the AI and stores the response.
      *
-     * @param userMessage the incoming user message.
-     * @return a CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
+     * @param userMessage The incoming user message.
+     * @return A CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
      */
     @Async
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
-        boolean containsAiMention = userMessage.getMentions()
+        boolean isMessageForAi = userMessage.getMentions()
                 .stream()
                 .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
-        if (!containsAiMention) {
-            logger.debug("Received message does not mention @BrickAI");
+        if (!isMessageForAi) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        logger.debug("Received message mentions @BrickAI, handling AI request");
 
         ChatChannel channel = userMessage.getChannel();
-        String responseContent = RESPONSE_FAILURE_MESSAGE;
-        try {
-            AiResponse response = sendAiRequestAndParse(
-                    userMessage.getContent(),
-                    systemPromptTemplateInitial,
-                    new HashMap<>(),
-                    channel
-            );
-
-            switch (response.getType()) {
-                case AiResponseType.MESSAGE: {
-                    responseContent = ((AiResponseMessage) response).getContent();
-                    break;
-                }
-                case AiResponseType.REQUIRE_CHAT_CONTEXT: {
-                    logger.info(String.valueOf(systemPromptTemplateWithChatContext));
-                    response = sendAiRequestAndParse(
-                            "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.",
-                            systemPromptTemplateWithChatContext,
-                            new HashMap<>(Map.of("chatHistory", getLatestChannelMessages(channel))),
-                            channel
-                    );
-
-                    if (response.getType() == AiResponseType.MESSAGE) {
-                        responseContent = ((AiResponseMessage) response).getContent();
-                    } else {
-                        responseContent = "I am sorry, I couldn't find that information.";
-                    }
-                    break;
-                }
-            }
-        } catch (Exception e) {
-            logger.error("Error while processing AI response", e);
-        }
-
+        String response = processAiRequest(userMessage);
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
                 aiUser.getId(),
-                responseContent,
+                response,
                 List.of()
         );
 
         // AI response will never contain mentions, so just return the whole response as a single text fragment
         return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
                 savedAiMessage,
-                List.of(new ChatMessageFragmentText(responseContent)),
+                List.of(new ChatMessageFragmentText(response)),
                 true
         )));
     }
 
-    private AiResponse sendAiRequestAndParse(
+    /**
+     * Processes the AI request and handles exceptions gracefully.
+     *
+     * @param userMessage The incoming user message.
+     * @return The AI-generated response content.
+     */
+    private String processAiRequest(ChatMessage userMessage) {
+        try {
+            return handleInitialAiRequest(userMessage);
+        } catch (Exception e) {
+            logger.error("Error while processing AI response", e);
+            return RESPONSE_FAILURE_MESSAGE;
+        }
+    }
+
+    /**
+     * Sends a prompt to the AI with the given content and context.
+     *
+     * @param content              The user's message content.
+     * @param systemPromptTemplate The system prompt template to use.
+     * @param model                The model context.
+     * @param channel              The chat channel.
+     * @return The AI's structured response.
+     */
+    private AiResponse sendAiRequest(
             String content,
             SystemPromptTemplate systemPromptTemplate,
             Map<String, Object> model,
@@ -194,10 +190,58 @@ public class ChatAiService {
                 .entity(AiResponse.class);
     }
 
-    public List<ChatMessageAiView> getLatestChannelMessages(ChatChannel channel) {
-        return chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
-                .stream()
-                .map(ChatMessageAiView::new)
-                .toList();
+    /**
+     * Handles the initial AI request and determines whether chat history is needed.
+     *
+     * @param userMessage The incoming user message.
+     * @return The AI's response content.
+     */
+    private String handleInitialAiRequest(ChatMessage userMessage) {
+        ChatChannel channel = userMessage.getChannel();
+        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+
+        AiResponse response = sendAiRequest(
+                userMessage.getContent(),
+                systemPromptTemplateInitial,
+                Map.of("renovation", renovationAiView),
+                channel
+        );
+
+        return switch (response.getType()) {
+            case AiResponseType.MESSAGE -> ((AiResponseMessage) response).getContent();
+            case AiResponseType.REQUIRE_CHAT_CONTEXT -> handleChatContextRequest(channel);
+            default -> NO_INFO_FOUND_MESSAGE;
+        };
+    }
+
+    /**
+     * Handles AI requests that require chat history context.
+     * Retrieves recent messages and sends them to the AI for follow-up.
+     *
+     * @param channel The chat channel.
+     * @return The AI's response based on chat history, or fallback message.
+     */
+    private String handleChatContextRequest(ChatChannel channel) {
+        logger.info("Processing chat context request for channel: {}", channel.getId());
+
+        try {
+            List<ChatMessageAiView> messages = chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
+                    .stream()
+                    .map(ChatMessageAiView::new)
+                    .toList();
+            AiResponse contextResponse = sendAiRequest(
+                    CHAT_CONTEXT_FOLLOWUP,
+                    systemPromptTemplateWithChatContext,
+                    Map.of("chatHistory", messages),
+                    channel
+            );
+
+            return contextResponse.getType() == AiResponseType.MESSAGE
+                    ? ((AiResponseMessage) contextResponse).getContent()
+                    : NO_INFO_FOUND_MESSAGE;
+        } catch (Exception e) {
+            logger.error("Error processing chat context request", e);
+            return NO_INFO_FOUND_MESSAGE;
+        }
     }
 }

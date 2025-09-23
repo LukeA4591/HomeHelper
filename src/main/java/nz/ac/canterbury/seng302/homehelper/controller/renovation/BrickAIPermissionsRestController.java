@@ -61,4 +61,17 @@ public class BrickAIPermissionsRestController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    @PostMapping("/renovation/allowBrickAI")
+    public ResponseEntity<Void> setUserBrickAIPermissions(HttpServletRequest request) throws NoResourceFoundException {
+        try {
+            System.out.println("im being called");
+            User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+            userService.toggleBrickAIAccess(user);
+
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }

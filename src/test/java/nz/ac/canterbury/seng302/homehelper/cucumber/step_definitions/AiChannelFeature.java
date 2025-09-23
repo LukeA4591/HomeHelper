@@ -41,7 +41,6 @@ public class AiChannelFeature {
     @Then("I can see a chat channel named brickAI")
     public void iCanSeeAChatChannelNamedBrickAI() throws UnsupportedEncodingException {
         String content = testContext.getResult().getResponse().getContentAsString();
-        System.out.println(content + 123233);
         Pattern pattern = Pattern.compile(".*brickAI.*", Pattern.CASE_INSENSITIVE);
         assertTrue(pattern.matcher(content).find());
     }

@@ -89,23 +89,6 @@ public class Renovation {
         );
         this.budget.setRenovation(this);
     }
-    /**
-     * Creates a new Renovation object with user.
-     *
-     * @param name        The name of the renovation.
-     * @param description The description of the renovation.
-     */
-    public Renovation(String name, String description, User owner) {
-        this.name = name;
-        this.description = description;
-        this.owner = owner;
-        location = new Location();
-        this.budget = new Budget(
-                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
-        );
-        this.budget.setRenovation(this);
-    }
 
     /**
      * Gets the ID of the renovation.

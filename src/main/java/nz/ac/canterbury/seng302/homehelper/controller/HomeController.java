@@ -39,8 +39,7 @@ public class HomeController {
     private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
     @Autowired
-    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService) {
-    public HomeController(UserService userService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
+    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.userService = userService;
         this.taskService = taskService;
         this.renovationService = renovationService;

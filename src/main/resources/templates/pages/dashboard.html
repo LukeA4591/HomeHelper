@@ -156,7 +156,7 @@
             </div>
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/chat/activityFeed.js}"></script>
+<!--    <script type="module" th:src="@{/javascript/chat/activityFeed.js}"></script>-->
     <script th:inline="javascript">
         //TODO pass activity items dto from controller to here
         // const activityItems = /*[[${activityItems}]]*/ [];
@@ -226,6 +226,7 @@
         ];
     </script>
     <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>
 </body>
 </html>

@@ -9,6 +9,9 @@ import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 
 import java.time.Instant;
 
+/**
+ * Entity for storing live activity feed updates so that they can be retrieved when user logs in.
+ */
 @Entity
 public class LiveUpdate {
 
@@ -17,7 +20,7 @@ public class LiveUpdate {
     private long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @ManyToOne

@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service methods for handling live activity feed updates.
+ */
 @Service
 public class ActivityService {
 
@@ -40,12 +43,26 @@ public class ActivityService {
     }
 
     /**
+     * Send a LiveUpdate to renovation owner when an unregistered user responds to an invitation.
+     * @param liveUpdate        LiveUpdate object containing relevant update information
+     */
+    public void sendUnregisteredUserInvitationUpdate(LiveUpdate liveUpdate, String email) {
+        LiveUpdateDTO toSend = mapToDTO(liveUpdate);
+        toSend.setEmail(email);
+        messagingTemplate.convertAndSend("/topic/feed/" + liveUpdate.getRenovation().getOwner().getId(), toSend);
+    }
+
+    /**
      * Map LiveUpdate to LiveUpdateDTO.
      * @param liveUpdate        LiveUpdate object
      * @return                  DTO containing update information
      */
     public LiveUpdateDTO mapToDTO(LiveUpdate liveUpdate) {
-        LiveUpdateDTO dto = new LiveUpdateDTO(liveUpdate.getUser().getId(), liveUpdate.getRenovation().getId(), liveUpdate.getActivityType(), liveUpdate.getTimestamp());
+        LiveUpdateDTO dto = new LiveUpdateDTO(liveUpdate.getRenovation().getId(), liveUpdate.getActivityType(), liveUpdate.getTimestamp());
+
+        if (liveUpdate.getUser() != null) {
+            dto.setUserId(liveUpdate.getUser().getId());
+        }
 
         if (liveUpdate.getTask() != null) {
             dto.setTaskId(liveUpdate.getTask().getId());
@@ -87,6 +104,5 @@ public class ActivityService {
     public LiveUpdate saveLiveUpdate(LiveUpdate liveUpdate) {
         return activityRepository.save(liveUpdate);
     }
-
 
 }

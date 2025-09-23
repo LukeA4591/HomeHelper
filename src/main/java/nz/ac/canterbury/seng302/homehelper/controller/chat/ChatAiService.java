@@ -25,9 +25,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 
 /**
  * Service class responsible for handling AI-driven renovation chats using a ChatClient.
@@ -50,20 +52,20 @@ public class ChatAiService {
             
             - The output must be valid JSON.
             - Do not format the output as a code block.
-            
-            If you are providing a general response to the user, respond in the following JSON format:
-            {{
-                "type": "MESSAGE",
-                "content": "The message to show to the user"
-            }}
             """;
 
     private final SystemPromptTemplate systemPromptTemplateWithChatContext = new SystemPromptTemplate(systemPromptMessage + """
             
-            You are not able to ask for additional content.
-            If you are unable to answer the message from the additional context, please kindly notify the user that you could not find any information related to their question.
+            You are not allowed to ask for additional information from the user for any reason.
+            If you are unable to answer the message with the provided context, notify the user NOW that you could not find any information related to their question.
             
-            Additional chat history:
+            You must respond in the following JSON format:
+            {{
+                "type": "MESSAGE",
+                "content": "The message to show to the user"
+            }}
+            
+            Here is the chat context:
             {chatHistory}
             """);
 
@@ -77,10 +79,10 @@ public class ChatAiService {
                 "type": "REQUIRE_CHAT_CONTEXT"
             }}
             
-            If you are asked to include x in your response, include x as an additional key-value pair in the JSON object:
+            If you are providing a general response to the user, respond in the following JSON format:
             {{
                 "type": "MESSAGE",
-                "content": "The message to show to the user",
+                "content": "The message to show to the user"
             }}
             
             Current renovation:
@@ -130,12 +132,15 @@ public class ChatAiService {
                     break;
                 }
                 case AiResponseType.REQUIRE_CHAT_CONTEXT: {
-                    AiResponseMessage newResponse = (AiResponseMessage) sendAiRequestAndParse(
-                            "Please try and answer the question now",
+                    logger.info(String.valueOf(systemPromptTemplateWithChatContext));
+                    AiResponse yo = sendAiRequestAndParse(
+                            "Please try and answer the question now, do not ask for more chat context.",
                             systemPromptTemplateWithChatContext,
                             new HashMap<>(Map.of("chatHistory", getLatestChannelMessages(channel))),
                             channel
                     );
+                    logger.info(yo.toString());
+                    AiResponseMessage newResponse = (AiResponseMessage) yo;
                     responseContent = newResponse.getContent();
                     break;
                 }
@@ -187,10 +192,9 @@ public class ChatAiService {
     }
 
     public List<ChatMessageAiView> getLatestChannelMessages(ChatChannel channel) {
-        return chatMessageService.getLatestMessage(channel.getId(), 20)
+        return chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
                 .stream()
-                .filter(chatMessage -> !Objects.equals(chatMessage.getSender().getId(), brickAiService.getAiUser().getId()))
                 .map(ChatMessageAiView::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

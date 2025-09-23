@@ -154,4 +154,15 @@ public class ChatMessageService {
                 channelRepository.isUserMemberOfChannel(channelId, sender.getId()) &&
                 channelRepository.isUserMemberOfChannel(channelId, receiverId);
     }
+
+    /**
+     * Finds a list of latest messages up to a limit for a specific chat channel excluding a user
+     * @param channelId the ID of the channel to find the messages from
+     * @param user the user to exclude
+     * @param limit the limit of messages to find
+     * @return a list of messages for a specific chat channel excluding a user
+     */
+    public List<ChatMessage> getLatestMessagesExcludingUser(long channelId, User user, int limit) {
+        return messageRepository.findLatestMessagesExcludingUser(channelId, user, limit);
+    }
 }

@@ -15,6 +15,10 @@ export class ChatController {
 		this.topMessage = null;
 		this.isLoadingPreviousMessages = false;
 		this.loadedAllMessages = false;
+		this.isLoadingNewerMessages = false;
+		this.loadedAllNewerMessages = false;
+		this.bottomMessage = null; // Track the last (newest) message loaded
+
 	}
 
 	/**
@@ -23,7 +27,7 @@ export class ChatController {
 	init() {
 		this.ui.initMessagesUI(
 			this.#handleOutgoingMessage.bind(this),
-			this.#loadPreviousMessages.bind(this)
+			this.#loadMessages.bind(this)
 		);
 		this.chatHandler.registerMessageHandler(this.#handleIncomingRawMessage.bind(this));
 		if (mentionTime) {
@@ -99,7 +103,25 @@ export class ChatController {
 			this.ui.addDateSeparator(message.date);
 		}
 		this.lastMessage = message;
+		this.bottomMessage = message;
 		this.ui.addMessage(message);
+	}
+
+	/**
+	 * Handles incoming messages that had been lazy loaded
+	 *
+	 * @param message- The incoming message object.
+	 */
+	#handleLazyLoadedIncomingMessage(message) {
+		if (
+			!this.lastMessage ||
+			this.#isDateChangedSinceLastMessage(message.date)
+		) {
+			this.ui.addDateSeparator(message.date);
+		}
+		this.lastMessage = message;
+		this.bottomMessage = message;
+		this.ui.addMessageWithoutScroll(message);
 	}
 
 	#handleIncomingPreviousMessages(messages) {
@@ -176,6 +198,7 @@ export class ChatController {
 
 			if (messages.length > 0) {
 				this.topMessage = messages[0];
+				this.bottomMessage = messages[messages.length - 1];
 			}
 		} catch (error) {
 			console.error(error);
@@ -205,6 +228,7 @@ export class ChatController {
 
 			if (messages.length > 0) {
 				this.topMessage = messages[0];
+				this.bottomMessage = messages[messages.length - 1];
 			}
 		} catch (error) {
 			console.error(error);
@@ -212,51 +236,64 @@ export class ChatController {
 	}
 
 	/**
-	 * Loads previous message history for the current chat channel.
+	 * Loads chat messages in the given direction.
 	 *
-	 * @returns {Promise<void>} Resolves when all messages have been fetched and processed
+	 * @param {"previous"|"next"} direction - Direction to load messages
+	 * @returns {Promise<void>}
 	 */
-	async #loadPreviousMessages() {
-		if (!this.topMessage) {
-			// there are no messages in the channel
-			this.loadedAllMessages = true;
-		}
-		if (this.isLoadingPreviousMessages || this.loadedAllMessages) {
+	async #loadMessages(direction) {
+		const isPrevious = direction === "previous";
+		const edgeMessage = isPrevious ? this.topMessage : this.bottomMessage;
+
+		if (!edgeMessage) {
+			if (isPrevious) this.loadedAllMessages = true;
+			else this.loadedAllNewerMessages = true;
 			return;
 		}
+		console.log(this.loadedAllNewerMessages)
+		const isLoading = isPrevious ? this.isLoadingPreviousMessages : this.isLoadingNewerMessages;
+		const loadedAll = isPrevious ? this.loadedAllMessages : this.loadedAllNewerMessages;
+		if (isLoading || loadedAll) return;
 
-		this.isLoadingPreviousMessages = true;
+		if (isPrevious) this.isLoadingPreviousMessages = true;
+		else this.isLoadingNewerMessages = true;
 
 		try {
 			const params = new URLSearchParams();
-			params.append("lastMessageId", this.topMessage.id);
-			params.append(
-				"lastMessageTimestamp",
-				this.topMessage.date.toISOString()
-			);
+			if (isPrevious) {
+				params.append("lastMessageId", edgeMessage.id);
+				params.append("lastMessageTimestamp", edgeMessage.date.toISOString());
+			} else {
+				params.append("recentMessageId", edgeMessage.id);
+				params.append("recentMessageTimestamp", edgeMessage.date.toISOString());
+			}
 
-			const url =
-				baseUrl +
-				"/chat/" +
-				channelId +
-				"/previous" +
-				"?" +
-				params.toString();
+			const url = `${baseUrl}/chat/${channelId}/${direction}?${params.toString()}`;
 			const response = await fetch(url);
 			let messages = await response.json();
-			messages = messages.map((message) => this.#parseMessage(message));
-			messages.reverse();
+			messages = messages.map((m) => this.#parseMessage(m));
 
-			if (messages.length > 0) {
+			if (messages.length === 0) {
+				if (isPrevious) this.loadedAllMessages = true;
+				else this.loadedAllNewerMessages = true;
+				return;
+			}
+
+			if (isPrevious) {
+				messages.reverse();
 				this.#handleIncomingPreviousMessages(messages);
 				this.topMessage = messages[0];
 			} else {
-				this.loadedAllMessages = true;
+				messages.forEach((m) => this.#handleLazyLoadedIncomingMessage(m));
+				this.bottomMessage = messages[messages.length - 1];
 			}
 		} catch (error) {
 			console.error(error);
 		} finally {
-			this.isLoadingPreviousMessages = false;
+			if (isPrevious) this.isLoadingPreviousMessages = false;
+			else this.isLoadingNewerMessages = false;
 		}
 	}
+
+
 }

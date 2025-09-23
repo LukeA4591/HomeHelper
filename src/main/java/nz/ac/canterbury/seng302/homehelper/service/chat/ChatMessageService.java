@@ -141,6 +141,34 @@ public class ChatMessageService {
     }
 
     /**
+     * Retrieves messages proceding a specified timestamp and ID using the default batch size.
+     *
+     * @param channelId            the ID of the chat channel
+     * @param recentMessageTimestamp the reference timestamp
+     * @param recentMessageId        the reference message ID
+     * @return list of older ChatMessage objects
+     */
+    public List<ChatMessage> getNextMessages(long channelId, Instant recentMessageTimestamp, long recentMessageId) {
+        System.out.println(recentMessageTimestamp.toString() + " | " + recentMessageId);
+        return getNextMessages(channelId, recentMessageTimestamp, recentMessageId, CHAT_MESSAGE_BATCH_SIZE);
+    }
+
+    /**
+     * Retrieves a batch of messages more recent than the specified timestamp and ID for pagination.
+     *
+     * @param channelId            the ID of the chat channel
+     * @param recentMessageTimestamp the reference timestamp
+     * @param recentMessageId        the reference message ID
+     * @param limit                the number of messages to retrieve
+     * @return list of older ChatMessage objects
+     */
+    public List<ChatMessage> getNextMessages(long channelId, Instant recentMessageTimestamp, long recentMessageId, int limit) {
+        return messageRepository.findNextMessages(channelId, recentMessageTimestamp, recentMessageId, PageRequest.of(0, limit));
+    }
+
+
+
+    /**
      * Retrieves a window of chat messages around a given timestamp within a specific channel.
      * This method fetches the 10 most recent messages before the provided timestamp,
      * as well as the 10 earliest messages after (and including) the timestamp. The two sets are then

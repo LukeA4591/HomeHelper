@@ -79,7 +79,7 @@ export class MentionUI {
     addNotifications(mentions, websocketConnection) {
         const notificationTemplate = document.getElementById("large-screen-notification-template")
         mentions.forEach((mention) => {
-            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?${mention.timestamp}`
+            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?mentionTime=${mention.timestamp}`
 
             const template = notificationTemplate.content.cloneNode(true)
 

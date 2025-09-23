@@ -115,16 +115,25 @@ export class UI {
 		this.isProgrammaticScroll = false;
 
 		this.chatAreaContainer.addEventListener("scroll", (event) => {
-			if (this.isProgrammaticScroll) {
-				return; // ignore programmatic scrolls
+			if (this.isProgrammaticScroll) return;
+
+			const container = event.target;
+
+			// near top -> load older messages
+			if (container.scrollTop <= 700) {
+				onLoadMessageHistoryCallback("previous");
+				console.log("Loading previous messages");
 			}
 
-			const scrollTop = event.target.scrollTop;
-			if (scrollTop <= 700) {
-				onLoadMessageHistoryCallback();
-				console.log("loading the top stuff");
+			// near bottom -> load newer messages
+			const distanceFromBottom =
+				container.scrollHeight - container.scrollTop - container.clientHeight;
+			if (distanceFromBottom <= 700) {
+				onLoadMessageHistoryCallback("next");
+				console.log("Loading newer messages");
 			}
 		});
+
 	}
 
 
@@ -154,6 +163,21 @@ export class UI {
 			this.chatAreaContainer.scrollTop =
 				this.chatAreaContainer.scrollHeight;
 		}
+	}
+
+	/**
+	 * Appends a new message to the messages container in the DOM, though ensures scroll is not affected.
+	 *
+	 * @param {Object} message - The message object to display.
+	 * @param {Object} message - The message object containing content and user info.
+	 */
+	addMessageWithoutScroll(message) {
+		const element = this.createMessageElement(message);
+		if (!element) {
+			return;
+		}
+		this.messagesContainer.appendChild(element);
+
 	}
 
 	/**

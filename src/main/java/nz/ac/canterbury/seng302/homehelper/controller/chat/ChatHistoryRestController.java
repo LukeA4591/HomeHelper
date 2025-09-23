@@ -91,6 +91,37 @@ public class ChatHistoryRestController {
                 .toList();
     }
 
+    /**
+     * Retrieves the next batch of chat history sent before the provided last message id and timestamp for the
+     * specified chat channel
+     *
+     * @param channelId            the unique identifier of the chat channel whose history is to be retrieved
+     * @param recentMessageId        the message id of which to fetch messages before
+     * @param recentMessageTimestamp the message timestamp of which to fetch messages before
+     * @param request              the HttpServletRequest containing the user's authentication/session details
+     * @return a list of OutgoingMessage objects representing the channel's message history
+     */
+    @GetMapping("/chat/{channelId}/next")
+    public List<OutgoingMessage> getNextChatHistory(
+            @PathVariable long channelId,
+            @RequestParam long recentMessageId,
+            @RequestParam Instant recentMessageTimestamp,
+            HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+        System.out.println("Getting next chat history");
+        System.out.println(chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId));
+        return chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId)
+                .stream()
+                .map(message -> {
+                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    return new OutgoingMessage(message, fragments);
+                })
+                .toList();
+    }
+
 
     @GetMapping("/chat/{channelId}/testing")
     public List<OutgoingMessage> getMessagesAtTime(@PathVariable long channelId,

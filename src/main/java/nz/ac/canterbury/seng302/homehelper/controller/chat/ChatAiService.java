@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -10,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -23,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,8 +46,28 @@ public class ChatAiService {
     private final SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("""
             You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
             Your job is to help the user with renovation-related tasks.
-            Limit all responses to approximately 1024 characters. If a user request would require
-            exceeding this limit, politely decline and explain the constraint.
+            Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
+            You exist inside a chat channel.
+            
+            - The output must be valid JSON.
+            - Do not format the output as a code block.
+            
+            If the user's message is a request to recall messages, summarize the conversation, or otherwise requires information from a past conversation, you must respond with the following JSON object to request users chatting history, without any additional text:
+            {{
+                "type": "REQUIRE_CHAT_CONTEXT"
+            }}
+            
+            If you are providing a general response to the user, respond in the following JSON format:
+            {{
+                "type": "MESSAGE",
+                "content": "The message to show to the user"
+            }}
+            
+            If you are asked to include x in your response, include x as an additional key-value pair in the JSON object:
+            {{
+                "type": "MESSAGE",
+                "content": "The message to show to the user",
+            }}
             
             Current renovation:
             {renovation}
@@ -126,8 +145,12 @@ public class ChatAiService {
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
                     .call()
                     .content();
+            String[] split = response.split("\n");
+            String[] cleanSplit = Arrays.copyOfRange(split, 1, split.length - 1);
+            String cleanedResponse = String.join("\n", cleanSplit);
             logger.debug("Response from AI: {}", response);
-            return response;
+            logger.debug("Cleaned response from AI: {}", cleanedResponse);
+            return cleanedResponse;
         } catch (Exception e) {
             logger.error("Failed to get response from AI", e);
             return RESPONSE_FAILURE_MESSAGE;

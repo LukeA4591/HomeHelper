@@ -86,18 +86,12 @@ img.bounce-hover:hover {
     }
 }
 
-.task-box {
-    width: 90%;
-    margin: 0 auto;
-    padding-top: 1rem;
-}
-
 .task-box h3, .task-box h6 {
     text-align: center;
 }
 
 .scrolling-box {
-    max-height: 460px;
+    /*max-height: 460px;*/
     overflow-y: auto;
 }
 

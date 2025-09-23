@@ -1,9 +1,9 @@
 <div th:fragment="upcomingTasksFragment(tasks)">
-  <div th:if="${isAuthenticated}" class="task-box">
+  <div th:if="${isAuthenticated}" class="d-flex flex-column gap-2">
     <div class="scrolling-box">
       <div th:if="${tasks.size > 0}" th:each="task : ${tasks}">
         <a class="unstyled-link" th:href="@{/renovation/{id}/tasks/{taskId}(id=${task.renovation.id}, taskId=${task.id})}">
-          <div class="card mb-2 shadow-sm">
+          <div class="renovation-card">
             <div class="card-body">
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-start">
 

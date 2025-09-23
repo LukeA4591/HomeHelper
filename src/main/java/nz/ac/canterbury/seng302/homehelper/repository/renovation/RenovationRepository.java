@@ -179,4 +179,16 @@ public interface RenovationRepository extends PagingAndSortingRepository<Renovat
             @Param("user") User user,
             Pageable pageable);
 
+    /**
+     * Get the total number of renovations the given user is associated with.
+     * @param user      User
+     * @return          Integer
+     */
+    @Query("""
+                SELECT COUNT(r)
+                FROM Renovation r
+                WHERE (r.owner = :user OR EXISTS (
+                SELECT 1 FROM RenovationMember rm WHERE rm MEMBER OF r.members AND rm.user = :user ))
+           """)
+    int sumForUser(User user);
 }

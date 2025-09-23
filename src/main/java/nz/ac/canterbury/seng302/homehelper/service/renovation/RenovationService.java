@@ -464,4 +464,13 @@ public class RenovationService {
         return (sum != null) ? sum : new BigDecimal("0.00");
     }
 
+    /**
+     * Get the total number of renovations the given user is associated with.
+     * @param user      User
+     * @return          Integer
+     */
+    public int sumRenovationsForUser(User user) {
+        return renovationRepository.sumForUser(user);
+    }
+
 }

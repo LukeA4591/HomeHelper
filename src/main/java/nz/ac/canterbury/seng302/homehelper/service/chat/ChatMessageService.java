@@ -152,8 +152,13 @@ public class ChatMessageService {
      */
     public List<ChatMessage> getMessagesAroundTimeStamp(long channelId, Instant messageTimeStamp) {
         List<ChatMessage> messages = new ArrayList<>();
-        List<ChatMessage> messagesBeforeAndEqualTime = messageRepository.findTop4ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, messageTimeStamp);
-        List<ChatMessage> messagesAfterTime = messageRepository.findTop4ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, messageTimeStamp);
+        List<ChatMessage> messagesAfterTime = messageRepository.findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, messageTimeStamp);
+        List<ChatMessage> messagesBeforeAndEqualTime;
+        if (messagesAfterTime.size() < 5) {
+            messagesBeforeAndEqualTime = messageRepository.findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, messageTimeStamp);
+        } else {
+            messagesBeforeAndEqualTime = messageRepository.findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, messageTimeStamp);
+        }
         messages.addAll( messagesAfterTime.reversed());
         messages.addAll(messagesBeforeAndEqualTime);
         return messages;

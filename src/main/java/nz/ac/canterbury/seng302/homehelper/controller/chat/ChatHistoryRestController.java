@@ -108,7 +108,6 @@ public class ChatHistoryRestController {
          for (ChatMessage message : test) {
              System.out.println(message);
          }
-
          return test.stream()
                  .map(message -> {
                      List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);

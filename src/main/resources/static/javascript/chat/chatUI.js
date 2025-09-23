@@ -112,14 +112,19 @@ export class UI {
 			});
 		}
 
-		if (this.chatAreaContainer) {
-			this.chatAreaContainer.addEventListener("scroll", (event) => {
-				const scrollTop = event.target.scrollTop;
-				if (scrollTop <= 700) {
-					onLoadMessageHistoryCallback();
-				}
-			});
-		}
+		this.isProgrammaticScroll = false;
+
+		this.chatAreaContainer.addEventListener("scroll", (event) => {
+			if (this.isProgrammaticScroll) {
+				return; // ignore programmatic scrolls
+			}
+
+			const scrollTop = event.target.scrollTop;
+			if (scrollTop <= 700) {
+				onLoadMessageHistoryCallback();
+				console.log("loading the top stuff");
+			}
+		});
 	}
 
 
@@ -215,27 +220,36 @@ export class UI {
 		return clone;
 	}
 
-	/**
-	 * Scrolls the chat area so that the given message element is approximately in the middle.
-	 *
-	 */
 	scrollToMiddle(messageElement) {
 		if (!messageElement || !this.chatAreaContainer) return;
 
 		const container = this.chatAreaContainer;
-
 		const containerHeight = container.clientHeight;
-		const messageOffset = messageElement.offsetTop;
-		const messageHeight = messageElement.offsetHeight;
 
-		const scrollTop = messageOffset - (containerHeight / 2) + (messageHeight / 2);
+		const messageTop = messageElement.offsetTop;
+		const messageBottom = messageTop + messageElement.offsetHeight;
 
-		container.scrollTo({
-			top: scrollTop,
-			behavior: "smooth" // makes the scroll animated
-		});
-		console.log("Attemped to scroll to middle")
+		const containerTop = container.scrollTop;
+		const containerBottom = containerTop + containerHeight;
+
+		// Already visible? Don't scroll at all
+		if (messageTop >= containerTop && messageBottom <= containerBottom) {
+			console.log("Message already in view");
+			return;
+		}
+
+		// Otherwise same logic: bottom vs middle
+		const distanceFromBottom = container.scrollHeight - messageBottom;
+		if (distanceFromBottom < containerHeight / 2) {
+			container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+			console.log("Scrolled to bottom (recent message)");
+		} else {
+			const scrollTop = messageTop - (containerHeight / 2) + (messageElement.offsetHeight / 2);
+			container.scrollTo({ top: scrollTop, behavior: "smooth" });
+			console.log("Scrolled to middle");
+		}
 	}
+
 
 
 	/**

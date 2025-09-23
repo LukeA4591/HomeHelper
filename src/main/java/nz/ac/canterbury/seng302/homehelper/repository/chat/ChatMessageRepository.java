@@ -71,7 +71,13 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
      * @return a list of up to 50 {@link ChatMessage} objects from the channel, before or at the given timestamp,
      *         ordered by timestamp descending
      */
-    List<ChatMessage> findTop4ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
+    List<ChatMessage> findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
+            long channelId,
+            Instant timestamp
+    );
+
+
+    List<ChatMessage> findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
             long channelId,
             Instant timestamp
     );
@@ -87,7 +93,7 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
      * @return a list of up to 50 {@link ChatMessage} objects from the channel, after or at the given timestamp,
      *         ordered by timestamp ascending
      */
-    List<ChatMessage> findTop4ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(
+    List<ChatMessage> findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(
             long channelId,
             Instant timestamp
     );

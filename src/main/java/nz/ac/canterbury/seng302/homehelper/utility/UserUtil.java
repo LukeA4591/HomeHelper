@@ -70,4 +70,15 @@ public class UserUtil {
     public static String formatDate(LocalDate date) {
         return formatter.format(date);
     }
+
+    /**
+     * Formats a local date in format 02 May, without a year
+     *
+     * @param date LocateDate to be formatted
+     * @return String with the formatted date
+     */
+    public static String formatDateWithoutYear(LocalDate date) {
+        DateTimeFormatter shortFormatter = DateTimeFormatter.ofPattern("dd MMMM");
+        return shortFormatter.format(date);
+    }
 }

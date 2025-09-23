@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
+ * Represents a structured task creation response from the AI.
+ * <pre>
  * {
  *     "type": "REQUIRE_CHAT_CONTEXT",
  *     "name": "Task Name",
@@ -14,6 +16,7 @@ import java.util.List;
  *          "Kitchen"
  *     ]
  * }
+ * </pre>
  */
 public class AiResponseTaskCreation implements AiResponse {
 

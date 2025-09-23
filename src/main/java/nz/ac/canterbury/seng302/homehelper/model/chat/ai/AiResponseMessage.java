@@ -4,10 +4,13 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
+ * Represents a plain message response from the AI.
+ * <pre>
  * {
  *     "type": "MESSAGE",
  *     "content": "The message to show to the user"
  * }
+ * </pre>
  */
 public class AiResponseMessage implements AiResponse {
 

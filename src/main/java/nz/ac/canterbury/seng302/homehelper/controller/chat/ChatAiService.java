@@ -75,7 +75,6 @@ public class ChatAiService {
         boolean containsAiMention = userMessage.getMentions()
                 .stream()
                 .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
-        System.out.println(userMessage.getMentions());
         if (!containsAiMention) {
             logger.debug("Received message does not mention @BrickAI");
             return CompletableFuture.completedFuture(Optional.empty());

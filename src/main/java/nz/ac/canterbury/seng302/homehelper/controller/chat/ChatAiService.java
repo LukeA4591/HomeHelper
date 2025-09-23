@@ -160,31 +160,24 @@ public class ChatAiService {
      * @return The AI's response based on chat history, or fallback message.
      */
     private String handleChatContextRequest(ChatChannel channel) {
-        logger.info("Processing chat context request for channel: {}", channel.getId());
+        List<ChatMessageAiView> messages = chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
+                .stream()
+                .map(ChatMessageAiView::new)
+                .toList();
+        Message systemPrompt = aiPromptConfig.getSystemPromptTemplateWithChatContext(messages);
+        AiResponse contextResponse = sendAiRequest(
+                CHAT_CONTEXT_FOLLOWUP,
+                systemPrompt,
+                channel
+        );
 
-        try {
-            List<ChatMessageAiView> messages = chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
-                    .stream()
-                    .map(ChatMessageAiView::new)
-                    .toList();
-            Message systemPrompt = aiPromptConfig.getSystemPromptTemplateWithChatContext(messages);
-            AiResponse contextResponse = sendAiRequest(
-                    CHAT_CONTEXT_FOLLOWUP,
-                    systemPrompt,
-                    channel
-            );
-
-            // sometimes the AI bugs out and asks for chat context again
-            // to fail gracefully, return a message when this happens
-            if (contextResponse.getType() == AiResponseType.MESSAGE) {
-                return ((AiResponseMessage) contextResponse).getContent();
-            }
-
-            logger.warn("AI was unable to produce a message response after given chat context");
-            return NO_INFO_FOUND_MESSAGE;
-        } catch (Exception e) {
-            logger.error("Error processing chat context request", e);
-            return NO_INFO_FOUND_MESSAGE;
+        // sometimes the AI bugs out and asks for chat context again
+        // to fail gracefully, return a message when this happens
+        if (contextResponse.getType() == AiResponseType.MESSAGE) {
+            return ((AiResponseMessage) contextResponse).getContent();
         }
+
+        logger.warn("AI was unable to produce a message response after given chat context");
+        return NO_INFO_FOUND_MESSAGE;
     }
 }

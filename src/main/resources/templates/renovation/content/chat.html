@@ -30,7 +30,6 @@
 
             <div class="d-flex flex-column flex-grow-1 overflow-hidden renovation-card position-relative">
                 <div id="chat-area-container" class="d-flex flex-column flex-grow-1 overflow-y-auto">
-
                     <!-- Welcome Section -->
                     <div class="welcome-section d-flex flex-column justify-content-center align-items-center py-5">
                         <h4 th:text="${'Welcome to #' + channel.name}"></h4>
@@ -98,7 +97,7 @@
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;
         const members = /*[[${memberList}]]*/ [];
-        const mentionTime = /*[[${mentionTime}}}*/ null;
+        const mentionTime = /*[[${mentionTime}]]*/ null;
     </script>
     <script type="module" th:src="@{/javascript/chat/chatHandler.js}"></script>
     <script th:src="@{/javascript/chat/memberSuggestion.js}"></script>

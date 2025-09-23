@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.model.activity;
 
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 
-import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 /**
  * DTO for sending LiveUpdate data to websockets.

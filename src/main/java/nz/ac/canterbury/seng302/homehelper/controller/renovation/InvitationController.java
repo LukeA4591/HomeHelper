@@ -141,10 +141,10 @@ public class InvitationController {
 
                     // LiveUpdate notification for renovation owner:
                     if (userService.findUserByEmail(invitation.getEmail()) == null) {
-                        LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_ACCEPTED);
+                        LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
                         try {
                             activityService.saveLiveUpdate(update);
-                            activityService.sendUnregisteredUserInvitationUpdate(update, invitation.getEmail());
+                            activityService.sendUpdate(update);
                         } catch (Exception e) {
                             logger.error("Failed to send live update", e);
                         }
@@ -205,10 +205,10 @@ public class InvitationController {
 
             // LiveUpdate notification for renovation owner:
             if (userService.findUserByEmail(invitation.getEmail()) == null) {
-                LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_DECLINED);
+                LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
                 try {
                     activityService.saveLiveUpdate(update);
-                    activityService.sendUnregisteredUserInvitationUpdate(update, invitation.getEmail());
+                    activityService.sendUpdate(update);
                 } catch (Exception e) {
                     logger.error("Failed to send live update", e);
                 }

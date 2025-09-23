@@ -43,16 +43,6 @@ public class ActivityService {
     }
 
     /**
-     * Send a LiveUpdate to renovation owner when an unregistered user responds to an invitation.
-     * @param liveUpdate        LiveUpdate object containing relevant update information
-     */
-    public void sendUnregisteredUserInvitationUpdate(LiveUpdate liveUpdate, String email) {
-        LiveUpdateDTO toSend = mapToDTO(liveUpdate);
-        toSend.setEmail(email);
-        messagingTemplate.convertAndSend("/topic/feed/" + liveUpdate.getRenovation().getOwner().getId(), toSend);
-    }
-
-    /**
      * Map LiveUpdate to LiveUpdateDTO.
      * @param liveUpdate        LiveUpdate object
      * @return                  DTO containing update information
@@ -71,6 +61,10 @@ public class ActivityService {
 
         if (liveUpdate.getExpense() != null) {
             dto.setExpenseId(liveUpdate.getExpense().getId());
+        }
+
+        if (liveUpdate.getInvitation() != null && liveUpdate.getInvitation().getUser() == null) {
+            dto.setEmail(liveUpdate.getInvitation().getEmail());
         }
 
         switch (liveUpdate.getActivityType()) {

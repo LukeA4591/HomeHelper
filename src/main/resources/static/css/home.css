@@ -131,3 +131,7 @@ img.bounce-hover:hover {
     height: 1rem;
     width: 1rem;
 }
+
+.upcoming-task-title {
+    word-break: break-word;
+}

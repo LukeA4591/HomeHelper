@@ -49,9 +49,9 @@ public class HomeController {
         logger.info("GET /");
         model.addAttribute("activeLink", "Home");
 
-        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
+        Optional<User> authenticatedUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (authenticatedUser.isPresent()) {
+            User user = authenticatedUser.get();
             model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
             model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
             model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));

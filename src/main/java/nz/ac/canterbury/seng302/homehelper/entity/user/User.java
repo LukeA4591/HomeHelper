@@ -10,10 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Entity class for a user to be put into the database
@@ -156,7 +153,10 @@ public class User {
      * @return the users first and last name
      */
     public String getFullName() {
-        return fname + " " + lname;
+        if (lname != null & !Objects.equals(lname, "")) {
+            return fname + " " + lname;
+        }
+        return fname;
     }
 
     /**

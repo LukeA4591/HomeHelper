@@ -107,7 +107,7 @@ public class ChatController {
             List<IncomingMention> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
-            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
+            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments, false);
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 

@@ -94,7 +94,8 @@ public class ChatAiService {
         // AI response will never contain mentions, so just return the whole response as a single text fragment
         return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
                 savedAiMessage,
-                List.of(new ChatMessageFragmentText(response))
+                List.of(new ChatMessageFragmentText(response)),
+                true
         )));
     }
 

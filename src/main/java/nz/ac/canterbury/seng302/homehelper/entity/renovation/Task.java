@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.model.calendar.CalendarItem;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 
@@ -37,6 +38,9 @@ public class Task implements CalendarItem {
     @ManyToOne
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
+
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(

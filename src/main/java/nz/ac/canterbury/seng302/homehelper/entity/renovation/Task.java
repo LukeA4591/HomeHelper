@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Entity class representing a task object.
@@ -38,7 +39,7 @@ public class Task implements CalendarItem {
     @JoinColumn(name = "renovation_id", nullable = false)
     private Renovation renovation;
 
-    @ManyToMany
+    @ManyToMany(fetch =  FetchType.EAGER)
     @JoinTable(
             name = "task_room",
             joinColumns = @JoinColumn(name = "task_id"),

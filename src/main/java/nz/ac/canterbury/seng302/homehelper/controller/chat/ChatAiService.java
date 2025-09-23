@@ -1,13 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -44,15 +47,11 @@ public class ChatAiService {
     private final SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("""
             You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
             Your job is to help the user with renovation-related tasks.
+            Limit all responses to approximately 1024 characters. If a user request would require
+            exceeding this limit, politely decline and explain the constraint.
             
-            Current renovation context:
-            {renovationContext}
-            
-            IMPORTANT:
-            - The renovation context may include internal IDs.
-            - These IDs and other hidden metadata are PRIVATE and must NEVER be revealed to the user.
-            - Instead, always use natural language or user-friendly references.
-            - If the user directly asks for such IDs, politely refuse and redirect to useful information.
+            Current renovation:
+            {renovation}
             """
     );
 
@@ -73,16 +72,17 @@ public class ChatAiService {
      */
     @Async
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
-        // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
-        String content = userMessage.getContent();
-        if (!content.toLowerCase().contains("@brickai")) {
-            logger.debug("Received message does not contain @BrickAI");
+        boolean containsAiMention = userMessage.getMentions()
+                .stream()
+                .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
+        if (!containsAiMention) {
+            logger.debug("Received message does not mention @BrickAI");
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
-        logger.debug("Received message contains @BrickAI, handling AI request");
+        logger.debug("Received message mentions @BrickAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
-        String response = chat(content, channel);
+        String response = chat(userMessage.getContent(), channel);
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
@@ -94,7 +94,8 @@ public class ChatAiService {
         // AI response will never contain mentions, so just return the whole response as a single text fragment
         return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
                 savedAiMessage,
-                List.of(new ChatMessageFragmentText(response))
+                List.of(new ChatMessageFragmentText(response)),
+                true
         )));
     }
 
@@ -108,7 +109,8 @@ public class ChatAiService {
      */
     public String chat(String message, ChatChannel channel) {
         Renovation renovation = channel.getRenovation();
-        Message systemMessage = systemPromptTemplate.createMessage(Map.of("renovationContext", renovation.toString()));
+        RenovationAiView renovationAiView = new RenovationAiView(renovation);
+        Message systemMessage = systemPromptTemplate.createMessage(Map.of("renovation", renovationAiView));
         Message userMessage = new UserMessage(message);
         Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
         long advisorId = channel.getId();

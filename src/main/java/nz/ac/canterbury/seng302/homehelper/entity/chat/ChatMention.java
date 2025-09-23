@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.entity.chat;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
+import java.util.List;
+
 /**
  * Represents a mention within a chat channel message
  */

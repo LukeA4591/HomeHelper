@@ -6,6 +6,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseType;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
@@ -21,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -101,19 +103,36 @@ public class ChatAiService {
 
         logger.debug("Received message mentions @BrickAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
-        String response = chat(userMessage.getContent(), channel);
+
+        String responseContent = RESPONSE_FAILURE_MESSAGE;
+        try {
+            AiResponse response = chat(userMessage.getContent(), channel);
+            switch (response.getType()) {
+                case AiResponseType.MESSAGE: {
+                    responseContent = ((AiResponseMessage) response).getContent();
+                    break;
+                }
+                case AiResponseType.REQUIRE_CHAT_CONTEXT: {
+                    responseContent = "OMG it works";
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Error while processing AI response", e);
+        }
+
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
                 aiUser.getId(),
-                response,
+                responseContent,
                 List.of()
         );
 
         // AI response will never contain mentions, so just return the whole response as a single text fragment
         return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
                 savedAiMessage,
-                List.of(new ChatMessageFragmentText(response)),
+                List.of(new ChatMessageFragmentText(responseContent)),
                 true
         )));
     }
@@ -126,7 +145,7 @@ public class ChatAiService {
      * @param channel the chat channel representing the chat channel.
      * @return the AI's response text.
      */
-    public String chat(String message, ChatChannel channel) {
+    public AiResponse chat(String message, ChatChannel channel) {
         Renovation renovation = channel.getRenovation();
         RenovationAiView renovationAiView = new RenovationAiView(renovation);
         Message systemMessage = systemPromptTemplate.createMessage(Map.of("renovation", renovationAiView));
@@ -139,21 +158,10 @@ public class ChatAiService {
             logger.debug(" - [{}] {}", m.getMessageType(), m.getText());
         });
 
-        try {
-            String response = chatClient
-                    .prompt(prompt)
-                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
-                    .call()
-                    .content();
-            String[] split = response.split("\n");
-            String[] cleanSplit = Arrays.copyOfRange(split, 1, split.length - 1);
-            String cleanedResponse = String.join("\n", cleanSplit);
-            logger.debug("Response from AI: {}", response);
-            logger.debug("Cleaned response from AI: {}", cleanedResponse);
-            return cleanedResponse;
-        } catch (Exception e) {
-            logger.error("Failed to get response from AI", e);
-            return RESPONSE_FAILURE_MESSAGE;
-        }
+        return chatClient
+                .prompt(prompt)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
+                .call()
+                .entity(AiResponse.class);
     }
 }

@@ -10,7 +10,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = AiResponseMessage.class, name = "message")
+        @JsonSubTypes.Type(value = AiResponseMessage.class, name = "MESSAGE"),
+        @JsonSubTypes.Type(value = AiResponseRequireChatContext.class, name = "REQUIRE_CHAT_CONTEXT")
 })
 public interface AiResponse {
 

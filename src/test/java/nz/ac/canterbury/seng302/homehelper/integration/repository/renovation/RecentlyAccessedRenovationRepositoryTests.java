@@ -47,10 +47,14 @@ class RecentlyAccessedRenovationRepositoryTests {
 
     @Test
     void testFindTop3ByUserOrderByTimeAccessedDesc_GivenLessThan3_ReturnsAll() {
-        Renovation reno1 = renovationRepo.save(new Renovation("Kitchen", "Desc1"));
-        Renovation reno2 = renovationRepo.save(new Renovation("Bathroom", "Desc2"));
+        Renovation reno1 = new Renovation("Kitchen", "Desc1");
         reno1.setOwner(user);
+        reno1 = renovationRepo.save(reno1);
+
+        Renovation reno2 = new Renovation("Bathroom", "Desc2");
         reno2.setOwner(user);
+        reno2 = renovationRepo.save(reno2);
+
 
         RecentlyAccessedRenovation r1 = new RecentlyAccessedRenovation(user, reno1);
         r1.setTimeAccessed(LocalDateTime.now().minusMinutes(10));
@@ -69,14 +73,20 @@ class RecentlyAccessedRenovationRepositoryTests {
 
     @Test
     void testFindTop3ByUserOrderByTimeAccessedDesc_GivenMoreThan3_ReturnsLatest3() {
-        Renovation reno1 = renovationRepo.save(new Renovation("R1", "Desc1"));
-        Renovation reno2 = renovationRepo.save(new Renovation("R2", "Desc2"));
-        Renovation reno3 = renovationRepo.save(new Renovation("R3", "Desc3"));
-        Renovation reno4 = renovationRepo.save(new Renovation("R4", "Desc4"));
+        Renovation reno1 = new Renovation("R1", "Desc1");
         reno1.setOwner(user);
+        Renovation reno2 = new Renovation("R2", "Desc2");
         reno2.setOwner(user);
+        Renovation reno3 = new Renovation("R3", "Desc3");
         reno3.setOwner(user);
+        Renovation reno4 = new Renovation("R4", "Desc4");
         reno4.setOwner(user);
+
+        reno1 = renovationRepo.save(reno1);
+        reno2 = renovationRepo.save(reno2);
+        reno3 = renovationRepo.save(reno3);
+        reno4 = renovationRepo.save(reno4);
+
 
 
 

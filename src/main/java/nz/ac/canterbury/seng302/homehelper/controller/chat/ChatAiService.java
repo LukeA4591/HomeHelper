@@ -61,8 +61,8 @@ public class ChatAiService {
             
             You must respond in the following JSON format:
             {{
-                "type": "MESSAGE",
-                "content": "The message to show to the user"
+                "type": "MESSAGE", // do not change the type
+                "content": "The message to show to the user" // put in the users message here in the content
             }}
             
             Here is the chat context:
@@ -133,15 +133,18 @@ public class ChatAiService {
                 }
                 case AiResponseType.REQUIRE_CHAT_CONTEXT: {
                     logger.info(String.valueOf(systemPromptTemplateWithChatContext));
-                    AiResponse yo = sendAiRequestAndParse(
-                            "Please try and answer the question now, do not ask for more chat context.",
+                    response = sendAiRequestAndParse(
+                            "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.",
                             systemPromptTemplateWithChatContext,
                             new HashMap<>(Map.of("chatHistory", getLatestChannelMessages(channel))),
                             channel
                     );
-                    logger.info(yo.toString());
-                    AiResponseMessage newResponse = (AiResponseMessage) yo;
-                    responseContent = newResponse.getContent();
+
+                    if (response.getType() == AiResponseType.MESSAGE) {
+                        responseContent = ((AiResponseMessage) response).getContent();
+                    } else {
+                        responseContent = "I am sorry, I couldn't find that information.";
+                    }
                     break;
                 }
             }

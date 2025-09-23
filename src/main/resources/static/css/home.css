@@ -91,7 +91,7 @@ img.bounce-hover:hover {
 }
 
 .scrolling-box {
-    /*max-height: 460px;*/
+    max-height: 1150px;
     overflow-y: auto;
 }
 

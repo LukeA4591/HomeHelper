@@ -12,6 +12,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service methods for handling live activity feed updates.
@@ -102,7 +103,7 @@ public class ActivityService {
         return activityRepository.save(liveUpdate);
     }
 
-    public List<LiveUpdate> getUserUpdates(Long userId) {
-        return activityRepository.findTop10ByUserIdOrderByTimestampDesc(userId);
+    public List<LiveUpdateDTO> getUserUpdates(Long userId) {
+        return activityRepository.findLast10UpdatesForUser(userId).stream().map(this::mapToDTO).collect(Collectors.toList());
     }
 }

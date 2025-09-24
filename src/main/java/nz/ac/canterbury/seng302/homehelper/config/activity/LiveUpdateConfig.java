@@ -20,10 +20,10 @@ public class LiveUpdateConfig {
 
     /**
      * Save only the last 20 rows per renovation (excluding invitation-related notifications).
+     * Runs automatically every 12hrs.
      * SQL by ChatGPT.
-     * TODO: update timers before pushing
      */
-    @Scheduled(fixedRate = 60000)   // Runs every 1 minute
+    @Scheduled(fixedRate = 43200000)   // Runs every 12 hours
     public void cleanOldLiveUpdates() {
         String sql = """
             DELETE FROM LIVE_UPDATE
@@ -50,8 +50,9 @@ public class LiveUpdateConfig {
 
     /**
      * Save only the last 20 invitation-related updates per renovation.
+     * Runs automatically every 12hrs.
      */
-    @Scheduled(fixedRate = 60000)   // Runs every 1 minute
+    @Scheduled(fixedRate = 43200000)   // Runs every 12 hours
     public void cleanOldInviteUpdates() {
         String sql = """
             DELETE FROM LIVE_UPDATE

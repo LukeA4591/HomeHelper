@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
  * Initialising activity feed passing notifications from time leaf to create each activity item
  */
 function initializeActivityFeed() {
-    const activityFeedContainer = document.getElementById('activity-feed-container');
+    const activityFeedContainer = document.getElementById('activity-feed-items-container');
 
     activityItems.forEach(activityItem => {
         const activityCard = createActivityItem(activityItem);

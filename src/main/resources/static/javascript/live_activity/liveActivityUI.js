@@ -7,13 +7,14 @@ export class LiveActivityUI {
     constructor({ containerId = "activity-feed-items-container", templateId = "activity-feed-item-template" } = {}) {
         this.container = document.getElementById(containerId);
         this.template = document.getElementById(templateId);
+        this.maxUpdates = 10;
 
         if (!this.container) console.warn(`[LiveActivityUI] Missing container #${containerId}`);
         if (!this.template) console.warn(`[LiveActivityUI] Missing template #${templateId}`);
     }
 
     /**
-     * Render initial list of items.
+     * Render initial list of items. TODO this could be used for loading previous updates, currently does nothing
      * @param {Array<object>} activityItems
      */
     initializeActivityFeed(activityItems = []) {
@@ -30,6 +31,19 @@ export class LiveActivityUI {
         if (!this.container || !this.template) return;
         const node = this.createActivityItem(activityItem);
         prepend ? this.container.prepend(node) : this.container.appendChild(node);
+
+        this.#trimToMax();
+    }
+
+    /**
+     * Remove oldest items when over 10 updates.
+     */
+    #trimToMax() {
+        while (this.container.childElementCount > this.maxUpdates) {
+            if (this.container.lastElementChild) {
+                this.container.lastElementChild.remove();
+            }
+        }
     }
 
     /**

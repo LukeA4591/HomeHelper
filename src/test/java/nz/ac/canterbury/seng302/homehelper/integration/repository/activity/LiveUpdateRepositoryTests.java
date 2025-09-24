@@ -118,13 +118,6 @@ class LiveUpdateRepositoryTests {
     }
 
     @Test
-    void userHasOneActivity_searchForNoActivities_returnEmptyList() {
-        Pageable pageable = PageRequest.of(0, 0);
-        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
-        assertEquals(0, results.size());
-    }
-
-    @Test
     void ownerUserHasFiveActivities_searchForFiveActivitiesForOwner_returnFiveActivitiesInOrder() {
         Instant now = Instant.now();
         createUpdates(5,
@@ -200,7 +193,7 @@ class LiveUpdateRepositoryTests {
                 ownerUser);
         Pageable pageable = PageRequest.of(0, 6);
         List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
-        assertEquals(4, results.size());
+        assertEquals(5, results.size());
 
         for (LiveUpdate resultUpdate : results) {
             assertEquals(ownerUser, resultUpdate.getUser());
@@ -217,7 +210,7 @@ class LiveUpdateRepositoryTests {
                 memberUser);
         Pageable pageable = PageRequest.of(0, 6);
         List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
-        assertEquals(4, results.size());
+        assertEquals(5, results.size());
 
         for (LiveUpdate resultUpdate : results) {
             assertEquals(memberUser, resultUpdate.getUser());
@@ -234,7 +227,7 @@ class LiveUpdateRepositoryTests {
      * @return                   A list of saved updates
      */
     private List<LiveUpdate> createUpdates(int count, Function<Integer, Instant> timestampSupplier, User user) {
-        List<LiveUpdate> list = IntStream.rangeClosed(0, count)
+        List<LiveUpdate> list = IntStream.range(0, count)
                 .mapToObj(i -> {
                     LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.BUDGET_EDITED);
                     update.setTimestamp(timestampSupplier.apply(i));

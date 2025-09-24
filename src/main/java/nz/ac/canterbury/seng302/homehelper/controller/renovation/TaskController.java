@@ -37,8 +37,10 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType.*;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
@@ -298,9 +300,14 @@ public class TaskController {
         renovationMemberService.checkMembership(user, renovation);
 
         Task task = renovationService.getTask(taskId);
-        Task oldTask = renovationService.getTask(taskId);
+
         TaskState oldState = task.getState();
         TaskState newState = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
+        String oldName = task.getName();
+        String oldDescription = task.getDescription();
+        LocalDate oldDueDate = task.getDueDate();
+        List<Long> oldRooms = task.getRooms().stream().map(Room::getId).toList();
+
         try {
             task.setName(name);
             task.setDescription(description);
@@ -319,39 +326,38 @@ public class TaskController {
                 renovationService.saveTask(id, task, dateInvalid);
             } else {
                 renovationService.saveTask(id, task, dueDate);
-            }
 
-            // Save and send LiveUpdate:
-            if (!Objects.equals(task.getName(), oldTask.getName()) &&
-                    !Objects.equals(task.getDescription(), oldTask.getDescription()) &&
-                    task.getState() != oldTask.getState() &&
-                    task.getRooms() != oldTask.getRooms()) {
-                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
-                try {
-                    activityService.saveLiveUpdate(update);
-                    activityService.sendUpdate(update);
-                } catch (Exception e) {
-                    logger.error("Failed to send live update", e);
+                // Save and send LiveUpdate:
+                if (!Objects.equals(oldName, name) || !Objects.equals(oldDescription, description) ||
+                        !Objects.equals(oldDueDate, LocalDate.parse(dueDate)) || !Objects.equals(oldRooms, roomIds)) {
+                    LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
+                    try {
+                        activityService.saveLiveUpdate(update);
+                        activityService.sendUpdate(update);
+                    } catch (Exception e) {
+                        logger.error("Failed to send live update", e);
+                    }
                 }
-            }
 
-            // If state was changed, send update:
-            if (oldState != newState) {
+                // If state was changed, send update:
+                if (oldState != newState) {
 
-                LiveUpdate taskUpdate = switch (oldState) {
-                    case NOT_STARTED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_NOT_STARTED, task);
-                    case IN_PROGRESS -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_IN_PROGRESS, task);
-                    case COMPLETED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_COMPLETED, task);
-                    case CANCELLED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_CANCELLED, task);
-                    case BLOCKED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_BLOCKED, task);
-                };
+                    LiveUpdate taskUpdate = switch (oldState) {
+                        case NOT_STARTED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_NOT_STARTED, task);
+                        case IN_PROGRESS -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_IN_PROGRESS, task);
+                        case COMPLETED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_COMPLETED, task);
+                        case CANCELLED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_CANCELLED, task);
+                        case BLOCKED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_BLOCKED, task);
+                    };
 
-                try {
-                    activityService.saveLiveUpdate(taskUpdate);
-                    activityService.sendUpdate(taskUpdate);
-                } catch (Exception e) {
-                    logger.error("Failed to send live update", e);
+                    try {
+                        activityService.saveLiveUpdate(taskUpdate);
+                        activityService.sendUpdate(taskUpdate);
+                    } catch (Exception e) {
+                        logger.error("Failed to send live update", e);
+                    }
                 }
+
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab

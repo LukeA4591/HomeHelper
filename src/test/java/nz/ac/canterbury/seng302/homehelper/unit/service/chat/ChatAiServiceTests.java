@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 public class ChatAiServiceTests {
 
     private @Mock ChatClient chatClient;
-    private @Mock RenoAiService renoAiService;
+    private @Mock BrickAiService brickAiService;
     private @Mock ChatMessageService chatMessageService;
     private @InjectMocks ChatAiService chatAiService;
 
@@ -53,7 +53,7 @@ public class ChatAiServiceTests {
     void setup() {
         this.user = new User("Jane", "Doe", "jane@doe.nz");
         this.user.setId(1L);
-        this.aiUser = new User("RenoAI", "", "renoai@homehelper.nz");
+        this.aiUser = new User("BrickAI", "", "brickai@homehelper.nz");
         this.aiUser.setId(2L);
         this.renovation = new Renovation("Luxury Bathroom Remodel", "Make a sick asf bathroom");
         this.renovation.setId(10L);
@@ -64,12 +64,12 @@ public class ChatAiServiceTests {
     @ParameterizedTest
     @ValueSource(strings = {
             "Hi",
-            "Hi RenoAI",
-            "Hi RenoAI@",
-            "@reno ai",
-            "renoai"
+            "Hi BrickAI",
+            "Hi BrickAI@",
+            "@brick ai",
+            "brickai"
     })
-    void testHandleAiResponse_GivenMessageWithoutRenoAiMention_ThenReturnsEmpty() {
+    void testHandleAiResponse_GivenMessageWithoutBrickAiMention_ThenReturnsEmpty() {
         when(userMessage.getContent()).thenReturn("Hi");
 
         Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
@@ -77,13 +77,13 @@ public class ChatAiServiceTests {
     }
 
     @Test
-    void testHandleAiResponse_GivenMessageWithRenoAiMention_ThenAddsChannelIdAsAdvisor() {
-        String userMessageContent = "Hey @RenoAI, please help with my renovation";
+    void testHandleAiResponse_GivenMessageWithBrickAiMention_ThenAddsChannelIdAsAdvisor() {
+        String userMessageContent = "Hey @BrickAI, please help with my renovation";
         String aiMessageContent = "Sure Jane Doe!";
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
-        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(brickAiService.getAiUser()).thenReturn(aiUser);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
@@ -101,13 +101,13 @@ public class ChatAiServiceTests {
     }
 
     @Test
-    void testHandleAiResponse_GivenMessageWithRenoAiMention_ThenSavesCorrectAiResponseFromAi() {
-        String userMessageContent = "Hey @RenoAI, please help with my renovation";
-        String aiMessageContent = "Hey @RenoAI, please help with my renovation";
+    void testHandleAiResponse_GivenMessageWithBrickAiMention_ThenSavesCorrectAiResponseFromAi() {
+        String userMessageContent = "Hey @BrickAI, please help with my renovation";
+        String aiMessageContent = "Hey @BrickAI, please help with my renovation";
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
-        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(brickAiService.getAiUser()).thenReturn(aiUser);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
@@ -128,12 +128,12 @@ public class ChatAiServiceTests {
 
     @Test
     void testHandleAiResponse_WhenChatClientThrowsError_ThenSavesCorrectAiFallbackMessage() {
-        String userMessageContent = "Hey @RenoAI, please help with my renovation";
+        String userMessageContent = "Hey @BrickAI, please help with my renovation";
         String aiMessageContent = ChatAiService.RESPONSE_FAILURE_MESSAGE;
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
         when(aiMessage.getId()).thenReturn(100L);
         when(aiMessage.getSender()).thenReturn(aiUser);
-        when(renoAiService.getAiUser()).thenReturn(aiUser);
+        when(brickAiService.getAiUser()).thenReturn(aiUser);
         when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiMessageContent, List.of())).thenReturn(aiMessage);
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
 
@@ -150,7 +150,7 @@ public class ChatAiServiceTests {
 
     @Test
     void testChat_ThenConstructsPromptCorrectly() {
-        String message = "Hello @RenoAI";
+        String message = "Hello @BrickAI";
         when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
         when(chatClientRequestSpec.call()).thenReturn(chatClientResponseSpec);
@@ -162,7 +162,7 @@ public class ChatAiServiceTests {
         verify(chatClient).prompt(promptCaptor.capture());
         Prompt prompt = promptCaptor.getValue();
 
-        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains("RenoAI")));
+        assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains("BrickAI")));
         assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(message)));
         assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(renovation.getName())));
         assertTrue(prompt.getInstructions().stream().anyMatch(m -> m.getText().contains(renovation.getDescription())));
@@ -173,7 +173,7 @@ public class ChatAiServiceTests {
     void testChat_WhenChatClientThrowsError_ThenReturnsFallbackErrorMessage() {
         when(chatClient.prompt(any(Prompt.class))).thenThrow(new RuntimeException("ERROR"));
 
-        String response = chatAiService.chat("Hello @RenoAI", channel);
+        String response = chatAiService.chat("Hello @BrickAI", channel);
         assertEquals(ChatAiService.RESPONSE_FAILURE_MESSAGE, response);
     }
 }

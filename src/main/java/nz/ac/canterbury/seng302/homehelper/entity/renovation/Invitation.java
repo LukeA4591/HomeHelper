@@ -2,10 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -64,6 +67,8 @@ public class Invitation {
     @Column
     private boolean acceptedPendingRegistration;
 
+    @OneToMany(mappedBy = "invitation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     /**
      * JPA Constructor

@@ -139,8 +139,15 @@ public class InvitationController {
                     redirectAttributes.addFlashAttribute("location", new Location());
                     invitationService.markAsAcceptedPendingRegistration(invitation);
 
+                    // LiveUpdate notification for renovation owner:
                     if (userService.findUserByEmail(invitation.getEmail()) == null) {
-                        // TODO
+                        LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
+                        try {
+                            activityService.saveLiveUpdate(update);
+                            activityService.sendUpdate(update);
+                        } catch (Exception e) {
+                            logger.error("Failed to send live update", e);
+                        }
                     }
 
                     return "redirect:/register";
@@ -151,7 +158,8 @@ public class InvitationController {
                 if (user.getEmail().equals(invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
 
-                    LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_ACCEPTED);
+                    // LiveUpdate notification for renovation owner:
+                    LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
                     try {
                         activityService.saveLiveUpdate(update);
                         activityService.sendUpdate(update);
@@ -195,10 +203,17 @@ public class InvitationController {
                     + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
 
+            // LiveUpdate notification for renovation owner:
             if (userService.findUserByEmail(invitation.getEmail()) == null) {
-                // TODO
+                LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
             } else {
-                LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_DECLINED);
+                LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
                 try {
                     activityService.saveLiveUpdate(update);
                     activityService.sendUpdate(update);

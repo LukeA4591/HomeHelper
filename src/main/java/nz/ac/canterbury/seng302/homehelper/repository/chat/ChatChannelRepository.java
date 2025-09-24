@@ -65,4 +65,13 @@ public interface ChatChannelRepository extends CrudRepository<ChatChannel, Long>
             @Param("user") User user,
             @Param("renovation") Renovation renovation
     );
+
+    /**
+     * Finds the AI chat channel for the given user on the given renovation, if it exists.
+     * @param renovation        Renovation
+     * @param user              User
+     * @return                  AI chat channel
+     */
+    @Query("SELECT c FROM ChatChannel c WHERE (c.renovation = :renovation) AND (:user MEMBER OF c.members) AND (c.name = 'brickAI')")
+    Optional<ChatChannel> findAiChannel(Renovation renovation, User user);
 }

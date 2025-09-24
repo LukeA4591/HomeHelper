@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.activity;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
@@ -9,6 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 
 import java.time.Instant;
 
+/**
+ * Entity for storing live activity feed updates so that they can be retrieved when user logs in.
+ */
 @Entity
 public class LiveUpdate {
 
@@ -17,7 +21,7 @@ public class LiveUpdate {
     private long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @ManyToOne
@@ -35,6 +39,10 @@ public class LiveUpdate {
     @JoinColumn(name = "expense_id")
     private Expense expense;
 
+    @ManyToOne
+    @JoinColumn(name = "invitation_id")
+    private Invitation invitation;
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private ActivityType activityType;
@@ -45,7 +53,7 @@ public class LiveUpdate {
     protected LiveUpdate() {}
 
     /**
-     * LiveUpdate constructor for: updating budget, accepting/declining an invitation
+     * LiveUpdate constructor for: updating budget
      * @param user              User who made the change
      * @param renovation        Renovation the change was made on
      * @param activityType      Type of activity update
@@ -87,6 +95,21 @@ public class LiveUpdate {
         this.expense = expense;
     }
 
+    /**
+     * LiveUpdate constructor for: accepting/rejecting invitations
+     * @param user              User who made the change
+     * @param renovation        Renovation the change was made on
+     * @param activityType      Type of activity update
+     * @param invitation        Invitation
+     */
+    public LiveUpdate(User user, Renovation renovation, ActivityType activityType, Invitation invitation) {
+        this.user = user;
+        this.renovation = renovation;
+        this.timestamp = Instant.now();
+        this.activityType = activityType;
+        this.invitation = invitation;
+    }
+
 
     // Getters and Setters
 
@@ -110,5 +133,8 @@ public class LiveUpdate {
 
     public ActivityType getActivityType() { return activityType; }
     public void setActivityType(ActivityType activityType) { this.activityType = activityType; }
+
+    public Invitation getInvitation() { return invitation; }
+    public void setInvitation(Invitation invitation) { this.invitation = invitation; }
 
 }

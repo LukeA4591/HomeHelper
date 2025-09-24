@@ -29,6 +29,7 @@ export class LiveActivityController {
      */
     #handleIncomingActivity(activity) {
         // TODO implement updating live activity feed container
+        this.ui.addActivityItem(activity);
     }
 
     /**

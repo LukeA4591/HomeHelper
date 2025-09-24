@@ -1,17 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.activity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
@@ -24,14 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.h2.index.IndexCondition.get;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,14 +29,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class InvitationActivityTests {
+class InvitationActivityTest {
 
     @MockBean
     private ActivityService activityService;
@@ -61,7 +49,7 @@ class InvitationActivityTests {
     private RenovationRepository renovationRepository;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private InvitationRepository invitationRepository;
 
     @Autowired
     private MockMvc mockMvc;
@@ -69,8 +57,6 @@ class InvitationActivityTests {
     private User owner;
     private User invitee;
     private Renovation renovation;
-    @Autowired
-    private InvitationRepository invitationRepository;
 
     @BeforeEach
     void setup() {

@@ -137,7 +137,7 @@ public class ChatAiServiceTests {
     @Test
     void testHandleAiResponse_WhenChatClientThrowsError_ThenSavesCorrectAiFallbackMessage() {
         String userMessageContent = "Hey @BrickAI, please help with my renovation";
-        String aiMessageContent = ChatAiService.RESPONSE_FAILURE_MESSAGE;
+        String aiMessageContent = "Sorry, I can't help right now. Try again later.";
         ChatMessage userMessage = new ChatMessage(userMessageContent, Instant.now(), channel, user);
         ChatMention aiMention = new ChatMention(userMessage, aiUser, 4, 11);
         userMessage.getMentions().add(aiMention);
@@ -185,6 +185,6 @@ public class ChatAiServiceTests {
         when(chatClient.prompt(any(Prompt.class))).thenThrow(new RuntimeException("ERROR"));
 
         String response = chatAiService.chat("Hello @BrickAI", channel);
-        assertEquals(ChatAiService.RESPONSE_FAILURE_MESSAGE, response);
+        assertEquals("Sorry, I can't help right now. Try again later.", response);
     }
 }

@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseTaskCreation;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseType;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -147,6 +148,7 @@ public class ChatAiService {
 
         return switch (response.getType()) {
             case AiResponseType.MESSAGE -> ((AiResponseMessage) response).getContent();
+            case AiResponseType.TASK_CREATION -> ((AiResponseTaskCreation) response).getContent();
             case AiResponseType.REQUIRE_CHAT_CONTEXT -> handleChatContextRequest(channel);
             default -> NO_INFO_FOUND_MESSAGE;
         };

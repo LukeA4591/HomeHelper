@@ -46,6 +46,26 @@ public class AiPromptConfig {
                 "content": "The message to show to the user"
             }}
             
+            If the user has requested help in creating a task related to their renovation, respond in the following JSON format:
+            {{
+                "type": "TASK_CREATION",
+                "name": "<Task name>",
+                "description": "<Task description>",
+                "date": "<Due date in YYYY-MM-DD format>",
+                "rooms": ["<Room 1>", "<Room 2>", ...],
+                "content": "Start by briefly stating that your task creation function is still in development, but you can still create an example task. Provide a list in natural language of the name, date, rooms, and description you have created."
+            }}
+                The values must follow these rules:
+                - **name**: Required. Must include only letters, numbers, spaces, dots, hyphens (-), or apostrophes (’). Must contain at least one letter or number. Max 64 characters.
+                - **description**: Required. Cannot be empty. Max 512 characters.
+                - **date**: Required. Must be a valid future date in `YYYY-MM-DD` format.
+                - **rooms**: Required. A comma-separated list of room names. Each room name must include only letters, numbers, spaces, dots, commas, hyphens (-), or apostrophes (’), and must contain at least one letter or number. Each name must be ≤ 64 characters.
+                An example of valid values:
+                  "name": "Install New Light Fixtures",
+                  "description": "Purchase and install new light fixtures in the kitchen and dining room.",
+                  "date": "2025-10-15",
+                  "rooms": ["Kitchen", "Dining Room"]
+
             Current renovation:
             {renovation}
             """);

@@ -25,7 +25,10 @@ public class AiResponseTaskCreation implements AiResponse {
     private final String date;
     private final List<String> rooms;
 
+    private final String content;
+
     public AiResponseTaskCreation(
+            @JsonProperty("content") String content,
             @JsonProperty("name") String name,
             @JsonProperty("description") String description,
             @JsonProperty("date") String date,
@@ -35,6 +38,7 @@ public class AiResponseTaskCreation implements AiResponse {
         this.description = description;
         this.date = date;
         this.rooms = rooms;
+        this.content = content;
     }
 
     @Override
@@ -57,4 +61,6 @@ public class AiResponseTaskCreation implements AiResponse {
     public List<String> getRooms() {
         return rooms;
     }
+
+    public String getContent() { return content; }
 }

@@ -6,9 +6,12 @@ import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.activity.LiveUpdateDTO;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
+import org.apache.catalina.LifecycleState;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * Service methods for handling live activity feed updates.
@@ -99,4 +102,7 @@ public class ActivityService {
         return activityRepository.save(liveUpdate);
     }
 
+    public List<LiveUpdate> getUserUpdates(Long userId) {
+        return activityRepository.findTop10ByUserIdOrderByTimestampDesc(userId);
+    }
 }

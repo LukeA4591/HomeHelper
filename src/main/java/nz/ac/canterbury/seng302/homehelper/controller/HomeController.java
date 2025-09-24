@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,12 +32,14 @@ public class HomeController {
     private final UserService userService;
     private final TaskService taskService;
     private final RenovationService renovationService;
+    private final ActivityService activityService;
 
     @Autowired
-    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService) {
+    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, ActivityService activityService) {
         this.userService = userService;
         this.taskService = taskService;
         this.renovationService = renovationService;
+        this.activityService = activityService;
     }
 
     /**
@@ -52,6 +55,7 @@ public class HomeController {
         Optional<User> authenticatedUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
         if (authenticatedUser.isPresent()) {
             User user = authenticatedUser.get();
+            model.addAttribute("activity", activityService.getUserUpdates(user.getId()));
             model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
             model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
             model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));

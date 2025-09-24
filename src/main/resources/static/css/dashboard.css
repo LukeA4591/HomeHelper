@@ -100,6 +100,7 @@
 }
 
 .upcoming-tasks-container {
+    justify-content: start !important;
     width: 100%;
 }
 

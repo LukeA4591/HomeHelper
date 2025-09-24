@@ -48,6 +48,11 @@
     .heading-mobile {
         display: block;
     }
+
+    .task-badges {
+        flex-direction: row;
+        align-items: flex-end;
+    }
 }
 
 /* ChatGPT did the bounce thing cause its not that serious */
@@ -79,4 +84,50 @@ img.bounce-hover:hover {
     .homepage-graphic {
         width: 100%;
     }
+}
+
+.task-box h3, .task-box h6 {
+    text-align: center;
+}
+
+@media (min-width: 1200px) {
+    .scrolling-box {
+        max-height: 1150px;
+        overflow-y: auto;
+    }
+}
+
+.unstyled-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.unstyled-link:hover,
+.unstyled-link:focus,
+.unstyled-link:active {
+    text-decoration: none;
+    color: inherit;
+}
+
+.reno-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: break-word;
+    gap: 0.25rem;
+    color: var(--color-gray);
+}
+
+.reno-name span {
+    font-size: 0.75rem;
+}
+
+.reno-name svg {
+    height: 1rem;
+    width: 1rem;
+}
+
+.upcoming-task-title {
+    word-break: break-word;
 }

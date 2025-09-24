@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskExpenseException;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
@@ -110,6 +111,24 @@ public class TaskService {
      */
     public Long countUncompletedTasksByRenovationId(long renovationId) {
         return taskRepository.countUncompletedTasksByRenovationId(renovationId, TaskState.COMPLETED, TaskState.CANCELLED);
+    }
+
+    /**
+     * Return list of tasks belonging to given user's renovations that are: due within 7 days and not marked 'completed' or 'cancelled'.
+     * @param userId        User ID
+     * @return              Task list
+     */
+    public List<Task> findUpcomingTasks(Long userId) {
+        return taskRepository.findUpcomingTasks(userId);
+    }
+
+    /**
+     * Count the total number of completed tasks for a user's renovations.
+     * @param user          User
+     * @return              Integer
+     */
+    public int sumCompletedTasksByUser(User user) {
+        return taskRepository.sumCompletedTasksByUser(user, TaskState.COMPLETED);
     }
 
 }

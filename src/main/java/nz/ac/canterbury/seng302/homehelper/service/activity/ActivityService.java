@@ -2,13 +2,18 @@ package nz.ac.canterbury.seng302.homehelper.service.activity;
 
 import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.activity.LiveUpdateDTO;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * Service methods for handling live activity feed updates.
@@ -99,4 +104,14 @@ public class ActivityService {
         return activityRepository.save(liveUpdate);
     }
 
+    /**
+     * Gets a user's 20 most recent live updates
+     *
+     * @param user the user related to the updates
+     * @return a list of up to 20 live updates, ordered by most recent timestamps
+     */
+    public List<LiveUpdate> getLiveUpdatesByUser(User user) {
+        Pageable pageable = PageRequest.of(0, 20);
+        return activityRepository.findLiveUpdatesByUser(user, pageable);
+    }
 }

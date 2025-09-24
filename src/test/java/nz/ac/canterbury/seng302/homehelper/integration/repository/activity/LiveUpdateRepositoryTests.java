@@ -10,14 +10,12 @@ import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole
 import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -75,14 +73,14 @@ class LiveUpdateRepositoryTests {
     @Test
     void ownerUserHasZeroActivities_searchForFiveActivitiesForOwner_returnEmptyList() {
         Pageable pageable = PageRequest.of(0, 5);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(0, results.size());
     }
 
     @Test
     void memberUserHasZeroActivities_searchForFiveActivitiesForMember_returnEmptyList() {
         Pageable pageable = PageRequest.of(0, 5);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(memberUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
         assertEquals(0, results.size());
     }
 
@@ -92,7 +90,7 @@ class LiveUpdateRepositoryTests {
         LiveUpdate update = new LiveUpdate(ownerUser, renovation, ActivityType.BUDGET_EDITED);
         activityRepository.save(update);
 
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(1, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -109,7 +107,7 @@ class LiveUpdateRepositoryTests {
         LiveUpdate update = new LiveUpdate(memberUser, renovation, ActivityType.BUDGET_EDITED);
         activityRepository.save(update);
 
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(memberUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
         assertEquals(1, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -122,7 +120,7 @@ class LiveUpdateRepositoryTests {
     @Test
     void userHasOneActivity_searchForNoActivities_returnEmptyList() {
         Pageable pageable = PageRequest.of(0, 0);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(0, results.size());
     }
 
@@ -133,7 +131,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 ownerUser);
         Pageable pageable = PageRequest.of(0, 5);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(5, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -150,7 +148,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 memberUser);
         Pageable pageable = PageRequest.of(0, 5);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(memberUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
         assertEquals(5, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -167,7 +165,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 ownerUser);
         Pageable pageable = PageRequest.of(0, 4);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(4, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -184,7 +182,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 memberUser);
         Pageable pageable = PageRequest.of(0, 4);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(memberUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
         assertEquals(4, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -201,7 +199,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 ownerUser);
         Pageable pageable = PageRequest.of(0, 6);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(ownerUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(ownerUser, pageable);
         assertEquals(4, results.size());
 
         for (LiveUpdate resultUpdate : results) {
@@ -218,7 +216,7 @@ class LiveUpdateRepositoryTests {
                 i -> now.plus(i, ChronoUnit.MINUTES),
                 memberUser);
         Pageable pageable = PageRequest.of(0, 6);
-        List<LiveUpdate> results = activityRepository.findRecentActivityByUser(memberUser, pageable);
+        List<LiveUpdate> results = activityRepository.findLiveUpdatesByUser(memberUser, pageable);
         assertEquals(4, results.size());
 
         for (LiveUpdate resultUpdate : results) {

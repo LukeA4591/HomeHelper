@@ -246,6 +246,11 @@ export class UI {
 		return clone;
 	}
 
+	/**
+	 * Pauses lazy loading and scrolls to the middle where mention should approximately be
+	 *
+	 * @param messageElement - The approximate middle message element
+	 */
 	scrollToMiddle(messageElement) {
 		if (!messageElement || !this.chatAreaContainer) return;
 

@@ -120,6 +120,11 @@ export class ChatController {
 		this.ui.addMessageWithoutScroll(message);
 	}
 
+	/**
+	 * Handles incoming previous messages into ui
+	 *
+	 * @param messages - Incoming message object
+	 */
 	#handleIncomingPreviousMessages(messages) {
 		// remove the first element in message container which will always be a date seperator
 		this.ui.messagesContainer.removeChild(
@@ -232,7 +237,7 @@ export class ChatController {
 	}
 
 	/**
-	 * Loads chat messages in the given direction.
+	 * Loads lazy loads chat messages in the given direction.
 	 *
 	 * @param {"previous"|"next"} direction - Direction to load messages
 	 * @returns {Promise<void>}

@@ -145,6 +145,8 @@
                 timestamp: "2025-09-20 12:30 PM",
                 taskName: "Build New Feature",
                 renovationName: "Project Alpha",
+                renovationId: 1,
+                taskId: 1
             },
 
             // Task State Changed
@@ -156,6 +158,8 @@
                 prevTaskState: "Not Started",
                 newTaskState: "In Progress",
                 renovationName: "Website Redesign",
+                renovationId: 2,
+                taskId: 1
             },
 
             // Task Edited
@@ -165,6 +169,8 @@
                 timestamp: "2025-09-18 04:45 PM",
                 taskName: "Fix Bug #34",
                 renovationName: "Backend Overhaul",
+                renovationId: 3,
+                taskId: 1
             },
 
             // Budget Edited
@@ -173,6 +179,7 @@
                 sender: "Dana",
                 timestamp: "2025-09-17 10:00 AM",
                 renovationName: "Marketing Campaign",
+                renovationId: 4
             },
 
             // Expense Added
@@ -183,6 +190,8 @@
                 expenseAmount: "$200",
                 expenseName: "Facebook Ads",
                 renovationName: "Project Alpha",
+                renovationId: 5,
+                taskId: 1
             },
 
             // Invite Accepted
@@ -191,6 +200,7 @@
                 sender: "Frank",
                 timestamp: "2025-09-15 11:20 AM",
                 renovationName: "New Project Initiative",
+                renovationId: 6
             },
 
             // Invite Declined
@@ -199,9 +209,13 @@
                 sender: "Grace",
                 timestamp: "2025-09-14 05:10 PM",
                 renovationName: "Partnership Proposal",
+                renovationId: 7
             },
 
         ];
+    </script>
+    <script th:inline="javascript">
+        const BASE_URL = /*[[@{/}]]*/ "/";
     </script>
     <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
 </div>

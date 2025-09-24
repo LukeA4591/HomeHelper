@@ -35,7 +35,25 @@ function createActivityItem(activityItem) {
     clone.querySelector('.activity-timestamp').textContent = formatRelativeTime(activityItem.timestamp);
     clone.querySelector('.activity-message').innerHTML = getActivityItemMessage(activityItem);
 
-    //TODO add on click which will take user to the idea location, based on activity type.
+    // Add links to appropriate destination based on activity type
+    const link = clone.querySelector('a.activity-link');
+    switch (activityItem.type) {
+        case "taskCreated":
+        case "taskEdited":
+        case "taskStateChanged":
+        case "expenseAdded":
+            link.href = `${BASE_URL}renovation/${activityItem.renovationId}/tasks/${activityItem.taskId}`;
+            break;
+        case "budgetEdited":
+            link.href = `${BASE_URL}renovation/${activityItem.renovationId}/budget`;
+            break;
+        case "inviteAccepted":
+        case "inviteDeclined":
+            link.href = `${BASE_URL}renovation/${activityItem.renovationId}/members`;
+            break;
+        default:
+            link.href = `${BASE_URL}renovation/${activityItem.renovationId}`;
+    }
 
     return clone
 }

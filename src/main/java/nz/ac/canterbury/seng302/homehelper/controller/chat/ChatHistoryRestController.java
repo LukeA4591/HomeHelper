@@ -54,7 +54,6 @@ public class ChatHistoryRestController {
         if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
-
         return chatMessageService.getLatestMessage(channelId)
                 .stream()
                 .map(message -> {
@@ -120,13 +119,13 @@ public class ChatHistoryRestController {
                 .stream()
                 .map(message -> {
                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
-                    return new OutgoingMessage(message, fragments);
+                    return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
     }
 
 
-    @GetMapping("/chat/{channelId}/testing")
+    @GetMapping("/chat/{channelId}/showMention")
     public List<OutgoingMessage> getMessagesAtTime(@PathVariable long channelId,
                                                    @RequestParam(name="mentionTime") Instant mentionTime,
                                                    HttpServletRequest request
@@ -136,16 +135,11 @@ public class ChatHistoryRestController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
-        System.out.println("test");
-        Instant NOW = Instant.parse("2025-09-22T11:57:21.522193Z");
         List< ChatMessage> test = chatMessageService.getMessagesAroundTimeStamp(channelId, mentionTime);
-         for (ChatMessage message : test) {
-             System.out.println(message);
-         }
          return test.stream()
                  .map(message -> {
                      List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
-                     return new OutgoingMessage(message, fragments);
+                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                  })
                  .toList();
 

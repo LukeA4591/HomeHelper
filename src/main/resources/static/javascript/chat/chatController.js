@@ -32,12 +32,8 @@ export class ChatController {
 		this.chatHandler.registerMessageHandler(this.#handleIncomingRawMessage.bind(this));
 		if (mentionTime) {
 			this.chatHandler.registerSubscribedToChannelHandler(this.#pullUpMention.bind(this, mentionTime));
-			console.log(mentionTime)
-			console.log('Getting a mention')
 		} else {
 			this.chatHandler.registerSubscribedToChannelHandler(this.#loadMessageHistory.bind(this))
-			console.log('Normal ')
-			console.log(mentionTime)
 		}
 
 
@@ -180,7 +176,7 @@ export class ChatController {
 	async #pullUpMention(Timestamp) {
 		try {
 			const response = await fetch(
-				baseUrl + "/chat/" + channelId + "/testing?mentionTime=" + Timestamp
+				baseUrl + "/chat/" + channelId + "/showMention?mentionTime=" + Timestamp
 			);
 			let messages = await response.json();
 			messages = messages.map((message) => this.#parseMessage(message));

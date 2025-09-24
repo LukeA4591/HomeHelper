@@ -56,8 +56,7 @@ public class ChatController {
     private final ChatMentionService chatMentionService;
     private final ChatAiService chatAiService;
     private final RenovationService renovationService;
-    private final RenoAiService renoAiService;
-
+    private final BrickAiService brickAiService;
     /**
      * Constructs a new ChatController.
      *

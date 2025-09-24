@@ -133,53 +133,53 @@
 
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/chat/activityFeed.js}"></script>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script th:inline="javascript">
         //TODO pass activity items dto from controller to here
         // const activityItems = /*[[${activityItems}]]*/ [];
         const activityItems = [
             // Task Created
             {
-                type: "taskCreated",
-                sender: "Alice",
-                timestamp: "2025-09-20 12:30 PM",
+                activityType: "TASK_CREATED",
+                senderName: "Alice",
+                timestamp: "2025-09-20T12:30:00Z",
                 taskName: "Build New Feature",
                 renovationName: "Project Alpha",
             },
 
             // Task State Changed
             {
-                type: "taskStateChanged",
-                sender: "Bob",
-                timestamp: "2025-09-19 09:15 AM",
+                activityType: "TASK_CHANGED_FROM_NOT_STARTED",
+                senderName: "Bob",
+                timestamp: "2025-09-19T09:15:00Z",
                 taskName: "Design UI",
-                prevTaskState: "Not Started",
-                newTaskState: "In Progress",
+                oldState: "NOT_STARTED",
+                newState: "IN_PROGRESS",
                 renovationName: "Website Redesign",
             },
 
             // Task Edited
             {
-                type: "taskEdited",
-                sender: "Charlie",
-                timestamp: "2025-09-18 04:45 PM",
+                activityType: "TASK_EDITED",
+                senderName: "Charlie",
+                timestamp: "2025-09-18T16:45:00Z",
                 taskName: "Fix Bug #34",
                 renovationName: "Backend Overhaul",
             },
 
             // Budget Edited
             {
-                type: "budgetEdited",
-                sender: "Dana",
-                timestamp: "2025-09-17 10:00 AM",
+                activityType: "BUDGET_EDITED",
+                senderName: "Dana",
+                timestamp: "2025-09-17T10:00:00Z",
                 renovationName: "Marketing Campaign",
             },
 
             // Expense Added
             {
-                type: "expenseAdded",
-                sender: "Eve",
-                timestamp: "2025-09-16 02:30 PM",
+                activityType: "EXPENSE_ADDED",
+                senderName: "Eve",
+                timestamp: "2025-09-16T14:30:00Z",
                 expenseAmount: "$200",
                 expenseName: "Facebook Ads",
                 renovationName: "Project Alpha",
@@ -187,20 +187,19 @@
 
             // Invite Accepted
             {
-                type: "inviteAccepted",
-                sender: "Frank",
-                timestamp: "2025-09-15 11:20 AM",
+                activityType: "INVITE_ACCEPTED",
+                senderName: "Frank",
+                timestamp: "2025-09-15T11:20:00Z",
                 renovationName: "New Project Initiative",
             },
 
             // Invite Declined
             {
-                type: "inviteDeclined",
-                sender: "Grace",
-                timestamp: "2025-09-14 05:10 PM",
+                activityType: "INVITE_DECLINED",
+                senderName: "Grace",
+                timestamp: "2025-09-14T17:10:00Z",
                 renovationName: "Partnership Proposal",
             },
-
         ];
     </script>
     <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>

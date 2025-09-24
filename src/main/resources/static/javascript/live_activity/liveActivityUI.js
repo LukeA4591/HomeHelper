@@ -46,7 +46,7 @@ export class LiveActivityUI {
         const $message = clone.querySelector(".activity-message");
 
         if ($icon) $icon.innerHTML = this.getIcon(activityItem);
-        if ($sender) $sender.textContent = activityItem.sender ?? "";
+        if ($sender) $sender.textContent = activityItem.senderName ?? "";
         if ($timestamp) $timestamp.textContent = formatRelativeTime(activityItem.timestamp);
         if ($message) $message.innerHTML = this.getActivityItemMessage(activityItem);
 
@@ -62,19 +62,41 @@ export class LiveActivityUI {
      */
     createTaskStateBadge(taskState) {
         switch (taskState) {
-            case "Not Started":
+            case "NOT_STARTED":
                 return '<span class="badge bg-secondary">Not Started</span>';
-            case "In Progress":
+            case "IN_PROGRESS":
                 return '<span class="badge bg-primary">In Progress</span>';
-            case "Blocked":
+            case "BLOCKED":
                 return '<span class="badge bg-warning">Blocked</span>';
-            case "Completed":
+            case "COMPLETED":
                 return '<span class="badge bg-success">Completed</span>';
-            case "Cancelled":
+            case "CANCELLED":
                 return '<span class="badge bg-danger">Cancelled</span>';
             default:
                 return "";
         }
+    }
+
+    /**
+     *
+     * @param type
+     * @returns {*|string|string}
+     */
+    normalizeType(type) {
+        if (!type) return "default";
+        const t = String(type).toUpperCase();
+
+        if (t.startsWith("TASK_CHANGED_FROM_")) return "taskStateChanged";
+
+        const map = {
+            "TASK_CREATED": "taskCreated",
+            "TASK_EDITED": "taskEdited",
+            "BUDGET_EDITED": "budgetEdited",
+            "EXPENSE_ADDED": "expenseAdded",
+            "INVITE_ACCEPTED": "inviteAccepted",
+            "INVITE_DECLINED": "inviteDeclined",
+        };
+        return map[t] ?? "default";
     }
 
     /**
@@ -83,10 +105,11 @@ export class LiveActivityUI {
      * @returns {string}
      */
     getActivityItemMessage(activityItem) {
+        const normalizedType = this.normalizeType(activityItem.activityType);
         const messages = {
             taskCreated: (item) => `created a task '${item.taskName}' for `,
             taskStateChanged: (item) =>
-                `changed task state '${item.taskName}' from ${this.createTaskStateBadge(item.prevTaskState)} → ${this.createTaskStateBadge(item.newTaskState)} for `,
+                `changed task state '${item.taskName}' from ${this.createTaskStateBadge(item.oldState)} → ${this.createTaskStateBadge(item.newState)} for `,
             taskEdited: (item) => `edited task '${item.taskName}' for `,
             budgetEdited: () => `edited budget for `,
             expenseAdded: (item) => `added a <span class="expense-highlight">${item.expenseAmount}</span> expense for '${item.expenseName}' to `,
@@ -95,7 +118,7 @@ export class LiveActivityUI {
         };
 
         const renovationName = `<b><i>${activityItem.renovationName}</i></b>`;
-        return messages[activityItem.type] ? messages[activityItem.type](activityItem) + renovationName : "";
+        return messages[normalizedType] ? messages[normalizedType](activityItem) + renovationName : "";
     }
 
     /**
@@ -104,7 +127,8 @@ export class LiveActivityUI {
      * @returns {string}
      */
     getIcon(activityItem) {
-        return this.svgIcons[activityItem.type] || this.svgIcons.default || "";
+        const normalizedType = this.normalizeType(activityItem.activityType);
+        return this.svgIcons[normalizedType] || this.svgIcons.default || "";
     }
 
     /** Icon set */

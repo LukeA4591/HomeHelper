@@ -53,19 +53,23 @@ public class ActivityService {
      * @return                  DTO containing update information
      */
     public LiveUpdateDTO mapToDTO(LiveUpdate liveUpdate) {
-        LiveUpdateDTO dto = new LiveUpdateDTO(liveUpdate.getRenovation().getId(), liveUpdate.getActivityType(), liveUpdate.getTimestamp());
+        LiveUpdateDTO dto = new LiveUpdateDTO(liveUpdate.getRenovation().getId(), liveUpdate.getRenovation().getName(), liveUpdate.getActivityType(), liveUpdate.getTimestamp());
 
         if (liveUpdate.getUser() != null) {
             dto.setUserId(liveUpdate.getUser().getId());
+            dto.setSenderName(liveUpdate.getUser().getFullName());
         }
 
         if (liveUpdate.getTask() != null) {
             dto.setTaskId(liveUpdate.getTask().getId());
             dto.setNewState(liveUpdate.getTask().getState());
+            dto.setTaskName(liveUpdate.getTask().getName());
         }
 
         if (liveUpdate.getExpense() != null) {
             dto.setExpenseId(liveUpdate.getExpense().getId());
+            dto.setExpenseAmount(liveUpdate.getExpense().getExpenseCost());
+            dto.setExpenseName(liveUpdate.getExpense().getExpenseName());
         }
 
         if (liveUpdate.getInvitation() != null && liveUpdate.getInvitation().getUser() == null) {

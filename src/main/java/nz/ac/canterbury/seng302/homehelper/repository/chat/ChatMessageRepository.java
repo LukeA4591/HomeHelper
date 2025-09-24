@@ -60,6 +60,20 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             Pageable pageable
     );
 
+
+
+    /**
+     * Retrieves messages sent after a specified timestamp and message ID in a given chat channel.
+     * Messages are ordered by timestamp (oldest first) and then by ID (ascending) to ensure consistent ordering
+     * when timestamps are equal.
+     *
+     * @param channelId the chat channel ID to retrieve messages from
+     * @param timestamp the reference timestamp; only messages after this timestamp are returned
+     * @param messageId the reference message ID; only messages with ID greater than this value are returned
+     * @param pageable  the Pageable containing the maximum number of messages to return
+     * @return a list of ChatMessage objects sent after the given timestamp and message ID, ordered by timestamp (ASC)
+     *         and ID (ASC)
+     */
     @Query("""
         SELECT m FROM ChatMessage m
         WHERE m.channel.id = :channelId

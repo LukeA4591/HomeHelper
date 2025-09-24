@@ -125,6 +125,14 @@ public class ChatHistoryRestController {
     }
 
 
+    /**
+     * Retrieves the batch of chat history around a timestamp, will scroll
+     *
+     * @param channelId            the unique identifier of the chat channel whose history is to be retrieved
+     * @param mentionTime the message timestamp of which to fetch messages around
+     * @param request              the HttpServletRequest containing the user's authentication/session details
+     * @return a list of OutgoingMessage objects representing the channel's message history
+     */
     @GetMapping("/chat/{channelId}/showMention")
     public List<OutgoingMessage> getMessagesAtTime(@PathVariable long channelId,
                                                    @RequestParam(name="mentionTime") Instant mentionTime,

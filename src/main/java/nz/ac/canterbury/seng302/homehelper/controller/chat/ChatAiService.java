@@ -35,9 +35,9 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class ChatAiService {
 
-    private static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
-    private static final String NO_INFO_FOUND_MESSAGE = "I am sorry, I couldn't find that information.";
-    private static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
+    public static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
+    public static final String NO_INFO_FOUND_MESSAGE = "I am sorry, I couldn't find that information.";
+    public static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;

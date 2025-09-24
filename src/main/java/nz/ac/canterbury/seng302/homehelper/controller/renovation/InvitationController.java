@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
@@ -9,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -42,12 +45,14 @@ public class InvitationController {
     private final InvitationService invitationService;
     private final RenovationService renovationService;
     private final UserService userService;
+    private final ActivityService activityService;
 
     @Autowired
-    public InvitationController(InvitationService invitationService, RenovationService renovationService, UserService userService) {
+    public InvitationController(InvitationService invitationService, RenovationService renovationService, UserService userService, ActivityService activityService) {
         this.invitationService = invitationService;
         this.renovationService = renovationService;
         this.userService = userService;
+        this.activityService = activityService;
     }
 
     /**
@@ -133,6 +138,18 @@ public class InvitationController {
                     dto.setEmail(invitation.getEmail());
                     redirectAttributes.addFlashAttribute("location", new Location());
                     invitationService.markAsAcceptedPendingRegistration(invitation);
+
+                    // LiveUpdate notification for renovation owner:
+                    if (userService.findUserByEmail(invitation.getEmail()) == null) {
+                        LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
+                        try {
+                            activityService.saveLiveUpdate(update);
+                            activityService.sendUpdate(update);
+                        } catch (Exception e) {
+                            logger.error("Failed to send live update", e);
+                        }
+                    }
+
                     return "redirect:/register";
                 }
             } else {
@@ -140,6 +157,15 @@ public class InvitationController {
                 User user = UserUtil.getUserFromHttpServletRequest(userService, request);
                 if (user.getEmail().equals(invitation.getEmail())) {
                     invitationService.acceptInvitation(invitation);
+
+                    // LiveUpdate notification for renovation owner:
+                    LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
+                    try {
+                        activityService.saveLiveUpdate(update);
+                        activityService.sendUpdate(update);
+                    } catch (Exception e) {
+                        logger.error("Failed to send live update", e);
+                    }
                     return "redirect:/renovation/" + invitation.getRenovation().getId();
                 }
                 return renderExpiredOrInvalidPage(model, invitationToken, false);
@@ -176,6 +202,25 @@ public class InvitationController {
             model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
                     + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
+
+            // LiveUpdate notification for renovation owner:
+            if (userService.findUserByEmail(invitation.getEmail()) == null) {
+                LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
+            } else {
+                LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
+            }
 
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());

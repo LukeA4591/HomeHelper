@@ -4,11 +4,11 @@
 export class LiveActivityController {
 
     /**
-     * @param  {LiveActivityUI} ui - The UI instance used to display activity
+     * @param  {LiveActivityUI} liveActivityUi - The UI instance used to display activity
      * @param {LiveActivityHandler} liveActivityHandler - handles sending and receiving activity through the websockets
      */
-    constructor(ui, liveActivityHandler) {
-        this.ui = ui;
+    constructor(liveActivityUi, liveActivityHandler) {
+        this.liveActivityUi = liveActivityUi;
         this.liveActivityHandler = liveActivityHandler;
     }
 
@@ -28,8 +28,7 @@ export class LiveActivityController {
      * @param activity - The incoming activity object
      */
     #handleIncomingActivity(activity) {
-        // TODO implement updating live activity feed container
-        this.ui.addActivityItem(activity);
+        this.liveActivityUi.addActivityItem(activity);
     }
 
     /**

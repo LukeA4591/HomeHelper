@@ -46,7 +46,7 @@ export class LiveActivityUI {
         const $message = clone.querySelector(".activity-message");
 
         if ($icon) $icon.innerHTML = this.getIcon(activityItem);
-        if ($sender) $sender.textContent = activityItem.senderName ?? "";
+        if ($sender) $sender.textContent = activityItem.senderName ?? activityItem.email ?? "";
         if ($timestamp) $timestamp.textContent = formatRelativeTime(activityItem.timestamp);
         if ($message) $message.innerHTML = this.getActivityItemMessage(activityItem);
 
@@ -78,9 +78,9 @@ export class LiveActivityUI {
     }
 
     /**
-     *
-     * @param type
-     * @returns {*|string|string}
+     * Normalizes the activity type between the JavaScript and what's gotten from the DTO
+     * @param type the type inputted from the DTO
+     * @returns The correct activity type as a string
      */
     normalizeType(type) {
         if (!type) return "default";
@@ -89,7 +89,7 @@ export class LiveActivityUI {
         if (t.startsWith("TASK_CHANGED_FROM_")) return "taskStateChanged";
 
         const map = {
-            "TASK_CREATED": "taskCreated",
+            "TASK_ADDED": "taskAdded",
             "TASK_EDITED": "taskEdited",
             "BUDGET_EDITED": "budgetEdited",
             "EXPENSE_ADDED": "expenseAdded",
@@ -107,7 +107,7 @@ export class LiveActivityUI {
     getActivityItemMessage(activityItem) {
         const normalizedType = this.normalizeType(activityItem.activityType);
         const messages = {
-            taskCreated: (item) => `created a task '${item.taskName}' for `,
+            taskAdded: (item) => `created a task '${item.taskName}' for `,
             taskStateChanged: (item) =>
                 `changed task state '${item.taskName}' from ${this.createTaskStateBadge(item.oldState)} → ${this.createTaskStateBadge(item.newState)} for `,
             taskEdited: (item) => `edited task '${item.taskName}' for `,
@@ -133,7 +133,7 @@ export class LiveActivityUI {
 
     /** Icon set */
     svgIcons = {
-        taskCreated: `<div class="stat-icon text-warning">
+        taskAdded: `<div class="stat-icon text-warning">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-plus-2">
         <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" />
         <path d="M14 2v4a2 2 0 0 0 2 2h4" />

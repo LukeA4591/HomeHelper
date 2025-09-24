@@ -18,15 +18,19 @@ public class LiveUpdateDTO {
 
     // Optional:
     private long userId;
+    private String senderName;
+
     private long taskId;
+    private String taskName;
+
     private long expenseId;
+    private String expenseName;
+    private BigDecimal expenseAmount;
+
     private TaskState oldState;
     private TaskState newState;
+
     private String email;
-    private String senderName;
-    private String taskName;
-    private BigDecimal expenseAmount;
-    private String expenseName;
 
     public LiveUpdateDTO(long renovationId, String renovationName, ActivityType activityType, Instant timestamp) {
         this.renovationId = renovationId;

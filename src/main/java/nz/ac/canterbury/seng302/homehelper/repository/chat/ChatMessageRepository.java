@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.repository.chat;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -32,6 +34,27 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             """)
     List<ChatMessage> findLatestMessages(
             @Param("channelId") long channelId,
+            @Param("limit") int limit
+    );
+
+    /**
+     * Retrieves the most recent messages for a given chat channel, excluding a specific user, up to a specific limit.
+     * Messages are ordered by timestamp (newest first) and then by ID (descending) to ensure consistent order when timestamps are equal.
+     *
+     * @param channelId the chat channel ID to retrieve messages from
+     * @param user the user to exclude
+     * @param limit the maximum number of messages to return
+     * @return a list of the most recent ChatMessage objects, ordered by timestamp (DESC) and ID (DESC)
+     */
+    @Query("""
+            SELECT m from ChatMessage m
+            WHERE m.channel.id = :channelId
+            AND NOT m.sender = :user
+            ORDER BY m.timestamp DESC, m.id DESC
+            LIMIT :limit""")
+    List<ChatMessage> findLatestMessagesExcludingUser(
+            @Param("channelId") long channelId,
+            @Param("user") User user,
             @Param("limit") int limit
     );
 

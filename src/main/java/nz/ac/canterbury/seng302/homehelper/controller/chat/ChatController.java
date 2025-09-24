@@ -109,8 +109,12 @@ public class ChatController {
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments, false);
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
+
+            // sending the users message to the channel members
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
+
+            // handle the ai response
             chatAiService.handleAiResponse(savedMessage)
                     .thenAccept(optional ->
                             optional.ifPresent(aiMessage ->

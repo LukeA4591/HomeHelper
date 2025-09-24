@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.user;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
@@ -32,6 +33,9 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     @Column //(nullable = false)
     private String image = "images/PlaceholderIcon.png";

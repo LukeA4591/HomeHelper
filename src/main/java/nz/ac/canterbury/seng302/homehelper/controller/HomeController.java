@@ -1,5 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -11,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -23,10 +29,14 @@ public class HomeController {
 
     private final Logger logger = LoggerFactory.getLogger(HomeController.class);
     private final UserService userService;
+    private final TaskService taskService;
+    private final RenovationService renovationService;
 
     @Autowired
-    public HomeController(UserService userService) {
+    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService) {
         this.userService = userService;
+        this.taskService = taskService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -39,8 +49,12 @@ public class HomeController {
         logger.info("GET /");
         model.addAttribute("activeLink", "Home");
 
-        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
-        if (optionalUser.isPresent()) {
+        Optional<User> authenticatedUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (authenticatedUser.isPresent()) {
+            User user = authenticatedUser.get();
+            model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
+            model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
+            model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));
             return "pages/dashboard";
         }
         return "pages/homePage";

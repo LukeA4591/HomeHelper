@@ -45,6 +45,7 @@ public class UserAdvice {
                 // Add user to model
                 model.addAttribute("chatMentions", chatMentionService.getOutgoingMentions(user.getId()));
                 model.addAttribute("user", user);
+                model.addAttribute("userId", id);
                 model.addAttribute("isAuthenticated", true);
                 model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
                 model.addAttribute("baseUrl", appConfig.getFullBaseUrl());

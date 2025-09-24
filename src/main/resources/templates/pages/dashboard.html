@@ -3,9 +3,10 @@
 <head>
     <title>Home</title>
     <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
-    <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
@@ -21,14 +22,14 @@
                     <div class="stat-content">
                         <div class="stat-text">
                             <p class="stat-label">Projects</p>
-                            <p class="stat-value">3</p>
+                            <p class="stat-value"><span th:text="${renoSum}"></span></p>
                         </div>
                         <div class="stat-icon color-primary">
                             <!-- https://lucide.dev/icons/trending-up -->
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                  stroke-linejoin="round">
-                                <path d="M16 7h6v6"/>
+                                <path d="M16 7h5v6"/>
                                 <path d="m22 7-8.5 8.5-5-5L2 17"/>
                             </svg>
                         </div>
@@ -38,7 +39,7 @@
                     <div class="stat-content">
                         <div class="stat-text">
                             <p class="stat-label">Tasks Due Soon</p>
-                            <p class="stat-value">7</p>
+                            <p class="stat-value" ><span th:text="${tasks.size()}"></span></p>
                         </div>
                         <div class="stat-icon text-danger">
                             <!-- https://lucide.dev/icons/calendar -->
@@ -57,7 +58,7 @@
                     <div class="stat-content">
                         <div class="stat-text">
                             <p class="stat-label">Completed Tasks</p>
-                            <p class="stat-value">10</p>
+                            <p class="stat-value"><span th:text="${completeTasks}"></span></p>
                         </div>
                         <div class="stat-icon text-success">
                             <!-- https://lucide.dev/icons/circle-check -->
@@ -75,7 +76,7 @@
 
 
         <div class="renovation-card flex-column gap-2">
-            <h6 class="m-0">Recently Accessed Renovations</h6>
+            <h5 class="m-0">Recently Accessed Renovations</h5>
 
             <div class="d-flex flex-column gap-2">
                 <th:block th:each="i : ${#numbers.sequence(1,3)}">
@@ -121,41 +122,89 @@
 
         <div class="gap-4 upcoming-tasks-activity-feed-wrapper">
             <div class="renovation-card flex-column gap-2 upcoming-tasks-container">
-                <h6 class="m-0">Upcoming Tasks</h6>
-
-                <div class="d-flex flex-column gap-2">
-                    <th:block th:each="i : ${#numbers.sequence(1,3)}">
-                        <div class="renovation-card px-4 py-4">
-                            <div class="dashboard-recent-reno-content">
-                                <div class="dashboard-recent-reno-label">
-                                    <p class="m-0">Remove old bathtub and install a freestanding tub</p>
-                                    <div class="dashboard-recent-reno-stats-container">
-                                        <div class="dashboard-recent-reno-stat">
-                                            <!-- https://lucide.dev/icons/house -->
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                 stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-                                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                            </svg>
-                                            <span>Luxury Bathroom Remodel</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="ms-2">
-                                    <span class="badge bg-danger">Today</span>
-                                </div>
-                            </div>
-                        </div>
-                    </th:block>
+                <h5 class="m-0">Upcoming Tasks</h5>
+                <th:block th:insert="~{fragments/home/upcomingTasksFragment.html :: upcomingTasksFragment(tasks=${tasks})}"></th:block>
+            </div>
+            <div class="renovation-card flex-column gap-2 justify-content-start" id="activity-feed-container">
+                <h5 class="m-0">Activity Feed</h5>
+                <div class="d-flex flex-column gap-2 justify-content-start scrolling-box flex-grow-1" id="activity-feed-items-container">
                 </div>
             </div>
 
-            <div class="renovation-card activity-feed-container">
-                <h6 class="m-0">Activity Feed</h6>
-            </div>
         </div>
     </div>
+    <script type="module" th:src="@{/javascript/chat/activityFeed.js}"></script>
+    <script th:inline="javascript">
+        //TODO pass activity items dto from controller to here
+        // const activityItems = /*[[${activityItems}]]*/ [];
+        const activityItems = [
+            // Task Created
+            {
+                type: "taskCreated",
+                sender: "Alice",
+                timestamp: "2025-09-20 12:30 PM",
+                taskName: "Build New Feature",
+                renovationName: "Project Alpha",
+            },
+
+            // Task State Changed
+            {
+                type: "taskStateChanged",
+                sender: "Bob",
+                timestamp: "2025-09-19 09:15 AM",
+                taskName: "Design UI",
+                prevTaskState: "Not Started",
+                newTaskState: "In Progress",
+                renovationName: "Website Redesign",
+            },
+
+            // Task Edited
+            {
+                type: "taskEdited",
+                sender: "Charlie",
+                timestamp: "2025-09-18 04:45 PM",
+                taskName: "Fix Bug #34",
+                renovationName: "Backend Overhaul",
+            },
+
+            // Budget Edited
+            {
+                type: "budgetEdited",
+                sender: "Dana",
+                timestamp: "2025-09-17 10:00 AM",
+                renovationName: "Marketing Campaign",
+            },
+
+            // Expense Added
+            {
+                type: "expenseAdded",
+                sender: "Eve",
+                timestamp: "2025-09-16 02:30 PM",
+                expenseAmount: "$200",
+                expenseName: "Facebook Ads",
+                renovationName: "Project Alpha",
+            },
+
+            // Invite Accepted
+            {
+                type: "inviteAccepted",
+                sender: "Frank",
+                timestamp: "2025-09-15 11:20 AM",
+                renovationName: "New Project Initiative",
+            },
+
+            // Invite Declined
+            {
+                type: "inviteDeclined",
+                sender: "Grace",
+                timestamp: "2025-09-14 05:10 PM",
+                renovationName: "Partnership Proposal",
+            },
+
+        ];
+    </script>
+    <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>
 </body>
 </html>

@@ -43,8 +43,9 @@ public class RenovationService {
     private final LocationService locationService;
     private final ExpenseRepository expenseRepository;
     private final ChatChannelService chatChannelService;
+    private final BrickAiService brickAiService;
 
-    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService) {
+    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService, BrickAiService brickAiService) {
         this.renovationRepository = renovationRepository;
         this.renovationMemberRepository = renovationMemberRepository;
         this.roomRepository = roomRepository;
@@ -52,6 +53,7 @@ public class RenovationService {
         this.locationService = locationService;
         this.expenseRepository = expenseRepository;
         this.chatChannelService = chatChannelService;
+        this.brickAiService = brickAiService;
     }
 
 
@@ -145,6 +147,7 @@ public class RenovationService {
     /**
      * Adds a new renovation to the database.
      * Performs a data validation check on submitted renovation.
+     * Also creates an AI chat channel between the renovation owner and BrickAI.
      *
      * @param renovation The renovation to be added.
      * @param roomNames  The list of room names to be added to renovation.
@@ -158,6 +161,7 @@ public class RenovationService {
         renovation.getRooms().addAll(rooms);
         Renovation savedRenovation = saveRenovation(renovation, user);
         chatChannelService.createChannel(savedRenovation, "general");
+        brickAiService.createAiChannel(renovation, user);
         return savedRenovation;
     }
 
@@ -458,6 +462,15 @@ public class RenovationService {
     public BigDecimal getExpenseTotalByCategory(Renovation renovation, ExpenseCategory category) {
         BigDecimal sum = expenseRepository.sumByRenovationAndCategory(renovation, category);
         return (sum != null) ? sum : new BigDecimal("0.00");
+    }
+
+    /**
+     * Get the total number of renovations the given user is associated with.
+     * @param user      User
+     * @return          Integer
+     */
+    public int sumRenovationsForUser(User user) {
+        return renovationRepository.sumForUser(user);
     }
 
 }

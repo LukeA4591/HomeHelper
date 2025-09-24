@@ -9,7 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMember
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,8 +32,8 @@ public class ChatChannelServiceTests {
     private @Mock UserRepository userRepository;
     private @Mock Renovation renovation;
     private @Mock User user;
-    private @Mock User renoAi;
-    private @Mock RenoAiService renoAiService;
+    private @Mock User brickAi;
+    private @Mock BrickAiService brickAiService;
 
     private @InjectMocks ChatChannelService channelService;
 
@@ -95,7 +95,7 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        when(renoAiService.getAiUser()).thenReturn(renoAi);
+        when(brickAiService.getAiUser()).thenReturn(brickAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
@@ -108,7 +108,7 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        when(renoAiService.getAiUser()).thenReturn(renoAi);
+        when(brickAiService.getAiUser()).thenReturn(brickAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());

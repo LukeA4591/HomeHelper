@@ -208,7 +208,8 @@ export class UI {
 		const contentElement = clone.querySelector(".message-content");
 		const nameElement = clone.querySelector(".user-name");
 		const imageElement = clone.querySelector(".user-img");
-		const dateElement = clone.querySelector(".date");
+        const dateElement = clone.querySelector(".date");
+        const aiBadgeElement = clone.querySelector(".ai-badge");
 
 		if (contentElement) {
             message.fragments.forEach((fragment) => {
@@ -240,6 +241,7 @@ export class UI {
 				message.user.firstName + " " + message.user.lastName;
 		if (imageElement) imageElement.src = baseUrl + "/" + message.user.image;
 		if (dateElement) dateElement.innerText = message.formattedDate;
+        if (!message.ai) aiBadgeElement.remove();
 
 		return clone;
 	}

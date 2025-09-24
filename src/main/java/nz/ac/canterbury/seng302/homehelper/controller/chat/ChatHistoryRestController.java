@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
@@ -28,13 +29,15 @@ public class ChatHistoryRestController {
     private final ChatMessageService chatMessageService;
     private final ChatMentionService chatMentionService;
     private final UserService userService;
+    private final BrickAiService brickAiService;
 
     @Autowired
-    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, ChatMentionService chatMentionService, UserService userService) {
+    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, ChatMentionService chatMentionService, UserService userService, BrickAiService brickAiService) {
         this.chatChannelService = chatChannelService;
         this.chatMessageService = chatMessageService;
         this.chatMentionService = chatMentionService;
         this.userService = userService;
+        this.brickAiService = brickAiService;
     }
 
     /**
@@ -56,7 +59,7 @@ public class ChatHistoryRestController {
                 .stream()
                 .map(message -> {
                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
-                    return new OutgoingMessage(message, fragments);
+                    return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
     }
@@ -86,7 +89,7 @@ public class ChatHistoryRestController {
                 .stream()
                 .map(message -> {
                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
-                    return new OutgoingMessage(message, fragments);
+                    return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
     }

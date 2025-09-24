@@ -13,7 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepos
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import org.slf4j.Logger;
@@ -50,7 +50,7 @@ public class DataInitializer implements CommandLineRunner {
     private final InvitationRepository invitationRepository;
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
-    private final RenoAiService renoAiService;
+    private final BrickAiService brickAiService;
 
     /**
      * DataInitializer constructor.
@@ -65,7 +65,7 @@ public class DataInitializer implements CommandLineRunner {
                            RoomRepository roomRepository, PasswordEncoder passwordEncoder,
                            InvitationRepository invitationRepository, RenovationService renovationService,
                            InvitationService invitationService, ChatChannelService chatChannelService,
-                           RenoAiService renoAiService) {
+                           BrickAiService brickAiService) {
         this.renovationRepository = renovationRepository;
         this.userRepository = userRepository;
         this.roomRepository = roomRepository;
@@ -74,7 +74,7 @@ public class DataInitializer implements CommandLineRunner {
         this.renovationService = renovationService;
         this.invitationService = invitationService;
         this.chatChannelService = chatChannelService;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
     }
 
 
@@ -89,8 +89,8 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.count() != 0)
             return;
 
-        // Add RenoAI user to the DB so he can be added to all chat channel
-        renoAiService.createAiUser();
+        // Add BrickAI user to the DB so he can be added to all chat channel
+        brickAiService.createAiUser();
 
         // This user has no Renovations, but has worked on the Luxury Bathroom Remodel renovation with user Jane Doe
         User emptyUserJohn = createDefaultUser("John", "Lee", "john.lee@gmail.com", "Abc123!!");
@@ -358,6 +358,7 @@ public class DataInitializer implements CommandLineRunner {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
+                brickAiService.createAiChannel(renovation, userToAdd);
             }
         }
 
@@ -433,6 +434,7 @@ public class DataInitializer implements CommandLineRunner {
             if (userToAdd != user) {
                 renovation.addMember(userToAdd, RenovationMemberRole.MEMBER);
                 chatChannelService.addMemberToChatChannel(chatChannel.getId(), userToAdd.getId());
+                brickAiService.createAiChannel(renovation, userToAdd);
             }
         }
 

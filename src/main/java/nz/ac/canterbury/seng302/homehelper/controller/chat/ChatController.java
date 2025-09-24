@@ -18,7 +18,7 @@ import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
 import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.RenoAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -70,10 +70,7 @@ public class ChatController {
      * @param renovationService  The renovation service.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService,
-                          ChatMessageService chatMessageService, ChatChannelService chatChannelService,
-                          ChatMentionService chatMentionService, RenovationService renovationService,
-                          ChatAiService chatAiService, RenoAiService renoAiService) {
+    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, ChatAiService chatAiService, RenovationService renovationService, BrickAiService brickAiService) {
         this.appConfig = appConfig;
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
@@ -82,7 +79,7 @@ public class ChatController {
         this.chatMentionService = chatMentionService;
         this.chatAiService = chatAiService;
         this.renovationService = renovationService;
-        this.renoAiService = renoAiService;
+        this.brickAiService = brickAiService;
     }
 
 
@@ -114,7 +111,7 @@ public class ChatController {
             List<IncomingMention> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
-            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments);
+            OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments, false);
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 

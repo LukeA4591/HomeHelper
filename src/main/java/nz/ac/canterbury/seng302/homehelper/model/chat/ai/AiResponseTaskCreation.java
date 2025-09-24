@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.model.chat.ai;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
@@ -25,6 +26,7 @@ public class AiResponseTaskCreation implements AiResponse {
     private final String date;
     private final List<String> rooms;
 
+    @JsonCreator
     public AiResponseTaskCreation(
             @JsonProperty("name") String name,
             @JsonProperty("description") String description,

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetailsException;
@@ -12,6 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.*;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -44,8 +46,9 @@ public class RenovationService {
     private final ExpenseRepository expenseRepository;
     private final ChatChannelService chatChannelService;
     private final BrickAiService brickAiService;
+    private final UserService userService;
 
-    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService, BrickAiService brickAiService) {
+    public RenovationService(RenovationRepository renovationRepository, RenovationMemberRepository renovationMemberRepository, RoomRepository roomRepository, TaskRepository taskRepository, LocationService locationService, ExpenseRepository expenseRepository, ChatChannelService chatChannelService, BrickAiService brickAiService, UserService userService) {
         this.renovationRepository = renovationRepository;
         this.renovationMemberRepository = renovationMemberRepository;
         this.roomRepository = roomRepository;
@@ -54,6 +57,7 @@ public class RenovationService {
         this.expenseRepository = expenseRepository;
         this.chatChannelService = chatChannelService;
         this.brickAiService = brickAiService;
+        this.userService = userService;
     }
 
 
@@ -80,6 +84,35 @@ public class RenovationService {
 
     public List<RenovationMember> getRenovationMembers(Renovation renovation) {
         return renovationMemberRepository.findByRenovation(renovation);
+    }
+
+    /**
+     * Toggles whether BrickAI is allowed to access the given renovation's details,
+     * then persists the updated entity.
+     *
+     * <p>This flips the current {@code allowBrickAI} value (true → false, false → true)
+     * and invokes {@link RenovationRepository#save(Object)} to store the change.</p>
+     *
+     * @param renovation the renovation to update; must not be {@code null}
+     * @throws NullPointerException if {@code renovation} is {@code null}
+     */
+    public void toggleAllowBrickAI(Renovation renovation) {
+        renovation.setAllowBrickAI(!renovation.isAllowBrickAI());
+        User brickAI = brickAiService.getAiUser();
+        if (renovation.isAllowBrickAI()) {
+            for (ChatChannel channel : renovation.getChatChannels()) {
+                chatChannelService.addMemberToChatChannel(channel.getId(), brickAI.getId());
+            }
+            for (RenovationMember member : renovation.getMembers()) {
+                brickAiService.createAiChannel(renovation, member.getUser());
+            }
+        } else {
+            removeChatChannel(renovation, "brickAI");
+            for (ChatChannel channel : renovation.getChatChannels()) {
+                chatChannelService.removeMemberFromChatChannel(channel, brickAI);
+            }
+        }
+        renovationRepository.save(renovation);
     }
 
     /**
@@ -471,6 +504,16 @@ public class RenovationService {
      */
     public int sumRenovationsForUser(User user) {
         return renovationRepository.sumForUser(user);
+    }
+
+    /**
+     * Removes all chat channels with a certain name from a renovation's list of chat channels
+     *
+     * @param renovation the renovation to remove chat channel from
+     * @param channelName name of channel/s to remove
+     */
+    private void removeChatChannel(Renovation renovation, String channelName) {
+        renovation.getChatChannels().removeIf(c -> c.getName().equals(channelName));
     }
 
 }

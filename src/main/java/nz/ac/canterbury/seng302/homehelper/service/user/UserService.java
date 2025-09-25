@@ -197,6 +197,11 @@ public class UserService {
         return users.isEmpty() ? null : users.get(0);
     }
 
+    public void toggleBrickAIAccess(User user) {
+        user.setAllowBrickAIChatAccess(!user.isAllowBrickAIChatAccess());
+        userRepository.save(user);
+    }
+
     /**
      * Finds the user by id
      *

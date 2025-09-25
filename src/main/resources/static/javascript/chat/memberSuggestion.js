@@ -24,6 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
     memberSuggestionsDiv.addEventListener('mousedown', (e) => {
         e.preventDefault();
     });
+    // Sort members alphabetically with BrickAI at the top
+    members.sort((a, b) => {
+        if (a.firstName === "BrickAI") return -1;
+        if (b.firstName === "BrickAI") return 1;
+
+        // Otherwise, sort alphabetically by first name, then by last name
+        const nameA = `${a.firstName} ${a.lastName}`;
+        const nameB = `${b.firstName} ${b.lastName}`;
+
+        return nameA.localeCompare(nameB);
+    });
 
     // On input find the last '@' and the string entered after it, if there is a match between string and members
     // display member suggestions div with matching members

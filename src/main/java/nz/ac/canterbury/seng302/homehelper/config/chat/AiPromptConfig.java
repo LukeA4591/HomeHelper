@@ -86,6 +86,17 @@ public class AiPromptConfig {
                     "content": "The message to show to the user"
                 }}
             
+            3. For Task Creation Requests:
+                * If the user's message requires you to create a task, you MUST respond with the following JSON format:
+                 {{
+                    "type": "TASK_CREATION",
+                    "name": "Task Name",
+                    "description": "Task Descriptions",
+                    "date": "yyyy-mm-dd",
+                    "rooms": [
+                         "Kitchen"
+                    ]
+                 }}
             ---
 
             Current renovation:

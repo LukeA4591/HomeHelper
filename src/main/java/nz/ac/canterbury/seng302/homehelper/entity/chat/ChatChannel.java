@@ -92,4 +92,6 @@ public class ChatChannel {
     public void addMember(User user) {
         members.add(user);
     }
+
+    public void setId(long id) { this.id = id; }
 }

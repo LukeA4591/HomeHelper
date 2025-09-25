@@ -100,11 +100,11 @@ public class RenovationService {
         renovation.setAllowBrickAI(!renovation.isAllowBrickAI());
         User brickAI = brickAiService.getAiUser();
         if (renovation.isAllowBrickAI()) {
-            for (RenovationMember member : renovation.getMembers()) {
-                brickAiService.createAiChannel(renovation, member.getUser());
-            }
             for (ChatChannel channel : renovation.getChatChannels()) {
                 chatChannelService.addMemberToChatChannel(channel.getId(), brickAI.getId());
+            }
+            for (RenovationMember member : renovation.getMembers()) {
+                brickAiService.createAiChannel(renovation, member.getUser());
             }
         } else {
             removeChatChannel(renovation, "brickAI");
@@ -503,7 +503,7 @@ public class RenovationService {
      * @param renovation the renovation to remove chat channel from
      * @param channelName name of channel/s to remove
      */
-    public void removeChatChannel(Renovation renovation, String channelName) {
+    private void removeChatChannel(Renovation renovation, String channelName) {
         renovation.getChatChannels().removeIf(c -> c.getName().equals(channelName));
     }
 

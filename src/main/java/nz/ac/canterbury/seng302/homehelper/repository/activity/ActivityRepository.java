@@ -18,24 +18,6 @@ import java.util.List;
 @Repository
 public interface ActivityRepository extends CrudRepository<LiveUpdate, Long> {
 
-    /**
-     * Finds the most recent activity updates for a given user.
-     *
-     * @param user the user whose updates we want
-     * @param pageable the max number of activities to return
-     * @return list of recent LiveUpdate entries sorted by their timestamps
-     */
-    @Query("SELECT a FROM LiveUpdate a WHERE a.user = :user ORDER BY a.timestamp DESC")
-    List<LiveUpdate> findLiveUpdatesByUser(User user, Pageable pageable);
-
-    /**
-     * Gets the 10 most recent live updates for a specific user, ordered by timestamp descending
-     * @param userId The ID of the user to get updates for
-     * @return List of the 10 most recent LiveUpdate entities for the user
-     */
-    @Query("SELECT lu FROM LiveUpdate lu WHERE lu.user.id = :userId ORDER BY lu.timestamp DESC LIMIT 10")
-    List<LiveUpdate> findTop10ByUserIdOrderByTimestampDesc(Long userId);
-
     @Query(value = "SELECT lu.* FROM live_update lu " +
             "INNER JOIN renovation r ON lu.renovation_id = r.id " +
             "INNER JOIN renovation_member rm ON r.id = rm.renovation_id " +

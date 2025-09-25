@@ -133,11 +133,12 @@
 
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script th:inline="javascript">
-        const activityItems = /*[[${activityItems}]]*/ [];
+        const activityItems = /*[[${activity}]]*/ [];
+        console.log(activityItems);
     </script>
     <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>
 </body>

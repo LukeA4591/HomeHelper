@@ -15,9 +15,8 @@ export class LiveActivityUI {
 
     /**
      * Render initial list of items. TODO this could be used for loading previous updates, currently does nothing
-     * @param {Array<object>} activityItems
      */
-    initializeActivityFeed(activityItems = []) {
+    initializeActivityFeed() {
         if (!this.container || !this.template) return;
         activityItems.forEach((item) => this.addActivityItem(item, /* prepend */ false));
     }

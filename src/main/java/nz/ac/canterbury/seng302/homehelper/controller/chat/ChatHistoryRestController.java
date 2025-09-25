@@ -113,8 +113,6 @@ public class ChatHistoryRestController {
         if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
-        System.out.println("Getting next chat history");
-        System.out.println(chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId));
         return chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId)
                 .stream()
                 .map(message -> {

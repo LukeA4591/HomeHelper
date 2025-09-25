@@ -39,9 +39,21 @@ public class MentionController {
         this.userService = userService;
     }
 
+    /**
+     * Marks all mentions in a given chat channel as "seen" for the currently authenticated user.
+     *
+     * @param channelId the ID of the chat channel in which mentions should be marked as seen
+     * @param request   the HTTP servlet request, used to determine the currently authenticated user
+     * @return a {@link ResponseEntity} containing:
+     *         <ul>
+     *             <li>{@link HttpStatus#OK} if the mentions were successfully marked as seen</li>
+     *             <li>{@link HttpStatus#INTERNAL_SERVER_ERROR} if an unexpected error occurs</li>
+     *         </ul>
+     * @throws UnauthenticatedException if no authenticated user can be resolved from the request
+     */
     @PostMapping("/mark-seen/{channelId}")
     public ResponseEntity<HttpStatus> markSeen(@PathVariable Long channelId,
-                                      HttpServletRequest request) {
+                                               HttpServletRequest request) {
         Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
         if (optionalUser.isEmpty()) {
             throw new UnauthenticatedException();
@@ -57,4 +69,5 @@ public class MentionController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
 }

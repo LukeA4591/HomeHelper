@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller.chat;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatAiService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatAiService;
 import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovation.NewIndividualRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
@@ -23,7 +23,6 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragme
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
 import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;

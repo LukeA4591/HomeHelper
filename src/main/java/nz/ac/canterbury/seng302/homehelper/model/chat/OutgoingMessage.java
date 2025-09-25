@@ -10,31 +10,13 @@ import java.util.List;
 /**
  * Represents a message that is being sent from the server to a client in a chat channel.
  */
-public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Instant date, ChatUserDetails user, boolean ai, Long taskId) {
-
-    /**
-     * Constructs an OutgoingMessage with the given content.
-     *
-     * @param fragments The content of the message to be sent.
-     */
-    public OutgoingMessage {
-    }
+public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Instant date, ChatUserDetails user, boolean ai) {
 
     public OutgoingMessage(ChatMessage chatMessage, List<ChatMessageFragment> fragments, boolean ai) {
         this(chatMessage.getId(),
                 fragments,
                 chatMessage.getTimestamp(),
                 new ChatUserDetails(chatMessage.getSender()),
-                ai,
-                null);
+                ai);
     }
-    public OutgoingMessage(ChatMessage chatMessage, List<ChatMessageFragment> fragments, boolean ai, Long taskId) {
-        this(chatMessage.getId(),
-                fragments,
-                chatMessage.getTimestamp(),
-                new ChatUserDetails(chatMessage.getSender()),
-                ai,
-                taskId);
-    }
-
 }

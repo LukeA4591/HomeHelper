@@ -1,13 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
 
 import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
-import nz.ac.canterbury.seng302.homehelper.controller.chat.ChatAiService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatAiService;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;

@@ -14,7 +14,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ChatMessageFragmentText.class, name = "TEXT"),
-        @JsonSubTypes.Type(value = ChatMessageFragmentMention.class, name = "MENTION")
+        @JsonSubTypes.Type(value = ChatMessageFragmentMention.class, name = "MENTION"),
+        @JsonSubTypes.Type(value = ChatMessageFragmentLink.class, name="LINK")
 })
 public interface ChatMessageFragment {
 

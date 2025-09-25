@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -32,6 +33,15 @@ public interface RecentlyAccessedRenovationRepository extends CrudRepository<Rec
      */
     @Query("SELECT r FROM RecentlyAccessedRenovation r WHERE r.renovation = :renovation AND r.user = :user")
     Optional<RecentlyAccessedRenovation>findByRenovationAndUser(Renovation renovation, User user);
+
+    /**
+     * Gets last 3 recently accessed renovations by a user
+     *
+     * @param user recently accessed renovation of user
+     * @return List containing RecentlyAccessedRenovations, can be empty
+     */
+    List<RecentlyAccessedRenovation> findTop3ByUserOrderByTimeAccessedDesc(User user);
+
 
     /**
      * Removes all accesses of a renovation from non-members

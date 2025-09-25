@@ -44,7 +44,7 @@
                                     data-edit-task-url=@{/myRenovations/{renovationId}/editTask/{taskId}(renovationId=${renovation.id}, taskId=${task.getId()})}">
                                     <span th:text="${task.getName()}"></span>
                                 </button>
-                                <div th:replace="~{fragments/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>
+                                <div th:replace="~{fragments/renovation/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>
                             </div>
                             <!-- other items that are toggleable -->
                             <div th:each="task, iterStat : ${cell.items()}" th:if="${iterStat.index >= 3}">
@@ -54,7 +54,7 @@
                                         th:classappend="${task.getState().getBadgeClassName()} + ' extra-item-' + ${cell.dayOfMonth()}">
                                     <span th:text="${task.getName()}"></span>
                                 </button>
-                                <div th:replace="~{fragments/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>
+                                <div th:replace="~{fragments/renovation/taskInfoModalFragment :: taskInfoModalFragment(task=${task}, modalId='taskModal' + ${task.getId()})}"></div>
 
                             </div>
 

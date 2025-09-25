@@ -16,6 +16,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragme
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import org.aspectj.bridge.IMessageContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -53,6 +54,12 @@ public class ChatAiService {
     private final ChatMessageService chatMessageService;
     private final RenovationService renovationService;
 
+    public record AiResponseInfo(String messageContent, Long taskId) {
+        public AiResponseInfo(String messageContent) {
+            this(messageContent, null);
+        }
+    }
+
     @Autowired
     public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService, RenovationService renovationService) {
         this.chatClient = chatClient;
@@ -79,20 +86,20 @@ public class ChatAiService {
         }
 
         ChatChannel channel = userMessage.getChannel();
-        String response = processAiRequest(userMessage);
+        AiResponseInfo response = processAiRequest(userMessage);
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
                 aiUser.getId(),
-                response,
+                response.messageContent,
                 List.of()
         );
 
         // AI response will never contain mentions, so just return the whole response as a single text fragment
         return CompletableFuture.completedFuture(Optional.of(new OutgoingMessage(
                 savedAiMessage,
-                List.of(new ChatMessageFragmentText(response)),
-                true
+                List.of(new ChatMessageFragmentText(response.messageContent)),
+                true, response.taskId
         )));
     }
 
@@ -102,12 +109,12 @@ public class ChatAiService {
      * @param userMessage The incoming user message.
      * @return The AI-generated response content.
      */
-    private String processAiRequest(ChatMessage userMessage) {
+    private AiResponseInfo processAiRequest(ChatMessage userMessage) {
         try {
             return handleInitialAiRequest(userMessage);
         } catch (Exception e) {
             logger.error("Error while processing AI response", e);
-            return RESPONSE_FAILURE_MESSAGE;
+            return new AiResponseInfo(RESPONSE_FAILURE_MESSAGE);
         }
     }
 
@@ -163,7 +170,7 @@ public class ChatAiService {
      * @param userMessage The incoming user message.
      * @return The AI's response content.
      */
-    private String handleInitialAiRequest(ChatMessage userMessage) {
+    private AiResponseInfo handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
         RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
         ChatMessageAiView chatMessageAiView = new ChatMessageAiView(userMessage);
@@ -175,10 +182,10 @@ public class ChatAiService {
         );
 
         return switch (response.getType()) {
-            case AiResponseType.MESSAGE -> ((AiResponseMessage) response).getContent();
+            case AiResponseType.MESSAGE -> new AiResponseInfo(((AiResponseMessage) response).getContent());
             case AiResponseType.REQUIRE_CHAT_CONTEXT -> handleChatContextRequest(channel);
             case AiResponseType.TASK_CREATION -> handleTaskCreation((AiResponseTaskCreation) response, channel);
-            default -> NO_INFO_FOUND_MESSAGE;
+            default -> new AiResponseInfo(NO_INFO_FOUND_MESSAGE);
         };
     }
 
@@ -189,7 +196,7 @@ public class ChatAiService {
      * @param channel The chat channel.
      * @return The AI's response based on chat history, or fallback message.
      */
-    private String handleChatContextRequest(ChatChannel channel) {
+    private AiResponseInfo handleChatContextRequest(ChatChannel channel) {
         List<ChatMessageAiView> messages = chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
                 .stream()
                 .map(ChatMessageAiView::new)
@@ -204,11 +211,11 @@ public class ChatAiService {
         // sometimes the AI bugs out and asks for chat context again
         // to fail gracefully, return a message when this happens
         if (contextResponse.getType() == AiResponseType.MESSAGE) {
-            return ((AiResponseMessage) contextResponse).getContent();
+            return new AiResponseInfo(((AiResponseMessage) contextResponse).getContent());
         }
 
         logger.warn("AI was unable to produce a message response after given chat context");
-        return NO_INFO_FOUND_MESSAGE;
+        return new AiResponseInfo(NO_INFO_FOUND_MESSAGE);
     }
 
     /**
@@ -218,13 +225,13 @@ public class ChatAiService {
      * @param channel the channel that the AI is responding in
      * @return the appropriate response if the task is/isn't created
      */
-    private String handleTaskCreation(AiResponseTaskCreation aiResponse, ChatChannel channel) {
+    private AiResponseInfo handleTaskCreation(AiResponseTaskCreation aiResponse, ChatChannel channel) {
         try {
             Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "");
             renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
-            return TASK_CREATED_MESSAGE + aiResponse.getName();
+            return new AiResponseInfo( TASK_CREATED_MESSAGE + aiResponse.getName(), task.getId());
         } catch (Exception e) {
-            return TASK_CREATION_FAILED_MESSAGE;
+            return new AiResponseInfo( TASK_CREATION_FAILED_MESSAGE);
         }
     }
 

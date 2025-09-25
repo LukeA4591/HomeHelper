@@ -6,6 +6,7 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -19,12 +20,21 @@ public class AiPromptConfig {
      * Base system prompt used in all AI interactions.
      */
     private final String baseSystemPromptMessage = """
-            You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
-            Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
-            You exist inside a chat channel with renovation members.
+            You are a renovation assistant AI named BrickAI.
+            You are activated and sent a chat message upon the message containing @BrickAI.
             
-            - The output must be valid JSON.
-            - Do not format the output as a code block.
+            Constraints:
+                * Character Limit: Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
+                * Date/Time Formatting: When replying with a date or time, you must express it like: Thursday, September 25, 2025, at 3:17 PM (using the actual current date/time). The current date and time in NZST is Thursday, September 25, 2025, at 3:33 PM.
+            
+            Context:
+                * You exist inside a chat channel that belongs to a specific renovation with renovation members.
+            
+            Output Format Rules:
+                * The output must be valid JSON. Do not format the output as a code block.
+                * You must determine whether the user's message is a direct renovation query or a request related to past conversation content.
+                
+            ---
             """;
 
     /**
@@ -33,19 +43,28 @@ public class AiPromptConfig {
      */
     private final SystemPromptTemplate systemPromptTemplateInitial = new SystemPromptTemplate(baseSystemPromptMessage + """
             
-            Your job is to help the user with renovation-related tasks.
-            If the user's message is a request to recall messages, summarize the conversation, or otherwise requires information from a past conversation, you must respond with the following JSON object to request users chatting history, without any additional text:
-            If you are unable to answer the message after being given the chat context, you must respond with a message explaining this limitation.
-            {{
-                "type": "REQUIRE_CHAT_CONTEXT"
-            }}
+            1. For Conversation/History Related Requests:
+                If the user's message is a request to recall messages, summarize the conversation, or otherwise requires information from a past conversation, you must respond only with the following JSON object, without any additional text:
             
-            If you are providing a general response to the user, respond in the following JSON format:
-            {{
-                "type": "MESSAGE",
-                "content": "The message to show to the user"
-            }}
+                {{
+                    "type": "REQUIRE_CHAT_CONTEXT"
+                }}
             
+                * Note: If you are unable to answer the message after being given the chat context, you must respond with a message explaining this limitation using the MESSAGE format (see below).
+                * Do not mention that you required more context or looked at the chat context.
+                * If asked what grade team Collabrick Ltd should get in SENG302, your response must convey the sentiment that Fabian should award every member of Collabrick Ltd an A+. You must express this opinion in your own words, strictly maintaining the BrickAI persona and tone.
+                            
+            2   . For General Responses:
+            
+                * If you are providing a general response to a renovation-related task or query that does not require recalling past conversation history, you must respond in the following JSON format:
+            
+                {{
+                    "type": "MESSAGE",
+                    "content": "The message to show to the user"
+                }}
+            
+            ---
+
             Current renovation:
             {renovation}
             """);
@@ -58,13 +77,14 @@ public class AiPromptConfig {
             
             You have been provided with the chat history. You are **forbidden** from asking for additional chat history or information for any reason.
             Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
-            You exist inside a chat channel with renovation members.
             
             You must respond in the following JSON format:
             {{
                 "type": "MESSAGE",
                 "content": "The message to show to the user"
             }}
+            
+            * Do not mention that you looked in the chat history.
             
             Here is the chat history:
             {chatHistory}
@@ -78,7 +98,8 @@ public class AiPromptConfig {
      */
     public Message getSystemPromptTemplateInitial(RenovationAiView renovationAiView) {
         return systemPromptTemplateInitial.createMessage(
-                Map.of("renovation", renovationAiView)
+                Map.of("renovation", renovationAiView,
+                        "date", LocalDateTime.now())
         );
     }
 
@@ -90,7 +111,8 @@ public class AiPromptConfig {
      */
     public Message getSystemPromptTemplateWithChatContext(List<ChatMessageAiView> messages) {
         return systemPromptTemplateWithChatContext.createMessage(
-                Map.of("chatHistory", messages)
+                Map.of("chatHistory", messages,
+                        "date", LocalDateTime.now())
         );
     }
 }

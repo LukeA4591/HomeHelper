@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;
@@ -84,6 +85,8 @@ public class ChatAiServiceTests {
         when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
         when(userMessage.getChannel()).thenReturn(channel);
         when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(userMessage.getSender()).thenReturn(user);
+        when(userMessage.getTimestamp()).thenReturn(Instant.now());
         when(aiMessage.getSender()).thenReturn(user);
         when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
         when(brickAiService.isAiUser(aiUser)).thenReturn(true);
@@ -104,10 +107,13 @@ public class ChatAiServiceTests {
     @Test
     void testHandleAiResponse_GivenAiThrowsException_ThenReturnsOutgoingResponseFailureMessage() {
         String userMessageContent = "Hello @BrickAI!";
+//        ChatMessageAiView aiViewChatMessage = new ChatMessageAiView(userMessage);
         String aiMessageContent = ChatAiService.RESPONSE_FAILURE_MESSAGE;
         when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
         when(userMessage.getChannel()).thenReturn(channel);
         when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(userMessage.getSender()).thenReturn(user);
+        when(userMessage.getTimestamp()).thenReturn(Instant.now());
         when(aiMessage.getSender()).thenReturn(user);
         when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
         when(brickAiService.isAiUser(aiUser)).thenReturn(true);
@@ -137,6 +143,8 @@ public class ChatAiServiceTests {
         when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
         when(userMessage.getChannel()).thenReturn(channel);
         when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(userMessage.getSender()).thenReturn(user);
+        when(userMessage.getTimestamp()).thenReturn(Instant.now());
         when(aiMessage.getSender()).thenReturn(user);
         when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
         when(brickAiService.isAiUser(aiUser)).thenReturn(true);
@@ -183,6 +191,8 @@ public class ChatAiServiceTests {
         when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
         when(userMessage.getChannel()).thenReturn(channel);
         when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(userMessage.getSender()).thenReturn(user);
+        when(userMessage.getTimestamp()).thenReturn(Instant.now());
         when(aiMessage.getSender()).thenReturn(user);
         when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
         when(brickAiService.isAiUser(aiUser)).thenReturn(true);
@@ -229,6 +239,8 @@ public class ChatAiServiceTests {
         when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
         when(userMessage.getChannel()).thenReturn(channel);
         when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(userMessage.getSender()).thenReturn(user);
+        when(userMessage.getTimestamp()).thenReturn(Instant.now());
         when(aiMessage.getSender()).thenReturn(user);
         when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
         when(brickAiService.isAiUser(aiUser)).thenReturn(true);

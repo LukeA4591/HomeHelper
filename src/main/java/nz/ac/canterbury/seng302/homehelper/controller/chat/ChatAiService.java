@@ -115,7 +115,7 @@ public class ChatAiService {
             Message systemMessage,
             ChatChannel channel
     ) {
-        Message userMessage = new UserMessage(content);
+        Message userMessage = new UserMessage("Incoming message: " + content);
         List<Message> messages = List.of(systemMessage, userMessage);
         Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
 
@@ -157,9 +157,10 @@ public class ChatAiService {
     private String handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
         RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+        ChatMessageAiView chatMessageAiView = new ChatMessageAiView(userMessage);
         Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
         AiResponse response = sendAiRequest(
-                userMessage.getContent(),
+                "Incoming message: " + chatMessageAiView,
                 systemPrompt,
                 channel
         );

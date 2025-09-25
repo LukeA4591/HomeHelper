@@ -15,7 +15,7 @@
     <div class="d-flex flex-column gap-4">
         <div>
             <h3 class="m-0">Dashboard</h3>
-            <p>Welcome Back! Here's what's happening with your renovations.</p>
+            <p>Welcome back! Here's what's happening with your renovations.</p>
 
             <div class="dashboard-stat-cards-container">
                 <div class="renovation-card">
@@ -82,14 +82,14 @@
                 </th:block>
 
                 <th:block th:each="recentRenovation : ${recentlyAccessedRenovations}">
-                    <div th:replace="renovation/fragment/recentRenovationCard :: recentRenovationCard(recentRenovation = ${recentRenovation})"></div>
+                    <div th:replace="fragments/dashboard/recentRenovationCard :: recentRenovationCard(recentRenovation = ${recentRenovation})"></div>
                 </th:block>
         </div>
 
         <div class="gap-4 upcoming-tasks-activity-feed-wrapper">
             <div class="renovation-card flex-column gap-2 upcoming-tasks-container">
                 <h5 class="m-0">Upcoming Tasks</h5>
-                <th:block th:insert="~{fragments/home/upcomingTasksFragment.html :: upcomingTasksFragment(tasks=${tasks})}"></th:block>
+                <th:block th:insert="~{fragments/dashboard/upcomingTasksFragment.html :: upcomingTasksFragment(tasks=${tasks})}"></th:block>
             </div>
             <div class="renovation-card flex-column gap-2 justify-content-start" id="activity-feed-container">
                 <h5 class="m-0">Activity Feed</h5>
@@ -103,7 +103,7 @@
     <script th:inline="javascript">
         const activityItems = /*[[${activityItems}]]*/ [];
     </script>
-    <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
+    <div th:replace="~{fragments/dashboard/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>
 </body>

@@ -3,7 +3,7 @@
 </th:block>
 <th:block th:fragment="content">
     <div class="flex flex-column w-100">
-        <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, ${isOwner})}"></div>
+        <div th:replace="~{fragments/renovation/renovationTitleFragment :: renovationTitle(${renovation.name}, ${isOwner})}"></div>
         <div class="d-flex justify-content-between">
             <div>
                 <div th:if="${renovation.location.city != ''}" class="d-flex justify-content-start align-items-md-center mb-2 flex-wrap">

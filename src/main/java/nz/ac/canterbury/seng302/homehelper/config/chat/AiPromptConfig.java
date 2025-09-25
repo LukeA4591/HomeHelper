@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.config.chat;
 
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
+import nz.ac.canterbury.seng302.homehelper.utility.DateUtils;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -17,8 +16,6 @@ import java.util.Map;
  */
 @Component
 public class AiPromptConfig {
-
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH);
 
     /**
      * Base system prompt used in all AI interactions.
@@ -110,7 +107,8 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateInitial(RenovationAiView renovationAiView) {
         return systemPromptTemplateInitial.createMessage(
                 Map.of("renovation", renovationAiView,
-                        "date", getFormattedDate())        );
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
+        );
     }
 
     /**
@@ -122,15 +120,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateWithChatContext(List<ChatMessageAiView> messages) {
         return systemPromptTemplateWithChatContext.createMessage(
                 Map.of("chatHistory", messages,
-                        "date", getFormattedDate())        );
-    }
-
-    /**
-     * Returns the local date time formatted as a string.
-     * @return the local date time as a string.
-     */
-    private String getFormattedDate() {
-        LocalDateTime now = LocalDateTime.now();
-        return now + " (" + now.format(formatter) + ")";
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
+        );
     }
 }

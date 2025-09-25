@@ -149,7 +149,6 @@ public class ChatMessageService {
      * @return list of older ChatMessage objects
      */
     public List<ChatMessage> getNextMessages(long channelId, Instant recentMessageTimestamp, long recentMessageId) {
-        System.out.println(recentMessageTimestamp.toString() + " | " + recentMessageId);
         return getNextMessages(channelId, recentMessageTimestamp, recentMessageId, CHAT_MESSAGE_BATCH_SIZE);
     }
 

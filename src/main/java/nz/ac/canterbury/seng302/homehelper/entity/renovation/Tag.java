@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.key.TagKey;
 
 import java.util.Objects;
 

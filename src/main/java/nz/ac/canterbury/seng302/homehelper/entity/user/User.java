@@ -64,6 +64,9 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecentlyAccessedRenovation> recentlyAccessedRenovations = new ArrayList<>();
 
+    @Column
+    private boolean allowBrickAIChatAccess = true;
+
     /**
      * Empty constructor for JPA
      */
@@ -334,6 +337,14 @@ public class User {
 
     public Set<RenovationMember> getMemberships() {
         return memberships;
+    }
+
+    public boolean isAllowBrickAIChatAccess() {
+        return allowBrickAIChatAccess;
+    }
+
+    public void setAllowBrickAIChatAccess(boolean allowBrickAIChatAccess) {
+        this.allowBrickAIChatAccess = allowBrickAIChatAccess;
     }
 }
 

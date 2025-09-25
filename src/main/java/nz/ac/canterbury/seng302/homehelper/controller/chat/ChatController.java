@@ -41,6 +41,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static nz.ac.canterbury.seng302.homehelper.utility.UserUtil.getUserFromHttpServletRequest;
+
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
  */
@@ -177,12 +179,19 @@ public class ChatController {
     @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
     public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
                                       @PathVariable(name = "channelId") long channelId,
-                                      @RequestParam(required = false) List<Long> userIds) {
-        logger.info(userIds.toString());
-        Renovation renovation = renovationService.getRenovation(renovationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                                      @RequestParam(required = false) List<Long> userIds,
+                                      HttpServletRequest request) {
+
+
         try {
+            Renovation renovation = renovationService.getRenovation(renovationId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                            "Renovation with the provided ID was not found"));
+            User user = getUserFromHttpServletRequest(userService, request);
+            if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+                throw new ChatChannelUnauthorisedException("User with id " + user.getId() + " is not a member of channel " + channelId +
+                        " so they are not able to add members");
+            }
             for (Long userId : userIds) {
                 if (!renovation.isMember(userService.findUserById(userId))) {
                     // User is not a member of renovation so don't add them to channels

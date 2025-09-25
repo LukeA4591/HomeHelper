@@ -1,4 +1,6 @@
-package nz.ac.canterbury.seng302.homehelper.entity.renovation;
+package nz.ac.canterbury.seng302.homehelper.entity.key;
+
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 
 import java.io.Serializable;
 import java.util.Objects;

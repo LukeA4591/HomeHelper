@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.chat;
 import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
@@ -13,6 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseType;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -44,13 +46,15 @@ public class ChatAiService {
     private final AiPromptConfig aiPromptConfig;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
+    private final RenovationService renovationService;
 
     @Autowired
-    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService) {
+    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService, RenovationService renovationService) {
         this.chatClient = chatClient;
         this.aiPromptConfig = aiPromptConfig;
         this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -156,7 +160,8 @@ public class ChatAiService {
      */
     private String handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
-        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+        List<RenovationMember> renovationMembers = renovationService.getRenovationMembers(channel.getRenovation());
+        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation(), renovationMembers);
         ChatMessageAiView chatMessageAiView = new ChatMessageAiView(userMessage);
         Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
         AiResponse response = sendAiRequest(

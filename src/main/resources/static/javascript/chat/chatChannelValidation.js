@@ -5,6 +5,7 @@ const INVALID_CHANNEL_NAME_MESSAGE = "Channel name must only include letters, nu
     "dots, hyphens, or apostrophes, and must contain at least one letter or number";
 const CHANNEL_NAME_TOO_LONG_MESSAGE = "Channel name must be 64 characters or less";
 const CHANNEL_NAME_ALREADY_EXISTS_MESSAGE = "A channel with this name already exists";
+const CHANNEL_NAME_BRICK_AI = "Channel name cannot be \"brickAI\"";
 const CHANNEL_NAME_MAX_LENGTH = 64;
 const nameRegex = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
 
@@ -49,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function validateChannelName() {
     clearErrors();
     const nameInput = channelNameInput.value.trim().toLowerCase();
-
+    console.log(nameInput)
     // Validation
     if (nameInput === "") {
         showErrors(CHANNEL_NAME_EMPTY_MESSAGE);
@@ -57,6 +58,8 @@ function validateChannelName() {
         showErrors(CHANNEL_NAME_TOO_LONG_MESSAGE);
     } else if (!nameRegex.test(nameInput)) {
         showErrors(INVALID_CHANNEL_NAME_MESSAGE);
+    } else if (nameInput === "brickai") {
+        showErrors(CHANNEL_NAME_BRICK_AI)
     }
 
     channelNamesList.forEach((channelName) => {

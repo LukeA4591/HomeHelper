@@ -90,8 +90,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (items.length === 0 || memberSuggestionsDiv.style.display !== 'block') {
             return;
         }
+
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            closeMemberList();
+            return;
+        }
+
         activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
         });
+    });
+
+
+    inputField.addEventListener('mousedown', () => {
+        if (memberSuggestionsDiv && memberSuggestionsDiv.style.display === 'block') {
+            closeMemberList();
+        }
     });
 
     // Keep the global mentions store in sync with the text content
@@ -158,7 +171,8 @@ function showMemberList(list) {
 function closeMemberList() {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
-    inputField.focus()
+    inputField.focus();
+    activeIndex = -1;
 }
 
 /**

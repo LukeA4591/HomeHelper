@@ -110,7 +110,11 @@ public class ActivityService {
         return activityRepository.save(liveUpdate);
     }
 
-
+    /**
+     * gets the 10 latest updates for a user from all the renovations they are apart of
+     * @param userId the user to find updates for
+     * @return the 10 updates
+     */
     public List<LiveUpdateDTO> getUserUpdates(Long userId) {
         return activityRepository.findLast10UpdatesForUser(userId).stream().map(this::mapToDTO).collect(Collectors.toList());
     }

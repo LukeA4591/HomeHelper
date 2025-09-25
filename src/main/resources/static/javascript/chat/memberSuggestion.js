@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const atPos = textBeforeCaret.lastIndexOf("@");
 
         if (atPos === -1) {
-            closeMemberList();
+            closeMemberList(true);
             return;
         }
 
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (filtered.length === 0) {
-            closeMemberList();
+            closeMemberList(true);
             return;
         }
 
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             const focusElement = document.activeElement;
             if (focusElement !== inputField && !memberSuggestionsDiv.contains(focusElement)) {
-                closeMemberList();
+                closeMemberList(false);
             }
         }, 0);
     });
@@ -140,14 +140,32 @@ function showMemberList(list) {
 
         memberSuggestionsDiv.appendChild(element);
     });
-
+    checkXPos();
 
 }
 
-function closeMemberList() {
+function checkXPos() {
+    const offset = 70;
+    const windowWidth = window.innerWidth;
+    const maxR = windowWidth - offset
+    const rect = memberSuggestionsDiv.getBoundingClientRect();
+    const width = memberSuggestionsDiv.offsetWidth;
+    let memberDivR = rect.right;
+    if (memberDivR > maxR) {
+        const lPos = maxR - width
+        console.log(`Left position: ${lPos}`);
+        memberSuggestionsDiv.style.left = null;
+        memberSuggestionsDiv.style.right = '50px'
+    }
+    console.log(`Max: ${windowWidth}, Member: ${memberDivR}`);
+}
+
+function closeMemberList(focus) {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
-    inputField.focus()
+    if (focus) {
+        inputField.focus()
+    }
 }
 
 /**
@@ -170,7 +188,7 @@ function onClickMemberElement(e, name) {
 
     window.mentions = recomputeMentionsFromText(inputField.value, members);
 
-    closeMemberList();
+    closeMemberList(true);
 }
 
 /**

@@ -117,13 +117,15 @@
             </div>
             <div th:if="${isAuthenticated}" class="offcanvas offcanvas-start justify-content-start d-inline d-lg-none px-0"
                  id="notificationOffcanvas">
+                <div th:insert="~{fragments/smallScreenNotificationTemplate}"></div>
+
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title" id="notificationsMenu">Notifications</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-toggle="offcanvas"
                             data-bs-target="#navbarSupportedContent"
                             aria-label="Close"></button>
                 </div>
-                <div class="offcanvas-body">
+                <div class="offcanvas-body" id="mobile-notifications-menu">
                     <!-- when there are new notifications add d-none -->
                     <div class="d-flex flex-grow-1 justify-content-center align-items-center"
                          id="no-notifs-message-menu">

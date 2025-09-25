@@ -7,6 +7,7 @@ export class MentionUI {
     constructor() {
         this.bellWithDot = this.#getElement("bell-with-dot");
         this.bellNoDot= this.#getElement("bell-no-dot");
+        this.mobileNotifsMenu = this.#getElement("mobile-notifications-menu");
         this.noNotifsMessageMenu = this.#getElement("no-notifs-message-menu")
         this.noNotifsMessageDropdown = this.#getElement("no-notifs-message-dropdown")
         this.notifsMessageDropdown = this.#getElement("notifs-message-dropdown");
@@ -77,37 +78,50 @@ export class MentionUI {
     }
 
     addNotifications(mentions, websocketConnection) {
-        const notificationTemplate = document.getElementById("large-screen-notification-template")
+        const notificationTemplate = document.getElementById("large-screen-notification-template");
+        const mobileNotificationTemplate = document.getElementById("small-screen-notification-template");
+
         mentions.forEach((mention) => {
-            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?mentionTime=${mention.timestamp}`
+            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?mentionTime=${mention.timestamp}`;
 
-            const template = notificationTemplate.content.cloneNode(true)
+            // clone for desktop
+            const desktopTemplate = notificationTemplate.content.cloneNode(true);
+            this.#fillNotification(desktopTemplate, mention, redirectUrl);
 
-            const notiName = template.querySelector(".notification-title")
-            const notiImage = template.querySelector(".notification-sender-image")
-            const notiSender = template.querySelector(".notification-sender")
-            const notiChannel = template.querySelector(".notification-channel")
-            const notiMessage = template.querySelector(".notification-message")
-            const notiTime = template.querySelector('.notification-time');
+            // clone for mobile
+            const mobileTemplate = mobileNotificationTemplate.content.cloneNode(true);
+            this.#fillNotification(mobileTemplate, mention, redirectUrl);
 
-            const link = template.querySelector('.dropdown-item');
-            link.href = redirectUrl;
+            // insert into desktop dropdown
+            websocketConnection
+                ? this.notifsMessageDropdown.prepend(desktopTemplate)
+                : this.notifsMessageDropdown.appendChild(desktopTemplate);
 
-            notiName.textContent = `New mention from ${mention.renovationDetails.name}`
-            notiImage.src = baseUrl + "/" + mention.sender.image;
-            notiSender.textContent = `${mention.sender.firstName} ${mention.sender.lastName}`
-            notiChannel.textContent = `${mention.channelName}`
-            notiMessage.textContent = `${mention.messageContent}`
-            notiTime.textContent = this.formatRelativeTime(mention.timestamp)
-
-            if (websocketConnection) {
-                this.notifsMessageDropdown.prepend(template)
-            } else {
-                this.notifsMessageDropdown.appendChild(template);
-            }
-        })
-
+            // insert into mobile menu
+            websocketConnection
+                ? this.mobileNotifsMenu.prepend(mobileTemplate)
+                : this.mobileNotifsMenu.appendChild(mobileTemplate);
+        });
     }
+
+    #fillNotification(template, mention, redirectUrl) {
+        const notiName = template.querySelector(".notification-title");
+        const notiImage = template.querySelector(".notification-sender-image");
+        const notiSender = template.querySelector(".notification-sender");
+        const notiChannel = template.querySelector(".notification-channel");
+        const notiMessage = template.querySelector(".notification-message");
+        const notiTime = template.querySelector(".notification-time");
+        const link = template.querySelector(".notification-link");
+
+        link.href = redirectUrl;
+        notiName.textContent = `New mention from ${mention.renovationDetails.name}`;
+        notiImage.src = baseUrl + "/" + mention.sender.image;
+        notiSender.textContent = `${mention.sender.firstName} ${mention.sender.lastName}`;
+        notiChannel.textContent = `${mention.channelName}`;
+        notiMessage.textContent = `${mention.messageContent}`;
+        notiTime.textContent = this.formatRelativeTime(mention.timestamp);
+    }
+
     /**
      * Safely retrieves a DOM element by ID.
      *

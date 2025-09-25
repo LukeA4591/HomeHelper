@@ -214,4 +214,44 @@ public class ChatAiServiceTests {
         ChatMessageFragment first = optionalAiMessage.get().fragments().getFirst();
         assertEquals(aiFinalResponseContent, first.getText());
     }
+
+    @Test
+    void testHandleAiResponse_GivenAiNeedsMoreInformationAndNoInformationToGive_ThenSendsFallbackMessage() {
+        String userMessageContent = "@BrickAI What colour is the windows?";
+        String aiFinalResponseContent = ChatAiService.NO_INFO_FOUND_MESSAGE;
+
+        AiResponse requireContextResponse = mock(AiResponse.class);
+        when(requireContextResponse.getType()).thenReturn(AiResponseType.REQUIRE_CHAT_CONTEXT);
+
+        AiResponse requireMoreContextResponse = mock(AiResponse.class);
+        when(requireMoreContextResponse.getType()).thenReturn(AiResponseType.REQUIRE_CHAT_CONTEXT);
+
+        when(userMessage.getMentions()).thenReturn(List.of(aiChatMention));
+        when(userMessage.getChannel()).thenReturn(channel);
+        when(userMessage.getContent()).thenReturn(userMessageContent);
+        when(aiMessage.getSender()).thenReturn(user);
+        when(aiChatMention.getMentionedUser()).thenReturn(aiUser);
+        when(brickAiService.isAiUser(aiUser)).thenReturn(true);
+        when(brickAiService.getAiUser()).thenReturn(aiUser);
+
+        when(aiPromptConfig.getSystemPromptTemplateInitial(any(RenovationAiView.class))).thenReturn(message);
+        when(aiPromptConfig.getSystemPromptTemplateWithChatContext(any())).thenReturn(contextMessage);
+
+        when(chatMessageService.getLatestMessagesExcludingUser(channel.getId(), aiUser, 20)).thenReturn(List.of());
+
+        when(chatMessageService.saveMessage(channel.getId(), aiUser.getId(), aiFinalResponseContent, List.of())).thenReturn(aiMessage);
+        when(aiMessage.getSender()).thenReturn(user);
+
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.advisors((Consumer<ChatClient.AdvisorSpec>) any())).thenReturn(chatClientRequestSpec);
+        when(chatClientRequestSpec.call()).thenReturn(chatClientResponseSpec);
+
+        when(chatClientResponseSpec.entity(AiResponse.class)).thenReturn(requireContextResponse).thenReturn(requireMoreContextResponse);
+
+        Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
+
+        assertTrue(optionalAiMessage.isPresent());
+        ChatMessageFragment first = optionalAiMessage.get().fragments().getFirst();
+        assertEquals(aiFinalResponseContent, first.getText());
+    }
 }

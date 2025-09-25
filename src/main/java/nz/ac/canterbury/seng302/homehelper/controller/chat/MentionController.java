@@ -26,6 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+
+/**
+ * REST controller for handling operations related to chat mentions.
+ *
+ *
+ * @see ChatMentionService
+ * @see UserService
+ */
 @RestController
 public class MentionController {
 

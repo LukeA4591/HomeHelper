@@ -133,76 +133,9 @@
 
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/chat/activityFeed.js}"></script>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script th:inline="javascript">
-        //TODO pass activity items dto from controller to here
-        const activityItemsActualTest = /*[[${activity}]]*/ [];
-        console.log(activityItemsActualTest)
-        const activityItems = [
-            // Task Created
-            {
-                type: "taskCreated",
-                sender: "Alice",
-                timestamp: "2025-09-20 12:30 PM",
-                taskName: "Build New Feature",
-                renovationName: "Project Alpha",
-            },
-
-            // Task State Changed
-            {
-                type: "taskStateChanged",
-                sender: "Bob",
-                timestamp: "2025-09-19 09:15 AM",
-                taskName: "Design UI",
-                prevTaskState: "Not Started",
-                newTaskState: "In Progress",
-                renovationName: "Website Redesign",
-            },
-
-            // Task Edited
-            {
-                type: "taskEdited",
-                sender: "Charlie",
-                timestamp: "2025-09-18 04:45 PM",
-                taskName: "Fix Bug #34",
-                renovationName: "Backend Overhaul",
-            },
-
-            // Budget Edited
-            {
-                type: "budgetEdited",
-                sender: "Dana",
-                timestamp: "2025-09-17 10:00 AM",
-                renovationName: "Marketing Campaign",
-            },
-
-            // Expense Added
-            {
-                type: "expenseAdded",
-                sender: "Eve",
-                timestamp: "2025-09-16 02:30 PM",
-                expenseAmount: "$200",
-                expenseName: "Facebook Ads",
-                renovationName: "Project Alpha",
-            },
-
-            // Invite Accepted
-            {
-                type: "inviteAccepted",
-                sender: "Frank",
-                timestamp: "2025-09-15 11:20 AM",
-                renovationName: "New Project Initiative",
-            },
-
-            // Invite Declined
-            {
-                type: "inviteDeclined",
-                sender: "Grace",
-                timestamp: "2025-09-14 05:10 PM",
-                renovationName: "Partnership Proposal",
-            },
-
-        ];
+        const activityItems = /*[[${activityItems}]]*/ [];
     </script>
     <div th:replace="~{fragments/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>

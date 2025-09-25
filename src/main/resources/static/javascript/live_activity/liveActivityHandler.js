@@ -26,8 +26,6 @@ export class LiveActivityHandler {
             },
             (body) => {
                 this.liveActivityHandlers.forEach((handler) => handler(body));
-                console.log("Message contained:", body);
-                console.log(`Activity type: ${body.activityType}`)
             }
         )
     }

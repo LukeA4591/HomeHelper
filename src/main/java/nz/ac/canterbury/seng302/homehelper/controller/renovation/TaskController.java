@@ -329,12 +329,11 @@ public class TaskController {
             if (!dateInvalid.isEmpty()) {
                 renovationService.saveTask(id, task, dateInvalid);
             } else {
+                renovationService.saveTask(id, task, dueDate);
                 LocalDate newDate = null;
-                if (!dueDate.isEmpty()) {
+                if (dueDate != null && !dueDate.isEmpty()) {
                     newDate = LocalDate.parse(dueDate);
                 }
-                renovationService.saveTask(id, task, String.valueOf(newDate));
-
                 // Save and send LiveUpdate:
                 if (!Objects.equals(oldName, name) || !Objects.equals(oldDescription, description) ||
                         !Objects.equals(oldDueDate, newDate) || !Objects.equals(oldRooms, roomIds)) {

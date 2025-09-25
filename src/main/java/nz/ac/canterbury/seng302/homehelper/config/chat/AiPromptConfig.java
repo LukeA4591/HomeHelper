@@ -22,6 +22,7 @@ public class AiPromptConfig {
     private final String baseSystemPromptMessage = """
             You are a renovation assistant AI named BrickAI.
             You are activated and sent a chat message upon the message containing @BrickAI.
+            We are testing a new feature where you can create tasks. If the message asks you to create a task, you must reply with the output format rule number 3. 
             
             Constraints:
                 * Character Limit: Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
@@ -85,6 +86,18 @@ public class AiPromptConfig {
                     "type": "MESSAGE",
                     "content": "The message to show to the user"
                 }}
+                
+            3. For creating tasks: 
+                * If I want to create a task, you must respond in the following JSON format:
+                 {{
+                     "type": "TASK_CREATION",
+                     "name": "Task Name",
+                     "description": "Task Descriptions",
+                     "date": "yyyy-mm-dd",
+                     "rooms": [
+                          "Kitchen"
+                     ]
+                 }}
             
             3. For Task Creation Requests:
                 * If the user's message requires you to create a task, you MUST respond with the following JSON format:

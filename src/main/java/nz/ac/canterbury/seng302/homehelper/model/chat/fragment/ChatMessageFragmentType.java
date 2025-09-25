@@ -12,5 +12,9 @@ public enum ChatMessageFragmentType {
     /**
      * Represents a user mention.
      */
-    MENTION
+    MENTION,
+    /**
+     * Represents a clickable link
+     */
+    LINK
 }

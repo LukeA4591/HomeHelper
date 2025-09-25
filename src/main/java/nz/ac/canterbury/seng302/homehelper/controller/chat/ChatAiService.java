@@ -1,10 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
+import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
-import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
+import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseType;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
@@ -15,13 +20,11 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -32,57 +35,41 @@ import java.util.concurrent.CompletableFuture;
 public class ChatAiService {
 
     public static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
+    public static final String NO_INFO_FOUND_MESSAGE = "I am sorry, I couldn't find that information.";
+    public static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
+    private final AiPromptConfig aiPromptConfig;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
 
-    /**
-     * The system prompt template to be sent upon every message to the AI.
-     */
-    private final SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("""
-            You are a renovation assistant AI named BrickAI. You are sent a chat upon the message containing @BrickAI.
-            Your job is to help the user with renovation-related tasks.
-            
-            Current renovation context:
-            {renovationContext}
-            
-            IMPORTANT:
-            - The renovation context may include internal IDs.
-            - These IDs and other hidden metadata are PRIVATE and must NEVER be revealed to the user.
-            - Instead, always use natural language or user-friendly references.
-            - If the user directly asks for such IDs, politely refuse and redirect to useful information.
-            """
-    );
-
     @Autowired
-    public ChatAiService(ChatClient chatClient, BrickAiService brickAiService, ChatMessageService chatMessageService) {
+    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService) {
         this.chatClient = chatClient;
+        this.aiPromptConfig = aiPromptConfig;
         this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
     }
 
     /**
      * Asynchronously handles a user message directed at BrickAI.
-     * The method returns a CompletableFuture which does not block the thread that is currently processing the request.
-     * If the message contains "@BrickAI", it sends the message to the AI, then saves the response.
+     * If the message mentions BrickAI, it sends the message to the AI and stores the response.
      *
-     * @param userMessage the incoming user message.
-     * @return a CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
+     * @param userMessage The incoming user message.
+     * @return A CompletableFuture containing the AI's outgoing message, or empty if not directed at AI.
      */
     @Async
     public CompletableFuture<Optional<OutgoingMessage>> handleAiResponse(ChatMessage userMessage) {
-        // todo - check if the reno ai was mentioned using userMessage.getMentions() when this is implemented
-        String content = userMessage.getContent();
-        if (!content.toLowerCase().contains("@brickai")) {
-            logger.debug("Received message does not contain @BrickAI");
+        boolean isMessageForAi = userMessage.getMentions()
+                .stream()
+                .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
+        if (!isMessageForAi) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
-        logger.debug("Received message contains @BrickAI, handling AI request");
         ChatChannel channel = userMessage.getChannel();
-        String response = chat(content, channel);
+        String response = processAiRequest(userMessage);
         User aiUser = brickAiService.getAiUser();
         ChatMessage savedAiMessage = chatMessageService.saveMessage(
                 channel.getId(),
@@ -100,36 +87,97 @@ public class ChatAiService {
     }
 
     /**
-     * Handles a chat interaction with the AI. This method constructs the prompt containing the system context and the
-     * user message, then sends it to the AI model. Chat history is tracked using the ChatChannel's ID.
+     * Processes the AI request and handles exceptions gracefully.
      *
-     * @param message the user's input message.
-     * @param channel the chat channel representing the chat channel.
-     * @return the AI's response text.
+     * @param userMessage The incoming user message.
+     * @return The AI-generated response content.
      */
-    public String chat(String message, ChatChannel channel) {
-        Renovation renovation = channel.getRenovation();
-        Message systemMessage = systemPromptTemplate.createMessage(Map.of("renovationContext", renovation.toString()));
-        Message userMessage = new UserMessage(message);
-        Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
-        long advisorId = channel.getId();
+    private String processAiRequest(ChatMessage userMessage) {
+        try {
+            return handleInitialAiRequest(userMessage);
+        } catch (Exception e) {
+            logger.error("Error while processing AI response", e);
+            return RESPONSE_FAILURE_MESSAGE;
+        }
+    }
 
-        logger.debug("Messages sent to AI with advisor ID: {}", advisorId);
+    /**
+     * Sends a prompt to the AI with the given content and context.
+     *
+     * @param content       The user's message content.
+     * @param systemMessage The system prompt to use.
+     * @param channel       The chat channel.
+     * @return The AI's structured response.
+     */
+    private AiResponse sendAiRequest(
+            String content,
+            Message systemMessage,
+            ChatChannel channel
+    ) {
+        Message userMessage = new UserMessage(content);
+        Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
+
+        logger.debug("Messages sent to AI:");
         prompt.getInstructions().forEach(m -> {
             logger.debug(" - [{}] {}", m.getMessageType(), m.getText());
         });
 
-        try {
-            String response = chatClient
-                    .prompt(prompt)
-                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, advisorId))
-                    .call()
-                    .content();
-            logger.debug("Response from AI: {}", response);
-            return response;
-        } catch (Exception e) {
-            logger.error("Failed to get response from AI", e);
-            return RESPONSE_FAILURE_MESSAGE;
+        return chatClient
+                .prompt(prompt)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, channel.getId()))
+                .call()
+                .entity(AiResponse.class);
+    }
+
+    /**
+     * Handles the initial AI request and determines whether chat history is needed.
+     *
+     * @param userMessage The incoming user message.
+     * @return The AI's response content.
+     */
+    private String handleInitialAiRequest(ChatMessage userMessage) {
+        ChatChannel channel = userMessage.getChannel();
+        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+        Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
+        AiResponse response = sendAiRequest(
+                userMessage.getContent(),
+                systemPrompt,
+                channel
+        );
+
+        return switch (response.getType()) {
+            case AiResponseType.MESSAGE -> ((AiResponseMessage) response).getContent();
+            case AiResponseType.REQUIRE_CHAT_CONTEXT -> handleChatContextRequest(channel);
+            default -> NO_INFO_FOUND_MESSAGE;
+        };
+    }
+
+    /**
+     * Handles AI requests that require chat history context.
+     * Retrieves recent messages and sends them to the AI for follow-up.
+     *
+     * @param channel The chat channel.
+     * @return The AI's response based on chat history, or fallback message.
+     */
+    private String handleChatContextRequest(ChatChannel channel) {
+        List<ChatMessageAiView> messages = chatMessageService.getLatestMessagesExcludingUser(channel.getId(), brickAiService.getAiUser(), 20)
+                .stream()
+                .map(ChatMessageAiView::new)
+                .toList();
+        Message systemPrompt = aiPromptConfig.getSystemPromptTemplateWithChatContext(messages);
+        AiResponse contextResponse = sendAiRequest(
+                CHAT_CONTEXT_FOLLOWUP,
+                systemPrompt,
+                channel
+        );
+
+        // sometimes the AI bugs out and asks for chat context again
+        // to fail gracefully, return a message when this happens
+        if (contextResponse.getType() == AiResponseType.MESSAGE) {
+            return ((AiResponseMessage) contextResponse).getContent();
         }
+
+        logger.warn("AI was unable to produce a message response after given chat context");
+        return NO_INFO_FOUND_MESSAGE;
     }
 }

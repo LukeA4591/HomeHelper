@@ -498,6 +498,15 @@ public class RenovationService {
     }
 
     /**
+     * Get the total number of renovations the given user is associated with.
+     * @param user      User
+     * @return          Integer
+     */
+    public int sumRenovationsForUser(User user) {
+        return renovationRepository.sumForUser(user);
+    }
+
+    /**
      * Removes all chat channels with a certain name from a renovation's list of chat channels
      *
      * @param renovation the renovation to remove chat channel from

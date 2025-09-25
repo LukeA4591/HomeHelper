@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
@@ -68,6 +69,9 @@ public class Renovation {
 
     @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecentlyAccessedRenovation> recentlyAccessedRenovations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "renovation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     /**
      * JPA required no-args constructor

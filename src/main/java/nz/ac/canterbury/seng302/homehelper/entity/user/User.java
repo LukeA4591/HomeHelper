@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity.user;
 
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
@@ -9,10 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Entity class for a user to be put into the database
@@ -35,6 +33,9 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     @Column //(nullable = false)
     private String image = "images/PlaceholderIcon.png";
@@ -155,7 +156,10 @@ public class User {
      * @return the users first and last name
      */
     public String getFullName() {
-        return fname + " " + lname;
+        if (lname != null & !Objects.equals(lname, "")) {
+            return fname + " " + lname;
+        }
+        return fname;
     }
 
     /**

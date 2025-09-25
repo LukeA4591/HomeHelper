@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.entity.renovation;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entity class representing an expense object
@@ -32,6 +35,9 @@ public class Expense {
     @ManyToOne
     @JoinColumn(name = "task_id", nullable = false)
     private Task task;
+
+    @OneToMany(mappedBy = "expense", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LiveUpdate> liveUpdates = new ArrayList<>();
 
     /**
      * JPA constructor
@@ -161,6 +167,5 @@ public class Expense {
     public void setExpenseDate(LocalDate expenseDate) {
         this.expenseDate = expenseDate;
     }
-
 }
 

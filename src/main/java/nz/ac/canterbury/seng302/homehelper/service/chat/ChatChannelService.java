@@ -3,19 +3,21 @@ package nz.ac.canterbury.seng302.homehelper.service.chat;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelDetailsException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
+import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static nz.ac.canterbury.seng302.homehelper.validation.chat.ChatChannelValidation.validateChannelName;
 
@@ -37,7 +39,7 @@ public class ChatChannelService {
      * @param userRepository    Repository for users
      */
     @Autowired
-    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository,  BrickAiService brickAiService) {
+    public ChatChannelService(ChatChannelRepository channelRepository, UserRepository userRepository, BrickAiService brickAiService) {
         this.channelRepository = channelRepository;
         this.userRepository = userRepository;
         this.brickAiService = brickAiService;
@@ -81,7 +83,8 @@ public class ChatChannelService {
         try {
             User brickAi = brickAiService.getAiUser();
             addMemberToChatChannel(chatChannel, brickAi);
-        } catch (IllegalStateException ignored) {}
+        } catch (IllegalStateException ignored) {
+        }
 
         return addMemberToChatChannel(chatChannel, renovation.getOwner());
     }
@@ -139,7 +142,13 @@ public class ChatChannelService {
      * @return a list of chat channels matching the user and renovation
      */
     public List<ChatChannel> getChannelByRenovationAndUser(User user, Renovation renovation) {
-        return channelRepository.findByUserAndRenovation(user, renovation);
+        List<ChatChannel> channels = channelRepository.findByUserAndRenovation(user, renovation);
+
+        return channels.stream()
+                .sorted(Comparator
+                        .comparing((ChatChannel channel) -> !channel.getName().equals("brickAI"))
+                        .thenComparing(ChatChannel::getId))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -149,7 +158,7 @@ public class ChatChannelService {
      * @return A chat channel with the provided id
      */
     public Optional<ChatChannel> getChannelById(long channelId) {
-       return channelRepository.findById(channelId);
+        return channelRepository.findById(channelId);
     }
 
 

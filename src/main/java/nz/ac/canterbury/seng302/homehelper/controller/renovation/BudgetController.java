@@ -1,12 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.BudgetException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.BudgetDto;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -30,11 +33,13 @@ public class BudgetController {
     private final UserService userService;
     private final RenovationService renovationService;
     private final Logger logger = LoggerFactory.getLogger(getClass());
+    private final ActivityService activityService;
 
-    public BudgetController(BudgetService budgetService, RenovationService renovationService, UserService userService, RenovationService renovationService1) {
+    public BudgetController(BudgetService budgetService, RenovationService renovationService, UserService userService, RenovationService renovationService1, ActivityService activityService) {
         this.budgetService = budgetService;
         this.userService = userService;
         this.renovationService = renovationService1;
+        this.activityService = activityService;
     }
 
     /**
@@ -85,6 +90,15 @@ public class BudgetController {
             Budget budget = validateBudgetField(budgetDto);
             long budgetId = renovation.getBudget().getId();
             budgetService.updateBudget(budgetId, budget);
+
+            // Save and send LiveUpdate:
+            LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.BUDGET_EDITED);
+            try {
+                activityService.saveLiveUpdate(update);
+                activityService.sendUpdate(update);
+            } catch (Exception e) {
+                logger.error("Failed to send live update", e);
+            }
         } catch (BudgetException e) {
             model.addAttribute("miscellaneousError", e.getFieldErrors().get("Miscellaneous"));
             model.addAttribute("materialError", e.getFieldErrors().get("Material"));

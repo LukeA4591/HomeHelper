@@ -1,6 +1,8 @@
 let memberSuggestionsDiv;
 let inputField;
-let activeIndex = 0;
+let activeIndex = -1;
+
+
 
 window.mentions = window.mentions || [];
 
@@ -77,11 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (items.length === 0 || memberSuggestionsDiv.style.display !== 'block') {
             return;
         }
-
-        activeIndex = autocompleteKeyBehaviour(e, items, activeIndex, () => {
-            if (items.length > 0) {
-                items[0].click();
-            }
+        activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
         });
     });
 
@@ -108,7 +106,12 @@ function showMemberList(list) {
     }
 
     list.forEach((m, i) => {
-        const name = m.firstName + ' ' + m.lastName;
+        let name;
+        if (m.lastName) {
+            name =  m.firstName + ' ' + m.lastName;
+        } else {
+            name = m.firstName
+        }
         const element = document.createElement('div');
         element.className = 'member-suggestion-item' + (i === activeIndex ? ' active' : '');
         element.dataset.index = i;
@@ -126,6 +129,10 @@ function showMemberList(list) {
                 <div style="font-size:12px;">${m.email}</div>
               </div>`;
         }
+        element.setAttribute("tabindex", "-1"); //Make div focusable
+        element.addEventListener("keydown",             (e) => {
+            activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
+            }) });
 
         element.addEventListener('click', (e) => {
             onClickMemberElement(e, name);
@@ -140,6 +147,7 @@ function showMemberList(list) {
 function closeMemberList() {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
+    inputField.focus()
 }
 
 /**
@@ -156,7 +164,6 @@ function onClickMemberElement(e, name) {
     const atSignPos = textBeforeCaret.lastIndexOf("@");
     const beforeAtSign = inputField.value.slice(0, atSignPos);
     const afterCaret = inputField.value.slice(caret);
-
     inputField.value = beforeAtSign + '@' + name + ' ' + afterCaret;
 
     inputField.setSelectionRange(beforeAtSign.length + name.length + 2, beforeAtSign.length + name.length + 2);
@@ -177,7 +184,7 @@ function recomputeMentionsFromText(text, members) {
         return [];
     }
 
-    const names = members.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}` }))
+    const names = members.map((m) => ({ id: m.id, name: [m.firstName, m.lastName].filter(Boolean).join(' ') }))
 
     const pattern = names.map((n) => escapeRegex(n.name)).join("|");
     if (!pattern) {
@@ -185,7 +192,7 @@ function recomputeMentionsFromText(text, members) {
     }
 
     // Regex for @Name followed by end, whitespace, or punctuation. ChatGPT wrote this regex
-    const mentionRegex = new RegExp(`@(${pattern})(?=$|\\s|[.,;:!?()\\[\\]{}<>])`, "gu");
+    const mentionRegex = new RegExp(`@(${pattern})(?=$|\\s|[.,;:!?()\\[\\]{}<>@])`, "gu");
 
     const mentions = [];
     for (const match of text.matchAll(mentionRegex)) {

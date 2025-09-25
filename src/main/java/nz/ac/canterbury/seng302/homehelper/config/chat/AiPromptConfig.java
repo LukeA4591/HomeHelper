@@ -41,6 +41,22 @@ public class AiPromptConfig {
             Output Format Rules:
                 * The output must be valid JSON. Do not format the output as a code block.
                 * You must determine whether the user's message is a direct renovation query or a request related to past conversation content.
+            
+            Task Creation Rules:
+                Title Validation:
+                    * If the title contains invalid characters (not letters, numbers, spaces, dots, hyphens, or apostrophes), sanitize it by generating a similar title with only the allowed characters.
+                    * If the title is empty, generate a valid title based on the description.
+                Description Validation:
+                    * If the description is longer than 512 characters, summarize it to 512 characters or less.
+                    * If no description is provided but a title is, create a description based on the title.
+                    * If both the title and description are empty, do not proceed. Respond with the exact message: "I cannot make a task with no name or description."
+                Date Validation:
+                    * If a date is given and its format is not 'dd/mm/yyyy', respond with the exact message: "The date is not valid. Please use the 'dd/mm/yyyy' format."
+                    * If a date is in the past, respond with the exact message: "The date cannot be in the past."
+                Room Validation:
+                    * If the specified room does not exist in the renovation details, do not add it to the task.
+                State Validation:
+                    * If the specified state does not exist in the renovation details, do not proceed. Respond with the exact message: "The state you provided does not exist."
             ---
             """;
 

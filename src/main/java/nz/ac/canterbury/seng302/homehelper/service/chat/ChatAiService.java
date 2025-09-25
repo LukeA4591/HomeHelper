@@ -49,6 +49,7 @@ public class ChatAiService {
     public static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
     public static final String TASK_CREATED_MESSAGE = "I have created the task ";
     public static final String TASK_CREATION_FAILED_MESSAGE = "Sorry, I can't create this task. Try again later.";
+    public static final String TASK_INCORRECT_DATE_MESSAGE = "The date cannot be in the past.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;

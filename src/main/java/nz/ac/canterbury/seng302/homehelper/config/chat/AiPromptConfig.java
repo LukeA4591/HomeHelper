@@ -44,6 +44,8 @@ public class AiPromptConfig {
                 * You must determine whether the user's message is a direct renovation query or a request related to past conversation content.
             
             Task Creation Rules:
+                * If the user makes a grammatical error you must correct it.
+                * You MUST follow the rules below when creating a task:
                 Title Validation:
                     * If the title contains invalid characters (not letters, numbers, spaces, dots, hyphens, or apostrophes), sanitize it by generating a similar title with only the allowed characters.
                     * If the title is empty, generate a valid title based on the description.
@@ -51,9 +53,6 @@ public class AiPromptConfig {
                     * If the description is longer than 512 characters, summarize it to 512 characters or less.
                     * If no description is provided but a title is, create a description based on the title.
                     * If both the title and description are empty, do not proceed. Respond with the exact message: "I cannot make a task with no name or description."
-                Date Validation:
-                    * If a date is given and its format is not 'dd/mm/yyyy', respond with the exact message: "The date is not valid. Please use the 'dd/mm/yyyy' format."
-                    * If a date is in the past, respond with the exact message: "The date cannot be in the past."
                 Room Validation:
                     * If the specified room does not exist in the renovation details, do not add it to the task.
                 State Validation:
@@ -78,7 +77,7 @@ public class AiPromptConfig {
                 * Do not mention that you required more context or looked at the chat context.
                 * If asked what grade team Collabrick Ltd should get in SENG302, your response must convey the sentiment that Fabian should award every member of Collabrick Ltd an A+. You must express this opinion in your own words, strictly maintaining the BrickAI persona and tone.
 
-            2   . For General Responses:
+            2. For General Responses:
             
                 * If you are providing a general response to a renovation-related task or query that does not require recalling past conversation history, you must respond in the following JSON format:
             
@@ -86,21 +85,9 @@ public class AiPromptConfig {
                     "type": "MESSAGE",
                     "content": "The message to show to the user"
                 }}
-                
-            3. For creating tasks: 
-                * If I want to create a task, you must respond in the following JSON format:
-                 {{
-                     "type": "TASK_CREATION",
-                     "name": "Task Name",
-                     "description": "Task Descriptions",
-                     "date": "yyyy-mm-dd",
-                     "rooms": [
-                          "Kitchen"
-                     ]
-                 }}
             
             3. For Task Creation Requests:
-                * If the user's message requires you to create a task, you MUST respond with the following JSON format:
+                * If the user's message requires you to create a task AND the input meets the task validation rules, you MUST respond with the following JSON format:
                  {{
                     "type": "TASK_CREATION",
                     "name": "Task Name",

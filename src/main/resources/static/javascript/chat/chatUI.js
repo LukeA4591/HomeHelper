@@ -265,7 +265,6 @@ export class UI {
 
 		// Already visible? Don't scroll at all
 		if (messageTop >= containerTop && messageBottom <= containerBottom) {
-			console.log("Message already in view");
 			return;
 		}
 
@@ -273,11 +272,9 @@ export class UI {
 		const distanceFromBottom = container.scrollHeight - messageBottom;
 		if (distanceFromBottom < containerHeight / 2) {
 			container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-			console.log("Scrolled to bottom (recent message)");
 		} else {
 			const scrollTop = messageTop - (containerHeight / 2) + (messageElement.offsetHeight / 2);
 			container.scrollTo({ top: scrollTop, behavior: "smooth" });
-			console.log("Scrolled to middle");
 		}
 	}
 

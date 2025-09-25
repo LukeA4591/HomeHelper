@@ -64,7 +64,6 @@ export class MentionController {
      * @returns {[]} Resolves when all unseen mentions have been fetched and processed
      */
     #loadPreviousMentions() {
-        console.log(chatMentions);
         return chatMentions;
     }
 

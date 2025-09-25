@@ -172,4 +172,14 @@ public class ChatChannelService {
         return channelRepository.save(channel);
     }
 
+    /**
+     * Removes a member from a chat channel
+     * @param channel
+     * @param user
+     */
+    public void removeMemberFromChatChannel(ChatChannel channel, User user) {
+        channel.getMembers().remove(user);
+        channelRepository.save(channel);
+    }
+
 }

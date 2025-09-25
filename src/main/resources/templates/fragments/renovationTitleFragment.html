@@ -21,8 +21,7 @@
                         <form id="brickAIForm" method="POST">
                             <input class="form-check-input" type="checkbox" value="true" id="brickAIOptOut"
                                    name="allowBrickAI"
-                                   th:checked="${renovation.allowBrickAI}"
-                                   onchange="setBrickAI()">
+                                   th:checked="${renovation.allowBrickAI}">
                             <label class="form-check-label fs-6" for="brickAIOptOut" style="margin-left: 5px">
                                 Allow BrickAI to see renovation details
                             </label>
@@ -44,8 +43,9 @@
             </div>
             <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
             <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+            <div th:replace="~{fragments/modals/brickAIPermissionsModal :: allowBrickAIConfirmation(renovation=${renovation})}"></div>
             <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
-            <script th:src="@{/javascript/setBrickAI.js}"></script>
+            <script th:src="@{/javascript/allowBrickAIPermissionsRenovation.js}"></script>
         </div>
     </div>
 </div>

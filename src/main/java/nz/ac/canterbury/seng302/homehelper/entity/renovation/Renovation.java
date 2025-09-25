@@ -370,6 +370,16 @@ public class Renovation {
     }
 
     /**
+     * Gets the list of chat channels associated with our renovation
+     *
+     * @return list of chat channels
+     */
+    public List<ChatChannel> getChatChannels() {
+        return chatChannels;
+    }
+
+
+    /**
      * Gets this renovation's budget
      *
      * @return the budget of this renovation

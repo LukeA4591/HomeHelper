@@ -305,7 +305,10 @@ public class TaskController {
         TaskState newState = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         String oldName = task.getName();
         String oldDescription = task.getDescription();
-        LocalDate oldDueDate = task.getDueDate();
+        LocalDate oldDueDate = null;
+        if (task.getDueDate() != null) {
+            oldDueDate = task.getDueDate();
+        }
         List<Long> oldRooms = task.getRooms().stream().map(Room::getId).toList();
 
         try {
@@ -322,14 +325,18 @@ public class TaskController {
             } else {
                 task.setRooms(null);
             }
+            logger.info(dueDate);
             if (!dateInvalid.isEmpty()) {
                 renovationService.saveTask(id, task, dateInvalid);
             } else {
                 renovationService.saveTask(id, task, dueDate);
-
+                LocalDate newDate = null;
+                if (dueDate != null && !dueDate.isEmpty()) {
+                    newDate = LocalDate.parse(dueDate);
+                }
                 // Save and send LiveUpdate:
                 if (!Objects.equals(oldName, name) || !Objects.equals(oldDescription, description) ||
-                        !Objects.equals(oldDueDate, LocalDate.parse(dueDate)) || !Objects.equals(oldRooms, roomIds)) {
+                        !Objects.equals(oldDueDate, newDate) || !Objects.equals(oldRooms, roomIds)) {
                     LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
                     try {
                         activityService.saveLiveUpdate(update);

@@ -24,7 +24,7 @@ public class ChatChannel {
     @JoinColumn(name = "renovation_id")
     private Renovation renovation;
 
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToMany
     @JoinTable(
             name = "chat_channel_member",
             joinColumns = @JoinColumn(name = "channel_id"),

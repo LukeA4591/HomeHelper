@@ -125,7 +125,7 @@ export class LiveActivityUI {
                 `changed task state '${item.taskName}' from ${this.createTaskStateBadge(item.oldState)} → ${this.createTaskStateBadge(item.newState)} for `,
             taskEdited: (item) => `edited task '${item.taskName}' for `,
             budgetEdited: () => `edited budget for `,
-            expenseAdded: (item) => `added a <span class="expense-highlight">${item.expenseAmount}</span> expense for '${item.expenseName}' to `,
+            expenseAdded: (item) => `added a <span class="expense-highlight">$${item.expenseAmount}</span> expense for '${item.expenseName}' to `,
             inviteAccepted: () => `accepted your invitation to `,
             inviteDeclined: () => `declined your invitation to `,
         };

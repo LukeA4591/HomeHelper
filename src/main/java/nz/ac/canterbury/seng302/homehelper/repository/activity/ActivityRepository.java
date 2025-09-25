@@ -1,14 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.repository.activity;
 
 import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
-import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.data.domain.Pageable;
-
-import java.util.List;
 
 import java.util.List;
 

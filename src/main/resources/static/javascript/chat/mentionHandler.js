@@ -21,7 +21,6 @@ export class MentionHandler {
 			() => {},
 			(body) => {
 				this.mentionHandlers.forEach((handler) => handler(body));
-				console.log("Mention received")
 			}
 		);
 	}
@@ -44,8 +43,8 @@ export class MentionHandler {
  * Main entry point for the mention system.
  */
 const mentionHandler = new MentionHandler();
-const mentionUI = new MentionUI();
-const mentionController = new MentionController(mentionUI, mentionHandler)
+window.mentionUI = new MentionUI();
+const mentionController = new MentionController(window.mentionUI, mentionHandler)
 
 socketManager.onConnect(() =>
 	mentionHandler.subscribeToChannel(userId)

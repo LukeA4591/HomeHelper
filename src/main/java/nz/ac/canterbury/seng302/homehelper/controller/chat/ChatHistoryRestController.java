@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
@@ -53,7 +54,6 @@ public class ChatHistoryRestController {
         if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
-
         return chatMessageService.getLatestMessage(channelId)
                 .stream()
                 .map(message -> {
@@ -91,5 +91,63 @@ public class ChatHistoryRestController {
                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
+    }
+
+    /**
+     * Retrieves the next batch of chat history sent before the provided last message id and timestamp for the
+     * specified chat channel
+     *
+     * @param channelId            the unique identifier of the chat channel whose history is to be retrieved
+     * @param recentMessageId        the message id of which to fetch messages before
+     * @param recentMessageTimestamp the message timestamp of which to fetch messages before
+     * @param request              the HttpServletRequest containing the user's authentication/session details
+     * @return a list of OutgoingMessage objects representing the channel's message history
+     */
+    @GetMapping("/chat/{channelId}/next")
+    public List<OutgoingMessage> getNextChatHistory(
+            @PathVariable long channelId,
+            @RequestParam long recentMessageId,
+            @RequestParam Instant recentMessageTimestamp,
+            HttpServletRequest request) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+        return chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId)
+                .stream()
+                .map(message -> {
+                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
+                })
+                .toList();
+    }
+
+
+    /**
+     * Retrieves the batch of chat history around a timestamp, will scroll
+     *
+     * @param channelId            the unique identifier of the chat channel whose history is to be retrieved
+     * @param mentionTime the message timestamp of which to fetch messages around
+     * @param request              the HttpServletRequest containing the user's authentication/session details
+     * @return a list of OutgoingMessage objects representing the channel's message history
+     */
+    @GetMapping("/chat/{channelId}/showMention")
+    public List<OutgoingMessage> getMessagesAtTime(@PathVariable long channelId,
+                                                   @RequestParam(name="mentionTime") Instant mentionTime,
+                                                   HttpServletRequest request
+                                                   ) throws NoResourceFoundException {
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+            throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
+        }
+
+        List< ChatMessage> test = chatMessageService.getMessagesAroundTimeStamp(channelId, mentionTime);
+         return test.stream()
+                 .map(message -> {
+                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
+                 })
+                 .toList();
+
     }
 }

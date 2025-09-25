@@ -82,4 +82,71 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             @Param("messageId") long messageId,
             Pageable pageable
     );
+
+
+
+    /**
+     * Retrieves messages sent after a specified timestamp and message ID in a given chat channel.
+     * Messages are ordered by timestamp (oldest first) and then by ID (ascending) to ensure consistent ordering
+     * when timestamps are equal.
+     *
+     * @param channelId the chat channel ID to retrieve messages from
+     * @param timestamp the reference timestamp; only messages after this timestamp are returned
+     * @param messageId the reference message ID; only messages with ID greater than this value are returned
+     * @param pageable  the Pageable containing the maximum number of messages to return
+     * @return a list of ChatMessage objects sent after the given timestamp and message ID, ordered by timestamp (ASC)
+     *         and ID (ASC)
+     */
+    @Query("""
+        SELECT m FROM ChatMessage m
+        WHERE m.channel.id = :channelId
+        AND (m.timestamp >= :timestamp AND m.id > :messageId)
+        ORDER BY m.timestamp ASC, m.id ASC
+        """)
+    List<ChatMessage> findNextMessages(
+            @Param("channelId") long channelId,
+            @Param("timestamp") Instant timestamp,
+            @Param("messageId") long messageId,
+            Pageable pageable
+    );
+
+
+    /**
+     * Retrieves up to 10 chat messages in the given channel that were sent at or before
+     * the specified timestamp, ordered from newest to oldest (descending).
+     * This method is used to fetch context messages leading up to a point
+     * in the conversation.
+     *
+     * @param channelId the ID of the chat channel
+     * @param timestamp the reference timestamp
+     * @return a list of up to 50 {@link ChatMessage} objects from the channel, before or at the given timestamp,
+     *         ordered by timestamp descending
+     */
+    List<ChatMessage> findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
+            long channelId,
+            Instant timestamp
+    );
+
+
+    List<ChatMessage> findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(
+            long channelId,
+            Instant timestamp
+    );
+
+    /**
+     * Retrieves up to 10 chat messages in the given channel that were after
+     * the specified timestamp, ordered from oldest to newest (ascending).
+     * This method is used to fetch context messages following a point
+     * in the conversation.
+     *
+     * @param channelId the ID of the chat channel
+     * @param timestamp the reference timestamp
+     * @return a list of up to 50 {@link ChatMessage} objects from the channel, after or at the given timestamp,
+     *         ordered by timestamp ascending
+     */
+    List<ChatMessage> findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(
+            long channelId,
+            Instant timestamp
+    );
+
 }

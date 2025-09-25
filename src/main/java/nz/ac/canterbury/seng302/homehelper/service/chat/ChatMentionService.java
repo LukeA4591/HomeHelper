@@ -101,13 +101,26 @@ public class ChatMentionService {
         return fragments;
     }
 
+    /**
+     * Gets all unseen mentions for a user, including the related message and channel.
+     *
+     * @param userId the ID of the user
+     * @return a list of unseen {@link ChatMention}, possibly empty
+     */
     public List<ChatMention> getUnseenMentions(Long userId) {
         return chatMentionRepository.findUnseenMentionsWithMessageAndChannel(userId);
     }
 
+    /**
+     * Marks all mentions as seen for a user in the given channel.
+     *
+     * @param userId    the ID of the user
+     * @param channelId the ID of the chat channel
+     */
     public void markMentionsAsSeen(Long userId, Long channelId) {
         chatMentionRepository.markMentionsAsSeenForUserInChannel(userId, channelId);
     }
+
 
     /**
      * Create the outgoing mention object

@@ -107,15 +107,4 @@ public class ActivityService {
     public LiveUpdate saveLiveUpdate(LiveUpdate liveUpdate) {
         return activityRepository.save(liveUpdate);
     }
-
-    /**
-     * Gets a user's 20 most recent live updates
-     *
-     * @param user the user related to the updates
-     * @return a list of up to 20 live updates, ordered by most recent timestamps
-     */
-    public List<LiveUpdate> getLiveUpdatesByUser(User user) {
-        Pageable pageable = PageRequest.of(0, 20);
-        return activityRepository.findLiveUpdatesByUser(user, pageable);
-    }
 }

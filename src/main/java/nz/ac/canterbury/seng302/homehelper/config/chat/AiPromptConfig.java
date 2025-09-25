@@ -7,7 +7,9 @@ import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -15,6 +17,8 @@ import java.util.Map;
  */
 @Component
 public class AiPromptConfig {
+
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH);
 
     /**
      * Base system prompt used in all AI interactions.
@@ -106,8 +110,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateInitial(RenovationAiView renovationAiView) {
         return systemPromptTemplateInitial.createMessage(
                 Map.of("renovation", renovationAiView,
-                        "date", LocalDateTime.now())
-        );
+                        "date", getFormattedDate())        );
     }
 
     /**
@@ -119,7 +122,15 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateWithChatContext(List<ChatMessageAiView> messages) {
         return systemPromptTemplateWithChatContext.createMessage(
                 Map.of("chatHistory", messages,
-                        "date", LocalDateTime.now())
-        );
+                        "date", getFormattedDate())        );
+    }
+
+    /**
+     * Returns the local date time formatted as a string.
+     * @return the local date time as a string.
+     */
+    private String getFormattedDate() {
+        LocalDateTime now = LocalDateTime.now();
+        return now + " (" + now.format(formatter) + ")";
     }
 }

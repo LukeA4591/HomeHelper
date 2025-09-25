@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentType;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatFragmentService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -33,7 +34,7 @@ public class ChatHistoryRestControllerTests {
 
     private @Mock ChatChannelService chatChannelService;
     private @Mock ChatMessageService chatMessageService;
-    private @Mock ChatMentionService chatMentionService;
+    private @Mock ChatFragmentService chatFragmentService;
     private @Mock BrickAiService brickAiService;
     private @Mock UserService userService;
     private @Mock User user;
@@ -69,7 +70,7 @@ public class ChatHistoryRestControllerTests {
         when(user.getId()).thenReturn(userId);
         when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
         when(chatMessageService.getLatestMessage(channelId)).thenReturn(List.of(message));
-        when(chatMentionService.extractFragmentsFromMessage(message))
+        when(chatFragmentService.extractFragmentsFromMessage(message))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello")));
         when(brickAiService.isAiUser(user)).thenReturn(false);
 

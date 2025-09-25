@@ -19,6 +19,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -114,7 +115,8 @@ public class ChatAiService {
             Message systemMessage,
             ChatChannel channel
     ) {
-        Message userMessage = new UserMessage(content);
+        Message userMessage = new UserMessage("Incoming message: " + content);
+        List<Message> messages = List.of(systemMessage, userMessage);
         Prompt prompt = new Prompt(List.of(systemMessage, userMessage));
 
         logger.debug("Messages sent to AI:");
@@ -122,11 +124,28 @@ public class ChatAiService {
             logger.debug(" - [{}] {}", m.getMessageType(), m.getText());
         });
 
-        return chatClient
-                .prompt(prompt)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, channel.getId()))
-                .call()
-                .entity(AiResponse.class);
+        try {
+            return chatClient
+                    .prompt(prompt)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, channel.getId()))
+                    .call()
+                    .entity(AiResponse.class);
+        } catch (Exception e) {
+            logger.warn("Primary AI model failed, falling back to secondary model.");
+            try {
+                Prompt fallbackPrompt = new Prompt(messages, ChatOptions.builder()
+                        .model("gemini-2.5-flash-lite")
+                        .build());
+                return chatClient
+                        .prompt(fallbackPrompt)
+                        .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, channel.getId()))
+                        .call()
+                        .entity(AiResponse.class);
+            }  catch (Exception ex) {
+                logger.error("Fallback AI model also failed", ex);
+                throw ex;
+            }
+        }
     }
 
     /**
@@ -138,9 +157,10 @@ public class ChatAiService {
     private String handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
         RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+        ChatMessageAiView chatMessageAiView = new ChatMessageAiView(userMessage);
         Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
         AiResponse response = sendAiRequest(
-                userMessage.getContent(),
+                "Incoming message: " + chatMessageAiView,
                 systemPrompt,
                 channel
         );

@@ -1004,3 +1004,22 @@ form input:placeholder-shown ~ #clearButton {
     padding: 0.25em 0.6em;
     border-radius: 0.25rem;
 }
+
+.notification-link {
+    color: #000;
+    text-decoration: none;
+}
+
+.notification-link:hover {
+    filter: brightness(0.9);
+    background-color: #f4f6f8;
+}
+
+/* Optional: style nested text separately */
+.notification-link .notification-title,
+.notification-link .notification-sender,
+.notification-link .notification-message,
+.notification-link .notification-time {
+    color: inherit; /* inherit from parent a */
+}
+

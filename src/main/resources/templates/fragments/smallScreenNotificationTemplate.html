@@ -1,22 +1,21 @@
 <th:block th:fragment="smallScreenNotificationTemplate">
   <template id="small-screen-notification-template">
-      <a class="d-flex flex-column notification-item text-decoration-none">
-        <strong>New mention from Renovation</strong>
+      <a class="d-flex flex-column notification-link text-decoration-none">
+        <strong  class="notification-title"></strong>
         <div class="d-flex align-items-start gap-2 mt-1">
           <div>
             <img th:src="@{/images/PlaceholderIcon.png}"
-                 class="rounded-circle" height="35" width="35" alt="User Image"/>
+                 class="rounded-circle notification-sender-image" height="35" width="35" alt="User Image"/>
           </div>
           <div class="d-flex flex-column notification-container">
             <div>
-              <span>Susan Susanson</span>
+              <span class="notification-sender"></span>
               <span class="chat-channel-name-notification">|</span>
-              <span class="chat-channel-name-notification">#chat</span>
+              <span class="chat-channel-name-notification notification-channel"></span>
             </div>
             <span class="notification-message">
-                                        ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-                                    </span>
-            <span class="sent-text">Sent 5m ago</span>
+            </span>
+            <span class="sent-text notification-time"></span>
           </div>
         </div>
       </a>

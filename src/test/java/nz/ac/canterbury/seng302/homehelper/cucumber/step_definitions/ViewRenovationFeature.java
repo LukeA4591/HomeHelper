@@ -51,6 +51,8 @@ public class ViewRenovationFeature {
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn());
+        System.out.println(testContext.getResult());
+
     }
 
     @Then("I can see the renovation record information with name {string} and description {string}")

@@ -115,15 +115,17 @@
                     </div>
                 </div>
             </div>
-            <div th:if="${isAuthenticated}" class="offcanvas offcanvas-start justify-content-start d-inline d-lg-none"
+            <div th:if="${isAuthenticated}" class="offcanvas offcanvas-start justify-content-start d-inline d-lg-none px-0"
                  id="notificationOffcanvas">
+                <div th:insert="~{fragments/smallScreenNotificationTemplate}"></div>
+
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title" id="notificationsMenu">Notifications</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-toggle="offcanvas"
                             data-bs-target="#navbarSupportedContent"
                             aria-label="Close"></button>
                 </div>
-                <div class="offcanvas-body">
+                <div class="offcanvas-body" id="mobile-notifications-menu">
                     <!-- when there are new notifications add d-none -->
                     <div class="d-flex flex-grow-1 justify-content-center align-items-center"
                          id="no-notifs-message-menu">
@@ -150,22 +152,21 @@
                              th:src="@{/images/searchIcon.png}"
                              width="35"/>
                     </a>
-                    <div th:if="${isAuthenticated}" id="notifications-dropdown" class="dropdown d-none d-md-block pe-2">
-                        <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown"
-                           data-bs-toggle="dropdown" aria-expanded="false">
+                    <div th:if="${isAuthenticated}" id="notifications-dropdown"  class="dropdown d-none d-sm-block">
+                        <a class="d-flex align-items-center" href="#" role="button" id="notificationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <!-- Remove d-none here when there are notifications -->
                             <img class="d-none" id="bell-with-dot" th:src="@{/images/bellWithDot.svg}" height="25">
                             <!-- Add d-none here when there are notifications -->
                             <img class="" id="bell-no-dot" th:src="@{/images/bell.svg}" height="25">
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end p-1 notifications-dropdown"
-                            aria-labelledby="notificationsDropdown">
+                        <ul class="dropdown-menu dropdown-menu-end notifications-dropdown" aria-labelledby="notificationsDropdown">
                             <div class="d-flex flex-column scroll-box">
                                 <!-- Add d-none here when there are notifications -->
-                                <div class="d-flex flex-grow-1 justify-content-center align-items-center"
-                                     id="no-notifs-message-dropdown">
+                                <div class="d-flex flex-grow-1 justify-content-center align-items-center" id="no-notifs-message-dropdown">
                                     <strong>You have no new notifications</strong>
                                 </div>
+                                <!-- Notification get added here-->
+                                <div class="d-flex flex-column justify-content-center" id="notifs-message-dropdown"></div>
                             </div>
                         </ul>
                     </div>
@@ -181,6 +182,7 @@
                             </div>
                         </div>
                         <div id="profile-dropdown" class="dropdown" th:case="true">
+                            <div th:insert="~{fragments/largeScreenNotificationTemplate}"></div>
                             <!-- Displays when user is logged in -->
                             <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                                href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -215,6 +217,8 @@
         <script th:inline="javascript">
             let userId = /*[[${user.id}]]*/ null;
             const webSocketUrl = /*[[${webSocketUrl}]]*/ "";
+            const baseUrl = /*[[${baseUrl}]]*/ "";
+            const chatMentions = /*[[${chatMentions}]]*/[];
         </script>
     </th:block>
 </nav>

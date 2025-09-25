@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.advice;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,13 +17,15 @@ import java.security.Principal;
 @ControllerAdvice
 public class UserAdvice {
     private final UserService userService;
+    private final ChatMentionService chatMentionService;
     Logger logger = LoggerFactory.getLogger(UserAdvice.class);
     private final AppConfig appConfig;
 
     @Autowired
-    public UserAdvice(UserService userService, AppConfig appConfig) {
+    public UserAdvice(UserService userService, AppConfig appConfig, ChatMentionService chatMentionService) {
         this.userService = userService;
         this.appConfig = appConfig;
+        this.chatMentionService = chatMentionService;
     }
 
     /**
@@ -40,6 +43,7 @@ public class UserAdvice {
             // If user is logged in
             if (user != null) {
                 // Add user to model
+                model.addAttribute("chatMentions", chatMentionService.getOutgoingMentions(user.getId()));
                 model.addAttribute("user", user);
                 model.addAttribute("userId", id);
                 model.addAttribute("isAuthenticated", true);

@@ -24,7 +24,15 @@ export class MentionController {
      * Initializes the mention controller by setting up UI listeners and WebSocket mention handlers.
      */
     init() {
+        this.ui.initMentionsUI(
+            this.#loadPreviousMentions.bind(this)
+        );
         this.mentionHandler.registerMentionHandler(this.#handleIncomingMention.bind(this));
+
+        document.addEventListener('mentionsMarkedSeen', (event) => {
+            const { channelId } = event.detail;
+            this.ui.removeMentionsForChannel(channelId);
+        })
     }
 
     /**
@@ -33,17 +41,30 @@ export class MentionController {
      * @private
      */
     #handleIncomingMention(mention) {
-        this.ui.addNotificationDot();
+        const websocket = true
+        const fullUrl = window.location.href;
+        if (fullUrl === `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`) {
+            fetch(`${baseUrl}/mark-seen/${channelId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
+                }
+            })
+        } else {
+            this.ui.addNotificationDot();
+            this.ui.addNotifications([mention], websocket);
+        }
     }
 
 
     /**
      * Loads the all unseen mentions
      *
-     * @returns {Promise<void>} Resolves when all unseen mentions have been fetched and processed
+     * @returns {[]} Resolves when all unseen mentions have been fetched and processed
      */
-    async #loadPreviousMentions() {
-        //TODO load unseen mention history in the drop down
+    #loadPreviousMentions() {
+        return chatMentions;
     }
 
 }

@@ -109,7 +109,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            String result = getChatController.getChat(channelId, user, renovation, model);
+            String result = getChatController.getChat(channelId, user, renovation, model, null);
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
             verify(model).addAttribute("channel", chatChannel);
@@ -130,7 +130,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -148,7 +148,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -168,7 +168,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model, null));
         }
     }
 
@@ -187,7 +187,7 @@ public class ChatControllerTests {
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -214,15 +214,19 @@ public class ChatControllerTests {
         when(chatMentionService.extractFragmentsFromMessage(savedMessage))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello "), new ChatMessageFragmentMention(2L, "Sam Smith")));
 
+        OutgoingMention mockOutgoingMention = mock(OutgoingMention.class);
+        when(mockOutgoingMention.renovationId()).thenReturn(renovationId);
+        when(mockOutgoingMention.channelId()).thenReturn(channelId);
+
+        PublicUserDetails senderDetails = mock(PublicUserDetails.class);
+        when(senderDetails.getId()).thenReturn(1L);
+        when(mockOutgoingMention.sender()).thenReturn(senderDetails);
+
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
         when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser, 3, 12)));
-
-        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
-        when(renovation.getId()).thenReturn(renovationId);
-        when(renovation.getName()).thenReturn("New Renovation");
-        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(chatChannel.getName()).thenReturn("general");
+        when(chatMentionService.createOutgoingMention(eq(renovationId), eq(channelId), eq(user), eq("Hello @Sam Smith"), any(Instant.class))).thenReturn(mockOutgoingMention);
+        
         when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith", channelId, renovationId, List.of(incomingMention));
@@ -280,16 +284,20 @@ public class ChatControllerTests {
                         new ChatMessageFragmentText(" "),
                         new ChatMessageFragmentMention(4L, "Bob Smith")));
 
+        OutgoingMention mockOutgoingMention = mock(OutgoingMention.class);
+        when(mockOutgoingMention.renovationId()).thenReturn(renovationId);
+        when(mockOutgoingMention.channelId()).thenReturn(channelId);
+
+        PublicUserDetails senderDetails = mock(PublicUserDetails.class);
+        when(senderDetails.getId()).thenReturn(1L);
+        when(mockOutgoingMention.sender()).thenReturn(senderDetails);
+
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
         when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser1, 3, 12),
                 new ChatMention(savedMessage, mentionedUser2, 14, 23)));
+        when(chatMentionService.createOutgoingMention(eq(renovationId), eq(channelId), eq(user), eq("Hello @Sam Smith @Bob Smith"), any(Instant.class))).thenReturn(mockOutgoingMention);
 
-        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
-        when(renovation.getId()).thenReturn(renovationId);
-        when(renovation.getName()).thenReturn("New Renovation");
-        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(chatChannel.getName()).thenReturn("general");
         when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith @Bob Smith", channelId, renovationId, List.of(incomingMention1, incomingMention2));

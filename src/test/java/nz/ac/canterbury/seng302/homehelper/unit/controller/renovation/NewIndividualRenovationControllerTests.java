@@ -111,7 +111,7 @@ class NewIndividualRenovationControllerTests {
         when(channel.getMembers()).thenReturn(List.of(user));
 
         when(chatChannelService.findById(99L)).thenReturn(Optional.of(channel));
-        String view = controller.getChat(99L, user, reno, model);
+        String view = controller.getChat(99L, user, reno, model, null);
 
         assertThat(view).isEqualTo("renovation/layout");
         assertThat(model.getAttribute("contentType")).isEqualTo("chat");
@@ -125,7 +125,7 @@ class NewIndividualRenovationControllerTests {
         when(chatChannelService.findById(1L)).thenReturn(Optional.empty());
         User user = mock(User.class);
         assertThatThrownBy(() ->
-                controller.getChat(1L, user, mock(Renovation.class), new ConcurrentModel())
+                controller.getChat(1L, user, mock(Renovation.class), new ConcurrentModel(), null)
         ).isInstanceOf(NoResourceFoundException.class)
                 .hasMessageContaining("Channel not found");
     }
@@ -142,7 +142,7 @@ class NewIndividualRenovationControllerTests {
         when(chatChannelService.findById(99L)).thenReturn(Optional.of(channel));
 
         assertThatThrownBy(() ->
-                controller.getChat(99L, user, reno, new ConcurrentModel())
+                controller.getChat(99L, user, reno, new ConcurrentModel(), null)
         ).isInstanceOf(NoResourceFoundException.class)
                 .hasMessageContaining("Channel not found");
     }

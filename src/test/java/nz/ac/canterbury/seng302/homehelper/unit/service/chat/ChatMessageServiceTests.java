@@ -14,6 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
+import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,8 +26,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -326,4 +332,73 @@ public class ChatMessageServiceTests {
         assertEquals(limit, pageRequestCaptor.getValue().getPageSize());
         assertEquals(0, pageRequestCaptor.getValue().getPageNumber()); // should always be page 0
     }
+
+    @Test
+    void testGetMessagesAroundTimeStamp_WithOlderMessage_ShouldReturnEvenMessages() {
+        long channelId = 2;
+        List<ChatMessage> recentMessages = createSequentialMessages(6,11);
+        List<ChatMessage> olderMessages = createSequentialMessages(1,6);
+        ChatMessage middleMessage = recentMessages.getFirst();
+
+        when(chatMessageRepository.findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, middleMessage.getTimestamp())).thenReturn(olderMessages.reversed());
+        when(chatMessageRepository.findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, middleMessage.getTimestamp())).thenReturn(recentMessages);
+
+        List<ChatMessage> result = chatMessageService.getMessagesAroundTimeStamp(channelId, middleMessage.getTimestamp());
+        List<ChatMessage> expected = new ArrayList<>();
+        expected.addAll(olderMessages);   // before+equal
+        expected.addAll(recentMessages);  // after
+        assertEquals(expected,result);
+    }
+
+    @Test
+    void testGetMessagesAroundTimeStamp_WithRecentMessage_ShouldReturnSkewedResult() {
+        long channelId = 1;
+
+        // messages after timestamp (newer) - fewer than 5 to trigger 'if'
+        List<ChatMessage> messagesAfter = createSequentialMessages(6, 8); // 3 messages
+        // messages before or equal timestamp
+        List<ChatMessage> messagesBefore = createSequentialMessages(1, 10);
+        ChatMessage middleMessage = messagesAfter.get(0);
+
+        // Mock repository
+        when(chatMessageRepository.findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, middleMessage.getTimestamp()))
+                .thenReturn(messagesAfter); // less than 5
+        when(chatMessageRepository.findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, middleMessage.getTimestamp()))
+                .thenReturn(messagesBefore);
+        // Call service
+        List<ChatMessage> result = chatMessageService.getMessagesAroundTimeStamp(channelId, middleMessage.getTimestamp());
+
+        // Expected: reversed messagesAfter + messagesBefore
+        List<ChatMessage> expected = new ArrayList<>();
+        List<ChatMessage> reversedAfter = new ArrayList<>(messagesAfter);
+        Collections.reverse(reversedAfter);
+        expected.addAll(reversedAfter);
+        expected.addAll(messagesBefore);
+
+        assertEquals(expected, result);
+
+        verify(chatMessageRepository, times(1))
+                .findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channelId, middleMessage.getTimestamp());
+        verify(chatMessageRepository, times(1))
+                .findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channelId, middleMessage.getTimestamp());
+        verify(chatMessageRepository, never())
+                .findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(anyLong(), any());
+    }
+
+
+    private List<ChatMessage> createSequentialMessages(int start, int end) {
+        Instant baseTime = Instant.now();
+        User sender = mock(User.class);
+        ChatChannel channel = mock(ChatChannel.class);
+        return IntStream.rangeClosed(start, end)
+                .mapToObj(i -> new ChatMessage(
+                        "Message " + i,
+                        baseTime.plus(i, ChronoUnit.SECONDS), // ensures unique timestamps
+                        channel,
+                        sender
+                ))
+                .toList();
+    }
+
+
 }

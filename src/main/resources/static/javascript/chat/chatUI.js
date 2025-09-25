@@ -112,15 +112,31 @@ export class UI {
 			});
 		}
 
-		if (this.chatAreaContainer) {
-			this.chatAreaContainer.addEventListener("scroll", (event) => {
-				const scrollTop = event.target.scrollTop;
-				if (scrollTop <= 700) {
-					onLoadMessageHistoryCallback();
-				}
-			});
-		}
+		this.isProgrammaticScroll = false;
+
+		this.chatAreaContainer.addEventListener("scroll", (event) => {
+			if (this.isProgrammaticScroll) return;
+
+			const container = event.target;
+
+			// near top -> load older messages
+			if (container.scrollTop <= 700) {
+				onLoadMessageHistoryCallback("previous");
+				console.log("Loading previous messages");
+			}
+
+			// near bottom -> load newer messages
+			const distanceFromBottom =
+				container.scrollHeight - container.scrollTop - container.clientHeight;
+			if (distanceFromBottom <= 700) {
+				onLoadMessageHistoryCallback("next");
+				console.log("Loading newer messages");
+			}
+		});
+
 	}
+
+
 
 	/**
 	 * Appends a new message to the messages container in the DOM.
@@ -147,6 +163,21 @@ export class UI {
 			this.chatAreaContainer.scrollTop =
 				this.chatAreaContainer.scrollHeight;
 		}
+	}
+
+	/**
+	 * Appends a new message to the messages container in the DOM, though ensures scroll is not affected.
+	 *
+	 * @param {Object} message - The message object to display.
+	 * @param {Object} message - The message object containing content and user info.
+	 */
+	addMessageWithoutScroll(message) {
+		const element = this.createMessageElement(message);
+		if (!element) {
+			return;
+		}
+		this.messagesContainer.appendChild(element);
+
 	}
 
 	/**
@@ -205,6 +236,7 @@ export class UI {
 
 		// if (contentElement) contentElement.textContent = message.content;
 		if (nameElement)
+		if (nameElement)
 			nameElement.textContent =
 				message.user.firstName + " " + message.user.lastName;
 		if (imageElement) imageElement.src = baseUrl + "/" + message.user.image;
@@ -213,6 +245,40 @@ export class UI {
 
 		return clone;
 	}
+
+	/**
+	 * Pauses lazy loading and scrolls to the middle where mention should approximately be
+	 *
+	 * @param messageElement - The approximate middle message element
+	 */
+	scrollToMiddle(messageElement) {
+		if (!messageElement || !this.chatAreaContainer) return;
+
+		const container = this.chatAreaContainer;
+		const containerHeight = container.clientHeight;
+
+		const messageTop = messageElement.offsetTop;
+		const messageBottom = messageTop + messageElement.offsetHeight;
+
+		const containerTop = container.scrollTop;
+		const containerBottom = containerTop + containerHeight;
+
+		// Already visible? Don't scroll at all
+		if (messageTop >= containerTop && messageBottom <= containerBottom) {
+			return;
+		}
+
+		// Otherwise same logic: bottom vs middle
+		const distanceFromBottom = container.scrollHeight - messageBottom;
+		if (distanceFromBottom < containerHeight / 2) {
+			container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+		} else {
+			const scrollTop = messageTop - (containerHeight / 2) + (messageElement.offsetHeight / 2);
+			container.scrollTo({ top: scrollTop, behavior: "smooth" });
+		}
+	}
+
+
 
 	/**
 	 * Creates a DOM element representing a date separator in the chat.

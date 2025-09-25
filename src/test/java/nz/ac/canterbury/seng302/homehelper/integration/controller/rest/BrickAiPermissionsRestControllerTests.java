@@ -11,12 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -52,7 +52,8 @@ public class BrickAiPermissionsRestControllerTests {
         mockMvc.perform(post("/renovation/" + renovation.getId() + "/allowBrickAI")
                         .with(csrf())
                 .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().isOk())
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + renovation.getId()))
                 .andReturn();
         Renovation renovation2 = renovationRepository.findById(renovation.getId()).orElse(null);
         assertNotNull(renovation2);
@@ -66,7 +67,8 @@ public class BrickAiPermissionsRestControllerTests {
         mockMvc.perform(post("/renovation/" + renovation.getId() + "/allowBrickAI")
                         .with(csrf())
                         .with(user(String.valueOf(user.getId())).password(user.getPassword()).roles("USER")))
-                .andExpect(status().isOk())
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/renovation/" + renovation.getId()))
                 .andReturn();
         Renovation renovation2 = renovationRepository.findById(renovation.getId()).orElse(null);
         assertNotNull(renovation2);

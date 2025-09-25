@@ -3,16 +3,19 @@ package nz.ac.canterbury.seng302.homehelper.controller.chat;
 import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponse;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseMessage;
+import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseTaskCreation;
 import nz.ac.canterbury.seng302.homehelper.model.chat.ai.AiResponseType;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragmentText;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -25,6 +28,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.net.URL;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -38,19 +43,23 @@ public class ChatAiService {
     public static final String RESPONSE_FAILURE_MESSAGE = "Sorry, I can't help right now. Try again later.";
     public static final String NO_INFO_FOUND_MESSAGE = "I am sorry, I couldn't find that information.";
     public static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
+    public static final String TASK_CREATED_MESSAGE = "I have created the task ";
+    public static final String TASK_CREATION_FAILED_MESSAGE = "Sorry, I can't create this task. Try again later.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
     private final AiPromptConfig aiPromptConfig;
     private final BrickAiService brickAiService;
     private final ChatMessageService chatMessageService;
+    private final RenovationService renovationService;
 
     @Autowired
-    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService) {
+    public ChatAiService(ChatClient chatClient, AiPromptConfig aiPromptConfig, BrickAiService brickAiService, ChatMessageService chatMessageService, RenovationService renovationService) {
         this.chatClient = chatClient;
         this.aiPromptConfig = aiPromptConfig;
         this.brickAiService = brickAiService;
         this.chatMessageService = chatMessageService;
+        this.renovationService = renovationService;
     }
 
     /**
@@ -168,6 +177,7 @@ public class ChatAiService {
         return switch (response.getType()) {
             case AiResponseType.MESSAGE -> ((AiResponseMessage) response).getContent();
             case AiResponseType.REQUIRE_CHAT_CONTEXT -> handleChatContextRequest(channel);
+            case AiResponseType.TASK_CREATION -> handleTaskCreation((AiResponseTaskCreation) response, channel);
             default -> NO_INFO_FOUND_MESSAGE;
         };
     }
@@ -200,4 +210,22 @@ public class ChatAiService {
         logger.warn("AI was unable to produce a message response after given chat context");
         return NO_INFO_FOUND_MESSAGE;
     }
+
+    /**
+     * Handles creating a task when the AI response is of the task creation format
+     *
+     * @param aiResponse AI response in the task creation format
+     * @param channel the channel that the AI is responding in
+     * @return the appropriate response if the task is/isn't created
+     */
+    private String handleTaskCreation(AiResponseTaskCreation aiResponse, ChatChannel channel) {
+        try {
+            Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "");
+            renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
+            return TASK_CREATED_MESSAGE + aiResponse.getName();
+        } catch (Exception e) {
+            return TASK_CREATION_FAILED_MESSAGE;
+        }
+    }
+
 }

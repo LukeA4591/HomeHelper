@@ -71,7 +71,7 @@ async function fetchSuggestedInvitees() {
     }
 
     // Fetch autocomplete results from REST controller
-    const resultsFetch = await fetch(`${window.fullBaseUrl}/invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
+    const resultsFetch = await fetch(`${baseUrl}/invitation/user-matching?renovationId=${id}&search=${encodeURIComponent(query)}`)
     if (!resultsFetch.ok) {
         throw new Error("Failed to fetch suggestions");
     }

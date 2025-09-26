@@ -7,7 +7,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatLink;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -36,6 +38,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -50,6 +53,7 @@ public class ChatAiService {
     public static final String CHAT_CONTEXT_FOLLOWUP = "Now that you have the chat history, please try to answer the original question. If you still can't, say you couldn't find the information.";
     public static final String TASK_CREATED_MESSAGE = "I have created the task ";
     public static final String TASK_CREATION_FAILED_MESSAGE = "Sorry, I can't create this task. Try again later.";
+    public static final String TASK_INCORRECT_DATE_MESSAGE = "The date cannot be in the past.";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ChatClient chatClient;
@@ -85,7 +89,7 @@ public class ChatAiService {
         boolean isMessageForAi = userMessage.getMentions()
                 .stream()
                 .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
-        if (!isMessageForAi) {
+        if (!isMessageForAi && !Objects.equals(userMessage.getChannel().getName(), "brickAI")) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
@@ -223,8 +227,16 @@ public class ChatAiService {
         logger.debug(aiResponse.toString());
         try {
             Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "house.png");
+            task.setState(aiResponse.getState());
             taskService.addRoomsToTaskThroughRoomNames(task,aiResponse.getRooms());
-            renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
+
+            try {
+                renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
+            } catch (TaskDetailsExceptions e) {
+                if (!e.getDueDateErrorMessage().isEmpty()) {
+                    return savePlainAiMessage(channel, TASK_INCORRECT_DATE_MESSAGE);
+                }
+            }
 
             String content = TASK_CREATED_MESSAGE;
             String taskLink = appConfig.getFullBaseUrl() + "/renovation/" + channel.getRenovation().getId() + "/tasks/" + task.getId();

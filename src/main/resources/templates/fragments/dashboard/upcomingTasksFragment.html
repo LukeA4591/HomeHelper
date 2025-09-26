@@ -2,7 +2,7 @@
   <div th:if="${isAuthenticated}" class="d-flex flex-column gap-2 scrolling-box">
       <div th:if="${tasks.size > 0}" th:each="task : ${tasks}">
         <a class="unstyled-link" th:href="@{/renovation/{id}/tasks/{taskId}(id=${task.renovation.id}, taskId=${task.id})}">
-          <div class="renovation-card">
+          <div class="renovation-card dashboard-clickable">
             <div class="card-body">
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-start">
 

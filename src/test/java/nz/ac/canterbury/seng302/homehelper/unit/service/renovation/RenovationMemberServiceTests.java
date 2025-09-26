@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMemberRole;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationMemberService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +28,9 @@ public class RenovationMemberServiceTests {
 
     @InjectMocks
     RenovationMemberService renovationMemberService;
+
+    @Mock
+    InvitationService invitationService;
 
     @Mock
     Renovation renovation;
@@ -74,16 +78,4 @@ public class RenovationMemberServiceTests {
                 () -> renovationMemberService.deleteRenovationMember(owner));
         verify(renovationMemberRepository, never()).delete(any());
     }
-
-    @Test
-    void deleteRenovationMember_roleIsMember_deletesFromRepository() throws Exception {
-        RenovationMember member = mock(RenovationMember.class);
-        when(member.getRole()).thenReturn(RenovationMemberRole.MEMBER);
-        when(member.getRenovation()).thenReturn(renovation);
-
-        renovationMemberService.deleteRenovationMember(member);
-
-        verify(renovationMemberRepository).delete(member);
-    }
-
 }

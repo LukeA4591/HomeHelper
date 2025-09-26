@@ -113,5 +113,13 @@ public interface InvitationRepository extends CrudRepository<Invitation, UUID> {
      * @return A list of invitations
      */
     List<Invitation> findByEmailAndAcceptedPendingRegistrationIsTrue(String email);
+
+
+    /**
+     * Deletes invitation by a renovation and user
+     * @param renovation the renovation
+     * @param email the users email
+     */
+    void deleteByRenovationAndEmail(Renovation renovation, String email);
 }
 

@@ -487,4 +487,14 @@ public class InvitationService {
         invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));
         invitationRepository.saveAll(invitations);
     }
+
+
+    /**
+     * Deletes an invitation by renovation and user
+     * @param renovation the renovation
+     * @param user the user
+     */
+    public void deleteInvitation(Renovation renovation, User user) {
+        invitationRepository.deleteByRenovationAndEmail(renovation, user.getEmail());
+    }
 }

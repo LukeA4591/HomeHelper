@@ -138,7 +138,6 @@ export class MentionUI {
     }
 
     removeMentionsForChannel(channelId) {
-        console.log("remove being called");
 
         const notifications = this.notifsMessageDropdown.querySelectorAll(`a[href*="/chat/${channelId}"]`);
 

@@ -10,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
             [csrfHeader]: csrfToken
         }
     }).then(() => {
-        console.log("then on fetch working")
         if (window.mentionUI && typeof window.mentionUI.removeMentionsForChannel === 'function') {
             window.mentionUI.removeMentionsForChannel(channelId);
         }

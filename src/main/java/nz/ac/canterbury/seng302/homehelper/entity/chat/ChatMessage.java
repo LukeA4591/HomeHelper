@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.entity.chat;
 
 import jakarta.persistence.*;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents a message sent within a chat channel.
@@ -28,6 +30,12 @@ public class ChatMessage {
     @ManyToOne
     @JoinColumn(name = "sender_id")
     private User sender;
+
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatMention> mentions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatLink> links = new ArrayList<>();
 
     /**
      * Required no-args constructor for JPA.
@@ -87,14 +95,10 @@ public class ChatMessage {
         return sender;
     }
 
-    @Override
-    public String toString() {
-        return "ChatMessage{" +
-                "id=" + id +
-                ", content='" + content + '\'' +
-                ", timestamp=" + timestamp +
-                ", channel=" + channel.getName() +
-                ", sender=" + sender.getEmail() +
-                '}';
+    public List<ChatMention> getMentions() {
+        return mentions;
     }
+
+    public List<ChatLink> getLinks() { return links; }
+
 }

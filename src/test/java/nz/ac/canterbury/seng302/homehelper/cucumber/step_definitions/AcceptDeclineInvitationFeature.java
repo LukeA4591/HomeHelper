@@ -6,24 +6,22 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
-import nz.ac.canterbury.seng302.homehelper.entity.InvitationStatus;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.InvitationRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.net.URI;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 @Transactional
@@ -113,7 +111,6 @@ public class AcceptDeclineInvitationFeature {
     }
 
 
-
     @When("A user with email {string} that is not logged in clicks the Decline button on the email invitation")
     public void a_user_with_email_that_is_not_logged_in_clicks_the_decline_button_on_the_email_invitation(String inviteeEmail) throws Exception {
         Invitation invitation = invitationRepository.findById(invitationId).get();
@@ -133,7 +130,7 @@ public class AcceptDeclineInvitationFeature {
     @Then("The user is redirected to the declined invitation page")
     public void the_user_is_redirected_to_the_declined_invitation_page() {
         assertThat(testContext.getResult().getModelAndView().getViewName())
-                .isEqualTo( "pages/declinedInvitationPage");
+                .isEqualTo("pages/declinedInvitationPage");
 
     }
 }

@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
+import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.exceptions.PaginationException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
 import org.slf4j.Logger;

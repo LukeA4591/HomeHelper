@@ -5,8 +5,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserDetailsInvalidException;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UserDetailsInvalidException;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,7 +46,7 @@ public class LoginFeature {
 
     @Given("I want to login and I am on the system's main URL")
     public void i_want_to_login_and_i_am_on_the_system_s_main_url() throws Exception {
-        result = mockMvc.perform(get("/home"))
+        result = mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("pages/homePage"))
                 .andReturn();

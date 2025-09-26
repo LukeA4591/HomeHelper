@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title class="form-label" th:text="${isNewRenovation ? 'New Renovation' : 'Edit Renovation'}"></title>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"></th:block>
 </head>
 <body style="padding-top:70px">
@@ -78,18 +78,10 @@
                 </div>
                 <!-- Location form-->
                 <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>
-                <div class="d-flex justify-content-end align-items-center gap-2">
-                    <span th:if="${isNewRenovation}">
-                        <button type="button" class="button button-secondary"  onclick="goBack()">Cancel</button>
-                    </span>
-                    <span th:if="${!isNewRenovation}">
-                        <span th:if="${redirectedUrl != null}">
-                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="${redirectedUrl}">Cancel</a>
-                        </span>
-                        <span th:if="${redirectedUrl == null}">
-                            <a class="button button-secondary" style="padding-top: 11px; padding-bottom: 11px" th:href="@{/renovation/{id}(id=${renovation.id})}">Cancel</a>
-                        </span>
-                    </span>
+                <div class="d-flex flex-column-reverse flex-md-row justify-content-end align-items-md-center gap-2">
+                    <button th:if="${isNewRenovation}" type="button" class="button button-secondary"  onclick="goBack()">Cancel</button>
+                    <a th:if="${!isNewRenovation && redirectedUrl != null}" class="button button-secondary" th:href="${redirectedUrl}">Cancel</a>
+                    <a th:if="${!isNewRenovation && redirectedUrl == null}" class="button button-secondary" th:href="@{/renovation/{id}(id=${renovation.id})}">Cancel</a>
                     <input type="hidden" th:if="${!isNewRenovation}" name="redirectedUrl" th:value="${redirectedUrl}" />
                     <button class="button button-primary submit-button" id="submitButton"
                             th:text="${isNewRenovation ? 'Create' : 'Submit'}"
@@ -100,8 +92,8 @@
     </div>
 </div>
 
-<th:block th:insert="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
-<div th:replace="~{fragments/submitRenovationConfirmation :: submitRenovationConfirmation}"></div>
+<th:block th:insert="~{fragments/renovation/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+<div th:replace="~{fragments/renovation/submitRenovationConfirmation :: submitRenovationConfirmation}"></div>
 
 <script th:inline="javascript">
     const roomNames = /*[[${roomNames}]]*/ [];

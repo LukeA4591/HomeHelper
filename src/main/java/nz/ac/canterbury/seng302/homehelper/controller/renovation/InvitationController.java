@@ -1,18 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.InvitationException;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
-import nz.ac.canterbury.seng302.homehelper.service.InvitationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.InvitationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
-import nz.ac.canterbury.seng302.homehelper.validation.InvitationValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.renovation.InvitationValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,12 +45,14 @@ public class InvitationController {
     private final InvitationService invitationService;
     private final RenovationService renovationService;
     private final UserService userService;
+    private final ActivityService activityService;
 
     @Autowired
-    public InvitationController(InvitationService invitationService, RenovationService renovationService, UserService userService) {
+    public InvitationController(InvitationService invitationService, RenovationService renovationService, UserService userService, ActivityService activityService) {
         this.invitationService = invitationService;
         this.renovationService = renovationService;
         this.userService = userService;
+        this.activityService = activityService;
     }
 
     /**
@@ -132,6 +138,7 @@ public class InvitationController {
                     dto.setEmail(invitation.getEmail());
                     redirectAttributes.addFlashAttribute("location", new Location());
                     invitationService.markAsAcceptedPendingRegistration(invitation);
+
                     return "redirect:/register";
                 }
             } else {
@@ -175,6 +182,25 @@ public class InvitationController {
             model.addAttribute("renovationOwner", invitation.getRenovation().getOwner().getFname() + " "
                     + invitation.getRenovation().getOwner().getLname());
             invitationService.declineInvitation(invitation);
+
+            // LiveUpdate notification for renovation owner:
+            if (userService.findUserByEmail(invitation.getEmail()) == null) {
+                LiveUpdate update = new LiveUpdate(null, invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
+            } else {
+                LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_DECLINED, invitation);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
+            }
 
         } catch (TokenExpiredException e) {
             logger.error(e.getMessage());
@@ -220,5 +246,45 @@ public class InvitationController {
             return "pages/expiredInvalidInvitationPage";
         }
         return "pages/notFoundPage";
+    }
+
+
+
+    /**
+     * Handles POST requests to remove a pending invitation from a renovation.
+     * Only the owner of the renovation can remove (expire) an invitation. If the user is not
+     * logged in or does not own the renovation, the user is redirected to a "not found" page.
+     *
+     * @param renovationId        The ID of the renovation where the invitation is being removed.
+     * @param invitation          The {@link Invitation} object to be removed/expired.
+     * @param request             The HTTP request used to get the current logged-in user.
+     * @param redirectAttributes  Flash attributes used to show confirmation toasts upon redirection.
+     * @return A redirect string to the renovation members page, or a not found page if unauthorized.
+     */
+    @PostMapping("/renovation/{renovationId}/removeInvitation")
+    public String removeRenovationMember(@PathVariable String renovationId,
+                                         @RequestParam(name = "invitation") Invitation invitation,
+                                         HttpServletRequest request, RedirectAttributes redirectAttributes){
+        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (optionalUser.isEmpty()) {
+            return "pages/notFoundPage";
+        }
+        User user = UserUtil.getUserFromHttpServletRequest(userService, request);
+        Renovation renovation = invitation.getRenovation();
+        if(!user.getEmail().equals(renovation.getOwner().getEmail())) {
+            return  "pages/notFoundPage";
+        }
+        if(!invitation.isResolved()) {
+            invitationService.expireInvitation(invitation);
+            redirectAttributes.addFlashAttribute("showRemoveConfirmationToast", true);
+            if(invitation.getUser() == null) {
+                redirectAttributes.addFlashAttribute("removee", invitation.getEmail());
+            } else {
+                redirectAttributes.addFlashAttribute("removee", invitation.getUser().getFname() + " " + invitation.getUser().getLname());
+            }
+        }
+        return "redirect:/renovation/" + renovationId + "/members";
+
+
     }
 }

@@ -2,14 +2,15 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Location;
-import nz.ac.canterbury.seng302.homehelper.entity.OwnershipFilter;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.RenovationDetailsException;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.RenovationDetailsException;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.OwnershipFilter;
 import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -39,12 +41,14 @@ public class RenovationController {
     private final RenovationService renovationService;
     private final PaginationService paginationService;
     private final UserService userService;
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
 
     @Autowired
-    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService) {
+    public RenovationController(RenovationService renovationService, PaginationService paginationService, UserService userService, ChatChannelService chatChannelService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.renovationService = renovationService;
         this.paginationService = paginationService;
         this.userService = userService;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
     }
 
     /**
@@ -111,6 +115,9 @@ public class RenovationController {
             model.addAttribute("roomNames", roomNames);
             model.addAttribute("isNewRenovation", true);
 
+            List<Integer> roomIds = Collections.nCopies(roomNames.size() + 1, -1);
+            model.addAttribute("roomIds", roomIds);
+
             // Add error messages to model:
             renovationService.populateErrors(location, model, e);
             return "pages/renovation/createEditRenovationPage";
@@ -136,6 +143,7 @@ public class RenovationController {
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
 
         if (renovation.getOwner().equals(user)) {
+            recentlyAccessedRenovationService.deleteAllRenovationAccessEntriesForRenovation(renovation.getId());
             renovationService.removeRenovation(renovation);
             logger.info("POST /delete");
         } else {

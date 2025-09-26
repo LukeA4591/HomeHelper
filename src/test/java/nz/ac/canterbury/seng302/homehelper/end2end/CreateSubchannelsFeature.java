@@ -3,15 +3,16 @@ package nz.ac.canterbury.seng302.homehelper.end2end;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.WaitForSelectorState;
-import io.cucumber.java.en.*;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -72,8 +73,6 @@ public class CreateSubchannelsFeature {
     }
 
 
-
-
     private void waitModalClosed() {
         page.waitForSelector(MODAL_VISIBLE, new Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN));
     }
@@ -93,7 +92,7 @@ public class CreateSubchannelsFeature {
         page.fill("input[name=email]", email);
         page.fill("input[name=password]", password);
         page.click("button[type=submit]");
-        page.waitForURL("**/home");
+        page.waitForURL("**/");
     }
 
     @Given("They own a renovation called {string}")

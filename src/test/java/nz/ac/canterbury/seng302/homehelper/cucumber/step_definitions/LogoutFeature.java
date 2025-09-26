@@ -5,8 +5,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -61,7 +61,7 @@ public class LogoutFeature {
                         .param("password", password)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"))
+                .andExpect(redirectedUrl("/"))
                 .andReturn();
 
         session = (MockHttpSession) result.getRequest().getSession(false);
@@ -71,8 +71,8 @@ public class LogoutFeature {
         assertFalse(session.isInvalid());
         // ChatGPT helped figure out how to actually get the page content after redirect
         MvcResult redirected = mockMvc.perform(
-                            get("/home")
-                            .session(session))
+                        get("/")
+                                .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -103,7 +103,7 @@ public class LogoutFeature {
     @Then("The user is logged out of their account")
     public void the_user_is_logged_out_of_their_account() throws Exception {
         MvcResult redirected = mockMvc.perform(
-                        get("/home")
+                        get("/")
                                 .session(session))
                 .andExpect(status().isOk())
                 .andReturn();

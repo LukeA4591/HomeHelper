@@ -1,11 +1,9 @@
-const baseUrl = document.getElementById('app-data').dataset.baseUrl;
-
 // Delete an expense from a task without reloading the page
 function deleteExpense(taskId, expenseId, expenseCost) {
     const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 
-    fetch(baseUrl + `task/` + taskId + `/expense/` + expenseId + `/delete`, {
+    fetch(window.fullBaseUrl + `/task/` + taskId + `/expense/` + expenseId + `/delete`, {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',

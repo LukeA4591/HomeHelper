@@ -6,9 +6,9 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.cucumber.context.TestContext;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -20,9 +20,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
 public class TaskExpensesFeature {
@@ -53,11 +53,11 @@ public class TaskExpensesFeature {
     @When("The user clicks the Add to Task button")
     public void the_user_clicks_the_button() throws Exception {
         Task task = testContext.getRenovation().getTasks().getFirst();
-        MvcResult response =  mockMvc.perform(MockMvcRequestBuilders.post("/myRenovations/" + testContext.getRenovation().getId() + "/addTaskExpenses/" + task.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(expenses))
-                .with(csrf())
-                .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
+        MvcResult response = mockMvc.perform(MockMvcRequestBuilders.post("/myRenovations/" + testContext.getRenovation().getId() + "/addTaskExpenses/" + task.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(expenses))
+                        .with(csrf())
+                        .with(user(String.valueOf(testContext.getUser().getId())).password(testContext.getUser().getPassword()).roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn();
         responseBody = response.getResponse().getContentAsString();

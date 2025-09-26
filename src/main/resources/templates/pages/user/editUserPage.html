@@ -3,7 +3,7 @@
 <head>
     <th:block th:include="fragments/generalHeadersFragment.html :: headers">
     </th:block>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>
@@ -40,21 +40,20 @@
         </div>
     </div>
 
-    <!-- --- -->
-
     <div class="mx-auto container-fluid px-6 py-4" style="max-width: 48rem;">
         <div class="container">
-            <div class="container position-relative text-center mb-2">
-                <h3 class="m-0">Edit User Profile</h3>
-                <!-- button shows when screen is large -->
-                <a class="button button-outline-primary position-absolute top-50 end-0 translate-middle-y d-none d-md-inline"
-                   th:href="@{/update-password}">
-                    Update Password
-                </a>
-                <!-- button shows when screen is small so it doesn't overlap with title -->
-                <a class="button button-outline-primary mt-2 d-md-none" th:href="@{/update-password}">
-                    Update Password
-                </a>
+            <div class="container mb-2">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+                    <!-- This is an invisible spacer div to ensure the title remains centered -->
+                    <div class="flex-shrink-0 button button-outline-primary d-none d-md-block" style="width: auto; visibility: hidden;">
+                        Update Password
+                    </div>
+                    <h3 class="text-center m-0 flex-grow-1">Edit User Profile</h3>
+                    <a class="button button-outline-primary mt-2 mt-md-0"
+                       th:href="@{/update-password}">
+                        Update Password
+                    </a>
+                </div>
             </div>
             <form class="renovation-card" method="post" th:action="@{/userPage}" th:object="${editedUser}">
                 <div class="w-100">
@@ -91,7 +90,7 @@
                             true
                         )}"/>
                     <th:block th:replace="~{fragments/locationFormFragment :: locationForm()}"/>
-                    <div class="d-flex justify-content-end align-items-center gap-2">
+                    <div class="d-flex flex-column-reverse flex-md-row justify-content-end align-items-md-center gap-2">
                         <a class="button button-secondary" th:href="@{/userPage}">Cancel</a>
                         <button class="button button-primary" type="submit">Submit</button>
                     </div>

@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
     <title th:text="${renovation.getName()}"></title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment :: headers}"></th:block>
     <link rel="stylesheet" th:href="@{/css/renovation/sidebar.css}"/>
     <th:block th:insert="~{'renovation/content/' + ${contentType} :: head}"></th:block>

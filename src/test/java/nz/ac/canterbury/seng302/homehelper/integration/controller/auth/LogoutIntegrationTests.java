@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller.auth;
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +50,7 @@ public class LogoutIntegrationTests {
                         .param("email", testUser.getEmail())
                         .param("password", testUserPassword))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"))
+                .andExpect(redirectedUrl("/"))
                 .andReturn();
 
         authenticationSession = (MockHttpSession) mvcResult.getRequest().getSession();
@@ -62,7 +62,7 @@ public class LogoutIntegrationTests {
     void testLogout_WhenLogoutWithNoSession_ThenRedirectToLoginPage() throws Exception {
         mockMvc.perform(get("/logout"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test
@@ -73,7 +73,7 @@ public class LogoutIntegrationTests {
 
         mockMvc.perform(get("/logout").session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
 
         // make sure the session is still invalid
         assertTrue(authenticationSession.isInvalid());
@@ -84,7 +84,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
 
         assertTrue(authenticationSession.isInvalid());
     }
@@ -96,7 +96,7 @@ public class LogoutIntegrationTests {
             mockMvc.perform(get("/logout")
                             .session(authenticationSession))
                     .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/home"));
+                    .andExpect(redirectedUrl("/"));
             assertTrue(authenticationSession.isInvalid());
         }
     }
@@ -106,7 +106,7 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
 
         mockMvc.perform(get("/userPage")
                         .session(authenticationSession))
@@ -115,12 +115,12 @@ public class LogoutIntegrationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/home", "/login", "/register", "/forgotten-password", "/verification"})
+    @ValueSource(strings = {"/", "/login", "/register", "/forgotten-password", "/verification"})
     void testLogout_WhenLogoutAndAccessPublicPages_ThenShouldAllowAccess(String path) throws Exception {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
 
         mockMvc.perform(get(path)
                         .session(authenticationSession))
@@ -130,7 +130,7 @@ public class LogoutIntegrationTests {
     // UserAdvice
     @Test
     void testLogout_WhenLogout_ThenUserIsNotAddedToModel() throws Exception {
-        mockMvc.perform(get("/home")
+        mockMvc.perform(get("/")
                         .session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("user"))
@@ -139,9 +139,9 @@ public class LogoutIntegrationTests {
         mockMvc.perform(get("/logout")
                         .session(authenticationSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/home"));
+                .andExpect(redirectedUrl("/"));
 
-        mockMvc.perform(get("/home")
+        mockMvc.perform(get("/")
                         .session(authenticationSession))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("user"))

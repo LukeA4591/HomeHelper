@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title th:text="${isInviteExpired ? 'Invitation Expired' : 'Invalid Invitation'}"></title>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon" />
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon" />
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}"/>
 </head>
 <body style="padding-top: 70px;">
@@ -22,7 +22,7 @@
                 <p><strong>From:</strong> <span th:text="${renovationOwner}">Owner Name</span></p>
                 <p><strong>Project:</strong> <span th:text="${renovationName}">Renovation Name</span></p>
             </div>
-            <a class="button button-primary" th:href="@{/home}" style="margin-top: 1rem;">Go Back Home</a>
+            <a class="button button-primary" th:href="@{/}" style="margin-top: 1rem;">Go Back Home</a>
         </section>
 
     </div>

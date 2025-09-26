@@ -1,33 +1,36 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.component.AppConfig;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.TaskState;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Budget;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.Pagination;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BudgetService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controller responsible for handling individual renovation requests.
@@ -83,8 +86,10 @@ public class NewIndividualRenovationController {
     ) throws NoResourceFoundException {
         Budget budget = budgetService.findByRenovationId(renovation.getId()).stream().findFirst()
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Renovation not found"));
+        List<Expense> expenses = renovationService.getExpenses(renovation);
         model.addAttribute("budgetSum", budget.getBudgetSum());
-        model.addAttribute("expenseSum", renovationService.getExpenseTotal(renovationService.getExpenses(renovation)));
+        model.addAttribute("noOfExpenses", expenses.size());
+        model.addAttribute("expenseSum", renovationService.getExpenseTotal(expenses));
         model.addAttribute("taskCount", taskService.countUncompletedTasksByRenovationId(renovation.getId()));
         return getRenovationPageContent(model, "overview");
     }
@@ -119,16 +124,17 @@ public class NewIndividualRenovationController {
 
     /**
      * Gets an individual view of a task
-     * @param taskId the id of the task
-     * @param model the model object
-     * @param user the authenticated user
+     *
+     * @param taskId     the id of the task
+     * @param model      the model object
+     * @param user       the authenticated user
      * @param renovation the renovation object
      * @return the task page template
      * @throws NoResourceFoundException when no matching resource is found
      */
     @GetMapping("tasks/{taskId}")
     public String getRenovationTask(
-            @PathVariable(name="taskId") long taskId,
+            @PathVariable(name = "taskId") long taskId,
             Model model,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation) throws NoResourceFoundException {
@@ -159,8 +165,8 @@ public class NewIndividualRenovationController {
             @PathVariable long channelId,
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation,
-            Model model
-    ) throws NoResourceFoundException {
+            Model model,
+            @RequestParam(name = "mentionTime", required = false) String mentionTime) throws NoResourceFoundException {
 
         ChatChannel channel = chatChannelService.findById(channelId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Channel not found"));
@@ -169,10 +175,14 @@ public class NewIndividualRenovationController {
             throw new NoResourceFoundException(HttpMethod.GET, "Channel not found");
         }
 
+        ArrayList<PublicUserDetails> members = new java.util.ArrayList<>(channel.getMembers().stream()
+                .map(PublicUserDetails::new)
+                .toList());
+        model.addAttribute("mentionTime", mentionTime);
+        model.addAttribute("memberList", members);
         model.addAttribute("channel", channel);
         model.addAttribute("userId", user.getId());
         model.addAttribute("renovationId", renovation.getId());
-        model.addAttribute("webSocketUrl", appConfig.getWebSocketUrl());
         return getRenovationPageContent(model, "chat");
     }
 
@@ -230,7 +240,7 @@ public class NewIndividualRenovationController {
             @ModelAttribute("user") User user,
             @ModelAttribute("renovation") Renovation renovation,
             @ModelAttribute("isMember") boolean isMember
-    ) throws NoResourceFoundException  {
+    ) throws NoResourceFoundException {
         if (!isMember) {
             return "redirect:/renovation/" + renovation.getId();
         }

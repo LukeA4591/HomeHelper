@@ -1,15 +1,17 @@
 /**
  * Function for general autocomplete key behaviour
  * @param e keydown event
- * @param items autocomplete suggestions
+ * @param items list of div elements containing the autocomplete suggestions
  * @param currentFocusIndex the index of the autocomplete item currently focused on
  * @param manualInputFunction the function to be invoked when the add/confirm button is pressed
  */
 function autocompleteKeyBehaviour(e, items, currentFocusIndex, manualInputFunction) {
+
     // ChatGPT assisted in creating the tabbing and entering functionality
 
     function updateHighlight(items) {
-        items[currentFocusIndex].focus()
+        const element = items[currentFocusIndex]
+        element.focus();
         items.forEach((item, index) => {
             item.classList.toggle("autocomplete-active", index === currentFocusIndex);
         });

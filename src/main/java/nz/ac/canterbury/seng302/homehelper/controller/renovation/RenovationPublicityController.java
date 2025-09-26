@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -19,11 +21,15 @@ public class RenovationPublicityController {
     private final RenovationService renovationService;
     private final UserService userService;
 
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
+
     @Autowired
-    public RenovationPublicityController(RenovationService renovationService, UserService userService) {
+    public RenovationPublicityController(RenovationService renovationService, UserService userService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.renovationService = renovationService;
         this.userService = userService;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
     }
+
     /**
      * PostMapping for setting a renovation to public or private
      *
@@ -47,6 +53,8 @@ public class RenovationPublicityController {
         if (isPublic != null) {
             renovation.setPublic(isPublic);
             renovationService.saveRenovation(renovation, user);
+            recentlyAccessedRenovationService.deleteNonMemberAccessesFromPrivateRenovation(renovationId, isPublic);
+
         }
         return "redirect:/renovation/" + renovationId;
     }

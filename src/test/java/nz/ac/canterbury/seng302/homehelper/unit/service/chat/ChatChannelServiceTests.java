@@ -1,14 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service.chat;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Renovation;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UserNotFoundException;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.user.UserNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatChannelNotFoundException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.chat.ChatUserAlreadyMemberException;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatChannelRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,6 +33,8 @@ public class ChatChannelServiceTests {
     private @Mock UserRepository userRepository;
     private @Mock Renovation renovation;
     private @Mock User user;
+    private @Mock User brickAi;
+    private @Mock BrickAiService brickAiService;
 
     private @InjectMocks ChatChannelService channelService;
 
@@ -92,11 +96,12 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(brickAiService.getAiUser()).thenReturn(brickAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository).save(same(channel));
+        verify(chatChannelRepository, times(2)).save(same(channel));
     }
 
     @Test
@@ -104,15 +109,16 @@ public class ChatChannelServiceTests {
         String channelName = "off-topic";
         when(renovation.getOwner()).thenReturn(user);
         when(chatChannelRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(brickAiService.getAiUser()).thenReturn(brickAi);
 
         ChatChannel channel = channelService.createChannel(renovation, channelName);
         assertEquals(channelName, channel.getName());
         assertEquals(renovation, channel.getRenovation());
-        verify(chatChannelRepository).save(same(channel));
+        verify(chatChannelRepository, times(2)).save(same(channel));
 
         List<User> members = channel.getMembers();
-        assertEquals(1, members.size());
-        assertEquals(user, members.getFirst());
+        assertEquals(2, members.size());
+        assertEquals(user, members.get(1));
     }
 
     // addMemberToChatChannel
@@ -175,4 +181,22 @@ public class ChatChannelServiceTests {
         verify(channel.getMembers(), never()).add(any());
         verify(chatChannelRepository, never()).save(any());
     }
+
+    @Test
+    void removeMemberFromChatChannel_RemoveMember_MemberRemoved() {
+        long userId1 = 1L;
+        User user1 = mock(User.class);
+        long userId2 = 2L;
+        User user2 = mock(User.class);
+        Renovation renovation = mock(Renovation.class);
+        ChatChannel channel = new ChatChannel("general", renovation);
+        channel.addMember(user1);
+        channel.addMember(user2);
+        renovation.getChatChannels().add(channel);
+
+        channelService.removeMemberFromChatChannel(channel, user1);
+        verify(chatChannelRepository, times(1)).save(any());
+        assertEquals(user2, channel.getMembers().getFirst());
+    }
+
 }

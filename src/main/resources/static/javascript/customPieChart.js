@@ -50,105 +50,109 @@ const expenseChart = document.getElementById("expenseChart");
 const budgetChart = document.getElementById("budgetChart");
 
 // Budget Chart
-new Chart(budgetChart, {
-    type: "pie",
-    data: {
-        labels: legendValues,
-        datasets: [{
-            backgroundColor: barColors,
-            data: budgetValues
-        }]
-    },
-    options: {
-        plugins: {
-            legend: {
-                labels: {
-                    generateLabels(chart) {
-                        return chart.data.labels.map((label, i) => {
-                            return {
-                                text: label,
-                                fillStyle: barColors[i],
-                                strokeStyle: '#FFFFFF',
-                                fontColor: '#666',
-                                index: i
-                            }
-                        })
+if (budgetChart) {
+    new Chart(budgetChart, {
+        type: "pie",
+        data: {
+            labels: legendValues,
+            datasets: [{
+                backgroundColor: barColors,
+                data: budgetValues
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        generateLabels(chart) {
+                            return chart.data.labels.map((label, i) => {
+                                return {
+                                    text: label,
+                                    fillStyle: barColors[i],
+                                    strokeStyle: '#FFFFFF',
+                                    fontColor: '#666',
+                                    index: i
+                                }
+                            })
+                        }
                     }
-                }
-            },
-            title: {
-                display: true,
-                text: "Budget",
-                font: {
-                    size: 20
-                }
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const value = (context.parsed ?? 0).toFixed(2);
-                        return ' $' + value;
+                },
+                title: {
+                    display: true,
+                    text: "Budget",
+                    font: {
+                        size: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = (context.parsed ?? 0).toFixed(2);
+                            return ' $' + value;
+                        }
                     }
                 }
             }
         }
-    }
-});
+    });
+}
 
 // Expense Chart
-const expenseChartInstance = new Chart(expenseChart, {
-    type: "pie",
-    data: {
-        labels: legendValues,
-        datasets: [{
-            backgroundColor: expenseColors,
-            data: expenseValues,
-            offset: expenseValues.map((expense, index) => {
-                return expense > budgetValues[index] ? 20 : 0;
-            })
-        }]
-    },
-    options: {
-        plugins: {
-            legend: {
-                labels: {
-                    generateLabels(chart) {
-                        return chart.data.labels.map((label, i) => {
-                            const expense = chart.data.datasets[0].data[i];
-                            const budget = budgetValues[i];
-                            const color = expense > budget ? 'red' : barColors[i];
-                            const textColor = expense > budget ? 'red' : '#666';
-                            return {
-                                text: label,
-                                fillStyle: color,
-                                strokeStyle: '#FFFFFF',
-                                fontColor: textColor,
-                                index: i
-                            }
-                        })
+if (expenseChart) {
+    const expenseChartInstance = new Chart(expenseChart, {
+        type: "pie",
+        data: {
+            labels: legendValues,
+            datasets: [{
+                backgroundColor: expenseColors,
+                data: expenseValues,
+                offset: expenseValues.map((expense, index) => {
+                    return expense > budgetValues[index] ? 20 : 0;
+                })
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        generateLabels(chart) {
+                            return chart.data.labels.map((label, i) => {
+                                const expense = chart.data.datasets[0].data[i];
+                                const budget = budgetValues[i];
+                                const color = expense > budget ? 'red' : barColors[i];
+                                const textColor = expense > budget ? 'red' : '#666';
+                                return {
+                                    text: label,
+                                    fillStyle: color,
+                                    strokeStyle: '#FFFFFF',
+                                    fontColor: textColor,
+                                    index: i
+                                }
+                            })
+                        }
                     }
-                }
-            },
-            title: {
-                display: true,
-                text: "Expenditure",
-                font: {
-                    size: 20
-                }
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const expense = (context.parsed ?? 0).toFixed(2);
-                        const budget = Number(budgetValues[context.dataIndex]).toFixed(2);
-                        return Number(expense) > Number(budget) ? ' $' + expense + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
-                                                : ' $' + expense + ' (of $' + budget + ')';
+                },
+                title: {
+                    display: true,
+                    text: "Expenditure",
+                    font: {
+                        size: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const expense = (context.parsed ?? 0).toFixed(2);
+                            const budget = Number(budgetValues[context.dataIndex]).toFixed(2);
+                            return Number(expense) > Number(budget) ? ' $' + expense + ' (of $' + budget + ') ⚠️ Over budget! ⚠️'
+                                                    : ' $' + expense + ' (of $' + budget + ')';
+                        }
                     }
                 }
             }
         }
-    }
-});
+    });
 
-expenseChartInstance.$budgetValues = budgetValues;
-expenseChartInstance.$barColors = barColors;
+    expenseChartInstance.$budgetValues = budgetValues;
+    expenseChartInstance.$barColors = barColors;
+}

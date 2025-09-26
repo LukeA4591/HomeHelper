@@ -3,8 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.end2end;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.repository.user.UserRepository;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -50,7 +50,7 @@ public class LoginFeature {
 
     @Then("I am taken to the home page")
     public void i_am_taken_to_the_home_page() {
-         String redirectedUrl = PlaywrightCucumberTest.page.url();
-         Assertions.assertTrue(redirectedUrl.contains("home"));
+        String redirectedUrl = PlaywrightCucumberTest.page.url();
+        Assertions.assertTrue(redirectedUrl.endsWith("/"));
     }
 }

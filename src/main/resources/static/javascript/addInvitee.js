@@ -116,6 +116,7 @@ function createAutocompleteOption(result) {
     userBadgeDiv.addEventListener("keydown", (e) => {
         currentFocusIndex = autocompleteKeyBehaviour(e, autocompleteResultsDivs, currentFocusIndex, () => addButtonClicked())
     });
+    const userNameDiv = templateClone.querySelector(".user-name-div")
 
     let canBeInvited = true;
     const statusSpan = document.createElement('span');
@@ -143,7 +144,7 @@ function createAutocompleteOption(result) {
 
     }
 
-    userBadgeDiv.appendChild(statusSpan);
+    userNameDiv.appendChild(statusSpan);
     autocompleteResultsContainer.appendChild(templateClone);
 }
 

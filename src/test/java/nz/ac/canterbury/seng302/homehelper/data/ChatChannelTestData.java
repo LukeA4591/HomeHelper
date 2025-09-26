@@ -16,7 +16,7 @@ public class ChatChannelTestData {
                 "task.roof",
                 "hayden's chat",
                 "a1 .-'"
-                );
+        );
     }
 
     public static Stream<String> invalidChannelNames() {
@@ -26,7 +26,7 @@ public class ChatChannelTestData {
                 "-",
                 ",",
                 "this, that, and them"
-                );
+        );
     }
 
     public static Stream<String> tooLongChannelNames() {

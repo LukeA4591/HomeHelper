@@ -1,13 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovation;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.exceptions.TaskDetailsExceptions;
-import nz.ac.canterbury.seng302.homehelper.model.ExpenseDto;
-import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskDetailsExceptions;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseCategory;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.ExpenseDto;
+import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
+import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.*;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,11 +37,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
+import static nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType.*;
 import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isDateValid;
-import static nz.ac.canterbury.seng302.homehelper.validation.Validation.isMember;
 
 @Controller
 public class TaskController {
@@ -37,27 +52,31 @@ public class TaskController {
     private final UserService userService;
     private final TaskRepository taskRepository;
     private final TagService tagService;
-    private final MemberService memberService;
+    private final RenovationMemberService renovationMemberService;
     private final RenovationRepository renovationRepository;
     private final CalendarService calendarService;
     private final ExpenseRepository expenseRepository;
     private final TaskService taskService;
+    private final ActivityService activityService;
+    private final ActivityRepository activityRepository;
 
     Logger logger = LoggerFactory.getLogger(TaskController.class);
 
     @Autowired
     public TaskController(RenovationService renovationService, UserService userService, TaskRepository taskRepository,
                           TagService tagService, RenovationRepository renovationRepository, CalendarService calendarService,
-                          ExpenseRepository expenseRepository, TaskService taskService, MemberService memberService) {
+                          ExpenseRepository expenseRepository, TaskService taskService, RenovationMemberRepository renovationMemberRepository, RenovationMemberService renovationMemberService, ActivityService activityService, ActivityRepository activityRepository) {
         this.renovationService = renovationService;
         this.userService = userService;
         this.taskRepository = taskRepository;
         this.tagService = tagService;
-        this.memberService = memberService;
         this.renovationRepository = renovationRepository;
         this.calendarService = calendarService;
         this.expenseRepository = expenseRepository;
         this.taskService = taskService;
+        this.renovationMemberService = renovationMemberService;
+        this.activityService = activityService;
+        this.activityRepository = activityRepository;
     }
 
     /**
@@ -84,7 +103,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         if (dueDate != null && isDateValid(dueDate)) {
             model.addAttribute("taskDueDate", dueDate);
@@ -131,7 +150,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
         try {
@@ -149,6 +168,16 @@ public class TaskController {
             } else {
                 renovationService.saveTask(id, task, dueDate);
             }
+
+            // Save and send LiveUpdate:
+            LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_ADDED, task);
+            try {
+                activityService.saveLiveUpdate(update);
+                activityService.sendUpdate(update);
+            } catch (Exception e) {
+                logger.error("Failed to send live update", e);
+            }
+
             // Changes the URL to return to based on if the user came from the task or calendar tab
             String redirectUrl = "redirect:/renovation/" + id;
             if (referer != null && referer.contains("calendar") && dueDate != null && !dueDate.isEmpty()) {
@@ -179,10 +208,10 @@ public class TaskController {
     /**
      * Gets task form to display, inserts into to model task details
      *
-     * @param id the id of the renovation this task is associated with
-     * @param taskId       the id of the task that is being edited
-     * @param model        the model of what to display on the edit form
-     * @param pageReferer  the referer which contains the page number the task to be edited was on
+     * @param id          the id of the renovation this task is associated with
+     * @param taskId      the id of the task that is being edited
+     * @param model       the model of what to display on the edit form
+     * @param pageReferer the referer which contains the page number the task to be edited was on
      * @return the task form
      */
     @GetMapping("/myRenovations/{id}/editTask/{taskId}")
@@ -197,7 +226,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         model.addAttribute("renovation", renovation);
         Task task = renovationService.getTask(taskId);
@@ -268,14 +297,24 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = renovationService.getTask(taskId);
-        TaskState state = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
+
+        TaskState oldState = task.getState();
+        TaskState newState = TaskState.fromString(stateName).orElse(TaskState.NOT_STARTED);
+        String oldName = task.getName();
+        String oldDescription = task.getDescription();
+        LocalDate oldDueDate = null;
+        if (task.getDueDate() != null) {
+            oldDueDate = task.getDueDate();
+        }
+        List<Long> oldRooms = task.getRooms().stream().map(Room::getId).toList();
+
         try {
             task.setName(name);
             task.setDescription(description);
-            task.setState(state);
+            task.setState(newState);
             if (roomIds != null) {
                 task.setRooms(null);
                 for (long roomId : roomIds) {
@@ -290,6 +329,41 @@ public class TaskController {
                 renovationService.saveTask(id, task, dateInvalid);
             } else {
                 renovationService.saveTask(id, task, dueDate);
+                LocalDate newDate = null;
+                if (dueDate != null && !dueDate.isEmpty()) {
+                    newDate = LocalDate.parse(dueDate);
+                }
+                // Save and send LiveUpdate:
+                if (!Objects.equals(oldName, name) || !Objects.equals(oldDescription, description) ||
+                        !Objects.equals(oldDueDate, newDate) || !Objects.equals(oldRooms, roomIds)) {
+                    LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.TASK_EDITED, task);
+                    try {
+                        activityService.saveLiveUpdate(update);
+                        activityService.sendUpdate(update);
+                    } catch (Exception e) {
+                        logger.error("Failed to send live update", e);
+                    }
+                }
+
+                // If state was changed, send update:
+                if (oldState != newState) {
+
+                    LiveUpdate taskUpdate = switch (oldState) {
+                        case NOT_STARTED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_NOT_STARTED, task);
+                        case IN_PROGRESS -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_IN_PROGRESS, task);
+                        case COMPLETED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_COMPLETED, task);
+                        case CANCELLED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_CANCELLED, task);
+                        case BLOCKED -> new LiveUpdate(user, renovation, TASK_CHANGED_FROM_BLOCKED, task);
+                    };
+
+                    try {
+                        activityService.saveLiveUpdate(taskUpdate);
+                        activityService.sendUpdate(taskUpdate);
+                    } catch (Exception e) {
+                        logger.error("Failed to send live update", e);
+                    }
+                }
+
             }
 
             // Changes the URL to return to based on if the user came from the task or calendar tab
@@ -315,7 +389,7 @@ public class TaskController {
             if (!e.getDueDateErrorMessage().isEmpty())
                 model.addAttribute("taskDueDateError", e.getDueDateErrorMessage());
             model.addAttribute("isNewTask", false);
-            model.addAttribute("taskState", state);
+            model.addAttribute("taskState", newState);
             model.addAttribute("referer", referer);
             return "pages/renovation/createEditTaskPage";
         }
@@ -346,10 +420,11 @@ public class TaskController {
     /**
      * Get individual Task page containing task details and expenses information.
      * Will return a Not Found page if Task ID does not belong to the given Renovation.
-     * @param id      Renovation ID
-     * @param taskId            Task ID
-     * @param model             Model
-     * @return                  Individual task page
+     *
+     * @param id     Renovation ID
+     * @param taskId Task ID
+     * @param model  Model
+     * @return Individual task page
      */
     @GetMapping("/myRenovations/{renovationId}/task/{taskId}")
     public String getEditTaskForm(@PathVariable(name = "renovationId") long id,
@@ -361,7 +436,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         model.addAttribute("renovation", renovation);
 
@@ -380,9 +455,9 @@ public class TaskController {
     /**
      * Displays the form to add expenses to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
-     * @param model Spring model
+     * @param id      ID of the renovation
+     * @param taskId  ID of the task
+     * @param model   Spring model
      * @param request HTTP request to retrieve user
      * @return expense form page or not found page
      * @throws NoResourceFoundException if task or renovation not found
@@ -397,7 +472,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
@@ -416,23 +491,23 @@ public class TaskController {
     /**
      * Handles submission of expense list to be added to a task.
      *
-     * @param id ID of the renovation
-     * @param taskId ID of the task
+     * @param id       ID of the renovation
+     * @param taskId   ID of the task
      * @param expenses list of expenses (as DTOs) to add
      * @return HTTP 200 OK or 400 Bad Request with error message
      */
     @PostMapping("/myRenovations/{id}/addTaskExpenses/{taskId}")
     @ResponseBody
     public ResponseEntity<?> submitTaskExpensesForm(@PathVariable(name = "id") long id,
-                                         @PathVariable(name = "taskId") long taskId,
-                                         @RequestBody List<ExpenseDto> expenses,
+                                                    @PathVariable(name = "taskId") long taskId,
+                                                    @RequestBody List<ExpenseDto> expenses,
                                                     HttpServletRequest request) throws NoResourceFoundException {
         Renovation renovation = renovationService.getRenovation(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
                         "Renovation not found"));
         User user = UserUtil.getUserFromHttpServletRequest(userService, request);
 
-        memberService.checkMembership(user, renovation);
+        renovationMemberService.checkMembership(user, renovation);
 
         Task task = taskRepository.findTaskById(taskId)
                 .orElseThrow(() -> new NoResourceFoundException(HttpMethod.GET, "Task not found"));
@@ -445,8 +520,16 @@ public class TaskController {
                 LocalDate date = LocalDate.parse(expense.date);
 
                 Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
-
                 taskService.saveExpense(expenseToAdd);
+
+                // Save and send LiveUpdate:
+                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.EXPENSE_ADDED, expenseToAdd, task);
+                try {
+                    activityService.saveLiveUpdate(update);
+                    activityService.sendUpdate(update);
+                } catch (Exception e) {
+                    logger.error("Failed to send live update", e);
+                }
             } catch (Exception e) {
                 return ResponseEntity.badRequest().body("Expense not added");
             }

@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.utility;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.exceptions.UnauthenticatedException;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.auth.UnauthenticatedException;
+import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -52,8 +52,9 @@ public class UserUtil {
     }
 
     /**
-     *  Formats a local date time in format 02 May, 2024
-     * @param  date LocateDateTime to be formatted
+     * Formats a local date time in format 02 May, 2024
+     *
+     * @param date LocateDateTime to be formatted
      * @return String with the formatted date
      */
     public static String formatDate(LocalDateTime date) {
@@ -61,11 +62,23 @@ public class UserUtil {
     }
 
     /**
-     *  Formats a local date in format 02 May, 2024
-     * @param  date LocateDateTime to be formatted
+     * Formats a local date in format 02 May, 2024
+     *
+     * @param date LocateDateTime to be formatted
      * @return String with the formatted date
      */
     public static String formatDate(LocalDate date) {
         return formatter.format(date);
+    }
+
+    /**
+     * Formats a local date in format 02 May, without a year
+     *
+     * @param date LocateDate to be formatted
+     * @return String with the formatted date
+     */
+    public static String formatDateWithoutYear(LocalDate date) {
+        DateTimeFormatter shortFormatter = DateTimeFormatter.ofPattern("dd MMMM");
+        return shortFormatter.format(date);
     }
 }

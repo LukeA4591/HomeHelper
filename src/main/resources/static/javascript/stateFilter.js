@@ -3,9 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     checkboxes.forEach(cb => {
         if (states != null) {
             cb.checked = states.includes(cb.value);
-            cb.addEventListener('change', () => {
-                console.log(`Changed: ${cb.value}`);
-            });
         }
     });
 });

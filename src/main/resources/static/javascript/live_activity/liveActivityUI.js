@@ -14,12 +14,16 @@ export class LiveActivityUI {
     }
 
     /**
-     * Render initial list of items. TODO this could be used for loading previous updates, currently does nothing
-     * @param {Array<object>} activityItems
+     * Render initial list of items.
      */
-    initializeActivityFeed(activityItems = []) {
+    initializeActivityFeed() {
         if (!this.container || !this.template) return;
-        activityItems.forEach((item) => this.addActivityItem(item, /* prepend */ false));
+        if (activityItems.length === 0) {
+            this.showNoActivityMessage();
+        } else {
+            this.hideNoActivityMessage();
+            activityItems.forEach((item) => this.addActivityItem(item, /* prepend */ false));
+        }
     }
 
     /**
@@ -28,6 +32,7 @@ export class LiveActivityUI {
      * @param {boolean} prepend - put newest first by default
      */
     addActivityItem(activityItem, prepend = true) {
+        this.hideNoActivityMessage();
         if (!this.container || !this.template) return;
         const node = this.createActivityItem(activityItem);
         prepend ? this.container.prepend(node) : this.container.appendChild(node);
@@ -64,9 +69,68 @@ export class LiveActivityUI {
         if ($timestamp) $timestamp.textContent = formatRelativeTime(activityItem.timestamp);
         if ($message) $message.innerHTML = this.getActivityItemMessage(activityItem);
 
-        // TODO: add click handlers to navigate based on activity type
+        // Add links to appropriate destination based on activity type
+        const link = clone.querySelector('a.activity-link');
+        switch (activityItem.activityType) {
+            case "TASK_ADDED":
+            case "TASK_EDITED":
+            case "TASK_CHANGED_FROM_NOT_STARTED":
+            case "TASK_CHANGED_FROM_IN_PROGRESS":
+            case "TASK_CHANGED_FROM_PROGRESS":
+            case "TASK_CHANGED_FROM_BLOCKED":
+            case "TASK_CHANGED_FROM_COMPLETED":
+            case "TASK_CHANGED_FROM_CANCELLED":
+            case "EXPENSE_ADDED":
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/tasks/${activityItem.taskId}`;
+                break;
+            case "BUDGET_EDITED":
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/budget`;
+                break;
+            case "INVITE_ACCEPTED":
+            case "INVITE_DECLINED":
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/members`;
+                break;
+            default:
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}`;
+        }
+
 
         return clone;
+    }
+
+    showNoActivityMessage() {
+        if (!this.container) return;
+
+        // Don't add if already exists
+        if (this.container.querySelector(`.${this.noActivityClass}`)) return;
+
+        const messageElement = document.createElement('div');
+        messageElement.className = `${this.noActivityClass} text-muted text-center p-4`;
+        messageElement.innerHTML = `
+            <div class="d-flex flex-column align-items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-50">
+                    <path d="M8 2v4"/>
+                    <path d="M16 2v4"/>
+                    <rect width="18" height="18" x="3" y="4" rx="2"/>
+                    <path d="M3 10h18"/>
+                </svg>
+                <p class="mb-0">No recent activity in your renovations</p>
+            </div>
+        `;
+
+        this.container.appendChild(messageElement);
+    }
+
+    /**
+     * Hide "no recent activity" message
+     */
+    hideNoActivityMessage() {
+        if (!this.container) return;
+
+        const messageElement = this.container.querySelector(`.${this.noActivityClass}`);
+        if (messageElement) {
+            messageElement.remove();
+        }
     }
 
     /**

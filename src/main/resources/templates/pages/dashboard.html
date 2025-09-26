@@ -99,10 +99,10 @@
 
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script th:inline="javascript">
-        const activityItems = /*[[${activityItems}]]*/ [];
+        const activityItems = /*[[${activity}]]*/ [];
     </script>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <div th:replace="~{fragments/dashboard/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>

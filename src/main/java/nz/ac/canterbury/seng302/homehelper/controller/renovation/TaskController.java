@@ -520,11 +520,10 @@ public class TaskController {
                 LocalDate date = LocalDate.parse(expense.date);
 
                 Expense expenseToAdd = new Expense(task, expense.name, category, cost, date);
-
                 taskService.saveExpense(expenseToAdd);
 
                 // Save and send LiveUpdate:
-                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.EXPENSE_ADDED, expenseToAdd);
+                LiveUpdate update = new LiveUpdate(user, renovation, ActivityType.EXPENSE_ADDED, expenseToAdd, task);
                 try {
                     activityService.saveLiveUpdate(update);
                     activityService.sendUpdate(update);

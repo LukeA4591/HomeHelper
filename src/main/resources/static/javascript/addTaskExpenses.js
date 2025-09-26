@@ -283,7 +283,7 @@ function onAddToTaskClicked() {
         return;
     }
 
-    fetch(`${baseUrl}myRenovations/${renoId}/addTaskExpenses/${taskId}`, {
+    fetch(`${window.fullBaseUrl}myRenovations/${renoId}/addTaskExpenses/${taskId}`, {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',
@@ -293,7 +293,7 @@ function onAddToTaskClicked() {
     })
         .then(response => response.text())
         .then(redirectUrl => {
-            window.location.href = baseUrl + redirectUrl;
+            window.location.href = window.fullBaseUrl + redirectUrl;
         })
         .catch(error => {
             showAddExpenseError("Unable to add your expenses, please try again later.");

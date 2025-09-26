@@ -16,7 +16,7 @@ async function fetchSuggestions() {
 
     const contextPath = window.location.pathname.split('/')[1] === "test" ? window.location.pathname.split('/')[1]   : ''
 
-    const response = await fetch(`${baseUrl}autocomplete?query=${encodeURIComponent(query)}`);
+    const response = await fetch(`${window.fullBaseUrl}autocomplete?query=${encodeURIComponent(query)}`);
     const data = await response.json();
     const resultsDiv = document.getElementById("results");
 

@@ -51,7 +51,7 @@ const updateOnlyMineParam = (onlyMine) => {
 const fetchSearchSuggestions = async (query) => {
     try {
         const encodedQuery = encodeURIComponent(query);
-        const response = await fetch(`${baseUrl}tagAutoComplete?tag=${encodedQuery}`);
+        const response = await fetch(`${window.fullBaseUrl}tagAutoComplete?tag=${encodedQuery}`);
         if (response.ok) {
             const items = await (response.json());
             return items;

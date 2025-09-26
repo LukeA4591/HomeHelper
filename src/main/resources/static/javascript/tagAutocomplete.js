@@ -4,7 +4,7 @@
 Displays a list of suggestions for autocompletion for the individual renovation tag search bar
 searchInput: the search string inputted by the user
  */
-const localBaseUrl = document.getElementById('app-data').dataset.baseUrl;
+const localBaseUrl = document.getElementById('app-data').dataset.fullBaseUrl;
 const tagSearchBar = document.querySelector('.autocomplete');
 function autocomplete(searchInput) {
 

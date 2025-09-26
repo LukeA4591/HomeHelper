@@ -35,7 +35,7 @@ const getBackButtonInfo = () => {
     if (window.isMember) {
         return { url: `${window.fullBaseUrl}/myRenovations`, label: "My Renovations" };
     }
-    return { url: baseUrl, label: "Back" }; // safety fallback
+    return { url: window.fullBaseUrl, label: "Back" }; // safety fallback
 };
 
 const goBack = () => {

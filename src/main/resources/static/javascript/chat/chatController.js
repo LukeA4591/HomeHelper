@@ -181,7 +181,7 @@ export class ChatController {
 	async #pullUpMention(Timestamp) {
 		try {
 			const response = await fetch(
-				baseUrl + "/chat/" + channelId + "/showMention?mentionTime=" + Timestamp
+				window.fullBaseUrl + "/chat/" + channelId + "/showMention?mentionTime=" + Timestamp
 			);
 			let messages = await response.json();
 			messages = messages.map((message) => this.#parseMessage(message));
@@ -269,7 +269,7 @@ export class ChatController {
 				params.append("recentMessageTimestamp", edgeMessage.date.toISOString());
 			}
 
-			const url = `${baseUrl}/chat/${channelId}/${direction}?${params.toString()}`;
+			const url = `${window.fullBaseUrl}/chat/${channelId}/${direction}?${params.toString()}`;
 			const response = await fetch(url);
 			let messages = await response.json();
 			messages = messages.map((m) => this.#parseMessage(m));

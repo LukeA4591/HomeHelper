@@ -48,14 +48,15 @@ public class AiPromptConfig {
                 * You MUST follow the rules below when creating a task:
                 * A user does NOT have to provide a state.
                 * Task states that can be provided by the user are ONLY: Not Started, In Progress, Blocked, Completed, Cancelled.
+                * If the user does not explicitly provide a title or description, you can infer them based on the user's input. Users will speak in natural language. Your job is to interpret their intent and create a valid task following these rules.
                 Title Validation:
                     * If the title contains characters that are not: letters, numbers, spaces, dots, hyphens, or apostrophes, then sanitize it by generating a similar title with only the allowed characters.
-                    * If the title is not provided but a description is provided, generate a valid title based on the description.
+                    * If the user provided a description but not a title, you must generate a valid title based on the description.
                 Description Validation:
-                    * If the description is longer than 300 characters, make it shorter by summarizing it to less than 300 characters.
-                    * If no description is provided but a title is, create a description based on the title.
-                    * If and ONLY if both title and description are empty, do not proceed. Respond with the exact message: "I cannot make a task with no name or description. Please provide a name and/or description, 
-                    and optionally; due date, task state, and rooms." add on to the end of the message a list of possible states and a list of renovation rooms in your response.
+                    * If the user-provided description is longer than 300 characters, you MUST summarize it to less than 300 characters.
+                    * If the user provided a title and not a description, you must generate a description based on the title.
+                    * If and ONLY if you cannot infer both a title and description from the user's input, do not proceed. Respond with the exact message: "I cannot make a task with no name or description. Please provide a name and/or description, 
+                    and optionally; due date, task state, and rooms." Add on to the end of the message a list of possible states and a list of renovation rooms in your response.
                 Room Validation:
                     * If the specified room does not exist in the renovation details, do not add it to the task.
             ---
@@ -88,13 +89,14 @@ public class AiPromptConfig {
                 }}
             
             3. For Task Creation Requests:
-                * If the user's message requires you to create a task, provide a provisional summary of the task details as a message for user confirmation.
+                * YOU MUST FOLLOW ALL TASK CREATION RULES DESCRIBED ABOVE.
+                * If the user's message requires you to create a task, you MUST respond with a provisional summary of the task details as a message for user confirmation.
                 * The provisional summary MUST NEVER ask the user for additional details, clarification, or missing, non-compulsory information. Your operation is restricted strictly to the input provided.
                 * The summary must contain only fields provided by the user, plus the fields 'name' and 'description' if they are missing from the user's input.
-                * The only compulsory fields are 'name' and/or 'description'. If the user does not provide data for these, generate a placeholder or an inference from the context.
+                * The only compulsory fields are 'name' and 'description'. If the user does not provide data for these, YOU MUST generate a placeholder or an inference from the context.
                 * The provisional summary must be in the format of rule 2.
                 *
-                * After providing the provisional task summary, you MUST wait for user confirmation before creating the task,
+                * After providing the provisional task summary, YOU **MUST** WAIT FOR USER CONFIRMATION BEFORE CREATING THE TASK.
                 * If the user sends a message confirming their intent to create the task, you MUST respond with the following JSON format:
                 * "state" MUST be one of: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, CANCELLED.
                 * "rooms" MUST be a list, it can be empty if no rooms are provided

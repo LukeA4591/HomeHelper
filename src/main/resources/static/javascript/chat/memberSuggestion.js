@@ -141,13 +141,13 @@ function showMemberList(list) {
         element.dataset.index = i;
         if (m.firstName === 'BrickAI') {
             element.innerHTML = `
-              <img th:src="@{/ + ${m.image}}" class="suggestion-pfp">
+              <img src=${window.fullBaseUrl + '/' + m.image} class="suggestion-pfp">
               <div>
                 <div>${name}</div>
               </div>`;
         } else {
             element.innerHTML = `
-              <img th:src="@{/ + ${m.image}}" class="suggestion-pfp">
+              <img src=${window.fullBaseUrl + '/' + m.image} class="suggestion-pfp">
               <div>
                 <div>${name}</div>
                 <div style="font-size:12px;">${m.email}</div>

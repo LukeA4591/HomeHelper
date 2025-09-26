@@ -59,11 +59,13 @@ public class HomeController {
         Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
+            // activityItems
             List<RecentlyAccessedRenovation> recentlyAccessedRenovations = recentlyAccessedRenovationService.getRecentlyAccessedRenovationsForUser(user);
             model.addAttribute("recentlyAccessedRenovations", recentlyAccessedRenovations);
             model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
             model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
             model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));
+            
             return "pages/dashboard";
         }
         return "pages/homePage";

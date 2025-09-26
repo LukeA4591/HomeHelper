@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.model.ai;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
+import nz.ac.canterbury.seng302.homehelper.utility.DateUtils;
 
 import java.util.List;
 
@@ -29,7 +30,7 @@ public record TaskAiView(
                 task.getDescription(),
                 task.getState().name(),
                 // due dates are optional
-                task.getDueDate() == null ? null : task.getDueDate().toString(),
+                task.getDueDate() == null ? null : DateUtils.formatDateForAi(task.getDueDate()),
                 task.getRooms().stream().map(Room::getName).toList(),
                 task.getExpenses().stream().map(ExpenseAiView::new).toList()
         );

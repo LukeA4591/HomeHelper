@@ -61,7 +61,17 @@ Once you obtain your token set the environment variable in Intellij or in the te
 MAPBOX_ACCESS_TOKEN=insert-your-api-token-here
 ```
 
-### 1.3 - Running the project
+### 1.3 - Setting up API key when running locally
+
+To use the AI feature, you will need to obtain and API key by signing up for Google AI Studio [here](https://aistudio.google.com/api-keys)
+
+Once you obtain your key set the environment variable in Intellij or in the terminal as follows
+
+```
+GEMINI_API_KEY=insert-your-api-key-here
+```
+
+### 1.4 - Running the project
 
 From the root directory ...
 

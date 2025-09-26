@@ -325,7 +325,6 @@ public class TaskController {
             } else {
                 task.setRooms(null);
             }
-            logger.info(dueDate);
             if (!dateInvalid.isEmpty()) {
                 renovationService.saveTask(id, task, dateInvalid);
             } else {

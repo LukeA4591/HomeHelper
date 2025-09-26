@@ -307,6 +307,8 @@ public class RenovationService {
             Renovation renovation = renovationRepository.findById(renovationId).orElseThrow();
             if (dueDate != null && !dueDate.isEmpty()) {
                 task.setDueDate(LocalDate.parse(dueDate));
+            } else {
+                task.setDueDate(null);
             }
             renovation.addTask(task);
             renovationRepository.save(renovation);

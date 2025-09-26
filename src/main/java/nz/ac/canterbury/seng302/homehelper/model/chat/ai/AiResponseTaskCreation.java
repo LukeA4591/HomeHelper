@@ -9,7 +9,7 @@ import java.util.List;
  * Represents a structured task creation response from the AI.
  * <pre>
  * {
- *     "type": "REQUIRE_CHAT_CONTEXT",
+ *     "type": "TASK_CREATION",
  *     "name": "Task Name",
  *     "description": "Task Descriptions",
  *     "date": "21/06/2025",
@@ -58,5 +58,15 @@ public class AiResponseTaskCreation implements AiResponse {
 
     public List<String> getRooms() {
         return rooms;
+    }
+
+    @Override
+    public String toString() {
+        return "AiResponseTaskCreation{" +
+                "name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", date='" + date + '\'' +
+                ", rooms=" + rooms +
+                '}';
     }
 }

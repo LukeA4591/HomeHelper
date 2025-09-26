@@ -74,6 +74,8 @@ public class ChatAiServiceTests {
 
     @Test
     void testHandleAiResponse_GivenMessageNotForAi_ThenReturnsEmptyOptional() {
+        when(userMessage.getChannel()).thenReturn(channel);
+
         Optional<OutgoingMessage> optionalAiMessage = chatAiService.handleAiResponse(userMessage).join();
         assertTrue(optionalAiMessage.isEmpty());
     }

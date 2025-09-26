@@ -46,6 +46,10 @@ public class AiPromptConfig {
             Task Creation Rules:
                 * If the user makes a grammatical error you must correct it.
                 * You MUST follow the rules below when creating a task:
+                * Task states that can be provided by the user are ONLY: Not Started, In Progress, Blocked, Completed, Cancelled.
+                Information Gathering:
+                    * If the user's initial request to create a task is incomplete, you must respond with a prompt asking for the necessary information. Your response must ask for a name, a description, 
+                      an optional date, the list of available rooms for the renovation asking which the user would like to include, and the current state of the task with a list of available options.
                 Title Validation:
                     * If the title contains invalid characters (not letters, numbers, spaces, dots, hyphens, or apostrophes), sanitize it by generating a similar title with only the allowed characters.
                     * If the title is empty, generate a valid title based on the description.
@@ -55,8 +59,6 @@ public class AiPromptConfig {
                     * If both the title and description are empty, do not proceed. Respond with the exact message: "I cannot make a task with no name or description."
                 Room Validation:
                     * If the specified room does not exist in the renovation details, do not add it to the task.
-                State Validation:
-                    * If the specified state does not exist in the renovation details, do not proceed. Respond with the exact message: "The state you provided does not exist."
             ---
             """;
 
@@ -87,12 +89,17 @@ public class AiPromptConfig {
                 }}
             
             3. For Task Creation Requests:
-                * If the user's message requires you to create a task AND the input meets the task validation rules, you MUST respond with the following JSON format:
+                * If the user's message requires you to create a task AND the input meets the task validation rules, provide a provisional summary of the task details as a message for user confirmation.
+                * The provisional summary MUST be in the format provided in rule 2.
+                *
+                * After providing the provisional task summary, if the user sends a message confirming their intent to create the task, you MUST respond with the following JSON format:
+                * "state" MUST be one of: NOT_STARTED, IN_PROGRESS, COMPLETED, BLOCKED, CANCELLED.
                  {{
                     "type": "TASK_CREATION",
                     "name": "Task Name",
                     "description": "Task Descriptions",
                     "date": "yyyy-mm-dd",
+                    "state": "Task State",
                     "rooms": [
                          "Kitchen"
                     ]

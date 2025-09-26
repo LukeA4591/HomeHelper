@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskDetailsExceptions;
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
@@ -35,6 +36,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -85,7 +87,7 @@ public class ChatAiService {
         boolean isMessageForAi = userMessage.getMentions()
                 .stream()
                 .anyMatch(mention -> brickAiService.isAiUser(mention.getMentionedUser()));
-        if (!isMessageForAi) {
+        if (!isMessageForAi && !Objects.equals(userMessage.getChannel().getName(), "brickAI")) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
@@ -222,9 +224,17 @@ public class ChatAiService {
     private ChatMessageWithFragments handleTaskCreation(AiResponseTaskCreation aiResponse, ChatChannel channel) {
         logger.info(aiResponse.toString());
         try {
-            Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "");
+            Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "house.png");
+            task.setState(aiResponse.getState());
             taskService.addRoomsToTaskThroughRoomNames(task,aiResponse.getRooms());
-            renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
+
+            try {
+                renovationService.saveTask(channel.getRenovation().getId(), task, aiResponse.getDate());
+            } catch (TaskDetailsExceptions e) {
+                if (!e.getDueDateErrorMessage().isEmpty()) {
+                    return savePlainAiMessage(channel, TASK_INCORRECT_DATE_MESSAGE);
+                }
+            }
 
             String content = TASK_CREATED_MESSAGE;
             String taskLink = appConfig.getFullBaseUrl() + "/renovation/" + channel.getRenovation().getId() + "/tasks/" + task.getId();

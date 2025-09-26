@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.model.ai;
 
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.utility.DateUtils;
 
 /**
  * A lightweight DTO representing a chat message.
@@ -18,7 +19,7 @@ public record ChatMessageAiView(
         this(
                 chatMessage.getSender().getFullName(),
                 chatMessage.getContent(),
-                chatMessage.getTimestamp().toString()
+                DateUtils.formatDateForAi(chatMessage.getTimestamp())
         );
     }
 }

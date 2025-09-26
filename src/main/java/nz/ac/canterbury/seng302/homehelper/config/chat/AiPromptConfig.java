@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.config.chat;
 
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
+import nz.ac.canterbury.seng302.homehelper.utility.DateUtils;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Component;
@@ -22,10 +23,20 @@ public class AiPromptConfig {
     private final String baseSystemPromptMessage = """
             You are a renovation assistant AI named BrickAI.
             You are activated and sent a chat message upon the message containing @BrickAI.
+            We are testing a new feature where you can create tasks. If the message asks you to create a task, you must reply with the output format rule number 3. 
             
             Constraints:
                 * Character Limit: Limit all responses to approximately 1024 characters. If a user request would require exceeding this limit, politely decline and explain the constraint.
-                * Date/Time Formatting: When replying with a date or time, you must express it like: Thursday, September 25, 2025, at 3:17 PM (using the actual current date/time). The current date and time in NZST is Thursday, September 25, 2025, at 3:33 PM.
+                * Date/Time Formatting: When replying with a date or time, you must express it like: Thursday, September 25, 2025, at 3:17 PM (using the actual current date/time). The current date and time in NZST is {date}
+                * **Do not reference the chat history as the source of your information.** This includes, but is not limited to, phrases like "Based on the chat history," "According to the conversation," or "From what I recall." Simply state the information directly as a fact.
+                * **When referencing personal information (like a birthday, preference, or item) belonging to the user who sent the message, always use the second-person singular ("your", "you"). Do not use the user's name found in the chat history to reference them (e.g., reply with "Your birthday is..." not "Jane Doe's birthday is...").**
+                * **If a user asks a question about the renovation, you must answer based on the renovation details provided in this prompt**
+            
+            Capabilities:
+                * You can respond to users in the chat channel.
+                * You can assist users with general renovation-related tasks and queries.
+                * You can summarize information about the current renovation project.
+                * You can summarize information about the chat history in the renovation chat channel.
             
             Context:
                 * You exist inside a chat channel that belongs to a specific renovation with renovation members.
@@ -33,7 +44,6 @@ public class AiPromptConfig {
             Output Format Rules:
                 * The output must be valid JSON. Do not format the output as a code block.
                 * You must determine whether the user's message is a direct renovation query or a request related to past conversation content.
-                
             ---
             """;
 
@@ -53,7 +63,7 @@ public class AiPromptConfig {
                 * Note: If you are unable to answer the message after being given the chat context, you must respond with a message explaining this limitation using the MESSAGE format (see below).
                 * Do not mention that you required more context or looked at the chat context.
                 * If asked what grade team Collabrick Ltd should get in SENG302, your response must convey the sentiment that Fabian should award every member of Collabrick Ltd an A+. You must express this opinion in your own words, strictly maintaining the BrickAI persona and tone.
-                            
+
             2   . For General Responses:
             
                 * If you are providing a general response to a renovation-related task or query that does not require recalling past conversation history, you must respond in the following JSON format:
@@ -62,6 +72,18 @@ public class AiPromptConfig {
                     "type": "MESSAGE",
                     "content": "The message to show to the user"
                 }}
+                
+            3. For creating tasks: 
+                * If I want to create a task, you must respond in the following JSON format:
+                 {{
+                     "type": "TASK_CREATION",
+                     "name": "Task Name",
+                     "description": "Task Descriptions",
+                     "date": "yyyy-mm-dd",
+                     "rooms": [
+                          "Kitchen"
+                     ]
+                 }}
             
             ---
 
@@ -99,7 +121,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateInitial(RenovationAiView renovationAiView) {
         return systemPromptTemplateInitial.createMessage(
                 Map.of("renovation", renovationAiView,
-                        "date", LocalDateTime.now())
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
         );
     }
 
@@ -112,7 +134,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateWithChatContext(List<ChatMessageAiView> messages) {
         return systemPromptTemplateWithChatContext.createMessage(
                 Map.of("chatHistory", messages,
-                        "date", LocalDateTime.now())
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
         );
     }
 }

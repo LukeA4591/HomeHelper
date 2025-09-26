@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.TaskExpenseException;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -119,7 +121,10 @@ public class TaskService {
      * @return              Task list
      */
     public List<Task> findUpcomingTasks(Long userId) {
-        return taskRepository.findUpcomingTasks(userId);
+        LocalDate now = LocalDate.now();
+        LocalDate weekFromNow = now.plusDays(7);
+
+        return taskRepository.findUpcomingTasks(userId, now, weekFromNow);
     }
 
     /**
@@ -131,4 +136,18 @@ public class TaskService {
         return taskRepository.sumCompletedTasksByUser(user, TaskState.COMPLETED);
     }
 
+    /**
+     * Appends rooms to task through a list of room names
+     *
+     * @param task Task to append room to
+     * @param roomNames list of room names to match with existing renovation rooms
+     */
+    public void addRoomsToTaskThroughRoomNames(Task task, List<String> roomNames) {
+        Renovation renovation = task.getRenovation();
+        renovation.getRooms().forEach(room -> {
+            if (roomNames.contains(room.getName())) {
+                task.addRoom(room);
+            }
+        });
+    }
 }

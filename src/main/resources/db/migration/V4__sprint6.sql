@@ -79,4 +79,36 @@ ALTER TABLE recently_accessed_renovation
 ALTER TABLE recently_accessed_renovation
     ADD CONSTRAINT FK_RECENTLYACCESSEDRENOVATION_ON_USER FOREIGN KEY (user_id) REFERENCES renovation_user (id);
 
+-- Insert one brickAI chat channel per user per renovation
+INSERT INTO chat_channel (name, renovation_id)
+SELECT DISTINCT CONCAT('brickAI_', rm.user_id), rm.renovation_id
+FROM renovation_member rm;
+
+-- Insert each user as the sole member of their own brickAI channel
+INSERT INTO chat_channel_member (channel_id, member_id)
+SELECT cc.id, rm.user_id
+FROM chat_channel cc
+         JOIN renovation_member rm ON cc.renovation_id = rm.renovation_id
+WHERE cc.name = CONCAT('brickAI_', rm.user_id)
+  AND NOT EXISTS (
+    SELECT 1
+    FROM chat_channel_member ccm
+    WHERE ccm.channel_id = cc.id
+      AND ccm.member_id = rm.user_id
+);
+
+-- Update channel names to 'brickAI'
+UPDATE chat_channel
+SET name = 'brickAI'
+WHERE name LIKE 'brickAI_%';
+
+INSERT INTO chat_channel_member (channel_id, member_id)
+SELECT cc.id, ru.id
+FROM chat_channel cc
+         JOIN renovation_user ru ON ru.fname = 'BrickAI'
+         LEFT JOIN chat_channel_member ccm
+                   ON ccm.channel_id = cc.id AND ccm.member_id = ru.id
+WHERE cc.name = 'brickAI'
+  AND ccm.member_id IS NULL;
+
 

@@ -82,7 +82,7 @@ export class MentionUI {
         const mobileNotificationTemplate = document.getElementById("small-screen-notification-template");
 
         mentions.forEach((mention) => {
-            const redirectUrl = `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?mentionTime=${mention.timestamp}`;
+            const redirectUrl = `${window.fullBaseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}?mentionTime=${mention.timestamp}`;
 
             // clone for desktop
             const desktopTemplate = notificationTemplate.content.cloneNode(true);
@@ -115,7 +115,7 @@ export class MentionUI {
 
         link.href = redirectUrl;
         notiName.textContent = `New mention from ${mention.renovationDetails.name}`;
-        notiImage.src = baseUrl + "/" + mention.sender.image;
+        notiImage.src = window.fullBaseUrl + "/" + mention.sender.image;
         notiSender.textContent = `${mention.sender.firstName} ${mention.sender.lastName}`;
         notiChannel.textContent = `${mention.channelName}`;
         notiMessage.textContent = `${mention.messageContent}`;

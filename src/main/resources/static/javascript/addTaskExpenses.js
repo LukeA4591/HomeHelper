@@ -8,14 +8,12 @@ const monthAbbreviations = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 ];
-let baseUrl;
 let csrfToken;
 let csrfHeader;
 
 document.addEventListener("DOMContentLoaded", () => {
     csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
     csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
-    baseUrl = document.getElementById('app-data').dataset.baseUrl;
     created_expenses = document.getElementById("created-expenses");
     name_field = document.getElementById("expenseName");
     price_field = document.getElementById("expensePrice");
@@ -283,7 +281,7 @@ function onAddToTaskClicked() {
         return;
     }
 
-    fetch(`${baseUrl}myRenovations/${renoId}/addTaskExpenses/${taskId}`, {
+    fetch(`${baseUrl}/myRenovations/${renoId}/addTaskExpenses/${taskId}`, {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',
@@ -293,7 +291,7 @@ function onAddToTaskClicked() {
     })
         .then(response => response.text())
         .then(redirectUrl => {
-            window.location.href = baseUrl + redirectUrl;
+            window.location.href = baseUrl + '/' + redirectUrl;
         })
         .catch(error => {
             showAddExpenseError("Unable to add your expenses, please try again later.");

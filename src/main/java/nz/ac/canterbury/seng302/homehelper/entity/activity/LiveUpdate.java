@@ -87,12 +87,13 @@ public class LiveUpdate {
      * @param activityType      Type of activity update
      * @param expense           Expense added
      */
-    public LiveUpdate(User user, Renovation renovation, ActivityType activityType, Expense expense) {
+    public LiveUpdate(User user, Renovation renovation, ActivityType activityType, Expense expense, Task task) {
         this.user = user;
         this.renovation = renovation;
         this.timestamp = Instant.now();
         this.activityType = activityType;
         this.expense = expense;
+        this.task = task;
     }
 
     /**

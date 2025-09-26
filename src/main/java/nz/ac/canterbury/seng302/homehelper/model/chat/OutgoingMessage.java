@@ -12,14 +12,6 @@ import java.util.List;
  */
 public record OutgoingMessage(long id, List<ChatMessageFragment> fragments, Instant date, ChatUserDetails user, boolean ai) {
 
-    /**
-     * Constructs an OutgoingMessage with the given content.
-     *
-     * @param fragments The content of the message to be sent.
-     */
-    public OutgoingMessage {
-    }
-
     public OutgoingMessage(ChatMessage chatMessage, List<ChatMessageFragment> fragments, boolean ai) {
         this(chatMessage.getId(),
                 fragments,

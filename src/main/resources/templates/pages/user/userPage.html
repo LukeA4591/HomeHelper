@@ -2,7 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>My Profile</title>
-    <link rel="icon" th:href="@{/images/newlogo.svg}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
     </th:block>
 </head>
@@ -17,6 +19,19 @@
         </a>
     </div>
     <div class="user-card">
+        <div class="d-flex justify-content-end">
+            <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0 mb-2 mb-md-0">
+                <form id="brickAIForm" method="POST">
+                    <input class="form-check-input" type="checkbox" value="true" id="brickAIOptOut"
+                           name="allowBrickAI"
+                           th:checked="${user.allowBrickAIChatAccess}"
+                           onchange="setUserBrickAI()">
+                    <label class="form-check-label fs-6" for="brickAIOptOut" style="margin-left: 5px">
+                    Allow BrickAI to see my chat history</label>
+                </form>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-auto">
                 <div class="jumbotron">
@@ -66,6 +81,9 @@
         </div>
     </div>
 </div>
-
+<script th:inline="javascript">
+    const baseUrl = /*[[${baseUrl}]]*/ false;
+</script>
+<script th:src="@{/javascript/allowBrickAIPermissionsUser.js}"></script>
 </body>
 </html>

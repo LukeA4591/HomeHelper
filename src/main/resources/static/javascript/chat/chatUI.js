@@ -231,6 +231,13 @@ export class UI {
                     spanElement.classList.add("mention");
                     contentElement.appendChild(spanElement);
                 }
+				else if (fragment.type === "LINK") {
+					const linkElement = document.createElement("a");
+					linkElement.textContent = fragment.text;
+					linkElement.href = fragment.link;
+					linkElement.classList.add("link");
+					contentElement.appendChild(linkElement);
+				}
             });
 		}
 
@@ -239,7 +246,7 @@ export class UI {
 		if (nameElement)
 			nameElement.textContent =
 				message.user.firstName + " " + message.user.lastName;
-		if (imageElement) imageElement.src = baseUrl + "/" + message.user.image;
+		if (imageElement) imageElement.src = window.fullBaseUrl + "/" + message.user.image;
 		if (dateElement) dateElement.innerText = message.formattedDate;
         if (!message.ai) aiBadgeElement.remove();
 

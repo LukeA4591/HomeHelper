@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatFragmentService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
@@ -27,17 +28,17 @@ public class ChatHistoryRestController {
 
     private final ChatChannelService chatChannelService;
     private final ChatMessageService chatMessageService;
-    private final ChatMentionService chatMentionService;
     private final UserService userService;
     private final BrickAiService brickAiService;
+    private final ChatFragmentService chatFragmentService;
 
     @Autowired
-    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, ChatMentionService chatMentionService, UserService userService, BrickAiService brickAiService) {
+    public ChatHistoryRestController(ChatChannelService chatChannelService, ChatMessageService chatMessageService, UserService userService, BrickAiService brickAiService, ChatFragmentService chatFragmentService) {
         this.chatChannelService = chatChannelService;
         this.chatMessageService = chatMessageService;
-        this.chatMentionService = chatMentionService;
         this.userService = userService;
         this.brickAiService = brickAiService;
+        this.chatFragmentService = chatFragmentService;
     }
 
     /**
@@ -57,7 +58,7 @@ public class ChatHistoryRestController {
         return chatMessageService.getLatestMessage(channelId)
                 .stream()
                 .map(message -> {
-                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    List<ChatMessageFragment> fragments = chatFragmentService.extractFragmentsFromMessage(message);
                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
@@ -87,7 +88,7 @@ public class ChatHistoryRestController {
         return chatMessageService.getPreviousMessages(channelId, lastMessageTimestamp, lastMessageId)
                 .stream()
                 .map(message -> {
-                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    List<ChatMessageFragment> fragments = chatFragmentService.extractFragmentsFromMessage(message);
                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
@@ -116,7 +117,7 @@ public class ChatHistoryRestController {
         return chatMessageService.getNextMessages(channelId, recentMessageTimestamp, recentMessageId)
                 .stream()
                 .map(message -> {
-                    List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                    List<ChatMessageFragment> fragments = chatFragmentService.extractFragmentsFromMessage(message);
                     return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                 })
                 .toList();
@@ -144,7 +145,7 @@ public class ChatHistoryRestController {
         List< ChatMessage> test = chatMessageService.getMessagesAroundTimeStamp(channelId, mentionTime);
          return test.stream()
                  .map(message -> {
-                     List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(message);
+                     List<ChatMessageFragment> fragments = chatFragmentService.extractFragmentsFromMessage(message);
                      return new OutgoingMessage(message, fragments, brickAiService.isAiUser(message.getSender()));
                  })
                  .toList();

@@ -93,22 +93,31 @@ public interface TaskRepository extends PagingAndSortingRepository<Task, Integer
     Long countUncompletedTasksByRenovationId(Long renovationId, TaskState completed, TaskState cancelled);
 
     /**
-     * Return list of tasks belonging to given user's renovations that are: due within 7 days and not marked 'completed' or 'cancelled'.
+     * Return list of tasks belonging to given user's renovations that are:
+     * due within 7 days and not marked 'completed' or 'cancelled'.
+     *
      * @param userId        User ID
+     * @param now           Current date
+     * @param weekFromNow   7 days from current date
      * @return              Task list
      */
-    @Query(value = """
-    SELECT * FROM task t
-    WHERE t.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 7
-      AND t.renovation_id IN (
-          SELECT m.renovation_id
-          FROM renovation_member m
-          WHERE m.user_id = :userId
+    @Query("""
+    SELECT t FROM Task t
+    WHERE t.dueDate BETWEEN :now AND :weekFromNow
+      AND t.renovation.id IN (
+          SELECT m.renovation.id
+          FROM RenovationMember m
+          WHERE m.user.id = :userId
       )
       AND t.state NOT IN ('COMPLETED', 'CANCELLED')
-    ORDER BY t.due_date
-    """, nativeQuery = true)
-    List<Task> findUpcomingTasks(Long userId);
+    ORDER BY t.dueDate
+""")
+    List<Task> findUpcomingTasks(
+            @Param("userId") Long userId,
+            @Param("now") LocalDate now,
+            @Param("weekFromNow") LocalDate weekFromNow
+    );
+
 
     /**
      * Count the total number of completed tasks for a user's renovations.

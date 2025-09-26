@@ -251,7 +251,6 @@ export class ChatController {
 			else this.loadedAllNewerMessages = true;
 			return;
 		}
-		console.log(this.loadedAllNewerMessages)
 		const isLoading = isPrevious ? this.isLoadingPreviousMessages : this.isLoadingNewerMessages;
 		const loadedAll = isPrevious ? this.loadedAllMessages : this.loadedAllNewerMessages;
 		if (isLoading || loadedAll) return;

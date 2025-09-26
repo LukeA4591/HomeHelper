@@ -50,7 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
 function validateChannelName() {
     clearErrors();
     const nameInput = channelNameInput.value.trim().toLowerCase();
-    console.log(nameInput)
     // Validation
     if (nameInput === "") {
         showErrors(CHANNEL_NAME_EMPTY_MESSAGE);

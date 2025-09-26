@@ -122,7 +122,6 @@ export class UI {
 			// near top -> load older messages
 			if (container.scrollTop <= 700) {
 				onLoadMessageHistoryCallback("previous");
-				console.log("Loading previous messages");
 			}
 
 			// near bottom -> load newer messages
@@ -130,7 +129,6 @@ export class UI {
 				container.scrollHeight - container.scrollTop - container.clientHeight;
 			if (distanceFromBottom <= 700) {
 				onLoadMessageHistoryCallback("next");
-				console.log("Loading newer messages");
 			}
 		});
 

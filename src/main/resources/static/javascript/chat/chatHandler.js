@@ -44,12 +44,10 @@ export class ChatHandler {
 		});
 
 		try {
-			console.log(`Sending message to channel`);
 			socketManager.stompClient.publish({
 				destination: "/app/chat",
 				body: message,
 			});
-			console.log(`Message sent to channel`);
 		} catch (error) {
 			console.error(`Failed to send message to channel :`, error);
 		}

@@ -214,7 +214,7 @@ export class ChatController {
 	async #loadMessageHistory() {
 		try {
 			const response = await fetch(
-				baseUrl + "/chat/" + channelId + "/history"
+				window.fullBaseUrl + "/chat/" + channelId + "/history"
 			);
 			let messages = await response.json();
 			messages = messages.map((message) => this.#parseMessage(message));

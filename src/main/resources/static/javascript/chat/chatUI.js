@@ -239,7 +239,7 @@ export class UI {
 		if (nameElement)
 			nameElement.textContent =
 				message.user.firstName + " " + message.user.lastName;
-		if (imageElement) imageElement.src = baseUrl + "/" + message.user.image;
+		if (imageElement) imageElement.src = window.fullBaseUrl + "/" + message.user.image;
 		if (dateElement) dateElement.innerText = message.formattedDate;
         if (!message.ai) aiBadgeElement.remove();
 

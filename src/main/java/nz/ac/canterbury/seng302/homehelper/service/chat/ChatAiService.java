@@ -21,6 +21,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -164,7 +165,8 @@ public class ChatAiService {
      */
     private ChatMessageWithFragments handleInitialAiRequest(ChatMessage userMessage) {
         ChatChannel channel = userMessage.getChannel();
-        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation());
+        List<RenovationMember> renovationMembers = renovationService.getRenovationMembers(channel.getRenovation());
+        RenovationAiView renovationAiView = new RenovationAiView(channel.getRenovation(), renovationMembers);
         ChatMessageAiView chatMessageAiView = new ChatMessageAiView(userMessage);
         Message systemPrompt = aiPromptConfig.getSystemPromptTemplateInitial(renovationAiView);
         AiResponse response = sendAiRequest(

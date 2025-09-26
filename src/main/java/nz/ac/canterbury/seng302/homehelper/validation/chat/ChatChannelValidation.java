@@ -15,6 +15,7 @@ public class ChatChannelValidation {
     public static final String CHANNEL_NAME_TOO_LONG_MESSAGE = "Channel name must be 64 characters or less";
     public static final String CHANNEL_NAME_ALREADY_EXISTS_MESSAGE = "A channel with this name already exists";
     public static final int CHANNEL_NAME_MAX_LENGTH = 64;
+    public static final String CHANNEL_NAME_BRICK_AI = "Channel name cannot be \"brickAI\"";
 
     /**
      * Returns an error message if the channel name is not valid.
@@ -38,6 +39,10 @@ public class ChatChannelValidation {
 
         if (chatChannelRepository.findByNameAndRenovation(channelName, renovation).isPresent()) {
             return CHANNEL_NAME_ALREADY_EXISTS_MESSAGE;
+        }
+
+        if (channelName.equals("brickAI")) {
+            return CHANNEL_NAME_BRICK_AI;
         }
 
         return "";

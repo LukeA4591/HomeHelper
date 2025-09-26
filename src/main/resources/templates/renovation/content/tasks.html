@@ -4,7 +4,7 @@
 <th:block th:fragment="content">
     <div class="flex flex-column w-100">
         <div class="d-flex flex-column flex-md-row align-content-md-center justify-content-between mb-2">
-            <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
+            <div th:replace="~{fragments/renovation/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
             <div class="my-auto">
                 <div class="d-flex flex-column flex-xl-row gap-2">
                     <div th:insert="~{renovation/fragment/tasksFilterStatesDropdownFragment :: filterTaskStatesDropdown('/renovation/' + ${renovation.id} + '/tasks')}"></div>
@@ -66,19 +66,20 @@
                                 </span>
                             </div>
 
-                        <!-- Buttons -->
-                        <div class="d-flex flex-column flex-md-row align-content-md-center justify-content-between mt-2 mt-md-0">
-                            <!-- View Button -->
-                            <a th:if="${isMember or isOwner}" class="button button-primary mt-2 mt-sm-0 me-md-2"
-                               th:href="@{/renovation/{id}/tasks/{taskId}(id=${renovation.id}, taskId=${task.id})}">
-                                View
-                            </a>
-
-                                <!-- Edit Button -->
-                                <a th:if="${isMember or isOwner}" class="button button-outline-primary mt-2 mt-sm-0"
-                                   th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
-                                    Edit
+                            <!-- Buttons -->
+                            <div class="d-flex flex-column flex-md-row align-content-md-center justify-content-between mt-2 mt-md-0">
+                                <!-- View Button -->
+                                <a th:if="${isMember or isOwner}" class="button button-primary mt-2 mt-sm-0 me-md-2"
+                                   th:href="@{/renovation/{id}/tasks/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                                    View
                                 </a>
+
+                                    <!-- Edit Button -->
+                                    <a th:if="${isMember or isOwner}" class="button button-outline-primary mt-2 mt-sm-0"
+                                       th:href="@{/myRenovations/{id}/editTask/{taskId}(id=${renovation.id}, taskId=${task.id})}">
+                                        Edit
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

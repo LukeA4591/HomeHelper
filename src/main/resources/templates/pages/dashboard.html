@@ -101,7 +101,6 @@
     </div>
     <script th:inline="javascript">
         const activityItems = /*[[${activity}]]*/ [];
-        console.log(activityItems);
     </script>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <div th:replace="~{fragments/dashboard/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>

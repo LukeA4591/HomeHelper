@@ -134,6 +134,84 @@ public class ChatMessageRepositoryTests {
         assertTrue(latestMessages.isEmpty());
     }
 
+    @Test
+    void testFindTop6Messages_GivenChannelWithManyMessages_ReturnsLatest6BeforeOrAtTimestamp() {
+        Instant now = Instant.now();
+        createMessages(1, 10,
+                i -> "Message " + i,
+                i -> now.plus(i, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS));
+
+        Instant timestamp = now.plus(10, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+
+        List<ChatMessage> messages = messageRepository
+                .findTop6ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channel.getId(), timestamp);
+
+        assertEquals(6, messages.size());
+        List<String> expected = List.of("Message 10", "Message 9", "Message 8", "Message 7", "Message 6", "Message 5");
+        assertEquals(expected, messages.stream().map(ChatMessage::getContent).toList());
+    }
+
+    @Test
+    void testFindTop10Messages_GivenChannelWithManyMessages_ReturnsLatest10BeforeOrAtTimestamp() {
+        Instant now = Instant.now();
+        createMessages(1, 50,
+                i -> "Message " + i,
+                i -> now.plus(i, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS));
+
+
+        // Use timestamp at Message 15
+        Instant timestamp = now.plus(15, ChronoUnit.MINUTES);
+
+        List<ChatMessage> messages = messageRepository
+                .findTop10ByChannelIdAndTimestampLessThanEqualOrderByTimestampDesc(channel.getId(), timestamp);
+
+        assertEquals(10, messages.size());
+        List<String> expected = IntStream.iterate(15, i -> i >= 6, i -> i - 1)
+                .mapToObj(i -> "Message " + i)
+                .toList();
+
+
+        assertEquals(expected, messages.stream().map(ChatMessage::getContent).toList());
+    }
+
+    @Test
+    void testFindTop5MessagesAfterTimestamp_GivenMessages_ReturnsOldest5AfterTimestamp() {
+        Instant now = Instant.now();
+        createMessages(1, 50,
+                i -> "Message " + i,
+                i -> now.plus(i, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS));
+
+        Instant timestamp = now.plus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+
+        List<ChatMessage> messages = messageRepository
+                .findTop5ByChannelIdAndTimestampGreaterThanOrderByTimestampAsc(channel.getId(), timestamp);
+
+        assertEquals(5, messages.size());
+        List<String> expected = List.of("Message 6", "Message 7", "Message 8", "Message 9", "Message 10");
+        assertEquals(expected, messages.stream().map(ChatMessage::getContent).toList());
+    }
+
+    @Test
+    void testFindNextMessages_GivenTimestampAndMessageId_ReturnsMessagesAfterThatPoint() {
+        Instant now = Instant.now();
+        List<ChatMessage> allMessages = createMessages(1, 10,
+                i -> "Message " + i,
+                i -> now.plus(i, ChronoUnit.MINUTES));
+
+        ChatMessage reference = allMessages.get(4); // Message 5
+        List<ChatMessage> messages = messageRepository.findNextMessages(
+                channel.getId(),
+                reference.getTimestamp(),
+                reference.getId(),
+                PageRequest.of(0, 5)
+        );
+
+        assertEquals(5, messages.size());
+        List<String> expected = List.of("Message 6", "Message 7", "Message 8", "Message 9", "Message 10");
+        assertEquals(expected, messages.stream().map(ChatMessage::getContent).toList());
+    }
+
+
     private List<ChatMessage> createMessages(int start, int end, Function<Integer, String> contentSupplier, Function<Integer, Instant> timestampSupplier) {
         List<ChatMessage> list = IntStream.rangeClosed(start, end)
                 .mapToObj(i -> new ChatMessage(
@@ -144,4 +222,6 @@ public class ChatMessageRepositoryTests {
                 .toList();
         return Lists.newArrayList(messageRepository.saveAll(list));
     }
+
+
 }

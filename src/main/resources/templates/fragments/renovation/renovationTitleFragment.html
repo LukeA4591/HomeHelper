@@ -16,7 +16,18 @@
                         Delete
                     </button>
                 </div>
-                <div class="d-flex flex-grow-1 justify-content-start">
+                <div class="flex-column d-flex flex-grow-1 justify-content-end gap-2 flex-xl-row">
+                    <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0 mb-2 mb-md-0">
+                        <form id="brickAIForm" method="POST">
+                            <input class="form-check-input" type="checkbox" value="true" id="brickAIOptOut"
+                                   name="allowBrickAI"
+                                   th:checked="${renovation.allowBrickAI}">
+                            <label class="form-check-label fs-6" for="brickAIOptOut" style="margin-left: 5px">
+                                Allow BrickAI to see renovation details
+                            </label>
+                        </form>
+                    </div>
+                    <span class="d-none chat-channel-name-notification ms-3 d-xl-block">|</span>
                     <div class="checkbox-wrapper form-check form-switch form-check-reverse flex-shrink-0 mb-2 mb-md-0">
                         <form id="visibilityForm" method="POST"
                               th:action="@{/renovation/{id}/setVisibility(id=${renovation.id})}">
@@ -32,7 +43,9 @@
             </div>
             <div th:replace="~{fragments/modals/deleteRenovationConfirmation :: deleteRenovationConfirmation(renovation=${renovation}, modalId='deleteModal' + ${renovation.id})}"></div>
             <div th:replace="~{fragments/modals/makeRenovationPublicConfirmation :: makeRenovationPublicConfirmation(renovation=${renovation})}"></div>
+            <div th:replace="~{fragments/modals/brickAIPermissionsModal :: allowBrickAIConfirmation(renovation=${renovation})}"></div>
             <script th:src="@{/javascript/makeRenovationPublic.js}"></script>
+            <script th:src="@{/javascript/allowBrickAIPermissionsRenovation.js}"></script>
         </div>
     </div>
 </div>

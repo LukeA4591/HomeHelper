@@ -80,6 +80,7 @@ public class ChatControllerTests {
     @Mock
     private RenovationService renovationService;
 
+
     @Mock
     private AppConfig appConfig;
 
@@ -108,7 +109,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            String result = getChatController.getChat(channelId, user, renovation, model);
+            String result = getChatController.getChat(channelId, user, renovation, model, null);
             verify(model).addAttribute("userId", userId);
             verify(model).addAttribute("renovationId", renovationId);
             verify(model).addAttribute("channel", chatChannel);
@@ -129,7 +130,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -147,7 +148,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -167,7 +168,7 @@ public class ChatControllerTests {
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, otherRenovation, model, null));
         }
     }
 
@@ -186,7 +187,7 @@ public class ChatControllerTests {
 
         try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
             userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
-            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model));
+            assertThrows(NoResourceFoundException.class, () -> getChatController.getChat(channelId, user, renovation, model, null));
         }
     }
 
@@ -213,15 +214,19 @@ public class ChatControllerTests {
         when(chatMentionService.extractFragmentsFromMessage(savedMessage))
                 .thenReturn(List.of(new ChatMessageFragmentText("Hello "), new ChatMessageFragmentMention(2L, "Sam Smith")));
 
+        OutgoingMention mockOutgoingMention = mock(OutgoingMention.class);
+        when(mockOutgoingMention.renovationId()).thenReturn(renovationId);
+        when(mockOutgoingMention.channelId()).thenReturn(channelId);
+
+        PublicUserDetails senderDetails = mock(PublicUserDetails.class);
+        when(senderDetails.getId()).thenReturn(1L);
+        when(mockOutgoingMention.sender()).thenReturn(senderDetails);
+
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
         when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser, 3, 12)));
-
-        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
-        when(renovation.getId()).thenReturn(renovationId);
-        when(renovation.getName()).thenReturn("New Renovation");
-        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(chatChannel.getName()).thenReturn("general");
+        when(chatMentionService.createOutgoingMention(eq(renovationId), eq(channelId), eq(user), eq("Hello @Sam Smith"), any(Instant.class))).thenReturn(mockOutgoingMention);
+        
         when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith", channelId, renovationId, List.of(incomingMention));
@@ -279,16 +284,20 @@ public class ChatControllerTests {
                         new ChatMessageFragmentText(" "),
                         new ChatMessageFragmentMention(4L, "Bob Smith")));
 
+        OutgoingMention mockOutgoingMention = mock(OutgoingMention.class);
+        when(mockOutgoingMention.renovationId()).thenReturn(renovationId);
+        when(mockOutgoingMention.channelId()).thenReturn(channelId);
+
+        PublicUserDetails senderDetails = mock(PublicUserDetails.class);
+        when(senderDetails.getId()).thenReturn(1L);
+        when(mockOutgoingMention.sender()).thenReturn(senderDetails);
+
         when(savedMessage.getSender()).thenReturn(user);
         when(savedMessage.getTimestamp()).thenReturn(Instant.parse("2023-01-01T12:00:00Z"));
         when(savedMessage.getMentions()).thenReturn(List.of(new ChatMention(savedMessage, mentionedUser1, 3, 12),
                 new ChatMention(savedMessage, mentionedUser2, 14, 23)));
+        when(chatMentionService.createOutgoingMention(eq(renovationId), eq(channelId), eq(user), eq("Hello @Sam Smith @Bob Smith"), any(Instant.class))).thenReturn(mockOutgoingMention);
 
-        when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
-        when(renovation.getId()).thenReturn(renovationId);
-        when(renovation.getName()).thenReturn("New Renovation");
-        when(chatChannelService.getChannelById(channelId)).thenReturn(Optional.of(chatChannel));
-        when(chatChannel.getName()).thenReturn("general");
         when(chatAiService.handleAiResponse(savedMessage)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         IncomingMessage incomingMessage = new IncomingMessage("Hello @Sam Smith @Bob Smith", channelId, renovationId, List.of(incomingMention1, incomingMention2));
@@ -464,18 +473,24 @@ public class ChatControllerTests {
         long channelId = 42L;
         long userId = 99L;
         List<Long> userIds = List.of(userId);
+        HttpServletRequest request = mock();
 
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
 
         when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
         when(userService.findUserById(userId)).thenReturn(user);
+        when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
         when(renovation.isMember(user)).thenReturn(true);
 
-        String result = chatController.addMembersToChannel(renovationId, channelId, userIds);
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-        assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
-        verify(chatChannelService).addMemberToChatChannel(channelId, userId);
+            String result = chatController.addMembersToChannel(renovationId, channelId, userIds, request);
+
+            assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
+            verify(chatChannelService).addMemberToChatChannel(channelId, userId);
+        }
 
     }
 
@@ -484,15 +499,20 @@ public class ChatControllerTests {
         // Arrange
         long renovationId = 1L;
         long channelId = 42L;
-
+        HttpServletRequest request = mock();
+        User user = mock();
         when(renovationService.getRenovation(renovationId)).thenReturn(Optional.empty());
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> chatController.addMembersToChannel(renovationId, channelId, List.of(99L))
-        );
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> chatController.addMembersToChannel(renovationId, channelId, List.of(99L), request)
+            );
 
-        assertEquals(404, ex.getStatusCode().value());
-        assertTrue(Objects.requireNonNull(ex.getReason()).contains("Renovation with the provided ID was not found"));
+
+            assertEquals(404, ex.getStatusCode().value());
+            assertTrue(Objects.requireNonNull(ex.getReason()).contains("Renovation with the provided ID was not found"));
+        }
     }
 
 
@@ -502,17 +522,23 @@ public class ChatControllerTests {
         long channelId = 42L;
         long userId = 99L;
 
+        HttpServletRequest request = mock();
+
+
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
 
         when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
         when(userService.findUserById(userId)).thenReturn(user);
+        when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
         when(renovation.isMember(user)).thenReturn(false);
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
+            String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId), request);
 
-        String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId));
-
-        assertEquals("redirect:/notFound", result);
-        verify(chatChannelService, never()).addMemberToChatChannel(anyLong(), anyLong());
+            assertEquals("redirect:/notFound", result);
+            verify(chatChannelService, never()).addMemberToChatChannel(anyLong(), anyLong());
+        }
     }
 
     @Test
@@ -520,20 +546,24 @@ public class ChatControllerTests {
         long renovationId = 1L;
         long channelId = 42L;
         long userId = 99L;
+        HttpServletRequest request = mock();
 
         Renovation renovation = mock(Renovation.class);
         User user = mock(User.class);
 
         when(renovationService.getRenovation(renovationId)).thenReturn(Optional.of(renovation));
         when(userService.findUserById(userId)).thenReturn(user);
+        when(chatChannelService.isUserMemberOfChannel(user, channelId)).thenReturn(true);
         when(renovation.isMember(user)).thenReturn(true);
-
         doThrow(new ChatUserAlreadyMemberException("already member"))
                 .when(chatChannelService).addMemberToChatChannel(channelId, userId);
+        try (MockedStatic<UserUtil> userUtil = mockStatic(UserUtil.class)) {
+            userUtil.when(() -> UserUtil.getUserFromHttpServletRequest(any(), eq(request))).thenReturn(user);
 
-        String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId));
+            String result = chatController.addMembersToChannel(renovationId, channelId, List.of(userId), request);
 
-        assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
+            assertEquals("redirect:/renovation/" + renovationId + "/chat/" + channelId, result);
+        }
     }
 
 }

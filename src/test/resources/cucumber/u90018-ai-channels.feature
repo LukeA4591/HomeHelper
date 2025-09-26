@@ -16,7 +16,7 @@ Feature: U90018 - As Susan, I would like to have an AI assistant so that I can a
     And I input 'RenovationName' into the renovation record 'name' field
     And I input 'RenovationDescription' into the renovation record 'description' field
     And I click the Create button
-    And A new renovation record is created with name 'RenovationName' and description 'RenovationDescription'
     And I click on the renovation
+    And A new renovation record is created with name 'RenovationName' and description 'RenovationDescription'
     When I click on the brickAI chat channel
     Then The channel member list shows only myself and BrickAI

@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -180,4 +181,22 @@ public class ChatChannelServiceTests {
         verify(channel.getMembers(), never()).add(any());
         verify(chatChannelRepository, never()).save(any());
     }
+
+    @Test
+    void removeMemberFromChatChannel_RemoveMember_MemberRemoved() {
+        long userId1 = 1L;
+        User user1 = mock(User.class);
+        long userId2 = 2L;
+        User user2 = mock(User.class);
+        Renovation renovation = mock(Renovation.class);
+        ChatChannel channel = new ChatChannel("general", renovation);
+        channel.addMember(user1);
+        channel.addMember(user2);
+        renovation.getChatChannels().add(channel);
+
+        channelService.removeMemberFromChatChannel(channel, user1);
+        verify(chatChannelRepository, times(1)).save(any());
+        assertEquals(user2, channel.getMembers().getFirst());
+    }
+
 }

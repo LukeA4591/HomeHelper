@@ -1,13 +1,11 @@
 const ONLY_MINE_PARAM_NAME = "onlyMine"
 let searchSelectedTagsInputContainer
 let searchSelectedTagsContainer;
-let baseUrl;
 const selectedTags = [];
 
 document.addEventListener('DOMContentLoaded', () => {
     searchSelectedTagsInputContainer = document.getElementById("search-selected-tags-input");
     searchSelectedTagsContainer = document.getElementById("search-selected-tags");
-    baseUrl = document.getElementById('app-data').dataset.baseUrl;
 
     // setup show my renovations checkbox
     const checkbox = document.getElementById("show-my-renovations-checkbox");

@@ -92,8 +92,8 @@
     </div>
 </div>
 
-<th:block th:insert="~{fragments/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
-<div th:replace="~{fragments/submitRenovationConfirmation :: submitRenovationConfirmation}"></div>
+<th:block th:insert="~{fragments/renovation/addedRenovationRoomFragment :: addedRoomTemplate}"></th:block>
+<div th:replace="~{fragments/renovation/submitRenovationConfirmation :: submitRenovationConfirmation}"></div>
 
 <script th:inline="javascript">
     const roomNames = /*[[${roomNames}]]*/ [];

@@ -7,7 +7,9 @@ import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RecentlyAccessedRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RecentlyAccessedRenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.utility.UserUtil;
 import org.slf4j.Logger;
@@ -17,6 +19,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,13 +37,15 @@ public class HomeController {
     private final UserService userService;
     private final TaskService taskService;
     private final RenovationService renovationService;
+    private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
     private final ActivityService activityService;
 
     @Autowired
-    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, ActivityService activityService) {
+    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, ActivityService activityService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.userService = userService;
         this.taskService = taskService;
         this.renovationService = renovationService;
+        this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
         this.activityService = activityService;
     }
 
@@ -59,6 +66,9 @@ public class HomeController {
             model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
             model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
             model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));
+
+            List<RecentlyAccessedRenovation> recentlyAccessedRenovations = recentlyAccessedRenovationService.getRecentlyAccessedRenovationsForUser(user);
+            model.addAttribute("recentlyAccessedRenovations", recentlyAccessedRenovations);
             return "pages/dashboard";
         }
         return "pages/homePage";

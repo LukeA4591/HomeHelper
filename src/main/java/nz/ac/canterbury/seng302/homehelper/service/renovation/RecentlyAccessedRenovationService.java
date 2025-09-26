@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.renovation.RecentlyAccesse
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * Service for recently accessed renovations
  */
@@ -64,5 +66,15 @@ public class RecentlyAccessedRenovationService {
      */
     public void deleteUserRenovationAccessEntryForPrivateRenovation(long renovationId, long userId) {
         recentlyAccessedRenovationRepository.deleteUserRenovationAccessEntryForPrivateRenovation(renovationId, userId);
+    }
+
+    /**
+     * Gets last three accessed renovation of a user
+     *
+     * @param user to get accessed renovation of
+     * @return List of RecentlyAccessedRenovation objects
+     */
+    public List<RecentlyAccessedRenovation> getRecentlyAccessedRenovationsForUser(User user){
+        return recentlyAccessedRenovationRepository.findTop3ByUserOrderByTimeAccessedDesc(user);
     }
 }

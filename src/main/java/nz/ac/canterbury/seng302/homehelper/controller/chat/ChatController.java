@@ -21,6 +21,8 @@ import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,8 +36,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.UserUtil.getUserFromHttpServletRequest;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -53,7 +59,6 @@ public class ChatController {
     private final ChatAiService chatAiService;
     private final RenovationService renovationService;
     private final BrickAiService brickAiService;
-
     /**
      * Constructs a new ChatController.
      *
@@ -109,8 +114,12 @@ public class ChatController {
             List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments, false);
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
+
+            // sending the users message to the channel members
             messagingTemplate.convertAndSend(destination, outgoingMessage);
 
+
+            // handle the ai response
             chatAiService.handleAiResponse(savedMessage)
                     .thenAccept(optional ->
                             optional.ifPresent(aiMessage ->
@@ -122,7 +131,7 @@ public class ChatController {
             // Send mention notifications
             List<ChatMention> validMentions = savedMessage.getMentions();
             if (!validMentions.isEmpty()) {
-                OutgoingMention outgoingMention = createOutgoingMention(message.renovationId(), message.channelId(), user, message.content());
+                OutgoingMention outgoingMention = chatMentionService.createOutgoingMention(message.renovationId(), message.channelId(), user, message.content(), Instant.now());
                 // Publish mentions (removing duplicates so you don't get 2 notifications if you are mentioned twice in the same message
                 for (long mentionId : validMentions.stream().map(mention -> mention.getMentionedUser().getId()).distinct().toList()) {
                     messagingTemplate.convertAndSend("/topic/mention/" + mentionId, outgoingMention);
@@ -170,12 +179,19 @@ public class ChatController {
     @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
     public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
                                       @PathVariable(name = "channelId") long channelId,
-                                      @RequestParam(required = false) List<Long> userIds) {
-        logger.info(userIds.toString());
-        Renovation renovation = renovationService.getRenovation(renovationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                                      @RequestParam(required = false) List<Long> userIds,
+                                      HttpServletRequest request) {
+
+
         try {
+            Renovation renovation = renovationService.getRenovation(renovationId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                            "Renovation with the provided ID was not found"));
+            User user = getUserFromHttpServletRequest(userService, request);
+            if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+                throw new ChatChannelUnauthorisedException("User with id " + user.getId() + " is not a member of channel " + channelId +
+                        " so they are not able to add members");
+            }
             for (Long userId : userIds) {
                 if (!renovation.isMember(userService.findUserById(userId))) {
                     // User is not a member of renovation so don't add them to channels
@@ -195,21 +211,5 @@ public class ChatController {
         return "redirect:/renovation/" + renovationId + "/chat/" + channelId;
     }
 
-    /**
-     * Create the outgoing mention object
-     *
-     * @param renovationId id of renovation the mention came from
-     * @param channelId id of channel the mention came from
-     * @param sender id of sender who sent the message
-     * @param messageContent content of the message
-     * @return OutgoingMention live outgoing mention object
-     */
-    public OutgoingMention createOutgoingMention(long renovationId, long channelId, User sender, String messageContent) {
-        Renovation renovation = renovationService.getRenovation(renovationId).orElseThrow();
-        RenovationDto renovationDto = new RenovationDto(renovation.getId(), renovation.getName());
-        PublicUserDetails senderDto = new PublicUserDetails(sender);
-        String channelName = chatChannelService.getChannelById(channelId).orElseThrow().getName();
-        return new OutgoingMention(renovationDto, channelId, channelName, senderDto, messageContent);
-    }
 
 }

@@ -5,7 +5,7 @@
 <!--    <div class="d-flex" style="height: calc(100vh - 70px)">-->
     <div class="d-flex flex-grow-1">
         <div class="d-flex flex-column flex-grow-1 w-100">
-            <div th:replace="~{fragments/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
+            <div th:replace="~{fragments/renovation/renovationTitleFragment :: renovationTitle(${renovation.name}, false)}"></div>
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4 mt-2 renovation-card py-2 px-3">
                 <div class="hstack gap-3">
                     <div>
@@ -30,7 +30,6 @@
 
             <div class="d-flex flex-column flex-grow-1 overflow-hidden renovation-card position-relative">
                 <div id="chat-area-container" class="d-flex flex-column flex-grow-1 overflow-y-auto">
-
                     <!-- Welcome Section -->
                     <div class="welcome-section d-flex flex-column justify-content-center align-items-center py-5">
                         <h4 th:text="${'Welcome to #' + channel.name}"></h4>
@@ -51,7 +50,7 @@
                             <div id="mirror"></div>
                             <div class="d-flex justify-content-between align-items-center mt-1 gap-2">
                                 <div class="d-flex flex-column gap-2">
-                                    <div class="text-muted small">
+                                    <div th:if="${renovation.allowBrickAI}" class="text-muted small">
                                         AI-generated content may contain errors. Please verify important information independently.
                                     </div>
                                     <div id="message-error" class="text-danger small mt-1" style="display: none;"></div>
@@ -101,12 +100,13 @@
 <th:block th:fragment="scripts">
     <script th:src="@{/javascript/charCounter.js}"></script>
     <script th:inline="javascript">
-        const baseUrl = /*[[${fullBaseUrl}]]*/ "";
         const renovationId = /*[[${renovationId}]]*/ 0;
         const channelId = /*[[${channel.id}]]*/ 0;
-        const members = /*[[${memberSuggestions}]]*/ [];
+        const members = /*[[${memberList}]]*/ [];
+        const mentionTime = /*[[${mentionTime}]]*/ null;
     </script>
     <script type="module" th:src="@{/javascript/chat/chatHandler.js}"></script>
     <script th:src="@{/javascript/chat/memberSuggestion.js}"></script>
     <script th:src="@{/javascript/chat/addMemberModal.js}"></script>
+    <script th:src="@{/javascript/chat/mentionSeen.js}"></script>
 </th:block>

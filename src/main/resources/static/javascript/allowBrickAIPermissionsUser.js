@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
  * to reload, which was very slow
  */
 function setUserBrickAI() {
-    fetch(`${baseUrl}/userPage/allowBrickAI`, {
+    fetch(`${window.fullBaseUrl}/userPage/allowBrickAI`, {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',

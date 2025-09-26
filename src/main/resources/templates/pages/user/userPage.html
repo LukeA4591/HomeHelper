@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>My Profile</title>
-    <link rel="icon" th:href="@{/images/newlogo.svg}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">

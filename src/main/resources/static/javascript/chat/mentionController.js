@@ -43,8 +43,8 @@ export class MentionController {
     #handleIncomingMention(mention) {
         const websocket = true
         const fullUrl = window.location.href;
-        if (fullUrl === `${baseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`) {
-            fetch(`${baseUrl}/mark-seen/${channelId}`, {
+        if (fullUrl === `${window.fullBaseUrl}/renovation/${mention.renovationDetails.id}/chat/${mention.channelId}`) {
+            fetch(`${window.fullBaseUrl}/mark-seen/${channelId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

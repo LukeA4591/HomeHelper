@@ -3,7 +3,7 @@
 <head>
     <th:block th:include="fragments/generalHeadersFragment.html :: headers">
     </th:block>
-    <link rel="icon" th:href="@{/images/newlogo.svg}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
 </head>
 <body style="padding-top:70px">
 <nav th:replace="~{fragments/navBarFragment.html :: navBar(activeLink=${activeLink}, extraOffCanvasContent=${null})}"></nav>

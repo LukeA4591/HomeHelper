@@ -141,7 +141,7 @@ public class ChatMessageService {
     }
 
     /**
-     * Retrieves messages proceding a specified timestamp and ID using the default batch size.
+     * Retrieves messages proceeding a specified timestamp and ID using the default batch size.
      *
      * @param channelId            the ID of the chat channel
      * @param recentMessageTimestamp the reference timestamp

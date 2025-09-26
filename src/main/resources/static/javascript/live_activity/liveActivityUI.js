@@ -81,17 +81,17 @@ export class LiveActivityUI {
             case "TASK_CHANGED_FROM_COMPLETED":
             case "TASK_CHANGED_FROM_CANCELLED":
             case "EXPENSE_ADDED":
-                link.href = `${window.fullBaseUrl}/renovation/${activityItem.renovationId}/tasks/${activityItem.taskId}`;
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/tasks/${activityItem.taskId}`;
                 break;
             case "BUDGET_EDITED":
-                link.href = `${window.fullBaseUrl}/renovation/${activityItem.renovationId}/budget`;
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/budget`;
                 break;
             case "INVITE_ACCEPTED":
             case "INVITE_DECLINED":
-                link.href = `${window.fullBaseUrl}/renovation/${activityItem.renovationId}/members`;
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}/members`;
                 break;
             default:
-                link.href = `${window.fullBaseUrl}/renovation/${activityItem.renovationId}`;
+                link.href = `${baseUrl}/renovation/${activityItem.renovationId}`;
         }
 
 

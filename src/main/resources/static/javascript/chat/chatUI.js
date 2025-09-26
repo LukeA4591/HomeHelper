@@ -231,6 +231,13 @@ export class UI {
                     spanElement.classList.add("mention");
                     contentElement.appendChild(spanElement);
                 }
+				else if (fragment.type === "LINK") {
+					const linkElement = document.createElement("a");
+					linkElement.textContent = fragment.text;
+					linkElement.href = fragment.link;
+					linkElement.classList.add("link");
+					contentElement.appendChild(linkElement);
+				}
             });
 		}
 

@@ -16,10 +16,7 @@ export class LiveActivityController {
      * Initializes the activity controller by setting up UI listeners and Websocket activity handlers
      */
     init() {
-        // TODO Initialise activity UI with handler to load previous activities
-        // this.ui.initActivityUI(
-        //     this.#loadPreviousActivity.bind(this)
-        // )
+        this.liveActivityUi.initializeActivityFeed();
         this.liveActivityHandler.registerLiveActivityHandler(this.#handleIncomingActivity.bind(this))
     }
 
@@ -29,15 +26,6 @@ export class LiveActivityController {
      */
     #handleIncomingActivity(activity) {
         this.liveActivityUi.addActivityItem(activity);
-    }
-
-    /**
-     * Loads all previous activities
-     *
-     * @returns {Promise<void>} Resolves when all previous activities have been fetched and processed
-     */
-    async #loadPreviousActivity() {
-        // TODO load previous activities
     }
 
 }

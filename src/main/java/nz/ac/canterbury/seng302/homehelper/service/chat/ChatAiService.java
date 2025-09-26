@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.config.chat.AiPromptConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatLink;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
@@ -23,6 +24,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.chat.ChatMessageRepository
 import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -222,7 +224,7 @@ public class ChatAiService {
      * @return the appropriate response if the task is/isn't created
      */
     private ChatMessageWithFragments handleTaskCreation(AiResponseTaskCreation aiResponse, ChatChannel channel) {
-        logger.info(aiResponse.toString());
+        logger.debug(aiResponse.toString());
         try {
             Task task = new Task(channel.getRenovation(), aiResponse.getName(), aiResponse.getDescription(), "house.png");
             task.setState(aiResponse.getState());

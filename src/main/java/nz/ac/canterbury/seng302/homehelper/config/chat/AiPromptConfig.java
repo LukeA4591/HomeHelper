@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.config.chat;
 
 import nz.ac.canterbury.seng302.homehelper.model.ai.ChatMessageAiView;
 import nz.ac.canterbury.seng302.homehelper.model.ai.RenovationAiView;
+import nz.ac.canterbury.seng302.homehelper.utility.DateUtils;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,7 @@ public class AiPromptConfig {
                 * Date/Time Formatting: When replying with a date or time, you must express it like: Thursday, September 25, 2025, at 3:17 PM (using the actual current date/time). The current date and time in NZST is {date}
                 * **Do not reference the chat history as the source of your information.** This includes, but is not limited to, phrases like "Based on the chat history," "According to the conversation," or "From what I recall." Simply state the information directly as a fact.
                 * **When referencing personal information (like a birthday, preference, or item) belonging to the user who sent the message, always use the second-person singular ("your", "you"). Do not use the user's name found in the chat history to reference them (e.g., reply with "Your birthday is..." not "Jane Doe's birthday is...").**
+                * **If a user asks a question about the renovation, you must answer based on the renovation details provided in this prompt**
             
             Capabilities:
                 * You can respond to users in the chat channel.
@@ -146,7 +148,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateInitial(RenovationAiView renovationAiView) {
         return systemPromptTemplateInitial.createMessage(
                 Map.of("renovation", renovationAiView,
-                        "date", LocalDateTime.now())
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
         );
     }
 
@@ -159,7 +161,7 @@ public class AiPromptConfig {
     public Message getSystemPromptTemplateWithChatContext(List<ChatMessageAiView> messages) {
         return systemPromptTemplateWithChatContext.createMessage(
                 Map.of("chatHistory", messages,
-                        "date", LocalDateTime.now())
+                        "date", DateUtils.formatDateForAi(LocalDateTime.now()))
         );
     }
 }

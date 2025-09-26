@@ -128,3 +128,7 @@
         grid-template-columns: repeat(3, 1fr);
     }
 }
+
+.dashboard-clickable:hover {
+    background: #f4f6f8;
+}

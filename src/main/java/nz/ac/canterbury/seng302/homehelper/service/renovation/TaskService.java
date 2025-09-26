@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -120,7 +121,10 @@ public class TaskService {
      * @return              Task list
      */
     public List<Task> findUpcomingTasks(Long userId) {
-        return taskRepository.findUpcomingTasks(userId);
+        LocalDate now = LocalDate.now();
+        LocalDate weekFromNow = now.plusDays(7);
+
+        return taskRepository.findUpcomingTasks(userId, now, weekFromNow);
     }
 
     /**

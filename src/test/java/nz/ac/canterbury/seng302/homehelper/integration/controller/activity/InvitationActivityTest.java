@@ -22,8 +22,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -135,15 +134,12 @@ class InvitationActivityTest {
                         .queryParam("token", invite.getId().toString()))
                 .andExpect(status().is3xxRedirection());
 
-        verify(activityService, times(1)). saveLiveUpdate(any());
-        ArgumentCaptor<LiveUpdate> captor = ArgumentCaptor.forClass(LiveUpdate.class);
-        verify(activityService, times(1)).saveLiveUpdate(captor.capture());
+        verify(activityService, times(0)).saveLiveUpdate(any());
 
-        LiveUpdate liveUpdate = captor.getValue();
-        assertEquals(renovation, liveUpdate.getRenovation());
-        assertNull(liveUpdate.getUser());
-        assertEquals(invite, liveUpdate.getInvitation());
-        assertEquals(ActivityType.INVITE_ACCEPTED, liveUpdate.getActivityType());
+        Invitation inviteCheck = invitationRepository.findById(invite.getId())
+                .orElseThrow();
+        assertEquals(InvitationStatus.PENDING, inviteCheck.getInvitationStatus());
+        assertTrue(inviteCheck.getAcceptedPendingRegistration());
     }
 
     @Test

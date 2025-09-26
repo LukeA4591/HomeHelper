@@ -61,6 +61,9 @@ public class Renovation {
     private boolean isPublic = false;
 
     @Column
+    private boolean allowBrickAI = true;
+
+    @Column
     @CreationTimestamp
     private LocalDateTime createdTimestamp;
 
@@ -196,6 +199,25 @@ public class Renovation {
             task.setRenovation(this);
         }
     }
+
+    /**
+     * Indicates whether BrickAI is allowed to access this renovation's details.
+     *
+     * @return {@code true} if BrickAI access is allowed; {@code false} otherwise.
+     */
+    public boolean isAllowBrickAI() {
+        return allowBrickAI;
+    }
+
+    /**
+     * Sets whether BrickAI is allowed to access this renovation's details.
+     *
+     * @param allowBrickAi {@code true} to allow BrickAI access; {@code false} to disallow.
+     */
+    public void setAllowBrickAI(boolean allowBrickAi) {
+        this.allowBrickAI = allowBrickAi;
+    }
+
 
     /**
      * Gets the owner of the renovation.
@@ -350,6 +372,16 @@ public class Renovation {
         members.removeIf(m -> m.getUser().equals(user));
         user.getMemberships().removeIf(m -> m.getRenovation().equals(this));
     }
+
+    /**
+     * Gets the list of chat channels associated with our renovation
+     *
+     * @return list of chat channels
+     */
+    public List<ChatChannel> getChatChannels() {
+        return chatChannels;
+    }
+
 
     /**
      * Gets this renovation's budget

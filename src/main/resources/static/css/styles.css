@@ -1023,3 +1023,13 @@ form input:placeholder-shown ~ #clearButton {
     color: inherit; /* inherit from parent a */
 }
 
+a.link {
+    color: var(--color-primary);
+    font-weight: bold;
+    text-decoration: underline;
+    transition: transform 0.2s ease;
+}
+
+a.link:hover {
+    color: var(--color-primary-hover);
+}

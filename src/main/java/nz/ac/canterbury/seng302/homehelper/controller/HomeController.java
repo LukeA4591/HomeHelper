@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.TaskService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,13 +38,15 @@ public class HomeController {
     private final TaskService taskService;
     private final RenovationService renovationService;
     private final RecentlyAccessedRenovationService recentlyAccessedRenovationService;
+    private final ActivityService activityService;
 
     @Autowired
-    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
+    public HomeController(UserService userService, TaskService taskService, RenovationService renovationService, ActivityService activityService, RecentlyAccessedRenovationService recentlyAccessedRenovationService) {
         this.userService = userService;
         this.taskService = taskService;
         this.renovationService = renovationService;
         this.recentlyAccessedRenovationService = recentlyAccessedRenovationService;
+        this.activityService = activityService;
     }
 
     /**
@@ -56,14 +59,16 @@ public class HomeController {
         logger.info("GET /");
         model.addAttribute("activeLink", "Home");
 
-        Optional<User> optionalUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
-            List<RecentlyAccessedRenovation> recentlyAccessedRenovations = recentlyAccessedRenovationService.getRecentlyAccessedRenovationsForUser(user);
-            model.addAttribute("recentlyAccessedRenovations", recentlyAccessedRenovations);
+        Optional<User> authenticatedUser = UserUtil.getOptionalUserFromHttpServletRequest(userService, request);
+        if (authenticatedUser.isPresent()) {
+            User user = authenticatedUser.get();
+            model.addAttribute("activity", activityService.getUserUpdates(user.getId()));
             model.addAttribute("tasks", taskService.findUpcomingTasks(user.getId()));
             model.addAttribute("renoSum", renovationService.sumRenovationsForUser(user));
             model.addAttribute("completeTasks", taskService.sumCompletedTasksByUser(user));
+
+            List<RecentlyAccessedRenovation> recentlyAccessedRenovations = recentlyAccessedRenovationService.getRecentlyAccessedRenovationsForUser(user);
+            model.addAttribute("recentlyAccessedRenovations", recentlyAccessedRenovations);
             return "pages/dashboard";
         }
         return "pages/homePage";

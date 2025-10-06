@@ -34,6 +34,9 @@ public class ChatMessage {
     @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ChatMention> mentions = new ArrayList<>();
 
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatLink> links = new ArrayList<>();
+
     /**
      * Required no-args constructor for JPA.
      */
@@ -96,14 +99,6 @@ public class ChatMessage {
         return mentions;
     }
 
-    @Override
-    public String toString() {
-        return "ChatMessage{" +
-                "id=" + id +
-                ", content='" + content + '\'' +
-                ", timestamp=" + timestamp +
-                ", channel=" + channel.getName() +
-                ", sender=" + sender.getEmail() +
-                '}';
-    }
+    public List<ChatLink> getLinks() { return links; }
+
 }

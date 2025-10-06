@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service.renovation;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.activity.LiveUpdate;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Invitation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
@@ -8,11 +9,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvitationException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenExpiredException;
 import nz.ac.canterbury.seng302.homehelper.exceptions.token.TokenInvalidException;
+import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.InvitationStatus;
 import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetailsRenovation;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.activity.ActivityService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
 import nz.ac.canterbury.seng302.homehelper.validation.renovation.InvitationValidation;
@@ -44,11 +47,12 @@ public class InvitationService {
     private final RenovationService renovationService;
     private final ChatChannelService chatChannelService;
     private final BrickAiService brickAiService;
+    private final ActivityService activityService;
 
     @Autowired
     public InvitationService(EmailService emailService, UserService userService,
                              RenovationMemberRepository renovationMemberRepository, InvitationRepository invitationRepository,
-                             RenovationService renovationService, ChatChannelService chatChannelService, BrickAiService brickAiService) {
+                             RenovationService renovationService, ChatChannelService chatChannelService, BrickAiService brickAiService, ActivityService activityService) {
         this.emailService = emailService;
         this.userService = userService;
         this.renovationMemberRepository = renovationMemberRepository;
@@ -56,6 +60,7 @@ public class InvitationService {
         this.renovationService = renovationService;
         this.chatChannelService = chatChannelService;
         this.brickAiService = brickAiService;
+        this.activityService = activityService;
     }
 
     /**
@@ -315,6 +320,16 @@ public class InvitationService {
             brickAiService.createAiChannel(renovation, realUser);
             invitation.acceptInvitation();
             saveInvitation(invitation);
+
+            // LiveUpdate notification for renovation owner:
+            LiveUpdate update = new LiveUpdate(userService.findUserByEmail(invitation.getEmail()), invitation.getRenovation(), ActivityType.INVITE_ACCEPTED, invitation);
+            try {
+                activityService.saveLiveUpdate(update);
+                activityService.sendUpdate(update);
+            } catch (Exception e) {
+                logger.error("Failed to send live update", e);
+            }
+
         } catch (Exception e) {
             logger.error("Error accepting invitation that has already been resolved", e);
         }
@@ -471,5 +486,15 @@ public class InvitationService {
         List<Invitation> invitations = invitationRepository.findByEmailAndAcceptedPendingRegistrationIsTrue(email);
         invitations.forEach(invitation -> invitation.setAcceptedPendingRegistration(false));
         invitationRepository.saveAll(invitations);
+    }
+
+
+    /**
+     * Deletes an invitation by renovation and user
+     * @param renovation the renovation
+     * @param user the user
+     */
+    public void deleteInvitation(Renovation renovation, User user) {
+        invitationRepository.deleteByRenovationAndEmail(renovation, user.getEmail());
     }
 }

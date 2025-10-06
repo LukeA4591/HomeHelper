@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.chat;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.config.AppConfig;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatChannel;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMention;
 import nz.ac.canterbury.seng302.homehelper.entity.chat.ChatMessage;
@@ -13,12 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.model.chat.IncomingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMention;
 import nz.ac.canterbury.seng302.homehelper.model.chat.OutgoingMessage;
 import nz.ac.canterbury.seng302.homehelper.model.chat.fragment.ChatMessageFragment;
-import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
-import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMentionService;
-import nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationDto;
-import nz.ac.canterbury.seng302.homehelper.model.user.PublicUserDetails;
-import nz.ac.canterbury.seng302.homehelper.service.chat.ChatMessageService;
-import nz.ac.canterbury.seng302.homehelper.service.renovation.BrickAiService;
+import nz.ac.canterbury.seng302.homehelper.service.chat.*;
 import nz.ac.canterbury.seng302.homehelper.service.renovation.RenovationService;
 import nz.ac.canterbury.seng302.homehelper.service.user.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.chat.ChatChannelService;
@@ -37,9 +31,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
+
+import static nz.ac.canterbury.seng302.homehelper.utility.UserUtil.getUserFromHttpServletRequest;
 
 /**
  * Controller for handling chat-related interactions and incoming WebSocket messages via STOMP.
@@ -48,37 +43,36 @@ import java.util.Map;
 public class ChatController {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
-    private final AppConfig appConfig;
     private final SimpMessagingTemplate messagingTemplate;
     private final UserService userService;
     private final ChatMessageService chatMessageService;
     private final ChatChannelService chatChannelService;
-    private final ChatMentionService chatMentionService;
     private final ChatAiService chatAiService;
     private final RenovationService renovationService;
-    private final BrickAiService brickAiService;
+    private final ChatFragmentService chatFragmentService;
+    private final ChatMentionService chatMentionService;
+
     /**
      * Constructs a new ChatController.
      *
-     * @param appConfig          The application config.
      * @param messagingTemplate  The messaging template.
      * @param userService        The user service.
      * @param chatMessageService The chat message service.
      * @param chatChannelService The chat channel service.
-     * @param chatMentionService The chat mention service.
+     * @param chatFragmentService The chat fragment service.
+     * @param chatAiService The chat AI service
      * @param renovationService  The renovation service.
      */
     @Autowired
-    public ChatController(AppConfig appConfig, SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatMentionService chatMentionService, ChatAiService chatAiService, RenovationService renovationService, BrickAiService brickAiService) {
-        this.appConfig = appConfig;
+    public ChatController(SimpMessagingTemplate messagingTemplate, UserService userService, ChatMessageService chatMessageService, ChatChannelService chatChannelService, ChatFragmentService chatFragmentService, ChatAiService chatAiService, RenovationService renovationService, ChatMentionService chatMentionService) {
         this.messagingTemplate = messagingTemplate;
         this.userService = userService;
         this.chatMessageService = chatMessageService;
         this.chatChannelService = chatChannelService;
-        this.chatMentionService = chatMentionService;
+        this.chatFragmentService = chatFragmentService;
         this.chatAiService = chatAiService;
         this.renovationService = renovationService;
-        this.brickAiService = brickAiService;
+        this.chatMentionService = chatMentionService;
     }
 
 
@@ -109,13 +103,12 @@ public class ChatController {
         try {
             List<IncomingMention> mentions = message.mentions();
             ChatMessage savedMessage = chatMessageService.saveMessage(message.channelId(), user.getId(), message.content(), mentions);
-            List<ChatMessageFragment> fragments = chatMentionService.extractFragmentsFromMessage(savedMessage);
+            List<ChatMessageFragment> fragments = chatFragmentService.extractFragmentsFromMessage(savedMessage);
             OutgoingMessage outgoingMessage = new OutgoingMessage(savedMessage, fragments, false);
             String destination = "/topic/renovation/" + message.renovationId() + "/channel/" + message.channelId();
 
             // sending the users message to the channel members
             messagingTemplate.convertAndSend(destination, outgoingMessage);
-
 
             // handle the ai response
             chatAiService.handleAiResponse(savedMessage)
@@ -177,12 +170,19 @@ public class ChatController {
     @PostMapping("renovation/{renovationId}/chat/{channelId}/add")
     public String addMembersToChannel(@PathVariable(name = "renovationId") long renovationId,
                                       @PathVariable(name = "channelId") long channelId,
-                                      @RequestParam(required = false) List<Long> userIds) {
-        logger.info(userIds.toString());
-        Renovation renovation = renovationService.getRenovation(renovationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
-                        "Renovation with the provided ID was not found"));
+                                      @RequestParam(required = false) List<Long> userIds,
+                                      HttpServletRequest request) {
+
+
         try {
+            Renovation renovation = renovationService.getRenovation(renovationId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatusCode.valueOf(404),
+                            "Renovation with the provided ID was not found"));
+            User user = getUserFromHttpServletRequest(userService, request);
+            if (!chatChannelService.isUserMemberOfChannel(user, channelId)) {
+                throw new ChatChannelUnauthorisedException("User with id " + user.getId() + " is not a member of channel " + channelId +
+                        " so they are not able to add members");
+            }
             for (Long userId : userIds) {
                 if (!renovation.isMember(userService.findUserById(userId))) {
                     // User is not a member of renovation so don't add them to channels

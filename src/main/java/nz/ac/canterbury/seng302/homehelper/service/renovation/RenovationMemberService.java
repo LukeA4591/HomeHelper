@@ -4,7 +4,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.renovation.Renovation;
 import nz.ac.canterbury.seng302.homehelper.entity.renovation.RenovationMember;
 import nz.ac.canterbury.seng302.homehelper.entity.user.User;
 import nz.ac.canterbury.seng302.homehelper.exceptions.renovation.InvalidPermissionsException;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.InvitationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationMemberRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.renovation.RenovationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
@@ -16,10 +18,12 @@ import static nz.ac.canterbury.seng302.homehelper.model.renovation.RenovationMem
 @Service
 public class RenovationMemberService {
     private final RenovationMemberRepository renovationMemberRepository;
+    private final InvitationService invitationService;
 
     @Autowired
-    public RenovationMemberService(RenovationMemberRepository renovationMemberRepository, RenovationService renovationService) {
+    public RenovationMemberService(RenovationMemberRepository renovationMemberRepository, RenovationService renovationService, InvitationService invitationService) {
         this.renovationMemberRepository = renovationMemberRepository;
+        this.invitationService = invitationService;
     }
 
     @Transactional
@@ -56,6 +60,7 @@ public class RenovationMemberService {
         }
         Renovation renovation = renovationMember.getRenovation();
         renovation.removeMember(renovationMember.getUser());
+        invitationService.deleteInvitation(renovation, renovationMember.getUser());
         renovationMemberRepository.delete(renovationMember);
     }
 

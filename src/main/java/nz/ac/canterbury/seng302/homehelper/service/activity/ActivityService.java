@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.model.activity.ActivityType;
 import nz.ac.canterbury.seng302.homehelper.model.activity.LiveUpdateDTO;
 import nz.ac.canterbury.seng302.homehelper.model.renovation.TaskState;
 import nz.ac.canterbury.seng302.homehelper.repository.activity.ActivityRepository;
+import org.apache.catalina.LifecycleState;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service methods for handling live activity feed updates.
@@ -106,5 +108,14 @@ public class ActivityService {
      */
     public LiveUpdate saveLiveUpdate(LiveUpdate liveUpdate) {
         return activityRepository.save(liveUpdate);
+    }
+
+    /**
+     * gets the 10 latest updates for a user from all the renovations they are apart of
+     * @param userId the user to find updates for
+     * @return the 10 updates
+     */
+    public List<LiveUpdateDTO> getUserUpdates(Long userId) {
+        return activityRepository.findLast10UpdatesForUser(userId).stream().map(this::mapToDTO).collect(Collectors.toList());
     }
 }

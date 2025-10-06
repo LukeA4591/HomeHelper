@@ -50,7 +50,7 @@
                             <div id="mirror"></div>
                             <div class="d-flex justify-content-between align-items-center mt-1 gap-2">
                                 <div class="d-flex flex-column gap-2">
-                                    <div class="text-muted small">
+                                    <div th:if="${renovation.allowBrickAI}" class="text-muted small d-none d-md-inline">
                                         AI-generated content may contain errors. Please verify important information independently.
                                     </div>
                                     <div id="message-error" class="text-danger small mt-1" style="display: none;"></div>
@@ -60,11 +60,13 @@
                         </div>
                         <button class="button button-primary"><img th:src="@{/images/arrow.png}" alt="Send" style="width: 1.5rem; height: 1.5rem"></button>
                     </div>
+                    <div th:if="${renovation.allowBrickAI}" class="text-muted small d-inline d-md-none">
+                        AI-generated content may contain errors. Please verify important information independently.
+                    </div>
                 </form>
             </div>
         </div>
     </div>
-
     <template id="message-template">
         <div class="d-flex justify-content-start">
             <div class="d-flex align-items-start gap-3" style="max-width: 100%; width: auto;">
@@ -109,4 +111,5 @@
     <script th:src="@{/javascript/chat/memberSuggestion.js}"></script>
     <script th:src="@{/javascript/chat/addMemberModal.js}"></script>
     <script th:src="@{/javascript/chat/mentionSeen.js}"></script>
+    <script th:src="@{/javascript/autocompleteKeyBehaviour.js}"></script>
 </th:block>

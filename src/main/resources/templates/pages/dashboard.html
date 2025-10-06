@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Home</title>
-    <link rel="icon" th:href="@{/images/favicon.png}" type="image/x-icon">
+    <link rel="icon" th:src="@{/images/newlogo.svg}" type="image/x-icon">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
     <link rel="stylesheet" th:href="@{/css/home.css}"/>
     <th:block th:insert="~{fragments/generalHeadersFragment.html :: headers}">
@@ -78,7 +78,7 @@
         <div class="renovation-card flex-column gap-2">
             <h6 class="m-0">Recently Accessed Renovations</h6>
              <th:block th:if="${recentlyAccessedRenovations.size() == 0}">
-                    <p class="text-muted">You haven’t accessed any renovations recently.</p>
+                    <p class="text-muted">You have no recently accessed renovations.</p>
                 </th:block>
 
                 <th:block th:each="recentRenovation : ${recentlyAccessedRenovations}">
@@ -99,10 +99,10 @@
 
         </div>
     </div>
-    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <script th:inline="javascript">
-        const activityItems = /*[[${activityItems}]]*/ [];
+        const activityItems = /*[[${activity}]]*/ [];
     </script>
+    <script type="module" th:src="@{/javascript/live_activity/liveActivityUI.js}"></script>
     <div th:replace="~{fragments/dashboard/activityFeedItemTemplate.html :: activityFeedItemTemplate}"></div>
     <script type="module" th:src="@{/javascript/live_activity/liveActivityHandler.js}"></script>
 </div>

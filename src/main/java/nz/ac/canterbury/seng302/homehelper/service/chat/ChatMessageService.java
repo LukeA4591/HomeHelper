@@ -141,7 +141,7 @@ public class ChatMessageService {
     }
 
     /**
-     * Retrieves messages proceding a specified timestamp and ID using the default batch size.
+     * Retrieves messages proceeding a specified timestamp and ID using the default batch size.
      *
      * @param channelId            the ID of the chat channel
      * @param recentMessageTimestamp the reference timestamp
@@ -149,7 +149,6 @@ public class ChatMessageService {
      * @return list of older ChatMessage objects
      */
     public List<ChatMessage> getNextMessages(long channelId, Instant recentMessageTimestamp, long recentMessageId) {
-        System.out.println(recentMessageTimestamp.toString() + " | " + recentMessageId);
         return getNextMessages(channelId, recentMessageTimestamp, recentMessageId, CHAT_MESSAGE_BATCH_SIZE);
     }
 

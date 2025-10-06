@@ -50,6 +50,7 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
             SELECT m from ChatMessage m
             WHERE m.channel.id = :channelId
             AND NOT m.sender = :user
+            AND m.sender.allowBrickAIChatAccess = true
             ORDER BY m.timestamp DESC, m.id DESC
             LIMIT :limit""")
     List<ChatMessage> findLatestMessagesExcludingUser(

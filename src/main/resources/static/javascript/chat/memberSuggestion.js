@@ -24,6 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
     memberSuggestionsDiv.addEventListener('mousedown', (e) => {
         e.preventDefault();
     });
+    // Sort members alphabetically with BrickAI at the top
+    members.sort((a, b) => {
+        if (a.firstName === "BrickAI") return -1;
+        if (b.firstName === "BrickAI") return 1;
+
+        // Otherwise, sort alphabetically by first name, then by last name
+        const nameA = `${a.firstName} ${a.lastName}`;
+        const nameB = `${b.firstName} ${b.lastName}`;
+
+        return nameA.localeCompare(nameB);
+    });
 
     // On input find the last '@' and the string entered after it, if there is a match between string and members
     // display member suggestions div with matching members
@@ -33,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const atPos = textBeforeCaret.lastIndexOf("@");
 
         if (atPos === -1) {
-            closeMemberList();
+            closeMemberList(true);
             return;
         }
 
@@ -56,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (filtered.length === 0) {
-            closeMemberList();
+            closeMemberList(true);
             return;
         }
 
@@ -68,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             const focusElement = document.activeElement;
             if (focusElement !== inputField && !memberSuggestionsDiv.contains(focusElement)) {
-                closeMemberList();
+                closeMemberList(false);
             }
         }, 0);
     });
@@ -79,8 +90,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (items.length === 0 || memberSuggestionsDiv.style.display !== 'block') {
             return;
         }
+
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            closeMemberList();
+            return;
+        }
+
         activeIndex = autocompleteKeyBehaviour(e, Array.from(memberSuggestionsDiv.children), activeIndex, () => {
         });
+    });
+
+
+    inputField.addEventListener('mousedown', () => {
+        if (memberSuggestionsDiv && memberSuggestionsDiv.style.display === 'block') {
+            closeMemberList();
+        }
     });
 
     // Keep the global mentions store in sync with the text content
@@ -117,13 +141,13 @@ function showMemberList(list) {
         element.dataset.index = i;
         if (m.firstName === 'BrickAI') {
             element.innerHTML = `
-              <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
+              <img src=${window.fullBaseUrl + '/' + m.image} class="suggestion-pfp">
               <div>
                 <div>${name}</div>
               </div>`;
         } else {
             element.innerHTML = `
-              <img src=${baseUrl + "/" + m.image} class="suggestion-pfp">
+              <img src=${window.fullBaseUrl + '/' + m.image} class="suggestion-pfp">
               <div>
                 <div>${name}</div>
                 <div style="font-size:12px;">${m.email}</div>
@@ -140,14 +164,33 @@ function showMemberList(list) {
 
         memberSuggestionsDiv.appendChild(element);
     });
-
+    checkXPos();
 
 }
 
-function closeMemberList() {
+function checkXPos() {
+    const offset = 70;
+    const windowWidth = window.innerWidth;
+    const maxR = windowWidth - offset
+    const rect = memberSuggestionsDiv.getBoundingClientRect();
+    const width = memberSuggestionsDiv.offsetWidth;
+    let memberDivR = rect.right;
+    if (memberDivR > maxR) {
+        const lPos = maxR - width
+        console.log(`Left position: ${lPos}`);
+        memberSuggestionsDiv.style.left = null;
+        memberSuggestionsDiv.style.right = '50px'
+    }
+    console.log(`Max: ${windowWidth}, Member: ${memberDivR}`);
+}
+
+function closeMemberList(focus) {
     memberSuggestionsDiv.style.display = 'none';
     memberSuggestionsDiv.innerHTML = '';
-    inputField.focus()
+    if (focus) {
+        inputField.focus()
+    }
+    activeIndex = -1;
 }
 
 /**
@@ -170,7 +213,7 @@ function onClickMemberElement(e, name) {
 
     window.mentions = recomputeMentionsFromText(inputField.value, members);
 
-    closeMemberList();
+    closeMemberList(true);
 }
 
 /**
